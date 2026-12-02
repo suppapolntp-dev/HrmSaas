@@ -62,12 +62,47 @@ public sealed record LifecycleAlertDto(
     DateOnly DueDate,
     int DaysRemaining);
 
+public sealed record PlannedAbsenceItemDto(
+    Guid RequestId,
+    Guid EmployeeId,
+    string EmployeeCode,
+    string EmployeeName,
+    string DepartmentName,
+    string PayloadSummary,
+    string Status,
+    DateTimeOffset SubmittedAt);
+
+public sealed record OnboardingEmployeeItemDto(
+    Guid EmployeeId,
+    string EmployeeCode,
+    string EmployeeName,
+    string DepartmentName,
+    DateOnly HireDate,
+    DateOnly? ProbationEndDate,
+    int DaysSinceHire,
+    string EmploymentStatus);
+
+public sealed record DailyAttendanceTrendPointDto(
+    DateOnly WorkDate,
+    int PresentCount,
+    int LateCount,
+    int IssueOrLeaveCount,
+    int TotalCount);
+
+public sealed record EmploymentTypeCountDto(
+    string EmploymentType,
+    int Count);
+
 public sealed record HrOverviewDto(
     int ActiveCount,
     int ProbationCount,
     int NewHiresThisMonthCount,
     IReadOnlyList<DepartmentHeadcountDto> DepartmentBreakdown,
-    IReadOnlyList<LifecycleAlertDto> LifecycleAlerts);
+    IReadOnlyList<LifecycleAlertDto> LifecycleAlerts,
+    IReadOnlyList<PlannedAbsenceItemDto> PlannedAbsences,
+    IReadOnlyList<OnboardingEmployeeItemDto> OnboardingEmployees,
+    IReadOnlyList<DailyAttendanceTrendPointDto> DailyAttendanceTrend,
+    IReadOnlyList<EmploymentTypeCountDto> EmploymentTypeBreakdown);
 
 public sealed record PayrollReadinessDto(
     Guid? PeriodId,
@@ -82,3 +117,58 @@ public sealed record PayrollReadinessDto(
     int MissingPunchCount,
     decimal? TotalGrossEstimate,
     decimal? TotalNetEstimate);
+
+public sealed record EmployeeCareSelectorItemDto(
+    Guid Id,
+    string EmployeeCode,
+    string FullName,
+    string PositionName,
+    string DepartmentName,
+    string EmploymentStatus);
+
+public sealed record EmployeeCareProfileDto(
+    Guid Id,
+    string EmployeeCode,
+    string FullName,
+    string? Email,
+    string PositionName,
+    string DepartmentName,
+    string BranchName,
+    string EmploymentStatus,
+    DateOnly HireDate,
+    DateOnly? ProbationEndDate,
+    int DaysInCompany);
+
+public sealed record EmployeeCareAttendanceDto(
+    int TotalDays30d,
+    int OnTimeCount,
+    int LateCount,
+    int LeaveOrAbsentCount,
+    int TotalWorkedMinutes30d);
+
+public sealed record EmployeeCareActivityDto(
+    string Title,
+    string DateText,
+    string MetricText,
+    string Status,
+    string ToneHint);
+
+public sealed record EmployeeCareLeaveBalanceDto(
+    string LeaveTypeName,
+    decimal EntitledDays,
+    decimal UsedDays,
+    decimal RemainingDays);
+
+public sealed record EmployeeCareSalaryPointDto(
+    string PeriodCode,
+    DateOnly PayDate,
+    decimal GrossIncome,
+    decimal NetPay);
+
+public sealed record EmployeeCareDashboardDto(
+    IReadOnlyList<EmployeeCareSelectorItemDto> Employees,
+    EmployeeCareProfileDto? SelectedEmployee,
+    EmployeeCareAttendanceDto AttendanceBreakdown,
+    IReadOnlyList<EmployeeCareActivityDto> RecentActivities,
+    IReadOnlyList<EmployeeCareLeaveBalanceDto> LeaveBalances,
+    IReadOnlyList<EmployeeCareSalaryPointDto> SalaryHistory);

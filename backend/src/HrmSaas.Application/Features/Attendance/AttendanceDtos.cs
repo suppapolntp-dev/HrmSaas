@@ -70,7 +70,8 @@ public sealed record BulkAssignRosterRequest(
 public sealed record CheckInOutRequest(
     decimal? Latitude,
     decimal? Longitude,
-    string Source = "WEB");
+    string Source = "WEB",
+    string? Password = null);
 
 public sealed record AttendanceDailySummaryDto(
     Guid Id,

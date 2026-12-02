@@ -21,6 +21,7 @@ import { PortalDashboardService } from '../../data-access/portal-dashboard.servi
 import {
   ApprovalRequestDto,
   CheckInOutRequest,
+  EmployeeCareDashboardDto,
   HrOverviewDto,
   MyDashboardSummaryDto,
   MyLeaveBalanceDto,
@@ -32,7 +33,8 @@ import {
   mapRequestTypeLabel,
 } from '../../models/portal-dashboard.models';
 import { AttendanceCheckinCardComponent } from '../../ui/attendance-checkin-card/attendance-checkin-card.component';
-import { LatestPayslipCardComponent } from '../../ui/latest-payslip-card/latest-payslip-card.component';
+import { HrEmployeeCareBoardComponent } from '../../ui/hr-employee-care-board/hr-employee-care-board.component';
+import { PayslipCardComponent } from '../../ui/payslip-card/payslip-card.component';
 import { LeaveBalanceGridComponent } from '../../ui/leave-balance-grid/leave-balance-grid.component';
 import { MyRecentRequestsPanelComponent } from '../../ui/my-recent-requests-panel/my-recent-requests-panel.component';
 import { PendingApprovalsPanelComponent } from '../../ui/pending-approvals-panel/pending-approvals-panel.component';
@@ -52,9 +54,10 @@ import { WorkforceIntelligenceBoardComponent } from '../../ui/workforce-intellig
     LeaveBalanceGridComponent,
     UpcomingRosterTableComponent,
     PendingApprovalsPanelComponent,
-    LatestPayslipCardComponent,
+    PayslipCardComponent,
     MyRecentRequestsPanelComponent,
     WorkforceIntelligenceBoardComponent,
+    HrEmployeeCareBoardComponent,
   ],
   templateUrl: './portal-dashboard-page.component.html',
   styleUrl: './portal-dashboard-page.component.css',
@@ -75,6 +78,9 @@ export class PortalDashboardPageComponent {
   readonly attendanceError = signal<string | null>(null);
   readonly isSubmittingPunch = signal<boolean>(false);
   readonly punchError = signal<string | null>(null);
+  readonly isCheckOutDialogOpen = signal<boolean>(false);
+  readonly checkOutPassword = signal<string>('');
+  readonly checkOutDialogError = signal<string | null>(null);
 
   // Section 2: Leave balances
   readonly isLeaveLoading = signal<boolean>(false);
@@ -94,7 +100,7 @@ export class PortalDashboardPageComponent {
   readonly approvalActionError = signal<string | null>(null);
 
   // Active dashboard layer tab
-  readonly activeTab = signal<'MY_WORKSPACE' | 'TEAM_ORG'>('MY_WORKSPACE');
+  readonly activeTab = signal<'MY_WORKSPACE' | 'TEAM_ORG' | 'EMPLOYEE_CARE'>('MY_WORKSPACE');
 
   // Section 5: My summary (recent requests + latest payslip + missing punch alert)
   readonly isMySummaryLoading = signal<boolean>(false);
@@ -115,6 +121,12 @@ export class PortalDashboardPageComponent {
   readonly isPayrollReadinessLoading = signal<boolean>(false);
   readonly payrollReadiness = signal<PayrollReadinessDto | null>(null);
   readonly payrollReadinessError = signal<string | null>(null);
+
+  // Section 9: Employee care (HR individual care)
+  readonly isEmployeeCareLoading = signal<boolean>(false);
+  readonly employeeCare = signal<EmployeeCareDashboardDto | null>(null);
+  readonly employeeCareError = signal<string | null>(null);
+  readonly selectedCareEmployeeId = signal<string | null>(null);
 
   // Approval confirmation dialog state
   readonly dialogTarget = signal<ApprovalRequestDto | null>(null);
@@ -164,8 +176,23 @@ export class PortalDashboardPageComponent {
     );
   });
 
+  protected readonly canViewHrDashboardTab = computed(() => {
+    this.authSessionStore.permissions();
+    return this.authSessionStore.hasPermission('dashboard.hr_overview.read');
+  });
+
+  protected readonly canReadEmployeeCare = computed(() => {
+    this.authSessionStore.permissions();
+    return this.authSessionStore.hasPermission('dashboard.hr_overview.read');
+  });
+
   protected readonly hasTeamOrOrgView = computed(
-    () => this.canReadTeamPulse() || this.canReadHrOverview() || this.canReadPayrollReadiness(),
+    () =>
+      this.canViewHrDashboardTab() &&
+      (this.canReadTeamPulse() ||
+        this.canReadHrOverview() ||
+        this.canReadPayrollReadiness() ||
+        this.canReadEmployeeCare()),
   );
 
   protected readonly isTeamOrgLoading = computed(
@@ -251,8 +278,16 @@ export class PortalDashboardPageComponent {
     });
   }
 
-  protected setActiveTab(tab: 'MY_WORKSPACE' | 'TEAM_ORG'): void {
+  protected setActiveTab(tab: 'MY_WORKSPACE' | 'TEAM_ORG' | 'EMPLOYEE_CARE'): void {
     this.activeTab.set(tab);
+    if (tab === 'EMPLOYEE_CARE' && this.canReadEmployeeCare()) {
+      this.loadEmployeeCare();
+    }
+  }
+
+  protected onSelectCareEmployee(employeeId: string): void {
+    this.selectedCareEmployeeId.set(employeeId);
+    this.loadEmployeeCare(employeeId);
   }
 
   protected reloadTeamOrgSections(): void {
@@ -264,6 +299,10 @@ export class PortalDashboardPageComponent {
     }
     if (this.canReadPayrollReadiness()) {
       this.loadPayrollReadiness();
+    }
+
+    if (this.activeTab() === 'EMPLOYEE_CARE' && this.canReadEmployeeCare()) {
+      this.loadEmployeeCare();
     }
   }
 
@@ -300,6 +339,10 @@ export class PortalDashboardPageComponent {
 
     if (this.canReadPayrollReadiness()) {
       this.loadPayrollReadiness();
+    }
+
+    if (this.activeTab() === 'EMPLOYEE_CARE' && this.canReadEmployeeCare()) {
+      this.loadEmployeeCare();
     }
   }
 
@@ -471,6 +514,30 @@ export class PortalDashboardPageComponent {
       });
   }
 
+  protected loadEmployeeCare(employeeId: string | null = this.selectedCareEmployeeId()): void {
+    this.isEmployeeCareLoading.set(true);
+    this.employeeCareError.set(null);
+    this.employeeCare.set(null);
+
+    this.dashboardService
+      .getEmployeeCare(employeeId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (data) => {
+          this.isEmployeeCareLoading.set(false);
+          this.employeeCare.set(data);
+          if (data.selectedEmployee) {
+            this.selectedCareEmployeeId.set(data.selectedEmployee.id);
+          }
+        },
+        error: (err: unknown) => {
+          this.isEmployeeCareLoading.set(false);
+          this.employeeCare.set(null);
+          this.employeeCareError.set(this.formatProblemMessage(err));
+        },
+      });
+  }
+
   protected async onCheckIn(): Promise<void> {
     if (this.isSubmittingPunch()) {
       return;
@@ -495,14 +562,45 @@ export class PortalDashboardPageComponent {
       });
   }
 
-  protected async onCheckOut(): Promise<void> {
+  protected onCheckOut(): void {
     if (this.isSubmittingPunch()) {
+      return;
+    }
+
+    this.checkOutPassword.set('');
+    this.checkOutDialogError.set(null);
+    this.isCheckOutDialogOpen.set(true);
+  }
+
+  protected onCancelCheckOutDialog(): void {
+    if (this.isSubmittingPunch()) {
+      return;
+    }
+    this.isCheckOutDialogOpen.set(false);
+    this.checkOutPassword.set('');
+    this.checkOutDialogError.set(null);
+  }
+
+  protected async onConfirmCheckOut(): Promise<void> {
+    if (this.isSubmittingPunch()) {
+      return;
+    }
+
+    const password = this.checkOutPassword().trim();
+    if (password.length === 0) {
+      this.checkOutDialogError.set('กรุณากรอกรหัสผ่านเพื่อยืนยันการลงเวลาออกงาน');
       return;
     }
 
     this.isSubmittingPunch.set(true);
     this.punchError.set(null);
-    const payload = await this.resolvePunchRequest();
+    this.checkOutDialogError.set(null);
+
+    const basePayload = await this.resolvePunchRequest();
+    const payload = {
+      ...basePayload,
+      password,
+    };
 
     this.dashboardService
       .checkOut(payload)
@@ -510,11 +608,13 @@ export class PortalDashboardPageComponent {
       .subscribe({
         next: () => {
           this.isSubmittingPunch.set(false);
+          this.isCheckOutDialogOpen.set(false);
+          this.checkOutPassword.set('');
           this.loadTodayAttendance();
         },
         error: (err: unknown) => {
           this.isSubmittingPunch.set(false);
-          this.punchError.set(this.formatProblemMessage(err));
+          this.checkOutDialogError.set(this.formatProblemMessage(err));
         },
       });
   }

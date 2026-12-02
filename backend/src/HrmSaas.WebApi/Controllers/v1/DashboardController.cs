@@ -41,6 +41,15 @@ public sealed class DashboardController : ControllerBase
         return Ok(await _dashboardService.GetHrOverviewAsync(cancellationToken));
     }
 
+    [HttpGet("employee-care")]
+    [RequirePermission("dashboard.hr_overview.read")]
+    public async Task<ActionResult<EmployeeCareDashboardDto>> GetEmployeeCare(
+        [FromQuery] Guid? employeeId,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await _dashboardService.GetEmployeeCareAsync(employeeId, cancellationToken));
+    }
+
     [HttpGet("payroll-readiness")]
     public async Task<ActionResult<PayrollReadinessDto>> GetPayrollReadiness(CancellationToken cancellationToken)
     {

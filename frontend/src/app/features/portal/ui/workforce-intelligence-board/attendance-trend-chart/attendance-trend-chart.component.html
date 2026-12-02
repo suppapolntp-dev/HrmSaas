@@ -1,0 +1,101 @@
+<section class="surface-card trend-card" aria-label="แนวโน้มการเข้างาน 14 วัน">
+  <header class="card-header">
+    <div class="header-text">
+      <h2 class="section-title">แนวโน้มการเข้างาน 14 วัน</h2>
+      <p class="section-subtitle">สถิติรายวันย้อนหลัง 14 วัน (มาปกติ มาสาย และลา/ผิดปกติ)</p>
+    </div>
+
+    <div class="trend-header-right">
+      <div class="trend-legend">
+        <app-status-indicator label="มาปกติ" tone="success" />
+        <app-status-indicator label="มาสาย" tone="warning" />
+        <app-status-indicator label="ลา/ขาด" tone="danger" />
+      </div>
+      <a routerLink="/attendance/daily-logs" class="detail-link focus-ring">ดูรายละเอียด →</a>
+    </div>
+  </header>
+
+  @if (bars().length === 0) {
+    <p class="empty-inline">ยังไม่มีข้อมูลแนวโน้มการเข้างานย้อนหลัง 14 วัน</p>
+  } @else {
+    <div class="trend-svg-scroll">
+      <svg
+        [attr.viewBox]="'0 0 ' + svgWidth + ' ' + svgHeight"
+        class="trend-svg"
+        role="img"
+        aria-label="กราฟแท่งแนวโน้มการเข้างาน 14 วัน"
+      >
+        @for (tick of yTicks(); track tick.value) {
+          <line
+            x1="36"
+            x2="684"
+            [attr.y1]="tick.y"
+            [attr.y2]="tick.y"
+            class="grid-line"
+          />
+          <text x="28" [attr.y]="tick.y + 4" text-anchor="end" class="axis-label tabular-nums">
+            {{ tick.value }}
+          </text>
+        }
+
+        @for (bar of bars(); track bar.workDate) {
+          <g>
+            <title>
+              {{ bar.workDate }}: ปกติ {{ bar.presentCount }} · สาย {{ bar.lateCount }} · ลา/ขาด {{ bar.issueOrLeaveCount }}
+            </title>
+
+            @if (bar.presentH > 0) {
+              <rect
+                [attr.x]="bar.x"
+                [attr.y]="bar.presentY"
+                [attr.width]="bar.barWidth"
+                [attr.height]="bar.presentH"
+                rx="2"
+                class="bar-present"
+              />
+            }
+            @if (bar.lateH > 0) {
+              <rect
+                [attr.x]="bar.x"
+                [attr.y]="bar.lateY"
+                [attr.width]="bar.barWidth"
+                [attr.height]="bar.lateH"
+                rx="2"
+                class="bar-late"
+              />
+            }
+            @if (bar.issueH > 0) {
+              <rect
+                [attr.x]="bar.x"
+                [attr.y]="bar.issueY"
+                [attr.width]="bar.barWidth"
+                [attr.height]="bar.issueH"
+                rx="2"
+                class="bar-issue"
+              />
+            }
+            @if (bar.totalCount === 0) {
+              <rect
+                [attr.x]="bar.x"
+                y="151"
+                [attr.width]="bar.barWidth"
+                height="3"
+                rx="1.5"
+                class="bar-empty"
+              />
+            }
+
+            <text
+              [attr.x]="bar.x + bar.barWidth / 2"
+              y="174"
+              text-anchor="middle"
+              class="axis-label tabular-nums"
+            >
+              {{ bar.shortDate }}
+            </text>
+          </g>
+        }
+      </svg>
+    </div>
+  }
+</section>

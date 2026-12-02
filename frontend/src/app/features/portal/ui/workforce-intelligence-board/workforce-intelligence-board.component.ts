@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
-import { StatusTone } from '../../../../shared/ui/status-indicator/status-indicator.component';
+import {
+  StatusIndicatorComponent,
+  StatusTone,
+} from '../../../../shared/ui/status-indicator/status-indicator.component';
 import {
   ApprovalRequestDto,
   HrOverviewDto,
@@ -19,11 +21,20 @@ import {
   mapRequestTypeLabel,
   parseApprovalPayloadSummary,
 } from '../../models/portal-dashboard.models';
+import { HrModularWidgetsComponent } from '../hr-modular-widgets/hr-modular-widgets.component';
+import { AttendanceTrendChartComponent } from './attendance-trend-chart/attendance-trend-chart.component';
+import { WorkforceChartsBandComponent } from './workforce-charts-band/workforce-charts-band.component';
 
 @Component({
   selector: 'app-workforce-intelligence-board',
   standalone: true,
-  imports: [RouterLink, StatusIndicatorComponent],
+  imports: [
+    RouterLink,
+    StatusIndicatorComponent,
+    HrModularWidgetsComponent,
+    WorkforceChartsBandComponent,
+    AttendanceTrendChartComponent,
+  ],
   templateUrl: './workforce-intelligence-board.component.html',
   styleUrl: './workforce-intelligence-board.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,38 +57,20 @@ export class WorkforceIntelligenceBoardComponent {
     return hr.activeCount + hr.probationCount;
   });
 
+  protected readonly attendedTodayCount = computed(() => {
+    const pulse = this.teamPulse();
+    if (!pulse) {
+      return 0;
+    }
+    return pulse.presentCount + pulse.lateCount;
+  });
+
   protected readonly attendanceRatePercent = computed(() => {
     const pulse = this.teamPulse();
     if (!pulse || pulse.totalScheduledCount <= 0) {
       return 0;
     }
-    const attended = pulse.presentCount + pulse.lateCount;
-    return Math.min(100, Math.round((attended / pulse.totalScheduledCount) * 100));
-  });
-
-  protected readonly onTimeRatePercent = computed(() => {
-    const pulse = this.teamPulse();
-    if (!pulse || pulse.totalScheduledCount <= 0) {
-      return 0;
-    }
-    return Math.min(100, Math.round((pulse.presentCount / pulse.totalScheduledCount) * 100));
-  });
-
-  protected readonly lateRatePercent = computed(() => {
-    const pulse = this.teamPulse();
-    if (!pulse || pulse.totalScheduledCount <= 0) {
-      return 0;
-    }
-    return Math.min(100, Math.round((pulse.lateCount / pulse.totalScheduledCount) * 100));
-  });
-
-  protected readonly absenceRatePercent = computed(() => {
-    const pulse = this.teamPulse();
-    if (!pulse || pulse.totalScheduledCount <= 0) {
-      return 0;
-    }
-    const off = pulse.absentCount + pulse.missingPunchCount + pulse.onLeaveCount;
-    return Math.min(100, Math.round((off / pulse.totalScheduledCount) * 100));
+    return Math.min(100, Math.round((this.attendedTodayCount() / pulse.totalScheduledCount) * 100));
   });
 
   protected readonly totalExceptionsCount = computed(() => {
@@ -86,6 +79,13 @@ export class WorkforceIntelligenceBoardComponent {
       return 0;
     }
     return pulse.lateCount + pulse.missingPunchCount + pulse.absentCount;
+  });
+
+  protected readonly currentMonthLabel = computed(() => {
+    return new Intl.DateTimeFormat('th-TH', {
+      month: 'long',
+      year: 'numeric',
+    }).format(new Date());
   });
 
   protected readonly weekDaysStrip = computed(() => {
@@ -103,27 +103,6 @@ export class WorkforceIntelligenceBoardComponent {
       });
     }
     return result;
-  });
-
-  protected readonly departmentChartPoints = computed(() => {
-    const hr = this.hrOverview();
-    if (!hr || hr.departmentBreakdown.length === 0) {
-      return [];
-    }
-
-    const total = Math.max(1, this.totalHeadcount());
-    return hr.departmentBreakdown.map((dept) => {
-      const count = dept.activeCount + dept.probationCount;
-      const pct = Math.min(100, Math.round((count / total) * 100));
-      return {
-        departmentId: dept.departmentId,
-        departmentName: dept.departmentName,
-        activeCount: dept.activeCount,
-        probationCount: dept.probationCount,
-        totalCount: count,
-        percent: pct,
-      };
-    });
   });
 
   protected readonly filteredAttendanceRows = computed(() => {

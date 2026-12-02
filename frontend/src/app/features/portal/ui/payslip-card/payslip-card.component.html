@@ -1,0 +1,134 @@
+<section class="surface-card payslip-card" aria-label="สลิปเงินเดือนงวดล่าสุด">
+  <header class="card-header">
+    <div class="header-text">
+      <div class="title-row">
+        <h2 class="section-title">สลิปเงินเดือนล่าสุด</h2>
+        <app-status-indicator
+          [label]="payslip().isLocked ? 'ปิดงวดแล้ว' : 'รอตรวจสอบ'"
+          [tone]="payslip().isLocked ? 'success' : 'warning'"
+        />
+      </div>
+      <p class="section-subtitle tabular-nums">
+        งวด <span class="font-mono">{{ payslip().periodCode }}</span> · จ่ายวันที่ {{ formatPayDate(payslip().payDate) }}
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <button
+        type="button"
+        class="btn-secondary focus-ring"
+        (click)="toggleReveal()"
+        [attr.aria-pressed]="isRevealed()"
+      >
+        {{ isRevealed() ? 'ซ่อนตัวเลข' : 'แสดงตัวเลข' }}
+      </button>
+      <a routerLink="/portal/payslips" class="btn-secondary focus-ring link-btn">
+        ดูสลิปทั้งหมด
+      </a>
+    </div>
+  </header>
+
+  <div class="payslip-stat-grid">
+    <article class="stat-card stat-card--wide" aria-label="เงินได้สุทธิ">
+      <div class="stat-content">
+        <div class="stat-top">
+          <span class="stat-title">เงินได้สุทธิ</span>
+          <span class="stat-unit">/ Net Pay</span>
+        </div>
+        <div class="stat-value tabular-nums">{{ formatAmount(payslip().netPay) }}</div>
+        <div class="stat-trend stat-trend--brand">
+          <svg class="trend-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="13" height="13" rx="3.5" stroke="currentColor" stroke-width="1.25" />
+            <path d="M4.5 10L7 7.5L9 9L11.5 6" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="trend-percent tabular-nums">{{ formatPercent(netRatioPercent()) }}</span>
+          <span class="trend-label">ของรายได้รวม</span>
+        </div>
+      </div>
+      <div class="stat-sparkline" aria-hidden="true">
+        <span class="spark-peak-label tabular-nums">{{ formatPercent(netRatioPercent()) }}</span>
+        <svg class="spark-svg spark-svg--brand" viewBox="0 0 96 40" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="sparkGradBrand" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="currentColor" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="currentColor" stop-opacity="0.01" />
+            </linearGradient>
+          </defs>
+          <path [attr.d]="buildSparklineArea(netRatioPercent())" fill="url(#sparkGradBrand)" />
+          <path [attr.d]="buildSparklinePoints(netRatioPercent())" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          @if (isRevealed()) {
+            <circle cx="68" [attr.cy]="getSparklinePeakY(netRatioPercent())" r="3.5" fill="currentColor" class="spark-dot" />
+          }
+        </svg>
+      </div>
+    </article>
+
+    <article class="stat-card" aria-label="รายได้รวม">
+      <div class="stat-content">
+        <div class="stat-top">
+          <span class="stat-title">รายได้รวม</span>
+          <span class="stat-unit">/ Gross</span>
+        </div>
+        <div class="stat-value tabular-nums">{{ formatAmount(payslip().grossIncome) }}</div>
+        <div class="stat-trend stat-trend--success">
+          <svg class="trend-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="13" height="13" rx="3.5" stroke="currentColor" stroke-width="1.25" />
+            <path d="M4.5 10L7 7.5L9 9L11.5 6" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="trend-percent tabular-nums">{{ isRevealed() ? '100%' : '••%' }}</span>
+          <span class="trend-label">ฐานรายได้</span>
+        </div>
+      </div>
+      <div class="stat-sparkline" aria-hidden="true">
+        <span class="spark-peak-label tabular-nums">{{ isRevealed() ? '100%' : '••%' }}</span>
+        <svg class="spark-svg spark-svg--success" viewBox="0 0 96 40" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="sparkGradSuccess" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="currentColor" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="currentColor" stop-opacity="0.01" />
+            </linearGradient>
+          </defs>
+          <path [attr.d]="buildSparklineArea(100)" fill="url(#sparkGradSuccess)" />
+          <path [attr.d]="buildSparklinePoints(100)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          @if (isRevealed()) {
+            <circle cx="68" [attr.cy]="getSparklinePeakY(100)" r="3.5" fill="currentColor" class="spark-dot" />
+          }
+        </svg>
+      </div>
+    </article>
+
+    <article class="stat-card" aria-label="รายการหักรวม">
+      <div class="stat-content">
+        <div class="stat-top">
+          <span class="stat-title">รายการหักรวม</span>
+          <span class="stat-unit">/ Deductions</span>
+        </div>
+        <div class="stat-value tabular-nums">{{ formatAmount(payslip().totalDeductions) }}</div>
+        <div class="stat-trend stat-trend--warning">
+          <svg class="trend-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="13" height="13" rx="3.5" stroke="currentColor" stroke-width="1.25" />
+            <path d="M4.5 6L7 8.5L9 7L11.5 10" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="trend-percent tabular-nums">{{ formatPercent(deductionRatioPercent()) }}</span>
+          <span class="trend-label">ของรายได้</span>
+        </div>
+      </div>
+      <div class="stat-sparkline" aria-hidden="true">
+        <span class="spark-peak-label tabular-nums">{{ formatPercent(deductionRatioPercent()) }}</span>
+        <svg class="spark-svg spark-svg--warning" viewBox="0 0 96 40" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="sparkGradWarning" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="currentColor" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="currentColor" stop-opacity="0.01" />
+            </linearGradient>
+          </defs>
+          <path [attr.d]="buildSparklineArea(deductionRatioPercent())" fill="url(#sparkGradWarning)" />
+          <path [attr.d]="buildSparklinePoints(deductionRatioPercent())" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          @if (isRevealed()) {
+            <circle cx="68" [attr.cy]="getSparklinePeakY(deductionRatioPercent())" r="3.5" fill="currentColor" class="spark-dot" />
+          }
+        </svg>
+      </div>
+    </article>
+  </div>
+</section>

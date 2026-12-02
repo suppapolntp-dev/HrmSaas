@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { AuthSessionStore } from '../../../../core/auth/auth-session.store';
 import { APP_CONFIG } from '../../../../core/config/app-config.token';
 import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
 import {
@@ -41,10 +42,12 @@ import { PayslipDto } from '../../models/portal-ess.models';
 })
 export class PayslipsPageComponent implements OnInit {
   private readonly portalPayslipsService = inject(PortalPayslipsService);
+  private readonly authSessionStore = inject(AuthSessionStore);
   private readonly appConfig = inject(APP_CONFIG);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly payslips = signal<PayslipDto[]>([]);
+  readonly activePayslipId = signal<string | null>(null);
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
 
@@ -80,7 +83,8 @@ export class PayslipsPageComponent implements OnInit {
       return this.payslips();
     }
     return this.payslips().filter(
-      (p) => p.periodCode.toLowerCase().includes(query) || p.employeeName.toLowerCase().includes(query),
+      (p) =>
+        p.periodCode.toLowerCase().includes(query) || p.employeeName.toLowerCase().includes(query),
     );
   });
 
@@ -112,6 +116,72 @@ export class PayslipsPageComponent implements OnInit {
     return this.sortedPayslips().slice(start, start + Math.max(1, this.pageSize()));
   });
 
+  readonly activePayslip = computed<PayslipDto | null>(() => {
+    const list = this.sortedPayslips();
+    if (list.length === 0) {
+      return null;
+    }
+    const selectedId = this.activePayslipId();
+    if (selectedId) {
+      for (const item of list) {
+        if (item.id === selectedId) {
+          return item;
+        }
+      }
+    }
+    return list[0];
+  });
+
+  readonly activeSegments = computed(() => {
+    const slip = this.activePayslip();
+    if (!slip || slip.grossIncome <= 0) {
+      return { netPercent: 100, ssoPercent: 0, taxAndOtherPercent: 0 };
+    }
+    const gross = slip.grossIncome;
+    const netPercent = Math.max(10, Math.round((slip.netPay / gross) * 100));
+    const ssoPercent = Math.max(0, Math.round((slip.ssoEmployeeAmount / gross) * 100));
+    const taxAndOtherPercent = Math.max(0, 100 - netPercent - ssoPercent);
+    return { netPercent, ssoPercent, taxAndOtherPercent };
+  });
+
+  readonly ytdStats = computed(() => {
+    const list = this.payslips();
+    let totalGross = 0;
+    let totalNet = 0;
+    let totalSso = 0;
+    let totalTax = 0;
+
+    for (const item of list) {
+      totalGross += item.grossIncome;
+      totalNet += item.netPay;
+      totalSso += item.ssoEmployeeAmount;
+      totalTax += item.withholdingTaxAmount;
+    }
+
+    const base = Math.max(1, totalGross);
+    return {
+      periodCount: list.length,
+      totalGross,
+      totalNet,
+      totalSso,
+      totalTax,
+      netPercent: Math.min(100, Math.round((totalNet / base) * 100)),
+      ssoPercent: Math.min(100, Math.round((totalSso / base) * 100)),
+      taxPercent: Math.min(100, Math.round((totalTax / base) * 100)),
+    };
+  });
+
+  readonly activeBranchName = computed(() => {
+    const companyId = this.authSessionStore.activeCompanyId();
+    const companies = this.authSessionStore.companies();
+    for (const company of companies) {
+      if (company.companyId === companyId) {
+        return company.legalName;
+      }
+    }
+    return '';
+  });
+
   ngOnInit(): void {
     this.loadPayslips();
   }
@@ -126,15 +196,42 @@ export class PayslipsPageComponent implements OnInit {
       .subscribe({
         next: (data) => {
           this.payslips.set(data);
+          this.activePayslipId.set(data.length > 0 ? data[0].id : null);
           this.page.set(1);
           this.isLoading.set(false);
         },
         error: (err: unknown) => {
           this.payslips.set([]);
+          this.activePayslipId.set(null);
           this.errorMessage.set(extractProblemDetailsMessage(err, 'ไม่สามารถโหลดสลิปเงินเดือนได้'));
           this.isLoading.set(false);
         },
       });
+  }
+
+  selectPeriodCard(slip: PayslipDto): void {
+    this.activePayslipId.set(slip.id);
+  }
+
+  getInitials(name: string): string {
+    const parts = name.trim().split(/\s+/);
+    if (parts.length >= 2) {
+      return `${parts[0].charAt(0)}${parts[1].charAt(0)}`.toUpperCase();
+    }
+    return name.slice(0, 2).toUpperCase();
+  }
+
+  getNetRatio(slip: PayslipDto): number {
+    if (slip.grossIncome <= 0) {
+      return 100;
+    }
+    return Math.min(100, Math.max(0, Math.round((slip.netPay / slip.grossIncome) * 100)));
+  }
+
+  onSearchInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.searchQuery.set(input.value);
+    this.page.set(1);
   }
 
   onSortChange(event: DataTableSortEvent): void {

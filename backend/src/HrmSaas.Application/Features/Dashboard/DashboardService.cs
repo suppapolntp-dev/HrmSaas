@@ -255,6 +255,7 @@ public sealed class DashboardService
         int newHiresThisMonthCount = 0;
 
         var deptBuckets = new Dictionary<Guid, (string Name, int Active, int Probation)>();
+        var employmentTypeBuckets = new Dictionary<string, int>(StringComparer.Ordinal);
         var alerts = new List<LifecycleAlertDto>();
 
         foreach (var emp in employees)
@@ -267,6 +268,18 @@ public sealed class DashboardService
             else
             {
                 activeCount++;
+            }
+
+            string employmentType = string.IsNullOrWhiteSpace(emp.EmploymentStatus)
+                ? EmploymentStatus.Active
+                : emp.EmploymentStatus;
+            if (employmentTypeBuckets.TryGetValue(employmentType, out int currentTypeCount))
+            {
+                employmentTypeBuckets[employmentType] = currentTypeCount + 1;
+            }
+            else
+            {
+                employmentTypeBuckets[employmentType] = 1;
             }
 
             if (emp.HireDate >= monthStart && emp.HireDate <= today)
@@ -340,12 +353,121 @@ public sealed class DashboardService
             .Take(8)
             .ToList();
 
+        List<PlannedAbsenceItemDto> plannedAbsences = await (
+            from ar in _dbContext.ApprovalRequests.AsNoTracking()
+            join e in _dbContext.Employees.AsNoTracking() on ar.RequesterEmployeeId equals e.Id
+            join d in _dbContext.Departments.AsNoTracking() on e.DepartmentId equals d.Id
+            where ar.RequestType == WorkflowRequestType.Leave &&
+                  (ar.Status == ApprovalStatus.Approved || ar.Status == ApprovalStatus.Pending)
+            orderby ar.SubmittedAt descending
+            select new PlannedAbsenceItemDto(
+                ar.Id,
+                e.Id,
+                e.EmployeeCode,
+                (e.FirstName + " " + e.LastName).Trim(),
+                d.Name,
+                ar.PayloadSummary,
+                ar.Status,
+                ar.SubmittedAt))
+            .Take(6)
+            .ToListAsync(cancellationToken);
+
+        var onboardingEmployees = new List<OnboardingEmployeeItemDto>();
+        foreach (var emp in employees)
+        {
+            int daysSinceHire = Math.Max(0, today.DayNumber - emp.HireDate.DayNumber);
+            bool isOnboarding = emp.EmploymentStatus == EmploymentStatus.Probation || daysSinceHire <= 45;
+            if (!isOnboarding)
+            {
+                continue;
+            }
+
+            onboardingEmployees.Add(new OnboardingEmployeeItemDto(
+                emp.Id,
+                emp.EmployeeCode,
+                $"{emp.FirstName} {emp.LastName}".Trim(),
+                emp.DepartmentName,
+                emp.HireDate,
+                emp.ProbationEndDate,
+                daysSinceHire,
+                emp.EmploymentStatus));
+        }
+
+        List<OnboardingEmployeeItemDto> sortedOnboarding = onboardingEmployees
+            .OrderByDescending(o => o.HireDate)
+            .Take(6)
+            .ToList();
+
+        List<EmploymentTypeCountDto> employmentTypeBreakdown = employmentTypeBuckets
+            .Select(kvp => new EmploymentTypeCountDto(kvp.Key, kvp.Value))
+            .OrderByDescending(x => x.Count)
+            .ThenBy(x => x.EmploymentType)
+            .ToList();
+
+        DateOnly trendStart = today.AddDays(-13);
+        var attendanceTrendRows = await _dbContext.AttendanceDailySummaries
+            .AsNoTracking()
+            .Where(s => s.WorkDate >= trendStart && s.WorkDate <= today)
+            .GroupBy(s => new { s.WorkDate, s.AttendanceStatus })
+            .Select(g => new
+            {
+                g.Key.WorkDate,
+                g.Key.AttendanceStatus,
+                Count = g.Count()
+            })
+            .ToListAsync(cancellationToken);
+
+        var trendByDate = new Dictionary<DateOnly, (int Present, int Late, int IssueOrLeave)>();
+        foreach (var row in attendanceTrendRows)
+        {
+            if (!trendByDate.TryGetValue(row.WorkDate, out var counts))
+            {
+                counts = (0, 0, 0);
+            }
+
+            if (row.AttendanceStatus == AttendanceStatus.Present)
+            {
+                counts = (counts.Present + row.Count, counts.Late, counts.IssueOrLeave);
+            }
+            else if (row.AttendanceStatus == AttendanceStatus.Late)
+            {
+                counts = (counts.Present, counts.Late + row.Count, counts.IssueOrLeave);
+            }
+            else if (row.AttendanceStatus == AttendanceStatus.EarlyOut ||
+                     row.AttendanceStatus == AttendanceStatus.MissingPunch ||
+                     row.AttendanceStatus == AttendanceStatus.Absent ||
+                     row.AttendanceStatus == AttendanceStatus.OnLeave)
+            {
+                counts = (counts.Present, counts.Late, counts.IssueOrLeave + row.Count);
+            }
+
+            trendByDate[row.WorkDate] = counts;
+        }
+
+        var dailyAttendanceTrend = new List<DailyAttendanceTrendPointDto>(14);
+        for (int offset = 13; offset >= 0; offset--)
+        {
+            DateOnly date = today.AddDays(-offset);
+            trendByDate.TryGetValue(date, out var counts);
+            int total = counts.Present + counts.Late + counts.IssueOrLeave;
+            dailyAttendanceTrend.Add(new DailyAttendanceTrendPointDto(
+                date,
+                counts.Present,
+                counts.Late,
+                counts.IssueOrLeave,
+                total));
+        }
+
         return new HrOverviewDto(
             activeCount,
             probationCount,
             newHiresThisMonthCount,
             departmentBreakdown,
-            sortedAlerts);
+            sortedAlerts,
+            plannedAbsences,
+            sortedOnboarding,
+            dailyAttendanceTrend,
+            employmentTypeBreakdown);
     }
 
     public async Task<PayrollReadinessDto> GetPayrollReadinessAsync(CancellationToken cancellationToken = default)
@@ -411,6 +533,319 @@ public sealed class DashboardService
             missingPunchCount,
             totals?.TotalGross,
             totals?.TotalNet);
+    }
+
+    public async Task<EmployeeCareDashboardDto> GetEmployeeCareAsync(
+        Guid? employeeId,
+        CancellationToken cancellationToken = default)
+    {
+        Guid? activeBranchId = _tenantContext.ActiveBranchId;
+
+        var employeeQuery =
+            from e in _dbContext.Employees.AsNoTracking()
+            join d in _dbContext.Departments.AsNoTracking() on e.DepartmentId equals d.Id
+            join p in _dbContext.Positions.AsNoTracking() on e.PositionId equals p.Id
+            join b in _dbContext.Branches.AsNoTracking() on e.BranchId equals b.Id
+            where e.EmploymentStatus == EmploymentStatus.Active || e.EmploymentStatus == EmploymentStatus.Probation
+            select new
+            {
+                e.Id,
+                e.BranchId,
+                e.UserId,
+                e.EmployeeCode,
+                e.FirstName,
+                e.LastName,
+                PositionName = p.Title,
+                DepartmentName = d.Name,
+                BranchName = b.Name,
+                e.EmploymentStatus,
+                e.HireDate,
+                e.ProbationEndDate
+            };
+
+        if (activeBranchId.HasValue)
+        {
+            employeeQuery = employeeQuery.Where(x => x.BranchId == activeBranchId.Value);
+        }
+
+        var employeeRows = await employeeQuery
+            .OrderBy(x => x.EmployeeCode)
+            .ToListAsync(cancellationToken);
+
+        var selectorItems = new List<EmployeeCareSelectorItemDto>(employeeRows.Count);
+        foreach (var row in employeeRows)
+        {
+            string fullName = $"{row.FirstName} {row.LastName}".Trim();
+            selectorItems.Add(new EmployeeCareSelectorItemDto(
+                row.Id,
+                row.EmployeeCode,
+                fullName,
+                row.PositionName,
+                row.DepartmentName,
+                row.EmploymentStatus));
+        }
+
+        if (employeeRows.Count == 0)
+        {
+            return new EmployeeCareDashboardDto(
+                selectorItems,
+                null,
+                new EmployeeCareAttendanceDto(0, 0, 0, 0, 0),
+                [],
+                [],
+                []);
+        }
+
+        var selectedRow = employeeRows[0];
+        if (employeeId.HasValue && employeeId.Value != Guid.Empty)
+        {
+            foreach (var row in employeeRows)
+            {
+                if (row.Id == employeeId.Value)
+                {
+                    selectedRow = row;
+                    break;
+                }
+            }
+        }
+
+        string? email = null;
+        if (selectedRow.UserId.HasValue)
+        {
+            email = await _dbContext.Users
+                .AsNoTracking()
+                .Where(u => u.Id == selectedRow.UserId.Value)
+                .Select(u => u.Email)
+                .FirstOrDefaultAsync(cancellationToken);
+        }
+
+        DateOnly today = await ResolveBranchTodayAsync(selectedRow.BranchId, cancellationToken);
+        int daysInCompany = Math.Max(0, today.DayNumber - selectedRow.HireDate.DayNumber);
+
+        var selectedEmployee = new EmployeeCareProfileDto(
+            selectedRow.Id,
+            selectedRow.EmployeeCode,
+            $"{selectedRow.FirstName} {selectedRow.LastName}".Trim(),
+            email,
+            selectedRow.PositionName,
+            selectedRow.DepartmentName,
+            selectedRow.BranchName,
+            selectedRow.EmploymentStatus,
+            selectedRow.HireDate,
+            selectedRow.ProbationEndDate,
+            daysInCompany);
+
+        DateOnly windowStart = today.AddDays(-29);
+        var attendanceRows30d = await _dbContext.AttendanceDailySummaries
+            .AsNoTracking()
+            .Where(s =>
+                s.EmployeeId == selectedRow.Id &&
+                s.WorkDate >= windowStart &&
+                s.WorkDate <= today &&
+                s.AttendanceStatus != AttendanceStatus.DayOff)
+            .OrderByDescending(s => s.WorkDate)
+            .Select(s => new
+            {
+                s.WorkDate,
+                s.ActualInUtc,
+                s.AttendanceStatus,
+                s.WorkedMinutes,
+                s.LateMinutes
+            })
+            .ToListAsync(cancellationToken);
+
+        int onTimeCount = 0;
+        int lateCount = 0;
+        int leaveOrAbsentCount = 0;
+        int totalWorkedMinutes30d = 0;
+
+        foreach (var row in attendanceRows30d)
+        {
+            totalWorkedMinutes30d += row.WorkedMinutes;
+            if (row.AttendanceStatus == AttendanceStatus.Present)
+            {
+                onTimeCount++;
+            }
+            else if (row.AttendanceStatus == AttendanceStatus.Late)
+            {
+                lateCount++;
+            }
+            else
+            {
+                leaveOrAbsentCount++;
+            }
+        }
+
+        var attendanceBreakdown = new EmployeeCareAttendanceDto(
+            attendanceRows30d.Count,
+            onTimeCount,
+            lateCount,
+            leaveOrAbsentCount,
+            totalWorkedMinutes30d);
+
+        var activityCandidates = new List<(DateTimeOffset SortAt, EmployeeCareActivityDto Item)>();
+
+        foreach (var att in attendanceRows30d.Take(6))
+        {
+            DateTimeOffset sortAt = att.ActualInUtc ??
+                new DateTimeOffset(att.WorkDate.ToDateTime(TimeOnly.MinValue), TimeSpan.FromHours(7));
+            string metricText = "-";
+            if (att.LateMinutes > 0)
+            {
+                metricText = $"สาย {att.LateMinutes} นาที";
+            }
+            else if (att.WorkedMinutes > 0)
+            {
+                int hours = att.WorkedMinutes / 60;
+                int mins = att.WorkedMinutes % 60;
+                metricText = $"{hours} ชม. {mins} นาที";
+            }
+
+            activityCandidates.Add((
+                sortAt,
+                new EmployeeCareActivityDto(
+                    ResolveAttendanceTitle(att.AttendanceStatus),
+                    att.WorkDate.ToString("yyyy-MM-dd"),
+                    metricText,
+                    att.AttendanceStatus,
+                    ResolveAttendanceTone(att.AttendanceStatus))));
+        }
+
+        var recentApprovals = await _dbContext.ApprovalRequests
+            .AsNoTracking()
+            .Where(r => r.RequesterEmployeeId == selectedRow.Id)
+            .OrderByDescending(r => r.SubmittedAt)
+            .Take(6)
+            .Select(r => new
+            {
+                r.RequestType,
+                r.CurrentStepOrder,
+                r.Status,
+                r.SubmittedAt
+            })
+            .ToListAsync(cancellationToken);
+
+        foreach (var req in recentApprovals)
+        {
+            activityCandidates.Add((
+                req.SubmittedAt,
+                new EmployeeCareActivityDto(
+                    $"คำขอ {req.RequestType}",
+                    req.SubmittedAt.ToOffset(TimeSpan.FromHours(7)).ToString("yyyy-MM-dd"),
+                    $"ขั้นตอนที่ {req.CurrentStepOrder}",
+                    req.Status,
+                    ResolveApprovalTone(req.Status))));
+        }
+
+        List<EmployeeCareActivityDto> recentActivities = activityCandidates
+            .OrderByDescending(x => x.SortAt)
+            .Take(6)
+            .Select(x => x.Item)
+            .ToList();
+
+        List<EmployeeCareLeaveBalanceDto> leaveBalances = await (
+            from b in _dbContext.EmployeeLeaveBalances.AsNoTracking()
+            join lt in _dbContext.LeaveTypes.AsNoTracking() on b.LeaveTypeId equals lt.Id
+            where b.EmployeeId == selectedRow.Id && b.QuotaYear == today.Year
+            orderby lt.Name
+            select new EmployeeCareLeaveBalanceDto(
+                lt.Name,
+                b.EntitledDays,
+                b.UsedDays,
+                b.CarriedOverDays + b.EntitledDays - b.UsedDays - b.PendingDays))
+            .ToListAsync(cancellationToken);
+
+        if (leaveBalances.Count == 0)
+        {
+            int? latestQuotaYear = await _dbContext.EmployeeLeaveBalances
+                .AsNoTracking()
+                .Where(b => b.EmployeeId == selectedRow.Id)
+                .OrderByDescending(b => b.QuotaYear)
+                .Select(b => (int?)b.QuotaYear)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (latestQuotaYear.HasValue)
+            {
+                leaveBalances = await (
+                    from b in _dbContext.EmployeeLeaveBalances.AsNoTracking()
+                    join lt in _dbContext.LeaveTypes.AsNoTracking() on b.LeaveTypeId equals lt.Id
+                    where b.EmployeeId == selectedRow.Id && b.QuotaYear == latestQuotaYear.Value
+                    orderby lt.Name
+                    select new EmployeeCareLeaveBalanceDto(
+                        lt.Name,
+                        b.EntitledDays,
+                        b.UsedDays,
+                        b.CarriedOverDays + b.EntitledDays - b.UsedDays - b.PendingDays))
+                    .ToListAsync(cancellationToken);
+            }
+        }
+
+        var recentPayslips = await (
+            from p in _dbContext.Payslips.AsNoTracking()
+            join period in _dbContext.PayrollPeriods.AsNoTracking() on p.PayrollPeriodId equals period.Id
+            where p.EmployeeId == selectedRow.Id
+            orderby period.PeriodEnd descending
+            select new
+            {
+                period.PeriodCode,
+                period.PayDate,
+                period.PeriodEnd,
+                p.GrossIncome,
+                p.NetPay
+            })
+            .Take(12)
+            .ToListAsync(cancellationToken);
+
+        List<EmployeeCareSalaryPointDto> salaryHistory = recentPayslips
+            .OrderBy(x => x.PeriodEnd)
+            .Select(x => new EmployeeCareSalaryPointDto(
+                x.PeriodCode,
+                x.PayDate,
+                x.GrossIncome,
+                x.NetPay))
+            .ToList();
+
+        return new EmployeeCareDashboardDto(
+            selectorItems,
+            selectedEmployee,
+            attendanceBreakdown,
+            recentActivities,
+            leaveBalances,
+            salaryHistory);
+    }
+
+    private static string ResolveAttendanceTitle(string attendanceStatus)
+    {
+        return attendanceStatus switch
+        {
+            AttendanceStatus.Absent => "ขาดงาน",
+            AttendanceStatus.OnLeave => "ลางาน",
+            AttendanceStatus.MissingPunch => "ลงเวลาไม่ครบ",
+            _ => "ลงเวลาทำงาน"
+        };
+    }
+
+    private static string ResolveAttendanceTone(string attendanceStatus)
+    {
+        return attendanceStatus switch
+        {
+            AttendanceStatus.Present => "success",
+            AttendanceStatus.Late or AttendanceStatus.EarlyOut or AttendanceStatus.MissingPunch => "warning",
+            AttendanceStatus.Absent => "danger",
+            AttendanceStatus.OnLeave => "info",
+            _ => "neutral"
+        };
+    }
+
+    private static string ResolveApprovalTone(string approvalStatus)
+    {
+        return approvalStatus switch
+        {
+            ApprovalStatus.Approved => "success",
+            ApprovalStatus.Pending => "warning",
+            ApprovalStatus.Rejected => "danger",
+            _ => "neutral"
+        };
     }
 
     private async Task<DateOnly> ResolveBranchTodayAsync(Guid? branchId, CancellationToken cancellationToken)

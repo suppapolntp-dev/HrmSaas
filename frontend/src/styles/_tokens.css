@@ -80,6 +80,17 @@
   --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
   --shadow-drawer: -4px 0 24px rgba(15, 23, 42, 0.08);
   --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* =========================================================================
+     7. DATA VISUALIZATION / CHART PALETTE TOKENS (Sunset Orange Tonal)
+     ========================================================================= */
+  --chart-series-1: #f97316; /* Sunset Orange 500 — ตรงเวลา (Brand Primary) */
+  --chart-series-2: #f59e0b; /* Sunset Amber 500 — มาสาย (Warm Dusk Gold) */
+  --chart-series-3: #9a3412; /* Deep Burnt Sunset 800 — ลา / ขาดงาน */
+  --chart-series-4: #fb923c; /* Sunset Tangerine 400 — ชั่วโมงทำงาน 30 วัน */
+  --chart-series-5: #fdba74; /* Soft Sunset Peach 300 — เฉลี่ยต่อวันทำงาน */
+  --chart-compare-primary: #ea580c;
+  --chart-compare-secondary: #fed7aa;
 }
 
 :root[data-theme='dark'] {
@@ -122,4 +133,15 @@
 
   --shadow-sm: 0 4px 4px 0 rgba(0, 0, 0, 0.25);
   --shadow-drawer: -4px 0 24px rgba(0, 0, 0, 0.45);
+
+  /* =========================================================================
+     7. DATA VISUALIZATION / CHART PALETTE TOKENS (Sunset Orange Tonal — Dark)
+     ========================================================================= */
+  --chart-series-1: #f97316; /* Sunset Orange 500 — ตรงเวลา */
+  --chart-series-2: #fbbf24; /* Sunset Gold 400 — มาสาย */
+  --chart-series-3: #c2410c; /* Burnt Sunset 700 — ลา / ขาดงาน */
+  --chart-series-4: #fb923c; /* Sunset Tangerine 400 — ชั่วโมงทำงาน 30 วัน */
+  --chart-series-5: #fed7aa; /* Soft Sunset Peach 200 — เฉลี่ยต่อวันทำงาน */
+  --chart-compare-primary: #fb923c;
+  --chart-compare-secondary: #7c3d1e;
 }

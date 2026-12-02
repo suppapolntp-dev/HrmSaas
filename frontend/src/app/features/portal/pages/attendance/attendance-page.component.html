@@ -3,7 +3,7 @@
     <div class="page-heading">
       <h1 class="page-title">เวลาทำงานของฉัน</h1>
       <p class="page-subtitle">
-        ประวัติการลงเวลาเข้า-ออกงานรายวัน
+        ภาพรวมการลงเวลา กะงาน และประวัติเข้า-ออกงานรายวัน
         @if (activeBranchName().length > 0) {
           <span>· {{ activeBranchName() }}</span>
         }
@@ -23,8 +23,8 @@
   </header>
 
   @if (adjustmentSuccess(); as successMsg) {
-    <div class="feedback-banner is-success" role="status">
-      <span>{{ successMsg }}</span>
+    <div class="feedback-banner" role="status">
+      <app-status-indicator [label]="successMsg" tone="success" />
       <button
         type="button"
         class="btn-secondary focus-ring"
@@ -35,25 +35,30 @@
     </div>
   }
 
-  @if (!isLoading() && !errorMessage() && records().length > 0) {
-    <section class="kpi-strip" aria-label="สรุปเวลาทำงานในช่วงที่เลือก">
-      <article class="surface-card kpi-card">
-        <span class="kpi-label">จำนวนวันที่มีข้อมูล</span>
-        <strong class="kpi-value tabular-nums">{{ summaryStats().totalDays }} วัน</strong>
-      </article>
-      <article class="surface-card kpi-card">
-        <span class="kpi-label">ชั่วโมงทำงานสะสม</span>
-        <strong class="kpi-value tabular-nums">{{ summaryStats().totalWorkedText }}</strong>
-      </article>
-      <article class="surface-card kpi-card">
-        <span class="kpi-label">มาสาย</span>
-        <strong class="kpi-value tabular-nums">{{ summaryStats().lateCount }} ครั้ง</strong>
-      </article>
-      <article class="surface-card kpi-card">
-        <span class="kpi-label">ลืมลงเวลา / ขาดงาน</span>
-        <strong class="kpi-value tabular-nums">{{ summaryStats().exceptionCount }} ครั้ง</strong>
-      </article>
-    </section>
+  @if (punchSuccessMessage(); as punchOk) {
+    <div class="feedback-banner" role="status">
+      <app-status-indicator [label]="punchOk" tone="success" />
+      <button
+        type="button"
+        class="btn-secondary focus-ring"
+        (click)="punchSuccessMessage.set(null)"
+      >
+        ปิด
+      </button>
+    </div>
+  }
+
+  @if (punchErrorMessage(); as punchErr) {
+    <div class="feedback-banner" role="alert">
+      <app-status-indicator [label]="punchErr" tone="danger" />
+      <button
+        type="button"
+        class="btn-secondary focus-ring"
+        (click)="punchErrorMessage.set(null)"
+      >
+        ปิด
+      </button>
+    </div>
   }
 
   <app-state-container
@@ -62,10 +67,241 @@
     [errorMessage]="errorMessage()"
     errorTitle="ไม่สามารถโหลดประวัติการลงเวลาได้"
     emptyTitle="ยังไม่มีประวัติการลงเวลาในช่วงวันที่เลือก"
-    emptyDescription="ลองเปลี่ยนช่วงวันที่หรือตัวกรองสถานะด้านบน เพื่อดูข้อมูลย้อนหลัง"
+    emptyDescription="ลองเปลี่ยนช่วงวันที่หรือตัวกรองสถานะด้านล่าง เพื่อดูข้อมูลย้อนหลัง"
     [skeletonRows]="6"
-    (retry)="loadHistory()"
+    (retry)="loadAll()"
   >
+    <div class="attendance-sections">
+      <!-- Row 1: 4 KPI Summary Cards -->
+    <section class="kpi-strip" aria-label="สรุปเวลาทำงานในช่วงที่เลือก">
+      <article class="surface-card kpi-card">
+        <div class="kpi-text">
+          <span class="kpi-label">วันทำงานที่มีข้อมูล</span>
+          <strong class="kpi-value tabular-nums">{{ summaryStats().totalDays }} วัน</strong>
+          <span class="kpi-sub tabular-nums">ลงเวลาปกติ {{ summaryStats().presentCount }} วัน</span>
+        </div>
+        <div class="kpi-icon-box" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+        </div>
+      </article>
+
+      <article class="surface-card kpi-card">
+        <div class="kpi-text">
+          <span class="kpi-label">อัตราตรงเวลา</span>
+          <strong class="kpi-value tabular-nums">{{ summaryStats().punctualRate }}%</strong>
+          <span class="kpi-sub tabular-nums">{{ summaryStats().totalWorkedText }}</span>
+        </div>
+        <div class="kpi-icon-box" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <polyline points="12 7 12 12 15 14" />
+          </svg>
+        </div>
+      </article>
+
+      <article class="surface-card kpi-card">
+        <div class="kpi-text">
+          <span class="kpi-label">มาสาย / ออกก่อน</span>
+          <strong class="kpi-value tabular-nums">{{ summaryStats().lateOrEarlyCount }} ครั้ง</strong>
+          <span class="kpi-sub tabular-nums">สายรวม {{ summaryStats().totalLateMinutes }} นาที</span>
+        </div>
+        <div class="kpi-icon-box" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+        </div>
+      </article>
+
+      <article class="surface-card kpi-card">
+        <div class="kpi-text">
+          <span class="kpi-label">ลืมลงเวลา / ขาดงาน</span>
+          <strong class="kpi-value tabular-nums">{{ summaryStats().exceptionCount }} ครั้ง</strong>
+          <span class="kpi-sub tabular-nums">OT {{ summaryStats().totalOtText }}</span>
+        </div>
+        <div class="kpi-icon-box" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+          </svg>
+        </div>
+      </article>
+    </section>
+
+    <!-- Row 2: 2-Column Hero Grid (Today Profile & Check-in + Attendance Breakdown Donut & Bars) -->
+    <section class="hero-grid" aria-label="ข้อมูลกะวันนี้และสัดส่วนเวลาทำงาน">
+      <article class="surface-card profile-today-card">
+        <div class="profile-top">
+          <div class="avatar-circle" aria-hidden="true">{{ currentUserInitials() }}</div>
+          <div class="profile-meta">
+            <h2 class="profile-name">{{ currentUserName() }}</h2>
+            <p class="profile-sub">
+              @if (todayAttendance(); as today) {
+                {{ today.shiftName || 'ยังไม่ได้จัดกะวันนี้' }}
+                @if (today.shiftStartTime && today.shiftEndTime) {
+                  <span class="font-mono tabular-nums">
+                    ({{ formatShiftTime(today.shiftStartTime) }} - {{ formatShiftTime(today.shiftEndTime) }})
+                  </span>
+                }
+              } @else {
+                กำลังโหลดข้อมูลกะวันนี้...
+              }
+            </p>
+          </div>
+        </div>
+
+        <div class="profile-action">
+          @if (canCheckInToday()) {
+            <button
+              type="button"
+              class="btn-primary focus-ring full-btn"
+              [disabled]="isPunching()"
+              (click)="handleCheckIn()"
+            >
+              @if (isPunching()) {
+                กำลังบันทึก...
+              } @else {
+                ลงเวลาเข้างาน (Check-in)
+              }
+            </button>
+          } @else if (canCheckOutToday()) {
+            <button
+              type="button"
+              class="btn-primary focus-ring full-btn"
+              [disabled]="isPunching()"
+              (click)="handleCheckOut()"
+            >
+              @if (isPunching()) {
+                กำลังบันทึก...
+              } @else {
+                ลงเวลาออกงาน (Check-out)
+              }
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="btn-secondary focus-ring full-btn"
+              (click)="openAdjustmentDrawer(null)"
+            >
+              ขอแก้ไขเวลาวันนี้
+            </button>
+          }
+        </div>
+
+        @if (todayAttendance(); as today) {
+          <dl class="today-facts">
+            <div class="fact-row">
+              <dt>เวลาเข้าวันนี้</dt>
+              <dd class="font-mono tabular-nums">{{ formatTime(today.actualInUtc) }}</dd>
+            </div>
+            <div class="fact-row">
+              <dt>เวลาออกวันนี้</dt>
+              <dd class="font-mono tabular-nums">{{ formatTime(today.actualOutUtc) }}</dd>
+            </div>
+            <div class="fact-row">
+              <dt>สถานะวันนี้</dt>
+              <dd>
+                <app-status-indicator
+                  [label]="getStatusLabel(today.attendanceStatus)"
+                  [tone]="getStatusTone(today.attendanceStatus)"
+                />
+              </dd>
+            </div>
+            <div class="fact-row">
+              <dt>สาขา</dt>
+              <dd>{{ today.branchName || activeBranchName() || '—' }}</dd>
+            </div>
+          </dl>
+        }
+      </article>
+
+      <app-attendance-breakdown-card
+        [stats]="breakdownStats()"
+        [periodLabel]="periodLabel()"
+        (requestAdjustment)="openAdjustmentDrawer(null)"
+      />
+    </section>
+
+    <!-- Row 3: 2-Column Schedule & Recent Requests Grid -->
+    <section class="secondary-grid" aria-label="ตารางกะงานล่วงหน้าและคำขอแก้ไขเวลา">
+      <article class="surface-card list-card">
+        <header class="card-header">
+          <div class="header-text">
+            <h2 class="section-title">กะงาน 7 วันข้างหน้า</h2>
+            <p class="section-subtitle">ตารางเวลาทำงานที่ได้รับมอบหมาย</p>
+          </div>
+        </header>
+
+        @if (upcomingRosters().length === 0) {
+          <p class="empty-inline">ยังไม่มีตารางกะงานล่วงหน้า 7 วัน</p>
+        } @else {
+          <ul class="schedule-list">
+            @for (roster of upcomingRosters(); track roster.id) {
+              <li class="schedule-item">
+                <div class="schedule-date tabular-nums">{{ formatDate(roster.workDate) }}</div>
+                <div class="schedule-detail">
+                  <span class="schedule-shift">{{ roster.shiftName || getDayTypeLabel(roster.dayType) }}</span>
+                  @if (roster.startTime && roster.endTime) {
+                    <span class="schedule-time font-mono tabular-nums">
+                      {{ formatShiftTime(roster.startTime) }} - {{ formatShiftTime(roster.endTime) }}
+                    </span>
+                  }
+                </div>
+                <app-status-indicator
+                  [label]="getDayTypeLabel(roster.dayType)"
+                  [tone]="getDayTypeTone(roster.dayType)"
+                />
+              </li>
+            }
+          </ul>
+        }
+      </article>
+
+      <article class="surface-card list-card">
+        <header class="card-header">
+          <div class="header-text">
+            <h2 class="section-title">คำขอแก้ไขเวลาล่าสุด</h2>
+            <p class="section-subtitle">ติดตามสถานะการอนุมัติจากหัวหน้างานและ HR</p>
+          </div>
+          <button
+            type="button"
+            class="btn-secondary focus-ring"
+            (click)="openAdjustmentDrawer(null)"
+          >
+            ยื่นคำขอใหม่
+          </button>
+        </header>
+
+        @if (recentTimeRequests().length === 0) {
+          <p class="empty-inline">ยังไม่มีคำขอแก้ไขเวลาล่าสุด</p>
+        } @else {
+          <ul class="schedule-list">
+            @for (req of recentTimeRequests(); track req.id) {
+              <li class="schedule-item">
+                <div class="schedule-detail">
+                  <span class="schedule-shift">{{ formatRequestSummary(req.payloadSummary) }}</span>
+                  <span class="schedule-time tabular-nums">
+                    ส่งคำขอเมื่อ {{ formatDateTime(req.submittedAt) }}
+                  </span>
+                </div>
+                <app-status-indicator
+                  [label]="getRequestStatusLabel(req.status)"
+                  [tone]="getRequestStatusTone(req.status)"
+                />
+              </li>
+            }
+          </ul>
+        }
+      </article>
+    </section>
+
+    <!-- Row 4: Full Daily Attendance Logs Table -->
     <app-data-table
       title="บันทึกเวลาเข้า-ออกงานรายวัน"
       subtitle="ตรวจสอบเวลาสแกนเข้า-ออก ชั่วโมงทำงาน และสถานะผิดปกติ"
@@ -174,16 +410,17 @@
           }
         </span>
       } @else {
-        <span class="text-muted">-</span>
+        <span class="text-muted">—</span>
       }
     </ng-template>
 
-    <ng-template #statusCell let-row>
-      <app-status-indicator
-        [label]="getStatusLabel(row.attendanceStatus)"
-        [tone]="getStatusTone(row.attendanceStatus)"
-      />
-    </ng-template>
+      <ng-template #statusCell let-row>
+        <app-status-indicator
+          [label]="getStatusLabel(row.attendanceStatus)"
+          [tone]="getStatusTone(row.attendanceStatus)"
+        />
+      </ng-template>
+    </div>
   </app-state-container>
 
   <app-slide-drawer
@@ -194,7 +431,9 @@
   >
     <form class="drawer-form" [formGroup]="adjustmentForm" (ngSubmit)="submitTimeAdjustment()">
       @if (adjustmentError(); as formErr) {
-        <div class="feedback-banner is-error" role="alert">{{ formErr }}</div>
+        <div class="feedback-banner" role="alert">
+          <app-status-indicator [label]="formErr" tone="danger" />
+        </div>
       }
 
       <app-form-field

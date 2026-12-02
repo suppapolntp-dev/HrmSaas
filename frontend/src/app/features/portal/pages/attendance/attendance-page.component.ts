@@ -24,18 +24,35 @@ import {
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
 import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
-import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
+import {
+  StatusIndicatorComponent,
+  StatusTone,
+} from '../../../../shared/ui/status-indicator/status-indicator.component';
 import { applyProblemDetailsErrors } from '../../../../shared/utils/form-error.helper';
 import { SortDirection } from '../../../../shared/utils/pagination.helper';
 import { PortalAttendanceService } from '../../data-access/portal-attendance.service';
+import { PortalDashboardService } from '../../data-access/portal-dashboard.service';
 import {
   AttendanceDailySummaryDto,
+  MyDashboardRequestItemDto,
+  MyTodayAttendanceDto,
+  MyUpcomingRosterDto,
   formatDateOnlyThai,
   formatMinutesToDuration,
+  formatTimeOnly,
+  formatUtcDateTime,
   formatUtcTime,
+  mapApprovalStatusLabel,
   mapAttendanceStatusLabel,
   mapAttendanceStatusTone,
+  mapDayTypeLabel,
+  mapDayTypeTone,
+  parseApprovalPayloadSummary,
 } from '../../models/portal-dashboard.models';
+import {
+  AttendanceBreakdownCardComponent,
+  AttendanceBreakdownStats,
+} from '../../ui/attendance-breakdown-card/attendance-breakdown-card.component';
 
 @Component({
   selector: 'app-attendance-page',
@@ -48,6 +65,7 @@ import {
     StatusIndicatorComponent,
     SlideDrawerComponent,
     FormFieldComponent,
+    AttendanceBreakdownCardComponent,
   ],
   templateUrl: './attendance-page.component.html',
   styleUrl: './attendance-page.component.css',
@@ -55,14 +73,22 @@ import {
 })
 export class AttendancePageComponent implements OnInit {
   private readonly portalAttendanceService = inject(PortalAttendanceService);
+  private readonly portalDashboardService = inject(PortalDashboardService);
   private readonly authSessionStore = inject(AuthSessionStore);
   private readonly appConfig = inject(APP_CONFIG);
   private readonly formBuilder = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly records = signal<AttendanceDailySummaryDto[]>([]);
+  readonly todayAttendance = signal<MyTodayAttendanceDto | null>(null);
+  readonly upcomingRosters = signal<MyUpcomingRosterDto[]>([]);
+  readonly recentTimeRequests = signal<MyDashboardRequestItemDto[]>([]);
+
   readonly isLoading = signal(false);
+  readonly isPunching = signal(false);
   readonly errorMessage = signal<string | null>(null);
+  readonly punchErrorMessage = signal<string | null>(null);
+  readonly punchSuccessMessage = signal<string | null>(null);
 
   readonly startDate = signal<string>(this.buildDefaultStartDate());
   readonly endDate = signal<string>(this.buildTodayDate());
@@ -105,6 +131,41 @@ export class AttendancePageComponent implements OnInit {
       onClick: (row) => this.openAdjustmentDrawer(row),
     },
   ];
+
+  readonly currentUserName = computed<string>(() => {
+    const user = this.authSessionStore.user();
+    if (!user || !user.fullName || user.fullName.trim().length === 0) {
+      return 'พนักงาน';
+    }
+    return user.fullName;
+  });
+
+  readonly currentUserInitials = computed(() => {
+    const name = this.currentUserName().trim();
+    const parts = name.split(/\s+/);
+    if (parts.length >= 2) {
+      return `${parts[0].charAt(0)}${parts[1].charAt(0)}`.toUpperCase();
+    }
+    return name.slice(0, 2).toUpperCase();
+  });
+
+  readonly activeBranchName = computed(() => {
+    const companyId = this.authSessionStore.activeCompanyId();
+    const branchId = this.authSessionStore.activeBranchId();
+    const companies = this.authSessionStore.companies();
+    for (const company of companies) {
+      if (company.companyId !== companyId) {
+        continue;
+      }
+      for (const branch of company.branches) {
+        if (branch.branchId === branchId) {
+          return branch.name;
+        }
+      }
+      return company.legalName;
+    }
+    return '';
+  });
 
   readonly filteredRecords = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();
@@ -155,7 +216,7 @@ export class AttendancePageComponent implements OnInit {
         case 'workedMinutes':
           return (a.workedMinutes - b.workedMinutes) * factor;
         case 'lateMinutes':
-          return ((a.lateMinutes + a.earlyOutMinutes) - (b.lateMinutes + b.earlyOutMinutes)) * factor;
+          return (a.lateMinutes + a.earlyOutMinutes - (b.lateMinutes + b.earlyOutMinutes)) * factor;
         case 'attendanceStatus':
           return a.attendanceStatus.localeCompare(b.attendanceStatus) * factor;
         default:
@@ -177,45 +238,86 @@ export class AttendancePageComponent implements OnInit {
   readonly summaryStats = computed(() => {
     const items = this.records();
     let totalDays = 0;
+    let presentCount = 0;
     let lateCount = 0;
+    let earlyOutCount = 0;
     let exceptionCount = 0;
+    let onLeaveCount = 0;
     let totalWorkedMinutes = 0;
+    let totalLateMinutes = 0;
+    let totalOtMinutes = 0;
 
     for (const item of items) {
       totalDays++;
       totalWorkedMinutes += item.workedMinutes;
-      if (item.attendanceStatus === 'LATE') {
+      totalLateMinutes += item.lateMinutes;
+      totalOtMinutes += item.otMinutes;
+
+      const status = item.attendanceStatus.toUpperCase();
+      if (status === 'PRESENT') {
+        presentCount++;
+      } else if (status === 'LATE') {
         lateCount++;
-      }
-      if (item.attendanceStatus === 'MISSING_PUNCH' || item.attendanceStatus === 'ABSENT') {
+      } else if (status === 'EARLY_OUT') {
+        earlyOutCount++;
+      } else if (status === 'MISSING_PUNCH' || status === 'ABSENT') {
         exceptionCount++;
+      } else if (status === 'ON_LEAVE') {
+        onLeaveCount++;
       }
+    }
+
+    let punctualRate = 0;
+    if (totalDays > 0) {
+      punctualRate = Math.round((presentCount / totalDays) * 100);
     }
 
     return {
       totalDays,
+      presentCount,
       lateCount,
+      earlyOutCount,
+      lateOrEarlyCount: lateCount + earlyOutCount,
       exceptionCount,
+      onLeaveCount,
+      punctualRate,
+      totalLateMinutes,
       totalWorkedText: formatMinutesToDuration(totalWorkedMinutes),
+      totalOtText: formatMinutesToDuration(totalOtMinutes),
     };
   });
 
-  readonly activeBranchName = computed(() => {
-    const companyId = this.authSessionStore.activeCompanyId();
-    const branchId = this.authSessionStore.activeBranchId();
-    const companies = this.authSessionStore.companies();
-    for (const company of companies) {
-      if (company.companyId !== companyId) {
-        continue;
-      }
-      for (const branch of company.branches) {
-        if (branch.branchId === branchId) {
-          return branch.name;
-        }
-      }
-      return company.legalName;
+  readonly breakdownStats = computed<AttendanceBreakdownStats>(() => {
+    const s = this.summaryStats();
+    return {
+      totalDays: s.totalDays,
+      presentCount: s.presentCount,
+      lateCount: s.lateCount,
+      earlyOutCount: s.earlyOutCount,
+      exceptionCount: s.exceptionCount,
+      onLeaveCount: s.onLeaveCount,
+      punctualRate: s.punctualRate,
+    };
+  });
+
+  readonly periodLabel = computed(() => {
+    return `${formatDateOnlyThai(this.startDate())} - ${formatDateOnlyThai(this.endDate())}`;
+  });
+
+  readonly canCheckInToday = computed(() => {
+    const today = this.todayAttendance();
+    if (!today || today.isLockedByPayroll) {
+      return false;
     }
-    return '';
+    return today.actualInUtc === null;
+  });
+
+  readonly canCheckOutToday = computed(() => {
+    const today = this.todayAttendance();
+    if (!today || today.isLockedByPayroll) {
+      return false;
+    }
+    return today.actualInUtc !== null && today.actualOutUtc === null;
   });
 
   readonly rowAccentFn = (row: AttendanceDailySummaryDto): RowAccentTone => {
@@ -229,7 +331,14 @@ export class AttendancePageComponent implements OnInit {
   };
 
   ngOnInit(): void {
+    this.loadAll();
+  }
+
+  loadAll(): void {
     this.loadHistory();
+    this.loadTodayAttendance();
+    this.loadUpcomingRosters();
+    this.loadRecentTimeRequests();
   }
 
   loadHistory(): void {
@@ -249,6 +358,96 @@ export class AttendancePageComponent implements OnInit {
           this.records.set([]);
           this.errorMessage.set(this.extractErrorMessage(err, 'ไม่สามารถโหลดประวัติการลงเวลาได้'));
           this.isLoading.set(false);
+        },
+      });
+  }
+
+  loadTodayAttendance(): void {
+    this.portalDashboardService
+      .getMyTodayAttendance()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (data) => {
+          this.todayAttendance.set(data);
+        },
+        error: () => {
+          this.todayAttendance.set(null);
+        },
+      });
+  }
+
+  loadUpcomingRosters(): void {
+    this.portalDashboardService
+      .getMyUpcomingRosters(7)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (data) => {
+          this.upcomingRosters.set(data);
+        },
+        error: () => {
+          this.upcomingRosters.set([]);
+        },
+      });
+  }
+
+  loadRecentTimeRequests(): void {
+    this.portalDashboardService
+      .getMySummary()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (summary) => {
+          const filtered: MyDashboardRequestItemDto[] = [];
+          for (const item of summary.recentRequests) {
+            if (item.requestType.toUpperCase() === 'TIME_ADJUSTMENT') {
+              filtered.push(item);
+            }
+          }
+          this.recentTimeRequests.set(filtered.slice(0, 5));
+        },
+        error: () => {
+          this.recentTimeRequests.set([]);
+        },
+      });
+  }
+
+  handleCheckIn(): void {
+    this.isPunching.set(true);
+    this.punchErrorMessage.set(null);
+    this.punchSuccessMessage.set(null);
+
+    this.portalDashboardService
+      .checkIn({ latitude: null, longitude: null, source: 'WEB' })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isPunching.set(false);
+          this.punchSuccessMessage.set('ลงเวลาเข้างานวันนี้เรียบร้อยแล้ว');
+          this.loadAll();
+        },
+        error: (err: unknown) => {
+          this.isPunching.set(false);
+          this.punchErrorMessage.set(this.extractErrorMessage(err, 'ไม่สามารถลงเวลาเข้างานได้'));
+        },
+      });
+  }
+
+  handleCheckOut(): void {
+    this.isPunching.set(true);
+    this.punchErrorMessage.set(null);
+    this.punchSuccessMessage.set(null);
+
+    this.portalDashboardService
+      .checkOut({ latitude: null, longitude: null, source: 'WEB' })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isPunching.set(false);
+          this.punchSuccessMessage.set('ลงเวลาออกงานวันนี้เรียบร้อยแล้ว');
+          this.loadAll();
+        },
+        error: (err: unknown) => {
+          this.isPunching.set(false);
+          this.punchErrorMessage.set(this.extractErrorMessage(err, 'ไม่สามารถลงเวลาออกงานได้'));
         },
       });
   }
@@ -304,8 +503,10 @@ export class AttendancePageComponent implements OnInit {
     this.adjustmentError.set(null);
 
     const workDateValue = record ? record.workDate : this.buildTodayDate();
-    const inTime = record && record.actualInUtc ? this.extractLocalTimeInput(record.actualInUtc) : '09:00';
-    const outTime = record && record.actualOutUtc ? this.extractLocalTimeInput(record.actualOutUtc) : '18:00';
+    const inTime =
+      record && record.actualInUtc ? this.extractLocalTimeInput(record.actualInUtc) : '09:00';
+    const outTime =
+      record && record.actualOutUtc ? this.extractLocalTimeInput(record.actualOutUtc) : '18:00';
 
     this.adjustmentForm.reset({
       workDate: workDateValue,
@@ -351,11 +552,15 @@ export class AttendancePageComponent implements OnInit {
           this.adjustmentSuccess.set(
             `ส่งคำขอแก้ไขเวลาวันที่ ${formatDateOnlyThai(raw.workDate)} เข้าสู่สายอนุมัติแล้ว`,
           );
+          this.loadRecentTimeRequests();
         },
         error: (err: unknown) => {
           this.isSubmittingAdjustment.set(false);
           if (err instanceof HttpErrorResponse && err.error && typeof err.error === 'object') {
-            const unmapped = applyProblemDetailsErrors(err.error as ProblemDetails, this.adjustmentForm);
+            const unmapped = applyProblemDetailsErrors(
+              err.error as ProblemDetails,
+              this.adjustmentForm,
+            );
             if (unmapped.length > 0) {
               this.adjustmentError.set(unmapped[0]);
               return;
@@ -374,6 +579,14 @@ export class AttendancePageComponent implements OnInit {
     return formatUtcTime(isoText);
   }
 
+  formatShiftTime(timeText: string | null): string {
+    return formatTimeOnly(timeText);
+  }
+
+  formatDateTime(isoText: string | null): string {
+    return formatUtcDateTime(isoText);
+  }
+
   formatDuration(minutes: number): string {
     return formatMinutesToDuration(minutes);
   }
@@ -382,8 +595,37 @@ export class AttendancePageComponent implements OnInit {
     return mapAttendanceStatusLabel(status);
   }
 
-  getStatusTone(status: string) {
+  getStatusTone(status: string): StatusTone {
     return mapAttendanceStatusTone(status);
+  }
+
+  getDayTypeLabel(dayType: string): string {
+    return mapDayTypeLabel(dayType);
+  }
+
+  getDayTypeTone(dayType: string): StatusTone {
+    return mapDayTypeTone(dayType);
+  }
+
+  getRequestStatusLabel(status: string): string {
+    return mapApprovalStatusLabel(status);
+  }
+
+  getRequestStatusTone(status: string): StatusTone {
+    switch (status.toUpperCase()) {
+      case 'APPROVED':
+        return 'success';
+      case 'REJECTED':
+        return 'danger';
+      case 'PENDING':
+        return 'warning';
+      default:
+        return 'neutral';
+    }
+  }
+
+  formatRequestSummary(payloadSummary: string): string {
+    return parseApprovalPayloadSummary(payloadSummary);
   }
 
   private buildTodayDate(): string {
@@ -405,7 +647,7 @@ export class AttendancePageComponent implements OnInit {
 
   private extractLocalTimeInput(isoText: string): string {
     const formatted = formatUtcTime(isoText);
-    if (formatted === '-' || formatted.length < 5) {
+    if (formatted === '-' || formatted === '—' || formatted.length < 5) {
       return '09:00';
     }
     return formatted.slice(0, 5);

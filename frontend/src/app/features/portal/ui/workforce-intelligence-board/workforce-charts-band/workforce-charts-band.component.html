@@ -1,0 +1,144 @@
+<section class="charts-band-grid" aria-label="กราฟสถานะการเข้างานและโครงสร้างบุคลากร">
+  <!-- Card 1: SVG Donut Chart -->
+  <article class="surface-card chart-card">
+    <header class="card-header">
+      <div class="header-text">
+        <h2 class="section-title">สถานะการเข้างานวันนี้</h2>
+        <p class="section-subtitle">สรุปเวลาทำงานและแผนกประจำวัน</p>
+      </div>
+      <a routerLink="/attendance/daily-logs" class="detail-link focus-ring">ดูรายละเอียด →</a>
+    </header>
+
+    @if (teamPulse(); as pulse) {
+      @if (pulse.totalScheduledCount === 0) {
+        <p class="empty-inline">ยังไม่มีตารางกะงานในวันนี้</p>
+      } @else {
+        <div class="donut-layout">
+          <div class="donut-wrap">
+            <svg viewBox="0 0 110 110" class="donut-svg" role="img" aria-label="สัดส่วนการเข้างานวันนี้">
+              <circle
+                cx="55"
+                cy="55"
+                r="42"
+                fill="none"
+                stroke="var(--surface-subtle)"
+                stroke-width="11"
+              />
+              <circle
+                cx="55"
+                cy="55"
+                r="42"
+                fill="none"
+                stroke="var(--status-success-fg)"
+                stroke-width="11"
+                stroke-linecap="butt"
+                [attr.stroke-dasharray]="donutSegments().onTimeDash"
+                [attr.stroke-dashoffset]="donutSegments().onTimeOffset"
+                transform="rotate(-90 55 55)"
+              />
+              <circle
+                cx="55"
+                cy="55"
+                r="42"
+                fill="none"
+                stroke="var(--status-warning-fg)"
+                stroke-width="11"
+                stroke-linecap="butt"
+                [attr.stroke-dasharray]="donutSegments().lateDash"
+                [attr.stroke-dashoffset]="donutSegments().lateOffset"
+                transform="rotate(-90 55 55)"
+              />
+              <circle
+                cx="55"
+                cy="55"
+                r="42"
+                fill="none"
+                stroke="var(--status-danger-fg)"
+                stroke-width="11"
+                stroke-linecap="butt"
+                [attr.stroke-dasharray]="donutSegments().issueDash"
+                [attr.stroke-dashoffset]="donutSegments().issueOffset"
+                transform="rotate(-90 55 55)"
+              />
+            </svg>
+            <div class="donut-center">
+              <span class="donut-total tabular-nums">{{ attendanceRatePercent() }}%</span>
+              <span class="donut-caption tabular-nums">{{ attendedCount() }}/{{ pulse.totalScheduledCount }} คน</span>
+            </div>
+          </div>
+
+          <ul class="donut-legend">
+            <li class="legend-item">
+              <app-status-indicator label="มาปกติ" tone="success" />
+              <span class="legend-val tabular-nums">
+                {{ pulse.presentCount }} คน ({{ donutSegments().onTimePct }}%)
+              </span>
+            </li>
+            <li class="legend-item">
+              <app-status-indicator label="มาสาย" tone="warning" />
+              <span class="legend-val tabular-nums">
+                {{ pulse.lateCount }} คน ({{ donutSegments().latePct }}%)
+              </span>
+            </li>
+            <li class="legend-item">
+              <app-status-indicator label="ลา/ขาด/รอตรวจ" tone="danger" />
+              <span class="legend-val tabular-nums">
+                {{ issueOrLeaveCount() }} คน ({{ donutSegments().issuePct }}%)
+              </span>
+            </li>
+          </ul>
+        </div>
+      }
+    } @else {
+      <p class="empty-inline">ไม่มีข้อมูลการเข้างานวันนี้</p>
+    }
+  </article>
+
+  <!-- Card 2: Horizontal Segmented Stacked Bar + Breakdown List -->
+  <article class="surface-card chart-card">
+    <header class="card-header">
+      <div class="header-text">
+        <h2 class="section-title">โครงสร้างบุคลากร</h2>
+        <p class="section-subtitle">
+          @if ((hrOverview()?.employmentTypeBreakdown?.length ?? 0) > 0) {
+            สัดส่วนพนักงานตามประเภทการจ้างงาน
+          } @else {
+            สัดส่วนพนักงานแยกตามแผนกหลัก
+          }
+        </p>
+      </div>
+      <a routerLink="/employees" class="detail-link focus-ring">ดูรายละเอียด →</a>
+    </header>
+
+    @if (structureRows().length === 0) {
+      <p class="empty-inline">ยังไม่มีข้อมูลโครงสร้างบุคลากร</p>
+    } @else {
+      <div class="stacked-bar-wrap">
+        <div class="stacked-bar-track" aria-hidden="true">
+          @for (row of structureRows(); track row.key) {
+            @if (row.percent > 0) {
+              <div
+                class="stacked-seg"
+                [class]="row.toneClass"
+                [style.width.%]="row.percent"
+                [title]="row.label + ': ' + row.count + ' คน (' + row.percent + '%)'"
+              ></div>
+            }
+          }
+        </div>
+
+        <ul class="breakdown-list">
+          @for (row of structureRows(); track row.key) {
+            <li class="breakdown-row">
+              <span class="breakdown-label-wrap">
+                <span class="breakdown-dot" [class]="row.toneClass" aria-hidden="true"></span>
+                <span class="breakdown-name">{{ row.label }}</span>
+              </span>
+              <span class="breakdown-val tabular-nums">{{ row.count }} คน ({{ row.percent }}%)</span>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </article>
+</section>

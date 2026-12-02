@@ -45,6 +45,7 @@ export interface CheckInOutRequest {
   latitude: number | null;
   longitude: number | null;
   source: string;
+  password?: string | null;
 }
 
 export interface TimeAdjustmentRequest {
@@ -174,12 +175,51 @@ export interface LifecycleAlertDto {
   daysRemaining: number;
 }
 
+export interface PlannedAbsenceItemDto {
+  requestId: string;
+  employeeId: string;
+  employeeCode: string;
+  employeeName: string;
+  departmentName: string;
+  payloadSummary: string;
+  status: string;
+  submittedAt: string;
+}
+
+export interface OnboardingEmployeeItemDto {
+  employeeId: string;
+  employeeCode: string;
+  employeeName: string;
+  departmentName: string;
+  hireDate: string;
+  probationEndDate: string | null;
+  daysSinceHire: number;
+  employmentStatus: string;
+}
+
+export interface DailyAttendanceTrendPointDto {
+  workDate: string;
+  presentCount: number;
+  lateCount: number;
+  issueOrLeaveCount: number;
+  totalCount: number;
+}
+
+export interface EmploymentTypeCountDto {
+  employmentType: string;
+  count: number;
+}
+
 export interface HrOverviewDto {
   activeCount: number;
   probationCount: number;
   newHiresThisMonthCount: number;
   departmentBreakdown: DepartmentHeadcountDto[];
   lifecycleAlerts: LifecycleAlertDto[];
+  plannedAbsences: PlannedAbsenceItemDto[];
+  onboardingEmployees: OnboardingEmployeeItemDto[];
+  dailyAttendanceTrend?: DailyAttendanceTrendPointDto[];
+  employmentTypeBreakdown?: EmploymentTypeCountDto[];
 }
 
 export interface PayrollReadinessDto {
@@ -195,6 +235,68 @@ export interface PayrollReadinessDto {
   missingPunchCount: number;
   totalGrossEstimate: number | null;
   totalNetEstimate: number | null;
+}
+
+export interface EmployeeCareSelectorItemDto {
+  id: string;
+  employeeCode: string;
+  fullName: string;
+  positionName: string;
+  departmentName: string;
+  employmentStatus: string;
+}
+
+export interface EmployeeCareProfileDto {
+  id: string;
+  employeeCode: string;
+  fullName: string;
+  email: string;
+  positionName: string;
+  departmentName: string;
+  branchName: string;
+  employmentStatus: string;
+  hireDate: string;
+  probationEndDate: string | null;
+  daysInCompany: number;
+}
+
+export interface EmployeeCareAttendanceDto {
+  totalDays30d: number;
+  onTimeCount: number;
+  lateCount: number;
+  leaveOrAbsentCount: number;
+  totalWorkedMinutes30d: number;
+}
+
+export interface EmployeeCareActivityDto {
+  title: string;
+  dateText: string;
+  metricText: string;
+  status: string;
+  toneHint: string;
+}
+
+export interface EmployeeCareLeaveBalanceDto {
+  leaveTypeName: string;
+  entitledDays: number;
+  usedDays: number;
+  remainingDays: number;
+}
+
+export interface EmployeeCareSalaryPointDto {
+  periodCode: string;
+  payDate: string;
+  grossIncome: number;
+  netPay: number;
+}
+
+export interface EmployeeCareDashboardDto {
+  employees: EmployeeCareSelectorItemDto[];
+  selectedEmployee: EmployeeCareProfileDto | null;
+  attendanceBreakdown: EmployeeCareAttendanceDto;
+  recentActivities: EmployeeCareActivityDto[];
+  leaveBalances: EmployeeCareLeaveBalanceDto[];
+  salaryHistory: EmployeeCareSalaryPointDto[];
 }
 
 export function formatTimeOnly(timeText: string | null): string {
@@ -473,5 +575,77 @@ export function mapLifecycleAlertLabel(alertType: string): string {
       return 'สัญญาจ้างใกล้สิ้นสุด';
     default:
       return alertType;
+  }
+}
+
+export function mapEmploymentTypeLabel(employmentType: string): string {
+  switch (employmentType.toUpperCase()) {
+    case 'ACTIVE':
+      return 'พนักงานประจำ';
+    case 'PROBATION':
+      return 'ทดลองงาน';
+    case 'FULL_TIME':
+    case 'PERMANENT':
+      return 'พนักงานประจำ';
+    case 'PART_TIME':
+      return 'พาร์ทไทม์';
+    case 'CONTRACT':
+    case 'FIXED_TERM':
+      return 'สัญญาจ้าง';
+    case 'INTERN':
+    case 'INTERNSHIP':
+      return 'นักศึกษาฝึกงาน';
+    case 'DAILY':
+      return 'รายวัน';
+    default:
+      return employmentType;
+  }
+}
+
+export function mapEmploymentStatusLabel(status: string): string {
+  switch (status.toUpperCase()) {
+    case 'ACTIVE':
+      return 'พนักงานประจำ';
+    case 'PROBATION':
+      return 'ทดลองงาน';
+    case 'RESIGNED':
+      return 'ลาออก';
+    case 'TERMINATED':
+      return 'พ้นสภาพ';
+    case 'SUSPENDED':
+      return 'พักงาน';
+    default:
+      return status;
+  }
+}
+
+export function mapEmploymentStatusTone(status: string): StatusTone {
+  switch (status.toUpperCase()) {
+    case 'ACTIVE':
+      return 'success';
+    case 'PROBATION':
+      return 'warning';
+    case 'RESIGNED':
+    case 'TERMINATED':
+      return 'danger';
+    case 'SUSPENDED':
+      return 'info';
+    default:
+      return 'neutral';
+  }
+}
+
+export function mapToneHint(toneHint: string): StatusTone {
+  switch (toneHint.toLowerCase()) {
+    case 'success':
+      return 'success';
+    case 'warning':
+      return 'warning';
+    case 'danger':
+      return 'danger';
+    case 'info':
+      return 'info';
+    default:
+      return 'neutral';
   }
 }

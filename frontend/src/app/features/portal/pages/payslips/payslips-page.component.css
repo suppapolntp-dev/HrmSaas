@@ -1,5 +1,243 @@
-:host {
-  display: block;
+@import '../../../../../styles/_shared-layout.css';
+
+.payslips-page,
+.payslips-sections,
+.periods-col,
+.period-cards-list,
+.center-col,
+.profile-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.payslips-sections {
+  gap: var(--space-6);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.salary-workspace-grid {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr) 300px;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.search-input {
+  width: 100%;
+  height: 38px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-card);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+}
+
+.period-card {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.period-card:hover {
+  background-color: var(--surface-hover);
+}
+
+.period-card.is-selected {
+  background-color: var(--surface-selected);
+  border-color: var(--border-focus);
+}
+
+.period-card-head,
+.period-card-foot,
+.slip-hero-top,
+.info-row,
+.ytd-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.period-code,
+.period-net {
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.period-gross {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.period-bar-track,
+.ytd-track {
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background-color: var(--surface-subtle);
+  overflow: hidden;
+}
+
+.period-bar-fill,
+.fill-s1 { background-color: var(--chart-series-1); }
+.fill-s2 { background-color: var(--chart-series-2); }
+.fill-s3 { background-color: var(--chart-series-3); }
+
+.period-bar-fill,
+.ytd-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+}
+
+/* Center Slip Hero */
+.slip-hero-card,
+.profile-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+}
+
+.slip-hero-numbers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.hero-caption {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.hero-amount {
+  font-size: var(--text-2xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+
+.hero-sub {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-regular);
+  color: var(--text-muted);
+}
+
+.segment-strip {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.segment-pill {
+  min-width: 90px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--text-inverse);
+}
+
+.seg-net { background-color: var(--chart-series-1); }
+.seg-sso { background-color: var(--chart-series-2); color: var(--text-primary); }
+.seg-tax { background-color: var(--chart-series-3); }
+
+/* Right Profile Card */
+.profile-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-1);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.avatar-circle {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-full);
+  background-color: var(--surface-selected);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-brand);
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-semibold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--space-1);
+}
+
+.profile-name {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+
+.profile-sub {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.info-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.info-section:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.info-heading {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-secondary);
+}
+
+.info-list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.info-row dt { color: var(--text-muted); }
+.info-row dd { margin: 0; color: var(--text-primary); font-weight: var(--font-weight-medium); }
+
+.ytd-bars,
+.ytd-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ytd-meta {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
 }
 
 .slip-items-table {
@@ -23,4 +261,10 @@
 
 .slip-items-table .align-right {
   text-align: right;
+}
+
+@media (max-width: 1180px) {
+  .salary-workspace-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

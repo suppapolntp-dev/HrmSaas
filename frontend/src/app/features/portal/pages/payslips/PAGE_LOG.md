@@ -6,8 +6,8 @@
 
 <!-- PAGE_LOG_ENTRIES_START -->
 
-## [2026-11-20] สร้างหน้าสลิปเงินเดือน (`/portal/payslips`)
+## [2026-12-03] ร่างโครงสร้าง 3 คอลัมน์หน้า `/portal/payslips` ตามต้นแบบ Dribbble 25442919
 
 | สิ่งที่สั่ง (Request) | สิ่งที่ทำไปแล้ว / ไฟล์ที่เขียน (Done & Files) | ผลลัพธ์ / Error ที่เจอ (Result & Errors) | Backend / DB ที่แตะ | ค้างทำต่อ / หมายเหตุ (Pending) |
 | :--- | :--- | :--- | :--- | :--- |
-| ไม่ไหวละทำทุกหน้ามาเลยเดี๋ยวแก้ที่ละหน้าเอา | สร้าง `PayslipsPageComponent` + `PortalPayslipsService` แสดงรายการสลิปย้อนหลัง รายได้ ประกันสังคม ภาษี พร้อม SlideDrawer แสดงรายการรับ-หักและพิมพ์ PDF | `ng build` PASS · `all-pages-killswitch.spec.ts` `API: OFF` PASS | เพิ่ม query param `mineOnly` ใน `PayrollController.GetPayslips` (`GET /api/v1/payroll/payslips?mineOnly=true`) | ทดสอบบนเบราว์เซอร์จริงร่วมกับ Docker |
+| ร่างโครงสร้าง `/portal/payslips` ตามต้นแบบ Dribbble 25442919 | อัปเดต `payslips-page.component.{ts,html,css}` และสร้าง `payslips-page.component.spec.ts` เป็น 3-Column Salary Workspace (Period Selector Cards + Center Hero/Segmented Bar/Line Items + Right Profile/YTD Stats) พร้อมตารางประวัติทั้งหมดและ Slide Drawer | `ng build` PASS (0 errors) และ `ng test` (`payslips-page.component.spec.ts`) PASS 2/2 (รวม `API: OFF`) | ไม่มี — ใช้ API เดิม `GET /api/v1/payroll/payslips?mineOnly=true` | ทดสอบเปิดหน้าจริงบนเบราว์เซอร์ร่วมกับ Backend/Docker และปรับละเอียดรอบหน้า |

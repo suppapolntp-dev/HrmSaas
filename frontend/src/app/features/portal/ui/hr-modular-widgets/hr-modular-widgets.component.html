@@ -1,0 +1,98 @@
+<section class="surface-card wp-compact-card" aria-label="แผนการลาและพนักงานใหม่">
+  <header class="card-header">
+    <div class="header-text">
+      <h2 class="section-title">แผนการลาและพนักงานใหม่</h2>
+      <p class="section-subtitle">ติดตามวันลาล่วงหน้าและพนักงานช่วงเริ่มงาน</p>
+    </div>
+    @if (activeTab() === 'ABSENCES') {
+      <a routerLink="/workflows/inbox" class="detail-link focus-ring">ดูทั้งหมด →</a>
+    } @else {
+      <a routerLink="/employees/onboarding" class="detail-link focus-ring">ดูทั้งหมด →</a>
+    }
+  </header>
+
+  <div class="segmented-tabs" role="tablist" aria-label="สลับรายการแผนการลาและพนักงานใหม่">
+    <button
+      type="button"
+      role="tab"
+      class="seg-tab focus-ring"
+      [class.is-active]="activeTab() === 'ABSENCES'"
+      (click)="setTab('ABSENCES')"
+    >
+      แผนการลา ({{ plannedAbsences().length }})
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="seg-tab focus-ring"
+      [class.is-active]="activeTab() === 'ONBOARDING'"
+      (click)="setTab('ONBOARDING')"
+    >
+      พนักงานใหม่ ({{ onboardingEmployees().length }})
+    </button>
+  </div>
+
+  @if (activeTab() === 'ABSENCES') {
+    @if (plannedAbsences().length === 0) {
+      <p class="empty-inline">ยังไม่มีแผนการลาหรือคำขอลาในขณะนี้</p>
+    } @else {
+      <ul class="compact-list">
+        @for (item of plannedAbsences(); track item.requestId) {
+          <li
+            class="compact-item"
+            [class.is-warning]="item.status === 'PENDING'"
+            [class.is-info]="item.status === 'APPROVED'"
+          >
+            <div class="item-top">
+              <a [routerLink]="['/employees', item.employeeId]" class="item-link focus-ring">
+                {{ item.employeeName }}
+              </a>
+              <app-status-indicator
+                [label]="getAbsenceStatusLabel(item.status)"
+                [tone]="getAbsenceStatusTone(item.status)"
+              />
+            </div>
+            <span class="item-sub">{{ item.departmentName }} · {{ getRequestSummary(item.payloadSummary) }}</span>
+            <span class="item-meta tabular-nums">ยื่นเมื่อ {{ formatSubmittedAt(item.submittedAt) }}</span>
+          </li>
+        }
+      </ul>
+    }
+  } @else {
+    @if (onboardingEmployees().length === 0) {
+      <p class="empty-inline">ไม่มีพนักงานใหม่หรือพนักงานช่วงทดลองงานในขณะนี้</p>
+    } @else {
+      <ul class="compact-list">
+        @for (emp of onboardingEmployees(); track emp.employeeId) {
+          <li
+            class="compact-item"
+            [class.is-warning]="emp.employmentStatus === 'PROBATION'"
+            [class.is-success]="emp.employmentStatus === 'ACTIVE'"
+          >
+            <div class="item-top">
+              <a [routerLink]="['/employees', emp.employeeId]" class="item-link focus-ring">
+                {{ emp.employeeName }}
+              </a>
+              <app-status-indicator
+                [label]="getEmploymentStatusLabel(emp.employmentStatus)"
+                [tone]="getEmploymentStatusTone(emp.employmentStatus)"
+              />
+            </div>
+            <span class="item-sub font-mono tabular-nums">
+              {{ emp.employeeCode }} · {{ emp.departmentName }}
+            </span>
+            <div class="onboarding-progress-row">
+              <div class="onboarding-progress-track" aria-hidden="true">
+                <div
+                  class="onboarding-progress-fill"
+                  [style.width.%]="getOnboardingProgressPercent(emp.daysSinceHire)"
+                ></div>
+              </div>
+              <span class="item-meta tabular-nums">{{ emp.daysSinceHire }} วัน</span>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>

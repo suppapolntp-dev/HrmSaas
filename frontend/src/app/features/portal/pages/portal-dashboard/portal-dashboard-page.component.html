@@ -53,6 +53,16 @@
       >
         ภาพรวมทีมและองค์กร
       </button>
+      @if (canReadEmployeeCare()) {
+        <button
+          type="button"
+          class="tab-btn focus-ring"
+          [class.is-active]="activeTab() === 'EMPLOYEE_CARE'"
+          (click)="setActiveTab('EMPLOYEE_CARE')"
+        >
+          ดูแลรายบุคคล
+        </button>
+      }
     </nav>
   }
 
@@ -130,7 +140,7 @@
             (retry)="loadMySummary()"
           >
             @if (mySummary()?.latestPayslip; as latestPayslip) {
-              <app-latest-payslip-card [payslip]="latestPayslip" />
+              <app-payslip-card [payslip]="latestPayslip" />
             }
           </app-state-container>
         </div>
@@ -195,7 +205,7 @@
         </app-state-container>
       </section>
     }
-  } @else {
+  } @else if (activeTab() === 'TEAM_ORG') {
     <app-state-container
       [isLoading]="isTeamOrgLoading()"
       [isEmpty]="isTeamOrgEmpty()"
@@ -211,6 +221,23 @@
         [hrOverview]="hrOverview()"
         [payrollReadiness]="payrollReadiness()"
         [pendingApprovals]="pendingApprovals()"
+      />
+    </app-state-container>
+  } @else if (activeTab() === 'EMPLOYEE_CARE') {
+    <app-state-container
+      [isLoading]="isEmployeeCareLoading()"
+      [isEmpty]="employeeCare() === null || (employeeCare()?.employees?.length ?? 0) === 0"
+      [errorMessage]="employeeCareError()"
+      errorTitle="ไม่สามารถโหลดข้อมูลดูแลพนักงานรายบุคคลได้"
+      emptyTitle="ไม่พบข้อมูลพนักงานสำหรับดูแลรายบุคคล"
+      emptyDescription="ยังไม่มีพนักงานในบริษัทและสาขาปัจจุบัน"
+      [skeletonRows]="6"
+      (retry)="loadEmployeeCare()"
+    >
+      <app-hr-employee-care-board
+        [dashboard]="employeeCare()"
+        [selectedEmployeeId]="selectedCareEmployeeId()"
+        (selectEmployee)="onSelectCareEmployee($event)"
       />
     </app-state-container>
   }
@@ -244,6 +271,39 @@
   @if (approvalActionError()) {
     <div class="error-banner dialog-error" role="alert">
       <p class="dialog-error-text">{{ approvalActionError() }}</p>
+    </div>
+  }
+</app-confirm-dialog>
+
+<app-confirm-dialog
+  [isOpen]="isCheckOutDialogOpen()"
+  title="ยืนยันการลงเวลาออกงาน (Check-out)"
+  message="กรุณากรอกรหัสผ่านบัญชีผู้ใช้ของคุณเพื่อยืนยันการบันทึกเวลาออกงาน"
+  confirmLabel="ยืนยันลงเวลาออกงาน"
+  cancelLabel="ยกเลิก"
+  tone="primary"
+  [isSubmitting]="isSubmittingPunch()"
+  (confirmed)="onConfirmCheckOut()"
+  (cancelled)="onCancelCheckOutDialog()"
+>
+  <app-form-field
+    label="รหัสผ่านบัญชีผู้ใช้"
+    forId="checkout-password-input"
+  >
+    <input
+      id="checkout-password-input"
+      type="password"
+      class="form-control"
+      autocomplete="current-password"
+      placeholder="กรอกรหัสผ่านของคุณ..."
+      [ngModel]="checkOutPassword()"
+      (ngModelChange)="checkOutPassword.set($event)"
+    />
+  </app-form-field>
+
+  @if (checkOutDialogError()) {
+    <div class="error-banner dialog-error" role="alert">
+      <p class="dialog-error-text">{{ checkOutDialogError() }}</p>
     </div>
   }
 </app-confirm-dialog>

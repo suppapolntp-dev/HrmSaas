@@ -1,0 +1,220 @@
+<article class="surface-card salary-data-card" [attr.data-employee-id]="employeeId()">
+  <header class="card-header">
+    <div class="header-text">
+      <div class="title-row">
+        <h3 class="section-title">ประวัติเงินเดือน</h3>
+        <span
+          class="info-trigger"
+          role="img"
+          aria-label="เปรียบเทียบยอดรับสุทธิ (Net Pay) และรายได้รวม (Gross Income) ย้อนหลังสูงสุด 12 งวด"
+          title="เปรียบเทียบยอดรับสุทธิ (Net Pay) และรายได้รวม (Gross Income) ย้อนหลังสูงสุด 12 งวด"
+        >
+          <svg viewBox="0 0 16 16" width="16" height="16" class="info-svg" aria-hidden="true">
+            <circle cx="8" cy="8" r="6.5" />
+            <line x1="8" y1="7.2" x2="8" y2="11.2" />
+            <circle cx="8" cy="4.8" r="0.6" class="info-dot" />
+          </svg>
+        </span>
+      </div>
+      <p class="section-subtitle tabular-nums">{{ subtitleText() }}</p>
+    </div>
+
+    <div class="header-actions">
+      @if (canToggleChartMode()) {
+        <div class="mode-switch" role="group" aria-label="รูปแบบกราฟประวัติเงินเดือน">
+          <button
+            type="button"
+            class="mode-btn focus-ring"
+            [class.is-active]="effectiveChartMode() === 'BAR'"
+            [attr.aria-pressed]="effectiveChartMode() === 'BAR'"
+            (click)="setChartMode('BAR')"
+          >
+            แท่ง
+          </button>
+          <button
+            type="button"
+            class="mode-btn focus-ring"
+            [class.is-active]="effectiveChartMode() === 'LINE'"
+            [attr.aria-pressed]="effectiveChartMode() === 'LINE'"
+            (click)="setChartMode('LINE')"
+          >
+            เส้น
+          </button>
+        </div>
+      }
+
+      <button
+        type="button"
+        class="btn-secondary focus-ring"
+        [disabled]="salaryPoints().length === 0"
+        [attr.aria-pressed]="isSalaryRevealed()"
+        (click)="toggleSalaryReveal()"
+      >
+        {{ isSalaryRevealed() ? 'ซ่อนตัวเลข' : 'แสดงตัวเลข' }}
+      </button>
+    </div>
+  </header>
+
+  @if (latestSalaryPoint()) {
+    <div class="kpi-strip">
+      <div class="kpi-column">
+        <div class="kpi-label-row">
+          <span class="ring-marker" aria-hidden="true"></span>
+          <span class="kpi-label">รับสุทธิ (งวดล่าสุด)</span>
+        </div>
+        <strong class="kpi-value tabular-nums">{{ latestNetPayText() }}</strong>
+      </div>
+
+      <div class="kpi-column">
+        <div class="kpi-label-row">
+          <span class="ring-marker ring-secondary" aria-hidden="true"></span>
+          <span class="kpi-label">รายได้รวม (Gross)</span>
+        </div>
+        <strong class="kpi-value tabular-nums">{{ latestGrossIncomeText() }}</strong>
+      </div>
+    </div>
+
+    <div class="chart-area">
+      <svg
+        role="img"
+        [attr.viewBox]="'0 0 ' + svgWidth + ' ' + svgHeight"
+        class="salary-svg"
+        aria-label="กราฟเปรียบเทียบยอดรับสุทธิและรายได้รวมย้อนหลังสูงสุด 12 งวด"
+      >
+        <line
+          [attr.x1]="plotLeft"
+          [attr.y1]="plotBottom"
+          [attr.x2]="plotRight"
+          [attr.y2]="plotBottom"
+          class="axis-baseline"
+        />
+
+        @for (tick of yAxisTicks(); track tick.y) {
+          <text
+            [attr.x]="plotLeft - 10"
+            [attr.y]="tick.y + 4"
+            text-anchor="end"
+            class="y-axis-label tabular-nums"
+          >
+            {{ tick.label }}
+          </text>
+        }
+
+        @if (effectiveChartMode() === 'BAR') {
+          @for (pair of barPairs(); track pair.periodCode + '-' + $index) {
+            <g class="bar-pair-group">
+              @if (pair.netHeight > 0) {
+                <rect
+                  [attr.x]="pair.netX"
+                  [attr.y]="pair.netY"
+                  [attr.width]="pair.barWidth"
+                  [attr.height]="pair.netHeight"
+                  rx="4"
+                  class="bar-rect bar-primary"
+                >
+                  <title>{{ pair.netTooltip }}</title>
+                </rect>
+              }
+
+              @if (pair.grossHeight > 0) {
+                <rect
+                  [attr.x]="pair.grossX"
+                  [attr.y]="pair.grossY"
+                  [attr.width]="pair.barWidth"
+                  [attr.height]="pair.grossHeight"
+                  rx="4"
+                  class="bar-rect bar-secondary"
+                >
+                  <title>{{ pair.grossTooltip }}</title>
+                </rect>
+              }
+
+              @if (pair.showAxisLabel) {
+                <text
+                  [attr.x]="pair.centerX"
+                  [attr.y]="axisLabelY"
+                  text-anchor="middle"
+                  class="x-axis-label tabular-nums"
+                  [class.is-latest]="pair.isLatest"
+                >
+                  {{ pair.periodCode }}
+                </text>
+              }
+            </g>
+          }
+        } @else {
+          <polyline
+            [attr.points]="lineChart().grossPolyline"
+            class="trend-line line-secondary"
+          />
+          <polyline
+            [attr.points]="lineChart().netPolyline"
+            class="trend-line line-primary"
+          />
+
+          @for (pt of lineChart().points; track pt.periodCode + '-' + $index) {
+            <g class="line-point-group">
+              @if (pt.isLatest) {
+                <circle
+                  [attr.cx]="pt.x"
+                  [attr.cy]="pt.grossY"
+                  r="4.5"
+                  class="endpoint-dot endpoint-secondary"
+                >
+                  <title>{{ pt.grossTooltip }}</title>
+                </circle>
+                <circle
+                  [attr.cx]="pt.x"
+                  [attr.cy]="pt.netY"
+                  r="5"
+                  class="endpoint-dot endpoint-primary"
+                >
+                  <title>{{ pt.netTooltip }}</title>
+                </circle>
+              } @else {
+                <circle
+                  [attr.cx]="pt.x"
+                  [attr.cy]="pt.grossY"
+                  r="7"
+                  class="point-hit-area"
+                >
+                  <title>{{ pt.grossTooltip }}</title>
+                </circle>
+                <circle
+                  [attr.cx]="pt.x"
+                  [attr.cy]="pt.netY"
+                  r="7"
+                  class="point-hit-area"
+                >
+                  <title>{{ pt.netTooltip }}</title>
+                </circle>
+              }
+
+              @if (pt.showAxisLabel) {
+                <text
+                  [attr.x]="pt.x"
+                  [attr.y]="axisLabelY"
+                  text-anchor="middle"
+                  class="x-axis-label tabular-nums"
+                  [class.is-latest]="pt.isLatest"
+                >
+                  {{ pt.periodCode }}
+                </text>
+              }
+            </g>
+          }
+        }
+      </svg>
+    </div>
+  } @else {
+    <div class="empty-state">
+      <svg viewBox="0 0 24 24" width="22" height="22" class="empty-icon" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <line x1="7" y1="15" x2="7" y2="11" />
+        <line x1="12" y1="15" x2="12" y2="9" />
+        <line x1="17" y1="15" x2="17" y2="12" />
+      </svg>
+      <p class="empty-inline">ยังไม่มีข้อมูลประวัติการจ่ายเงินเดือนสำหรับพนักงานรายนี้</p>
+    </div>
+  }
+</article>

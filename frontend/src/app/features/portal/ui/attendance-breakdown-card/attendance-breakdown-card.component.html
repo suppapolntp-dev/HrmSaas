@@ -1,0 +1,67 @@
+<article class="surface-card breakdown-card">
+  <header class="card-header">
+    <div class="header-text">
+      <h2 class="section-title">รายละเอียดเวลาทำงาน</h2>
+      <p class="section-subtitle">{{ periodLabel() }}</p>
+    </div>
+
+    <button
+      type="button"
+      class="btn-primary focus-ring"
+      (click)="onRequestAdjustmentClick()"
+    >
+      ยื่นคำขอแก้ไขเวลา
+    </button>
+  </header>
+
+  <div class="breakdown-body">
+    <div class="donut-wrap">
+      <svg
+        viewBox="0 0 144 144"
+        class="donut-svg"
+        role="img"
+        aria-label="กราฟโดนัทสัดส่วนสถานะการลงเวลา"
+      >
+        @if (showDonutTrack()) {
+          <circle cx="72" cy="72" r="56" class="donut-track" />
+        }
+        @for (seg of donutSegments(); track seg.id) {
+          <circle
+            cx="72"
+            cy="72"
+            r="56"
+            class="donut-seg"
+            [class.seg-present]="seg.id === 'present'"
+            [class.seg-late]="seg.id === 'late'"
+            [class.seg-early]="seg.id === 'early-out'"
+            [class.seg-exception]="seg.id === 'exception'"
+            [class.seg-leave]="seg.id === 'leave'"
+            [attr.stroke-dasharray]="seg.strokeDasharray"
+            [attr.stroke-dashoffset]="seg.strokeDashoffset"
+          >
+            <title>{{ seg.label }}: {{ seg.count }} วัน</title>
+          </circle>
+        }
+      </svg>
+
+      <div class="donut-center">
+        <strong class="center-val tabular-nums">{{ stats().punctualRate }}%</strong>
+        <span class="center-cap">ตรงเวลา</span>
+      </div>
+    </div>
+
+    <div class="bars-list" aria-label="สัดส่วนสถานะการลงเวลาแต่ละประเภท">
+      @for (bar of breakdownBars(); track bar.id) {
+        <div class="bar-row">
+          <div class="bar-meta">
+            <span class="bar-label">{{ bar.label }}</span>
+            <span class="bar-fraction tabular-nums">{{ bar.count }} / {{ bar.total }}</span>
+          </div>
+          <div class="bar-track" role="progressbar" [attr.aria-valuenow]="bar.percent" aria-valuemin="0" aria-valuemax="100">
+            <div class="bar-fill" [class]="bar.barClass" [style.width.%]="bar.percent"></div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</article>

@@ -31,6 +31,7 @@ public sealed class DatabaseSeeder
 
         if (hasTenant)
         {
+            await EnsureHrDashboardPermissionAsync(dbContext, allPermissions, cancellationToken);
             await dbContext.SaveChangesAsync(cancellationToken);
             return;
         }
@@ -177,6 +178,7 @@ public sealed class DatabaseSeeder
             ("portal.leave.read", "PORTAL", "ดูโควตาและยื่นใบลาของตนเอง"),
             ("portal.overtime.read", "PORTAL", "ยื่นและดูประวัติคำขอ OT ของตนเอง"),
             ("portal.payslip.read", "PORTAL", "ดูและดาวน์โหลดสลิปเงินเดือนของตนเอง"),
+            ("dashboard.hr_overview.read", "PORTAL", "ดูแดชบอร์ดภาพรวมทีมและองค์กร (HR)"),
             ("org.branch.manage", "ORGANIZATION", "จัดการข้อมูลบริษัท สาขา พิกัด GPS และ IP Whitelist"),
             ("org.structure.manage", "ORGANIZATION", "จัดการโครงสร้างแผนก ตำแหน่ง และ Job Grade"),
             ("employee.read", "EMPLOYEE", "ดูรายชื่อและโปรไฟล์พนักงาน"),
@@ -274,6 +276,7 @@ public sealed class DatabaseSeeder
             ]),
             ("HR", "Human Resources", [
                 "portal.attendance.read", "portal.leave.read", "portal.overtime.read", "portal.payslip.read",
+                "dashboard.hr_overview.read",
                 "org.structure.manage", "employee.read", "employee.create", "employee.update",
                 "attendance.shift.manage", "attendance.roster.manage", "attendance.log.read",
                 "workflow.approve", "workflow.policy.manage", "workflow.route.manage",
@@ -285,6 +288,7 @@ public sealed class DatabaseSeeder
             ]),
             ("ADMIN", "Company Admin", [
                 "portal.attendance.read", "portal.leave.read", "portal.overtime.read", "portal.payslip.read",
+                "dashboard.hr_overview.read",
                 "org.branch.manage", "org.structure.manage", "employee.read", "employee.create", "employee.update",
                 "attendance.shift.manage", "workflow.approve", "workflow.policy.manage", "workflow.route.manage",
                 "payroll.period.manage", "settings.rbac.manage", "settings.audit.read"
@@ -759,6 +763,37 @@ public sealed class DatabaseSeeder
                     baseComp.Name,
                     gross,
                     units: 1m));
+        }
+    }
+
+    private static async Task EnsureHrDashboardPermissionAsync(
+        AppDbContext dbContext,
+        List<Permission> allPermissions,
+        CancellationToken cancellationToken)
+    {
+        Permission? hrDashPerm = allPermissions.FirstOrDefault(
+            p => string.Equals(p.Code, "dashboard.hr_overview.read", StringComparison.OrdinalIgnoreCase));
+
+        if (hrDashPerm is null)
+        {
+            return;
+        }
+
+        List<Role> hrRoles = await dbContext.Roles
+            .IgnoreQueryFilters()
+            .Where(r => r.Code == "HR" || r.Code == "ADMIN")
+            .ToListAsync(cancellationToken);
+
+        foreach (Role hrRole in hrRoles)
+        {
+            bool exists = await dbContext.RolePermissions
+                .IgnoreQueryFilters()
+                .AnyAsync(rp => rp.RoleId == hrRole.Id && rp.PermissionId == hrDashPerm.Id, cancellationToken);
+
+            if (!exists)
+            {
+                dbContext.RolePermissions.Add(RolePermission.Create(hrRole.Id, hrDashPerm.Id));
+            }
         }
     }
 

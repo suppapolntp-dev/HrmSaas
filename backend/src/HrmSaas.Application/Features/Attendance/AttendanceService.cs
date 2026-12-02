@@ -14,11 +14,16 @@ public sealed class AttendanceService
 {
     private readonly IAppDbContext _dbContext;
     private readonly ITenantContext _tenantContext;
+    private readonly IPasswordHasher _passwordHasher;
 
-    public AttendanceService(IAppDbContext dbContext, ITenantContext tenantContext)
+    public AttendanceService(
+        IAppDbContext dbContext,
+        ITenantContext tenantContext,
+        IPasswordHasher passwordHasher)
     {
         _dbContext = dbContext;
         _tenantContext = tenantContext;
+        _passwordHasher = passwordHasher;
     }
 
     public async Task<IReadOnlyList<ShiftDefinitionDto>> GetShiftsAsync(CancellationToken cancellationToken = default)
@@ -508,6 +513,36 @@ public sealed class AttendanceService
         CancellationToken cancellationToken = default)
     {
         (Guid tenantId, Guid companyId) = RequireTenantAndCompany();
+        Guid userId = _tenantContext.CurrentUserId
+            ?? throw new UnauthorizedException("User session is required.");
+
+        if (string.IsNullOrWhiteSpace(request.Password))
+        {
+            throw new ValidationAppException(
+                new Dictionary<string, string[]>
+                {
+                    ["password"] = ["กรุณากรอกรหัสผ่านเพื่อยืนยันการลงเวลาออกงาน"]
+                },
+                "กรุณากรอกรหัสผ่านเพื่อยืนยันการลงเวลาออกงาน");
+        }
+
+        var currentUser = await _dbContext.Users
+            .AsNoTracking()
+            .Where(u => u.Id == userId)
+            .Select(u => new { u.Id, u.PasswordHash })
+            .FirstOrDefaultAsync(cancellationToken)
+            ?? throw new UnauthorizedException("User account not found.");
+
+        if (!_passwordHasher.Verify(request.Password, currentUser.PasswordHash))
+        {
+            throw new ValidationAppException(
+                new Dictionary<string, string[]>
+                {
+                    ["password"] = ["รหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง"]
+                },
+                "รหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง");
+        }
+
         Employee employee = await RequireCurrentEmployeeAsync(cancellationToken);
         Branch branch = await _dbContext.Branches
             .AsNoTracking()

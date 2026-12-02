@@ -1,13 +1,21 @@
-# Work Log — Dashboard Application Service
-
-- **Component / Module:** `DashboardService`, `DashboardDtos`
-- **Path:** `backend/src/HrmSaas.Application/Features/Dashboard/`
-- **Status:** `Done`
+# PAGE_LOG — `backend/src/HrmSaas.Application/Features/Dashboard/`
 
 <!-- PAGE_LOG_ENTRIES_START -->
 
-## [2026-11-19] สร้าง Service และ DTOs สำหรับ Dashboard (ESS + Team/Org)
+## [2026-11-24] เพิ่ม `GetEmployeeCareAsync` และ `EmployeeCareDashboardDto` สำหรับแท็บ HR รายบุคคล
 
 | สิ่งที่สั่ง (Request) | สิ่งที่ทำไปแล้ว / ไฟล์ที่เขียน (Done & Files) | ผลลัพธ์ / Error ที่เจอ (Result & Errors) | Backend / DB ที่แตะ | ค้างทำต่อ / หมายเหตุ (Pending) |
 | :--- | :--- | :--- | :--- | :--- |
-| ลงแรงทำหน้า Dashboard โดยอิง data จริงจาก PostgreSQL ไม่ mock | สร้าง `DashboardDtos.cs` (10 record DTOs) และ `DashboardService.cs` (`GetMySummaryAsync`, `GetTeamPulseAsync`, `GetHrOverviewAsync`, `GetPayrollReadinessAsync`) พร้อมลงทะเบียนใน `DependencyInjection.cs` | **Error แรกที่เจอ:** `CS1061` — `AttendanceDailySummary` ไม่มี `BranchId`/`DepartmentId` และ `DepartmentHeadcountDto` ชื่อ field เป็น `ActiveCount`/`ProbationCount` (ไม่ใช้ `Active`/`Probation`)<br>**วิธีแก้:** Join ตาราง `Employees` เพื่ออ่าน `e.BranchId`/`e.DepartmentId` และแก้ชื่อ property<br>**ผลลัพธ์สุดท้าย:** `dotnet build HrmSaas.sln` PASS (0 Errors) | เพิ่ม Application Service + DTOs (อ่านจากตารางเดิม: `employees`, `departments`, `attendance_daily_summaries`, `employee_shift_rosters`, `approval_requests`, `employment_contracts`, `payroll_periods`, `payslips`) | `docker compose up -d --build` เพื่ออัปเดต image ในคอนเทนเนอร์ |
+| เพิ่ม Dashboard พนักงานรายบุคคลที่ HR ดูแล (Nixtio 27676367) | เพิ่ม `EmployeeCareDashboardDto` ใน `DashboardDtos.cs`, `GetEmployeeCareAsync(Guid? employeeId)` ใน `DashboardService.cs`, และ `GET /api/v1/dashboard/employee-care` ใน `DashboardController.cs` (สิทธิ์ `dashboard.hr_overview.read`) | `dotnet build HrmSaas.sln` PASS (0 errors) และ Rebuild `hrmsaas-backend` บนพอร์ต `5153` สำเร็จ (`401` when unauthenticated) | `DashboardDtos.cs`, `DashboardService.cs`, `DashboardController.cs` (อ่านตารางเดิม, ไม่แก้ DB Schema) | ไม่มี |
+
+## [2026-11-24] เพิ่ม `DailyAttendanceTrend` (14 วัน) และ `EmploymentTypeBreakdown` ใน `HrOverviewDto`
+
+| สิ่งที่สั่ง (Request) | สิ่งที่ทำไปแล้ว / ไฟล์ที่เขียน (Done & Files) | ผลลัพธ์ / Error ที่เจอ (Result & Errors) | Backend / DB ที่แตะ | ค้างทำต่อ / หมายเหตุ (Pending) |
+| :--- | :--- | :--- | :--- | :--- |
+| รองรับกราฟแนวโน้ม 14 วันและสัดส่วนบุคลากรตามแบบ Dribbble 27341078 | เพิ่ม `DailyAttendanceTrendPointDto` และ `EmploymentTypeCountDto` ใน `DashboardDtos.cs` และ Query 14-day `AttendanceDailySummaries` + `Employees` ใน `DashboardService.GetHrOverviewAsync` | `dotnet build HrmSaas.sln` PASS (0 errors) และ Rebuild `hrmsaas-backend` บนพอร์ต `5153` สำเร็จ | `DashboardDtos.cs`, `DashboardService.cs` (อ่าน `AttendanceDailySummaries`, `Employees`, ไม่แก้ DB Schema) | ไม่มี |
+
+## [2026-11-21] ขยาย `HrOverviewDto` และ `GetHrOverviewAsync` รองรับ Planned Absences และ Onboarding
+
+| สิ่งที่สั่ง (Request) | สิ่งที่ทำไปแล้ว / ไฟล์ที่เขียน (Done & Files) | ผลลัพธ์ / Error ที่เจอ (Result & Errors) | Backend / DB ที่แตะ | ค้างทำต่อ / หมายเหตุ (Pending) |
+| :--- | :--- | :--- | :--- | :--- |
+| เพิ่มข้อมูลแผนการลาและพนักงานใหม่/ทดลองงานสำหรับ HR Dashboard | แก้ไข `DashboardDtos.cs` (เพิ่ม `PlannedAbsenceItemDto`, `OnboardingEmployeeItemDto` และขยาย `HrOverviewDto`) และ `DashboardService.cs` (Query `ApprovalRequests` ประเภท Leave และ `Employees` ที่อยู่ช่วง Probation หรือเริ่มงานไม่เกิน 45 วัน) + Rebuild `hrmsaas-backend` | `dotnet build HrmSaas.sln` PASS (0 errors) และ Rebuild Docker `hrmsaas-backend` สำเร็จ | `DashboardDtos.cs`, `DashboardService.cs` (อ่านตารางเดิม `ApprovalRequests`, `Employees`, `Departments`, ไม่แก้ DB Schema) | ไม่มี |

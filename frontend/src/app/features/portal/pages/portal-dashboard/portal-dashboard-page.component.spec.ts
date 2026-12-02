@@ -297,6 +297,7 @@ describe('PortalDashboardPageComponent', () => {
   it('should render team and org overview tab when user has management permissions', () => {
     setDemoSession([
       'portal.attendance.read',
+      'dashboard.hr_overview.read',
       'attendance.log.read',
       'employee.read',
       'payroll.period.manage',
@@ -332,6 +333,8 @@ describe('PortalDashboardPageComponent', () => {
       newHiresThisMonthCount: 2,
       departmentBreakdown: [],
       lifecycleAlerts: [],
+      plannedAbsences: [],
+      onboardingEmployees: [],
     });
     httpMock.expectOne('/api/v1/dashboard/payroll-readiness').flush({
       periodId: 'pp-1',
@@ -356,5 +359,186 @@ describe('PortalDashboardPageComponent', () => {
     expect(compiled.textContent).toContain('สรุปเวลาทำงานและแผนก');
     expect(compiled.textContent).toContain('งวดเงินเดือนล่าสุด');
     expect(compiled.textContent).toContain('รายการติดตามงานและสถานะทีม');
+  });
+
+  it('should load employee care tab, switch employee, and handle API: OFF', () => {
+    setDemoSession([
+      'portal.attendance.read',
+      'dashboard.hr_overview.read',
+    ]);
+
+    const fixture = TestBed.createComponent(PortalDashboardPageComponent);
+    const component = fixture.componentInstance as unknown as {
+      setActiveTab: (tab: 'MY_WORKSPACE' | 'TEAM_ORG' | 'EMPLOYEE_CARE') => void;
+    };
+    fixture.detectChanges();
+
+    httpMock.expectOne('/api/v1/attendance/my-today').flush(null);
+    httpMock.expectOne('/api/v1/rosters/my-upcoming?days=7').flush([]);
+    httpMock.expectOne('/api/v1/dashboard/my-summary').flush({
+      recentMissingPunchDate: null,
+      recentRequests: [],
+      latestPayslip: null,
+    });
+    httpMock.expectNone('/api/v1/dashboard/employee-care');
+
+    component.setActiveTab('EMPLOYEE_CARE');
+    fixture.detectChanges();
+
+    const careReq = httpMock.expectOne('/api/v1/dashboard/employee-care');
+    careReq.flush({
+      employees: [
+        {
+          id: 'emp-1',
+          employeeCode: 'EMP-0001',
+          fullName: 'สมชาย ใจดี',
+          positionName: 'Senior Engineer',
+          departmentName: 'Engineering',
+          employmentStatus: 'ACTIVE',
+        },
+        {
+          id: 'emp-2',
+          employeeCode: 'EMP-0002',
+          fullName: 'สมหญิง รักงาน',
+          positionName: 'HR Specialist',
+          departmentName: 'People',
+          employmentStatus: 'PROBATION',
+        },
+      ],
+      selectedEmployee: {
+        id: 'emp-1',
+        employeeCode: 'EMP-0001',
+        fullName: 'สมชาย ใจดี',
+        email: 'somchai@demo.hrmsaas.local',
+        positionName: 'Senior Engineer',
+        departmentName: 'Engineering',
+        branchName: 'สำนักงานใหญ่ กรุงเทพฯ',
+        employmentStatus: 'ACTIVE',
+        hireDate: '2025-01-15',
+        probationEndDate: '2025-05-15',
+        daysInCompany: 400,
+      },
+      attendanceBreakdown: {
+        totalDays30d: 20,
+        onTimeCount: 18,
+        lateCount: 1,
+        leaveOrAbsentCount: 1,
+        totalWorkedMinutes30d: 9600,
+      },
+      recentActivities: [
+        {
+          title: 'เข้างานปกติ',
+          dateText: '2026-11-23',
+          metricText: '08:55 - 18:05',
+          status: 'ตรงเวลา',
+          toneHint: 'success',
+        },
+      ],
+      leaveBalances: [
+        {
+          leaveTypeName: 'ลาพักร้อน',
+          entitledDays: 10,
+          usedDays: 2,
+          remainingDays: 8,
+        },
+      ],
+      salaryHistory: [
+        {
+          periodCode: '2026-10',
+          payDate: '2026-10-31',
+          grossIncome: 55000,
+          netPay: 51200,
+        },
+      ],
+    });
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.textContent).toContain('สมชาย ใจดี');
+    expect(compiled.textContent).toContain('400 วัน');
+    expect(compiled.textContent).toContain('ลาพักร้อน');
+
+    // Merged attendance donut card shows attendance rate and 30-day working hours
+    expect(compiled.textContent).toContain('90%');
+    expect(compiled.textContent).toContain('ชั่วโมงทำงาน 30 วัน');
+    expect(compiled.textContent).toContain('160 ชม. 00 นาที');
+
+    // Duplicate Employee 360 quick card is removed while profile card link stays
+    expect(compiled.textContent).not.toContain('เปิดหน้าข้อมูล 360');
+    expect(compiled.textContent).toContain('ดูโปรไฟล์พนักงาน 360');
+
+    // Salary data card masks figures by default and reveals formatted net/gross on toggle
+    expect(compiled.textContent).toContain('•••••• บาท');
+    expect(compiled.textContent).not.toContain('51,200.00');
+    expect(compiled.textContent).not.toContain('55,000.00');
+
+    const salaryButtons = Array.from(compiled.querySelectorAll('app-salary-data-card button'));
+    const revealButton = salaryButtons.find((btn) => btn.textContent?.includes('แสดงตัวเลข'));
+    expect(revealButton).toBeTruthy();
+    (revealButton as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(compiled.textContent).toContain('51,200.00');
+    expect(compiled.textContent).toContain('55,000.00');
+
+    const chips = compiled.querySelectorAll('.employee-chip');
+    expect(chips.length).toBe(2);
+    (chips[1] as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    const secondReq = httpMock.expectOne('/api/v1/dashboard/employee-care?employeeId=emp-2');
+    secondReq.flush({
+      employees: [
+        {
+          id: 'emp-1',
+          employeeCode: 'EMP-0001',
+          fullName: 'สมชาย ใจดี',
+          positionName: 'Senior Engineer',
+          departmentName: 'Engineering',
+          employmentStatus: 'ACTIVE',
+        },
+        {
+          id: 'emp-2',
+          employeeCode: 'EMP-0002',
+          fullName: 'สมหญิง รักงาน',
+          positionName: 'HR Specialist',
+          departmentName: 'People',
+          employmentStatus: 'PROBATION',
+        },
+      ],
+      selectedEmployee: {
+        id: 'emp-2',
+        employeeCode: 'EMP-0002',
+        fullName: 'สมหญิง รักงาน',
+        email: 'somying@demo.hrmsaas.local',
+        positionName: 'HR Specialist',
+        departmentName: 'People',
+        branchName: 'สำนักงานใหญ่ กรุงเทพฯ',
+        employmentStatus: 'PROBATION',
+        hireDate: '2026-10-01',
+        probationEndDate: '2027-01-29',
+        daysInCompany: 54,
+      },
+      attendanceBreakdown: {
+        totalDays30d: 10,
+        onTimeCount: 10,
+        lateCount: 0,
+        leaveOrAbsentCount: 0,
+        totalWorkedMinutes30d: 4800,
+      },
+      recentActivities: [],
+      leaveBalances: [],
+      salaryHistory: [],
+    });
+    fixture.detectChanges();
+    expect(compiled.textContent).toContain('สมหญิง รักงาน');
+
+    // Flip API kill-switch OFF: error state with zero fallback data
+    apiToggleService.toggleApi();
+    fixture.detectChanges();
+
+    httpMock.expectNone('/api/v1/dashboard/employee-care?employeeId=emp-2');
+    expect(compiled.textContent).toContain('API ถูกปิดสำหรับการทดสอบ (API: OFF)');
+    expect(compiled.textContent).not.toContain('สมหญิง รักงาน');
   });
 });

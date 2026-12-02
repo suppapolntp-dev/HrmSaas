@@ -7,6 +7,7 @@ import {
   AttendanceDailySummaryDto,
   CheckInOutRequest,
   DecideApprovalRequest,
+  EmployeeCareDashboardDto,
   HrOverviewDto,
   MyDashboardSummaryDto,
   MyLeaveBalanceDto,
@@ -79,5 +80,14 @@ export class PortalDashboardService {
   getPayrollReadiness(): Observable<PayrollReadinessDto> {
     const url = `${this.appConfig.apiBaseUrl}/dashboard/payroll-readiness`;
     return this.http.get<PayrollReadinessDto>(url);
+  }
+
+  getEmployeeCare(employeeId?: string | null): Observable<EmployeeCareDashboardDto> {
+    const url = `${this.appConfig.apiBaseUrl}/dashboard/employee-care`;
+    let params = new HttpParams();
+    if (employeeId && employeeId.trim().length > 0) {
+      params = params.set('employeeId', employeeId);
+    }
+    return this.http.get<EmployeeCareDashboardDto>(url, { params });
   }
 }

@@ -1,0 +1,136 @@
+<article class="surface-card donut-dashboard-card">
+  <div class="tab-bar" role="tablist" aria-label="มุมมองสรุปการเข้างานและชั่วโมงทำงาน">
+    <button
+      type="button"
+      role="tab"
+      id="donut-tab-overview"
+      class="tab-btn focus-ring"
+      [class.is-active]="activeTab() === 'OVERVIEW'"
+      [attr.aria-selected]="activeTab() === 'OVERVIEW'"
+      aria-controls="donut-tab-panel"
+      (click)="setActiveTab('OVERVIEW')"
+    >
+      <svg
+        class="tab-icon"
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
+        <path d="M22 12A10 10 0 0 0 12 2v10z" />
+      </svg>
+      <span>รูปแบบการเข้างาน</span>
+    </button>
+
+    <button
+      type="button"
+      role="tab"
+      id="donut-tab-hours"
+      class="tab-btn focus-ring"
+      [class.is-active]="activeTab() === 'HOURS'"
+      [attr.aria-selected]="activeTab() === 'HOURS'"
+      aria-controls="donut-tab-panel"
+      (click)="setActiveTab('HOURS')"
+    >
+      <svg
+        class="tab-icon"
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="9" />
+        <polyline points="12 7 12 12 15 14" />
+      </svg>
+      <span>ชั่วโมงทำงาน 30 วัน</span>
+    </button>
+  </div>
+
+  <div
+    id="donut-tab-panel"
+    class="card-body"
+    role="tabpanel"
+    [attr.aria-labelledby]="activeTab() === 'OVERVIEW' ? 'donut-tab-overview' : 'donut-tab-hours'"
+  >
+    <div class="utility-strip">
+      <span class="timeframe-box tabular-nums">30 วันล่าสุด</span>
+
+      @if (employeeId(); as empId) {
+        <a [routerLink]="['/employees', empId]" class="btn-secondary focus-ring link-btn">
+          รายละเอียด
+        </a>
+      } @else {
+        <button type="button" class="btn-secondary focus-ring" (click)="toggleActiveTab()">
+          {{ fallbackToggleLabel() }}
+        </button>
+      }
+    </div>
+
+    <div class="main-grid">
+      <div class="donut-wrap">
+        <svg
+          viewBox="0 0 160 160"
+          class="donut-svg"
+          role="img"
+          aria-label="กราฟโดนัทสัดส่วนการเข้างาน 30 วันล่าสุด"
+        >
+          @if (showDonutTrack()) {
+            <circle cx="80" cy="80" r="62" class="donut-track" />
+          }
+          @for (seg of donutSegments(); track seg.id) {
+            <circle
+              cx="80"
+              cy="80"
+              r="62"
+              class="donut-seg"
+              [class.seg-1]="seg.id === 'on-time'"
+              [class.seg-2]="seg.id === 'late'"
+              [class.seg-3]="seg.id === 'leave-absent'"
+              [attr.stroke-dasharray]="seg.strokeDasharray"
+              [attr.stroke-dashoffset]="seg.strokeDashoffset"
+            >
+              <title>{{ seg.label }}: {{ seg.count }} วัน</title>
+            </circle>
+          }
+        </svg>
+
+        <div class="donut-center">
+          @if (activeTab() === 'OVERVIEW') {
+            <span class="center-cap">ตรงเวลา</span>
+            <strong class="center-val tabular-nums">{{ attendanceRatePercent() }}%</strong>
+            <span class="center-sub tabular-nums">รวม {{ attendance().totalDays30d }} วัน</span>
+          } @else {
+            <span class="center-cap">ชั่วโมงสะสม</span>
+            <strong class="center-val center-val-sm tabular-nums">
+              {{ workedHoursCompactText() }}
+            </strong>
+            <span class="center-sub tabular-nums">{{ workedDaysCount() }} วันทำงาน</span>
+          }
+        </div>
+      </div>
+
+      <ul class="legend-list" aria-label="รายละเอียดสถิติการเข้างานและชั่วโมงทำงาน">
+        @for (row of legendRows(); track row.id) {
+          <li class="legend-row">
+            <span class="legend-left">
+              <span [class]="'swatch ' + row.swatchClass" aria-hidden="true"></span>
+              <span class="legend-label">{{ row.label }}</span>
+            </span>
+            <span class="legend-val tabular-nums">{{ row.valueText }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</article>
