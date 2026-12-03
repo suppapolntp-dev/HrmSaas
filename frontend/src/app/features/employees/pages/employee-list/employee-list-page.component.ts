@@ -30,6 +30,7 @@ import {
   mapEmploymentStatusLabel,
   mapEmploymentStatusTone,
 } from '../../models/employee.models';
+import { EmployeeDirectoryCardsComponent } from '../../ui/employee-directory-cards/employee-directory-cards.component';
 
 @Component({
   selector: 'app-employee-list-page',
@@ -40,6 +41,7 @@ import {
     DataTableComponent,
     StateContainerComponent,
     StatusIndicatorComponent,
+    EmployeeDirectoryCardsComponent,
   ],
   templateUrl: './employee-list-page.component.html',
   styleUrl: './employee-list-page.component.css',
@@ -52,6 +54,7 @@ export class EmployeeListPageComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
+  readonly viewMode = signal<'GRID' | 'TABLE'>('GRID');
   readonly employees = signal<EmployeeListItemDto[]>([]);
   readonly totalCount = signal(0);
   readonly branches = signal<BranchDto[]>([]);
@@ -141,19 +144,31 @@ export class EmployeeListPageComponent implements OnInit {
   }
 
   onBranchChange(event: Event): void {
-    this.branchFilter.set((event.target as HTMLSelectElement).value);
+    this.setBranchFilter((event.target as HTMLSelectElement).value);
+  }
+
+  setBranchFilter(value: string): void {
+    this.branchFilter.set(value);
     this.page.set(1);
     this.loadEmployees();
   }
 
   onDepartmentChange(event: Event): void {
-    this.departmentFilter.set((event.target as HTMLSelectElement).value);
+    this.setDepartmentFilter((event.target as HTMLSelectElement).value);
+  }
+
+  setDepartmentFilter(value: string): void {
+    this.departmentFilter.set(value);
     this.page.set(1);
     this.loadEmployees();
   }
 
   onStatusChange(event: Event): void {
-    this.statusFilter.set((event.target as HTMLSelectElement).value);
+    this.setStatusFilter((event.target as HTMLSelectElement).value);
+  }
+
+  setStatusFilter(value: string): void {
+    this.statusFilter.set(value);
     this.page.set(1);
     this.loadEmployees();
   }

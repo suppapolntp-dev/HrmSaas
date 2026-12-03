@@ -5,6 +5,110 @@
 
 <!-- CHAT_LOG_ENTRIES_START -->
 
+## [2026-12-04 02:36] Commit & Push โค้ดขึ้น Remote (`main`)
+
+| เวลา | คำสั่ง / ข้อความผู้ใช้ (User Prompt) | ประเภทงาน | สรุปการดำเนินการ / ผลลัพธ์ (Summary) | อ้างอิง Log โค้ด |
+| :--- | :--- | :--- | :--- | :--- |
+| 02:35 | `ขี้เกียจทำละ push เลยค่อยมาทำต่อ` | Git Commit & Push | Stage, Commit และ Push การเปลี่ยนแปลงทั้งหมด (Backend 7 โมดูล + Calendar, Frontend 7 โมดูล + UI Remodel ทั้งหมด) ขึ้น `origin/main` | `docs/BENCHMARK_LOG.md` |
+
+## [2026-12-04 02:33] ปรับโฉม `/employees/onboarding`, `/recruitment`, และ `/performance`
+
+| เวลา | คำสั่ง / ข้อความผู้ใช้ (User Prompt) | ประเภทงาน | สรุปการดำเนินการ / ผลลัพธ์ (Summary) | อ้างอิง Log โค้ด |
+| :--- | :--- | :--- | :--- | :--- |
+| 02:28 | คอมเมนต์ 3 หน้า (`/employees/onboarding` remodel, `/recruitment` Simply AI, `/performance` Crevio KPI) | Frontend UI Refactor | ปรับ `/employees/onboarding` เป็น 3-Step Wizard + Live Summary Sidebar, เพิ่ม Hero & Pipeline Strip บน `/recruitment`, และสร้าง `PerformanceAnalyticsBandComponent` บน `/performance` ผ่าน `ng build` และ `API: OFF` PASS | `docs/BENCHMARK_LOG.md`, `employee-onboarding/PAGE_LOG.md`, `recruitment/PAGE_LOG.md`, `performance/PAGE_LOG.md` |
+
+## [2026-12-04 02:21] แบ่งหมวดโมดูลและเพิ่ม Pagination ใน `/settings/roles-permissions`
+
+| เวลา | คำสั่ง / ข้อความผู้ใช้ (User Prompt) | ประเภทงาน | สรุปการดำเนินการ / ผลลัพธ์ (Summary) | อ้างอิง Log โค้ด |
+| :--- | :--- | :--- | :--- | :--- |
+| 02:18 | `แบ่งหมวดและหน้าทีพี` บน `/settings/roles-permissions` | Frontend UI Refactor | จัดกลุ่มการ์ด Permission ตามโมดูลพร้อมสวิตช์เปิด/ปิดทั้งหมวด และเพิ่ม Pagination (`4 หมวด/หน้า`) ใน `RolesPermissionsPageComponent` ผ่าน `ng build` และ `API: OFF` PASS | `docs/BENCHMARK_LOG.md`, `roles-permissions/PAGE_LOG.md` |
+
+## [2026-12-04 02:19] ปรับโฉมหน้าบทบาทและสิทธิ์ `/settings/roles-permissions`
+
+| เวลา | คำสั่ง / ข้อความผู้ใช้ (User Prompt) | ประเภทงาน | สรุปการดำเนินการ / ผลลัพธ์ (Summary) | อ้างอิง Log โค้ด |
+| :--- | :--- | :--- | :--- | :--- |
+| 02:16 | `ตามนั้น` (`http://localhost:4200/settings/roles-permissions` — Roles & Permissions Admin Dashboard) | Frontend UI Refactor | ปรับ `RolesPermissionsPageComponent` เป็น 2-Panel Master-Detail (แผงซ้ายค้นหา Role + ปุ่ม `+`, แผงขวา Master Switch + กรองโมดูล + การ์ด Permission 2 คอลัมน์พร้อม Toggle Switch `On/Off`) ผ่าน `ng build` และ `API: OFF` PASS | `docs/BENCHMARK_LOG.md`, `roles-permissions/PAGE_LOG.md` |
+
+## [2026-12-04 02:16] ปรับโฉมกล่องอนุมัติคำขอ `/workflows/inbox`
+
+| เวลา | คำสั่ง / ข้อความผู้ใช้ (User Prompt) | ประเภทงาน | สรุปการดำเนินการ / ผลลัพธ์ (Summary) | อ้างอิง Log โค้ด |
+| :--- | :--- | :--- | :--- | :--- |
+| 02:13 | `remodel ด้วย` บน `/workflows/inbox` | Frontend UI Refactor | แก้ `parseApprovalPayloadSummary` / `mapRequestTypeLabel` ให้แปลง `EXPENSE` JSON เป็นข้อความไทย และปรับ `ApprovalInboxPageComponent` เพิ่ม KPI Strip, การ์ดคำขอพร้อมปุ่มอนุมัติ/ปฏิเสธทันที และตัวสลับการ์ด/ตาราง ผ่าน `ng build` และ `API: OFF` PASS | `docs/BENCHMARK_LOG.md`, `approval-inbox/PAGE_LOG.md` |
+
+## [2026-12-04 02:13] ปรับโฉมหน้าโปรไฟล์พนักงาน 360° `/employees/:id`
+
+| เวลา | คำสั่ง / ข้อความผู้ใช้ (User Prompt) | ประเภทงาน | สรุปการดำเนินการ / ผลลัพธ์ (Summary) | อ้างอิง Log โค้ด |
+| :--- | :--- | :--- | :--- | :--- |
+| 02:10 | `ทำ` (`re model ให้สวยๆหน่อย` บนหน้า `/employees/:id`) | Frontend UI Refactor | ปรับ `EmployeeDetailPageComponent` เพิ่ม Profile Hero Banner, 4 KPI Summary (อายุงาน, ฐานเงินเดือน, วันลาคงเหลือ, หัวหน้างาน) และแท็บภาพรวม 2 คอลัมน์ ผ่าน `ng build` (0 errors) และ `API: OFF` Kill-Switch PASS | `docs/BENCHMARK_LOG.md`, `employee-detail/PAGE_LOG.md` |
+
+## [2026-12-04 02:09] ปรับโฉม UI หน้ารายชื่อพนักงาน `/employees/list` แบบการ์ด Grid
+
+| เวลา | คำสั่ง / ข้อความผู้ใช้ (User Prompt) | ประเภทงาน | สรุปการดำเนินการ / ผลลัพธ์ (Summary) | อ้างอิง Log โค้ด |
+| :--- | :--- | :--- | :--- | :--- |
+| 02:06 | `ทำ` (`http://localhost:4200/employees/list เอาตามนี้` — AI Employees SaaS UXUI) | Frontend UI Refactor | สร้าง `EmployeeDirectoryCardsComponent` (Grid 3 คอลัมน์, `<app-status-indicator>`, Filter/Pagination) และเชื่อมเข้า `EmployeeListPageComponent` พร้อมปุ่มสลับ `การ์ด (Grid)` / `ตาราง (Table)` ผ่าน `ng build` (0 errors) และ `API: OFF` Kill-Switch PASS | `docs/BENCHMARK_LOG.md`, `employee-list/PAGE_LOG.md` |
+
+## [2026-12-04 01:50] เพิ่มแผนที่สาขา Leaflet และไทม์ไลน์กะเข้างานตามแผนก
+
+| เวลา | คำสั่ง / ข้อความผู้ใช้ (User Prompt) | ประเภทงาน | สรุปการดำเนินการ / ผลลัพธ์ (Summary) | อ้างอิง Log โค้ด |
+| :--- | :--- | :--- | :--- | :--- |
+| 01:46 | `ทำ` (พร้อมคอมเมนต์ 2 จุด: แผนที่สาขา `/org/companies-branches` และไทม์ไลน์กะงานตามแผนก `/attendance/shift-patterns`) | Frontend UI Feature | ติดตั้ง `leaflet` สร้าง `BranchMapViewComponent` ใน `/org/companies-branches` และสร้าง `DepartmentShiftTimelineComponent` ใน `/attendance/shift-patterns` พร้อมปุ่มจัดกะทั้งแผนก (`bulkAssignRoster`) ผ่าน `ng build` (0 errors) และ `API: OFF` Kill-Switch PASS | `docs/BENCHMARK_LOG.md`, `companies-branches/PAGE_LOG.md`, `shift-patterns/PAGE_LOG.md` |
+
+## [2026-12-04 01:33] ปรับโฉม UI หน้า `/org/departments-positions` ตามแบบอ้างอิง 3 มุมมอง
+
+| เวลา | คำสั่ง / ข้อความผู้ใช้ (User Prompt) | ประเภทงาน | สรุปการดำเนินการ / ผลลัพธ์ (Summary) | อ้างอิง Log โค้ด |
+| :--- | :--- | :--- | :--- | :--- |
+| 01:27 | `http://localhost:4200/org/departments-positions ทำตามคอมเมนต์เลยพี่` (พร้อม 3 Dribbble refs: OrgChart, Role Headcount, Employee Growth) | Frontend UI Refactor | สร้าง 3 Dumb UI Components (`OrgChartViewComponent`, `RoleHeadcountCardsComponent`, `EmployeeGrowthCardsComponent`) และเชื่อมกับ `DepartmentsPositionsPageComponent` ใช้ข้อมูลจริงจาก `/api/v1/organizations/*` และ `/api/v1/employees` ผ่าน `ng build` (0 errors) และ `API: OFF` Kill-Switch PASS | `docs/BENCHMARK_LOG.md`, `frontend/src/app/features/organization/pages/departments-positions/PAGE_LOG.md` |
+
+## [2026-12-04 01:25] สร้าง Frontend 7 โมดูลใหม่ + Shared Modal & Format Utils
+
+| เวลา | คำสั่ง / ข้อความผู้ใช้ (User Prompt) | ประเภทงาน | สรุปการดำเนินการ / ผลลัพธ์ (Summary) | อ้างอิง Log โค้ด |
+| :--- | :--- | :--- | :--- | :--- |
+| 01:13 | `งั้นทำ` | Frontend Feature Implementation | สร้าง `shared/utils/format.helper.ts` (+spec), `shared/ui/modal-dialog`, และ 7 โมดูลใหม่ (`recruitment`, `performance`, `learning`, `expenses`, `assets`, `engagement`, `analytics`) พร้อม `app.routes.ts`, `navigation.config.ts`, `_shared-layout.css` (`.tab-bar`), และเพิ่มใน `all-pages-killswitch.spec.ts`; `ng build` PASS และ `API: OFF` Kill-Switch ผ่านครบทั้ง 25 หน้า | `docs/BENCHMARK_LOG.md` และ `PAGE_LOG.md` ของทั้ง 7 หน้า |
+
+## [2026-12-04 01:24] เพิ่มโมดูลปฏิทินบริษัท (`CompanyCalendarEvent` + `CalendarController`)
+
+| เวลา | คำสั่ง / ข้อความผู้ใช้ (User Prompt) | ประเภทงาน | สรุปการดำเนินการ / ผลลัพธ์ (Summary) | อ้างอิง Log โค้ด |
+| :--- | :--- | :--- | :--- | :--- |
+| 01:16 | `นึกออกแล้วขาดอะไร ปฏิทินของบริษัท` | Backend & Database Architecture | สร้าง `CompanyCalendarEvent` (`PUBLIC_HOLIDAY`, `COMPANY_HOLIDAY`, `COMPANY_EVENT`, `PAYROLL_CUTOFF`), Migration `20261203181942_AddCompanyCalendar` + PostgreSQL RLS, `CalendarService` + `CalendarController` (`/api/v1/calendar/events`), เพิ่มสิทธิ์ `portal.calendar.read` / `org.calendar.manage` และ Seed วันหยุด/กิจกรรม 2026–2027 ผ่าน `dotnet build`, `--seed`, และ Live Smoke Tests (`:5153`) | `docs/BENCHMARK_LOG.md`, `backend/src/HrmSaas.Application/Features/Calendar/PAGE_LOG.md` |
+
+## [2026-12-04 01:20] เตรียมความพร้อมแก้ไข UI
+
+| เวลา | คำสั่ง / ข้อความผู้ใช้ (User Prompt) | ประเภทงาน | สรุปการดำเนินการ / ผลลัพธ์ (Summary) | อ้างอิง Log โค้ด |
+| :--- | :--- | :--- | :--- | :--- |
+| 01:20 | `เตียมแก้ ui นะ` | Session Init / UI Readiness | ตรวจสอบโครงสร้าง `frontend/src/app` และเตรียมความพร้อมสำหรับงานแก้ไข UI ตามกติกา `05-ux-ui-design-rules.md` | `Read-only (ไม่มีการแก้โค้ด)` |
+
+## [2026-12-04 01:12] ตรวจเช็กโครงสร้าง `Frontend/src/` เทียบกับ Checklist และแผนงานปัจจุบัน
+
+| เวลา | คำสั่ง / ข้อความผู้ใช้ (User Prompt) | ประเภทงาน | สรุปการดำเนินการ / ผลลัพธ์ (Summary) | อ้างอิง Log โค้ด |
+| :--- | :--- | :--- | :--- | :--- |
+| 01:12 | `Frontend/src/ ... พี่อภิชญาครับเช็คหน่อยว่า ตอนนี้ขาดอะไร` | Architecture & Gap Check (Read-only) | ตรวจโครงสร้าง `Frontend/src/` เทียบกับ Checklist 6 ชั้นและแผนงานปัจจุบัน: ชั้นพื้นฐาน Angular (Routes/22 Pages, `shared/ui`, `data-access`, Signals/Stores, `models`, `utils`) มีครบแล้วตาม `plan/01-frontend-angular.md` แต่ยังขาด **(1) 7 โมดูลใหม่ฝั่ง Frontend** (`recruitment`, `performance`, `learning`, `expenses`, `assets`, `engagement`, `analytics`) ที่ Backend เพิ่งสร้างเสร็จ, **(2) Reusable UI** บางชิ้น (`button`/`modal` ทั่วไป), และ **(3) Shared Date/Currency Utils** ใน `shared/utils/` (ส่วน Cookie helper ไม่ต้องมีเพราะใช้ `HttpOnly` Cookie) | `Read-only (ไม่มีการแก้โค้ด)` |
+
+## [2026-12-04 01:12] สร้าง Backend & PostgreSQL Schema ครบทั้ง 7 โมดูล HRM เพิ่มเติม (Empeo Gap Closure)
+
+| เวลา | คำสั่ง / ข้อความผู้ใช้ (User Prompt) | ประเภทงาน | สรุปการดำเนินการ / ผลลัพธ์ (Summary) | อ้างอิง Log โค้ด |
+| :--- | :--- | :--- | :--- | :--- |
+| 00:48 | `สาดไปครับพี่ทำ backend ไว้เลย` | Backend & Database Architecture | สร้าง 16 Rich Domain Entities, 6 Fluent API Configs, Migration `20261203180410_AddExtendedEmpeoHrmModules` + PostgreSQL RLS ครบ 16 ตาราง, ขยาย `DatabaseSeeder` (13 Dynamic Permissions + Demo Data + สายอนุมัติ `EXPENSE`), 7 Application Services/DTOs + `LeaveAndWorkflowService` (`EXPENSE` sync), และ 7 WebApi Controllers (`/api/v1/{recruitment,performance,learning,expenses,assets,engagement,analytics}`) พร้อมผ่าน `dotnet build`, `--seed`, และ Live Smoke/E2E Tests บนพอร์ต `5153` | `docs/BENCHMARK_LOG.md`, `backend/src/HrmSaas.WebApi/Controllers/v1/PAGE_LOG.md` |
+| 00:39 | `พี่เช็คสิว่าผมยังขาด ฟีเจอร์อะไร / ทำ` (อ้างอิง empeo HRM) | Gap Analysis (Read-only) | เทียบฟีเจอร์ empeo HRM กับ `frontend/src/app/features/` พบ 7 กลุ่มฟีเจอร์ที่ยังขาด (Recruitment & Onboarding, Performance KPI/OKR & 360, Skill & LMS, Expense Reimbursement, Asset Management, Achievement Card Engagement, และ Executive HR Analytics) | `Read-only (ไม่มีการแก้โค้ด)` |
+| 00:37 | `เตรียมรับ plan งานเพิ่มนะ` | Session Init / Readiness Check | ตอบรับความพร้อมสำหรับรับแผนงานใหม่ | `Read-only (ไม่มีการแก้โค้ด)` |
+
+## [2026-12-04 00:54] เพิ่ม Seed โควตาวันลา `SICK`, `PERSONAL`, `ORDINATION` ใน DatabaseSeeder และอัปเดต PostgreSQL
+
+| เวลา | คำสั่ง / ข้อความผู้ใช้ (User Prompt) | ประเภทงาน | สรุปการดำเนินการ / ผลลัพธ์ (Summary) | อ้างอิง Log โค้ด |
+| :--- | :--- | :--- | :--- | :--- |
+| 00:46 | `ตอนนี้มี ลาพักร้อน ผมว่าขาดลาส่วนอื่นนะ / ตามนั้น` (ชี้ที่การ์ดโควตาวันลา `/portal/leaves`) | Database Seeder Fix | อัปเดต `DatabaseSeeder.cs` เพิ่มการ Seed `EmployeeLeaveBalance` สำหรับ `SICK` (30 วัน), `PERSONAL` (6 วัน), `ORDINATION` (15 วัน) คู่กับ `ANNUAL` (6+2 วัน) และเพิ่ม `EnsureDemoLeaveBalancesAsync` (ตั้ง `app.current_tenant_id` ผ่าน RLS transaction) จากนั้น rebuild `hrmsaas-backend` และรัน `--seed` ยืนยันผลใน PostgreSQL พบครบ 4 ประเภท x 6 พนักงาน | `docs/BENCHMARK_LOG.md` |
+
+## [2026-12-04 00:39] ปรับหน้า OT (`/portal/overtime`) เพิ่มแท็บอนุมัติคำขอ OT (Tiimi Card Grid) และเตรียมแท็บคำขอ OT ของฉัน
+
+| เวลา | คำสั่ง / ข้อความผู้ใช้ (User Prompt) | ประเภทงาน | สรุปการดำเนินการ / ผลลัพธ์ (Summary) | อ้างอิง Log โค้ด |
+| :--- | :--- | :--- | :--- | :--- |
+| 00:35 | `overtime approve เอาตามนี้ / ทำ approve ก่อนและพี่เตรียม tab ไว้สำหรับ หน้าขอทำด้วยนะ` (อ้างอิง Dribbble 25402234) | Frontend Feature & Redesign | ขยาย `PortalOvertimeService` เชื่อม `/api/v1/approvals/{pending,history,decide}`, สร้าง `<app-overtime-approval-board>` แบบ Tiimi 4-Col Card Grid + List View, ปรับ `OvertimePageComponent` เป็น 2 แท็บ (`อนุมัติคำขอ OT` สำหรับผู้มีสิทธิ์ `workflow.approve` และ `คำขอ OT ของฉัน` สำหรับพนักงานทุกคน) พร้อม Review & Decide Drawer ผ่าน `ng build` และ `ng test` (2/2 รวม `API: OFF`) | `frontend/src/app/features/portal/pages/overtime/PAGE_LOG.md`, `docs/BENCHMARK_LOG.md` |
+
+## [2026-12-04 00:31] ย้ายตารางประวัติสลิปเงินเดือน (`/portal/payslips`) ไปรวมใน Sidebar ด้านซ้าย
+
+| เวลา | คำสั่ง / ข้อความผู้ใช้ (User Prompt) | ประเภทงาน | สรุปการดำเนินการ / ผลลัพธ์ (Summary) | อ้างอิง Log โค้ด |
+| :--- | :--- | :--- | :--- | :--- |
+| 00:28 | `เปลี่ยนจาก table เป็น sidebar เลย` (ชี้ที่ `app-data-table` และ `aside[aria-label="งวดเงินเดือนทั้งหมด"]` บน `/portal/payslips`) | Frontend UI Refactor | ลบ `<app-data-table>` ด้านล่างของ `PayslipsPageComponent` และรวมหัวข้อ `งวดเงินเดือนทั้งหมด` + จำนวนงวด, ช่องค้นหา, ตัวเลือกเรียงลำดับ (`sortOption`), การ์ดเลือกงวด, และปุ่มแบ่งหน้า (`ก่อนหน้า / ถัดไป`) ไว้ใน Sidebar ด้านซ้าย (`aside.periods-col`) ผ่าน `ng build` และ `ng test` (2/2 รวม `API: OFF`) | `frontend/src/app/features/portal/pages/payslips/PAGE_LOG.md`, `docs/BENCHMARK_LOG.md` |
+
 ## [2026-12-03 05:14] Commit และ Push งาน Portal Pages (Attendance, Leaves, Payslips) ขึ้น Git
 
 | เวลา | คำสั่ง / ข้อความผู้ใช้ (User Prompt) | ประเภทงาน | สรุปการดำเนินการ / ผลลัพธ์ (Summary) | อ้างอิง Log โค้ด |

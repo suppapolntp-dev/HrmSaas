@@ -11,6 +11,8 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { forkJoin, of } from 'rxjs';
+import { AuthSessionStore } from '../../../../core/auth/auth-session.store';
 import { APP_CONFIG } from '../../../../core/config/app-config.token';
 import { ProblemDetails } from '../../../../shared/models/api-response.model';
 import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
@@ -31,6 +33,9 @@ import {
   mapApprovalStatusTone,
   parseApprovalPayloadSummary,
 } from '../../models/portal-dashboard.models';
+import { OvertimeApprovalBoardComponent } from '../../ui/overtime-approval-board/overtime-approval-board.component';
+
+export type OvertimePageTab = 'APPROVE' | 'MY_REQUESTS';
 
 @Component({
   selector: 'app-overtime-page',
@@ -43,6 +48,7 @@ import {
     StatusIndicatorComponent,
     SlideDrawerComponent,
     FormFieldComponent,
+    OvertimeApprovalBoardComponent,
   ],
   templateUrl: './overtime-page.component.html',
   styleUrl: './overtime-page.component.css',
@@ -50,11 +56,20 @@ import {
 })
 export class OvertimePageComponent implements OnInit {
   private readonly portalOvertimeService = inject(PortalOvertimeService);
+  private readonly authSessionStore = inject(AuthSessionStore);
   private readonly appConfig = inject(APP_CONFIG);
   private readonly formBuilder = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
 
+  readonly canApproveOvertime = computed(() =>
+    this.authSessionStore.hasPermission('workflow.approve'),
+  );
+
+  readonly activeTab = signal<OvertimePageTab>('MY_REQUESTS');
+
   readonly requests = signal<ApprovalRequestDto[]>([]);
+  readonly pendingOtRequests = signal<ApprovalRequestDto[]>([]);
+  readonly historyOtRequests = signal<ApprovalRequestDto[]>([]);
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
 
@@ -69,6 +84,11 @@ export class OvertimePageComponent implements OnInit {
   readonly isSubmitting = signal(false);
   readonly formError = signal<string | null>(null);
   readonly feedbackSuccess = signal<string | null>(null);
+
+  readonly reviewTarget = signal<ApprovalRequestDto | null>(null);
+  readonly decisionComment = signal('');
+  readonly isDeciding = signal(false);
+  readonly decisionError = signal<string | null>(null);
 
   readonly otForm = this.formBuilder.nonNullable.group({
     workDate: [this.todayIso(), [Validators.required]],
@@ -131,27 +151,112 @@ export class OvertimePageComponent implements OnInit {
     return this.sortedRequests().slice(start, start + Math.max(1, this.pageSize()));
   });
 
+  readonly isViewEmpty = computed(() => {
+    if (this.activeTab() === 'APPROVE') {
+      return this.pendingOtRequests().length === 0 && this.historyOtRequests().length === 0;
+    }
+    return this.requests().length === 0;
+  });
+
   ngOnInit(): void {
+    if (this.canApproveOvertime()) {
+      this.activeTab.set('APPROVE');
+    } else {
+      this.activeTab.set('MY_REQUESTS');
+    }
     this.loadRequests();
+  }
+
+  setActiveTab(tab: OvertimePageTab): void {
+    this.activeTab.set(tab);
   }
 
   loadRequests(): void {
     this.isLoading.set(true);
     this.errorMessage.set(null);
 
-    this.portalOvertimeService
-      .getMyRequests()
+    const canApprove = this.canApproveOvertime();
+
+    forkJoin({
+      myRequests: this.portalOvertimeService.getMyRequests(),
+      pending: canApprove ? this.portalOvertimeService.getPendingApprovals() : of([]),
+      history: canApprove ? this.portalOvertimeService.getApprovalHistory() : of([]),
+    })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (data) => {
-          this.requests.set(data);
+        next: (res) => {
+          this.requests.set(res.myRequests);
+          this.pendingOtRequests.set(this.filterOvertimeItems(res.pending));
+          this.historyOtRequests.set(this.filterOvertimeItems(res.history));
           this.page.set(1);
           this.isLoading.set(false);
         },
         error: (err: unknown) => {
           this.requests.set([]);
-          this.errorMessage.set(extractProblemDetailsMessage(err, 'ไม่สามารถโหลดคำขอ OT ได้'));
+          this.pendingOtRequests.set([]);
+          this.historyOtRequests.set([]);
+          this.errorMessage.set(extractProblemDetailsMessage(err, 'ไม่สามารถโหลดข้อมูล OT ได้'));
           this.isLoading.set(false);
+        },
+      });
+  }
+
+  openReviewDrawer(request: ApprovalRequestDto): void {
+    this.reviewTarget.set(request);
+    this.decisionComment.set('');
+    this.decisionError.set(null);
+  }
+
+  closeReviewDrawer(): void {
+    this.reviewTarget.set(null);
+    this.decisionComment.set('');
+    this.decisionError.set(null);
+  }
+
+  onDecisionCommentInput(event: Event): void {
+    const textarea = event.target as HTMLTextAreaElement;
+    this.decisionComment.set(textarea.value);
+  }
+
+  handleQuickDecide(event: { request: ApprovalRequestDto; action: 'APPROVE' | 'REJECT' }): void {
+    this.executeDecision(event.request, event.action, null);
+  }
+
+  submitDecision(action: 'APPROVE' | 'REJECT'): void {
+    const target = this.reviewTarget();
+    if (!target) {
+      return;
+    }
+    const commentText = this.decisionComment().trim();
+    this.executeDecision(target, action, commentText.length > 0 ? commentText : null);
+  }
+
+  private executeDecision(
+    target: ApprovalRequestDto,
+    action: 'APPROVE' | 'REJECT',
+    comment: string | null,
+  ): void {
+    this.isDeciding.set(true);
+    this.decisionError.set(null);
+    this.feedbackSuccess.set(null);
+
+    this.portalOvertimeService
+      .decideApproval(target.id, { action, comment })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isDeciding.set(false);
+          this.reviewTarget.set(null);
+          this.decisionComment.set('');
+          const actionText = action === 'APPROVE' ? 'อนุมัติคำขอ OT' : 'ปฏิเสธคำขอ OT';
+          this.feedbackSuccess.set(`${actionText} ของ ${target.requesterFullName} เรียบร้อยแล้ว`);
+          this.loadRequests();
+        },
+        error: (err: unknown) => {
+          this.isDeciding.set(false);
+          this.decisionError.set(
+            extractProblemDetailsMessage(err, 'ไม่สามารถบันทึกผลการพิจารณาคำขอ OT ได้'),
+          );
         },
       });
   }
@@ -242,6 +347,16 @@ export class OvertimePageComponent implements OnInit {
 
   getStatusTone(status: string) {
     return mapApprovalStatusTone(status);
+  }
+
+  private filterOvertimeItems(items: ApprovalRequestDto[]): ApprovalRequestDto[] {
+    const matched: ApprovalRequestDto[] = [];
+    for (const item of items) {
+      if (item.requestType.toUpperCase() === 'OVERTIME') {
+        matched.push(item);
+      }
+    }
+    return matched;
   }
 
   private toTimeOnlyString(value: string): string {

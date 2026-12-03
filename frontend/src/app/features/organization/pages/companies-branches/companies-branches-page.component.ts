@@ -22,6 +22,7 @@ import { applyProblemDetailsErrors } from '../../../../shared/utils/form-error.h
 import { extractProblemDetailsMessage } from '../../../../shared/utils/http-error.helper';
 import { OrganizationService } from '../../data-access/organization.service';
 import { BranchDto, CompanyDto } from '../../models/organization.models';
+import { BranchMapViewComponent } from '../../ui/branch-map-view/branch-map-view.component';
 
 @Component({
   selector: 'app-companies-branches-page',
@@ -32,6 +33,7 @@ import { BranchDto, CompanyDto } from '../../models/organization.models';
     StateContainerComponent,
     SlideDrawerComponent,
     FormFieldComponent,
+    BranchMapViewComponent,
   ],
   templateUrl: './companies-branches-page.component.html',
   styleUrl: './companies-branches-page.component.css',
@@ -44,6 +46,7 @@ export class CompaniesBranchesPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly activeTab = signal<'COMPANIES' | 'BRANCHES'>('COMPANIES');
+  readonly branchViewMode = signal<'MAP' | 'TABLE'>('MAP');
   readonly companies = signal<CompanyDto[]>([]);
   readonly branches = signal<BranchDto[]>([]);
   readonly isLoading = signal(false);

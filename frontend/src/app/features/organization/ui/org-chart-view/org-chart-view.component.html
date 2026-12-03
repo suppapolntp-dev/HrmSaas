@@ -1,0 +1,131 @@
+<section class="org-chart-shell" aria-label="ผังโครงสร้างองค์กร">
+  <div class="org-toolbar">
+    <div class="org-search-wrap">
+      <input
+        type="search"
+        class="org-search-input focus-ring"
+        placeholder="ค้นหาแผนก รหัส หรือหัวหน้าแผนก..."
+        [value]="searchQuery()"
+        (input)="searchChange.emit($any($event.target).value)"
+      />
+    </div>
+
+    <div class="org-toolbar-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="expandAll()">ขยายทั้งหมด</button>
+      <button type="button" class="btn-secondary focus-ring" (click)="collapseAll()">ยุบทั้งหมด</button>
+      <div class="zoom-group" role="group" aria-label="ปรับขนาดผังองค์กร">
+        <button type="button" class="zoom-btn focus-ring" (click)="zoomOut()" aria-label="ย่อ">−</button>
+        <button type="button" class="zoom-btn zoom-value tabular-nums focus-ring" (click)="resetZoom()">
+          {{ zoomPercent() }}%
+        </button>
+        <button type="button" class="zoom-btn focus-ring" (click)="zoomIn()" aria-label="ขยาย">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="org-canvas">
+    <div class="org-tree-stage" [style.transform]="'scale(' + zoomPercent() / 100 + ')'">
+      <div class="org-root-wrap">
+        <div class="org-root-card">
+          <div class="org-root-title">{{ organizationName() }}</div>
+          <div class="org-root-meta tabular-nums">
+            {{ totalDepartmentsCount() }} แผนก · {{ employees().length }} พนักงาน
+          </div>
+        </div>
+        @if (filteredTree().length > 0) {
+          <div class="org-stem-down" aria-hidden="true"></div>
+        }
+      </div>
+
+      @if (filteredTree().length === 0) {
+        <div class="org-empty-filter">ไม่พบแผนกที่ตรงกับคำค้นหา</div>
+      } @else {
+        <ul class="org-branch-list org-branch-root">
+          @for (node of filteredTree(); track node.id) {
+            <ng-container [ngTemplateOutlet]="deptNodeTemplate" [ngTemplateOutletContext]="{ $implicit: node }" />
+          }
+        </ul>
+      }
+    </div>
+  </div>
+
+  <ng-template #deptNodeTemplate let-node>
+    <li class="org-branch-item">
+      <div class="org-node-card">
+        <div class="org-node-top">
+          <span class="org-node-code tabular-nums">{{ node.code }}</span>
+          <div class="org-node-actions">
+            <button
+              type="button"
+              class="node-action-btn focus-ring"
+              title="เพิ่มแผนกย่อย"
+              (click)="addChildDepartment.emit(node)"
+            >
+              + ย่อย
+            </button>
+            <button
+              type="button"
+              class="node-action-btn focus-ring"
+              title="แก้ไขแผนก"
+              (click)="editDepartment.emit(node)"
+            >
+              แก้ไข
+            </button>
+            <button
+              type="button"
+              class="node-action-btn is-danger focus-ring"
+              title="ลบแผนก"
+              (click)="deleteDepartment.emit(node)"
+            >
+              ลบ
+            </button>
+          </div>
+        </div>
+
+        <div class="org-node-name">{{ node.name }}</div>
+
+        @if (getHeadEmployee(node.headEmployeeId); as head) {
+          <button type="button" class="org-head-row focus-ring" (click)="viewEmployee.emit(head.id)">
+            <span class="org-avatar">{{ getInitials(head.firstName, head.lastName) }}</span>
+            <span class="org-head-info">
+              <span class="org-head-name">{{ head.firstName }} {{ head.lastName }}</span>
+              <span class="org-head-role">{{ head.positionTitle }}</span>
+            </span>
+          </button>
+        } @else {
+          <div class="org-head-empty">ยังไม่ระบุหัวหน้าแผนก</div>
+        }
+
+        <button type="button" class="org-expand-btn focus-ring tabular-nums" (click)="toggleNode(node.id)">
+          <span>พนักงาน {{ getDirectEmployees(node.id).length }}</span>
+          @if (node.children.length > 0) {
+            <span>· แผนกย่อย {{ node.children.length }}</span>
+          }
+          <span class="expand-chevron">{{ isExpanded(node.id) ? '▲' : '▼' }}</span>
+        </button>
+
+        @if (isExpanded(node.id) && getDirectEmployees(node.id).length > 0) {
+          <div class="org-members-list">
+            @for (emp of getDirectEmployees(node.id); track emp.id) {
+              <button type="button" class="org-member-item focus-ring" (click)="viewEmployee.emit(emp.id)">
+                <span class="org-member-avatar">{{ getInitials(emp.firstName, emp.lastName) }}</span>
+                <span class="org-member-meta">
+                  <span class="org-member-name">{{ emp.firstName }} {{ emp.lastName }}</span>
+                  <span class="org-member-pos">{{ emp.positionTitle }}</span>
+                </span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      @if (isExpanded(node.id) && node.children.length > 0) {
+        <ul class="org-branch-list">
+          @for (child of node.children; track child.id) {
+            <ng-container [ngTemplateOutlet]="deptNodeTemplate" [ngTemplateOutletContext]="{ $implicit: child }" />
+          }
+        </ul>
+      }
+    </li>
+  </ng-template>
+</section>

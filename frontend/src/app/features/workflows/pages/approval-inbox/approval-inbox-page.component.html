@@ -2,7 +2,28 @@
   <header class="page-header">
     <div class="page-heading">
       <h1 class="page-title">กล่องอนุมัติคำขอ</h1>
-      <p class="page-subtitle">พิจารณาคำขอลา ขอทำ OT และขอแก้ไขเวลาทำงานตามสายอนุมัติ</p>
+      <p class="page-subtitle">พิจารณาคำขอลา ขอทำ OT ขอแก้ไขเวลา และเบิกค่าใช้จ่ายตามสายอนุมัติ</p>
+    </div>
+
+    <div class="header-actions">
+      <div class="view-mode-switch" role="group" aria-label="สลับมุมมองกล่องอนุมัติ">
+        <button
+          type="button"
+          class="view-mode-btn focus-ring"
+          [class.is-active]="viewMode() === 'CARDS'"
+          (click)="viewMode.set('CARDS')"
+        >
+          การ์ดคำขอ
+        </button>
+        <button
+          type="button"
+          class="view-mode-btn focus-ring"
+          [class.is-active]="viewMode() === 'TABLE'"
+          (click)="viewMode.set('TABLE')"
+        >
+          ตาราง
+        </button>
+      </div>
     </div>
   </header>
 
@@ -12,6 +33,21 @@
       <button type="button" class="btn-secondary focus-ring" (click)="feedbackSuccess.set(null)">ปิด</button>
     </div>
   }
+
+  <section class="inbox-kpi-strip" aria-label="สรุปคำขออนุมัติ">
+    <div class="inbox-kpi-card">
+      <span class="kpi-label">รออนุมัติโดยฉัน</span>
+      <strong class="kpi-val tabular-nums">{{ pendingItems().length }} รายการ</strong>
+    </div>
+    <div class="inbox-kpi-card">
+      <span class="kpi-label">พิจารณาแล้วทั้งหมด</span>
+      <strong class="kpi-val tabular-nums">{{ historyItems().length }} รายการ</strong>
+    </div>
+    <div class="inbox-kpi-card">
+      <span class="kpi-label">สัดส่วนคำขอที่รอพิจารณา</span>
+      <strong class="kpi-sub tabular-nums">{{ pendingTypeBreakdown() }}</strong>
+    </div>
+  </section>
 
   <nav class="tab-strip" aria-label="สลับรายการรออนุมัติและประวัติ">
     <button
@@ -42,53 +78,137 @@
     [skeletonRows]="5"
     (retry)="loadInbox()"
   >
-    <app-data-table
-      [title]="activeTab() === 'PENDING' ? 'รายการที่รอคุณตัดสินใจ' : 'ประวัติคำขอที่พิจารณาแล้ว'"
-      [searchable]="true"
-      searchPlaceholder="ค้นหาชื่อผู้ขอ รหัส หรือรายละเอียด..."
-      [searchQuery]="searchQuery()"
-      [columns]="columns"
-      [rows]="pagedRows()"
-      [actions]="activeTab() === 'PENDING' ? pendingActions : []"
-      [sortBy]="sortBy()"
-      [sortDirection]="sortDirection()"
-      [page]="page()"
-      [pageSize]="pageSize()"
-      [totalCount]="activeRows().length"
-      [cellTemplates]="{
-        submittedAt: subCell,
-        requestType: typeCell,
-        payloadSummary: payloadCell,
-        status: statusCell
-      }"
-      (searchChange)="searchQuery.set($event); page.set(1)"
-      (sortChange)="onSortChange($event)"
-      (pageChange)="page.set($event)"
-      (pageSizeChange)="pageSize.set($event); page.set(1)"
-    >
-      <div slot-filters class="filter-controls">
-        <label class="filter-field">
-          <span class="filter-label">ประเภทคำขอ</span>
+    @if (viewMode() === 'CARDS') {
+      <section class="inbox-cards-shell">
+        <div class="inbox-toolbar">
+          <input
+            type="search"
+            class="inbox-control inbox-search focus-ring"
+            placeholder="ค้นหาชื่อผู้ขอ รหัส หรือรายละเอียด..."
+            [value]="searchQuery()"
+            (input)="searchQuery.set($any($event.target).value); page.set(1)"
+          />
           <select
-            class="filter-input focus-ring"
+            class="inbox-control focus-ring"
+            aria-label="กรองประเภทคำขอ"
             [value]="requestTypeFilter()"
             (change)="requestTypeFilter.set($any($event.target).value); page.set(1)"
           >
-            <option value="">ทุกประเภท</option>
-            <option value="LEAVE">ขอลา</option>
-            <option value="OVERTIME">ขอทำ OT</option>
+            <option value="">ทุกประเภทคำขอ</option>
+            <option value="LEAVE">คำขอลา</option>
+            <option value="OVERTIME">คำขอ OT</option>
             <option value="TIME_ADJUSTMENT">ขอแก้ไขเวลา</option>
+            <option value="EXPENSE">เบิกค่าใช้จ่าย</option>
           </select>
-        </label>
-      </div>
-    </app-data-table>
+        </div>
 
-    <ng-template #subCell let-row><span class="tabular-nums">{{ formatDateTime(row.submittedAt) }}</span></ng-template>
-    <ng-template #typeCell let-row><span>{{ formatType(row.requestType) }}</span></ng-template>
-    <ng-template #payloadCell let-row><span>{{ formatPayload(row.payloadSummary) }}</span></ng-template>
-    <ng-template #statusCell let-row>
-      <app-status-indicator [label]="getStatusLabel(row.status)" [tone]="getStatusTone(row.status)" />
-    </ng-template>
+        @if (pagedRows().length === 0) {
+          <div class="inbox-empty-filter">ไม่พบคำขอที่ตรงกับเงื่อนไขการค้นหา</div>
+        } @else {
+          <div class="inbox-card-list">
+            @for (item of pagedRows(); track item.id) {
+              <article class="inbox-card">
+                <div class="inbox-card-left">
+                  <div class="inbox-avatar">{{ getInitials(item.requesterFullName) }}</div>
+                  <div class="inbox-card-info">
+                    <div class="inbox-card-title-row">
+                      <span class="inbox-requester">{{ item.requesterFullName }}</span>
+                      <span class="inbox-emp-code tabular-nums">{{ item.requesterEmployeeCode }}</span>
+                      <span class="inbox-type-label">{{ formatType(item.requestType) }}</span>
+                    </div>
+                    <p class="inbox-summary">{{ formatPayload(item.payloadSummary) }}</p>
+                    <span class="inbox-submitted tabular-nums">ยื่นเมื่อ {{ formatDateTime(item.submittedAt) }}</span>
+                  </div>
+                </div>
+
+                <div class="inbox-card-right">
+                  <app-status-indicator [label]="getStatusLabel(item.status)" [tone]="getStatusTone(item.status)" />
+                  @if (activeTab() === 'PENDING') {
+                    <div class="inbox-card-actions">
+                      <button
+                        type="button"
+                        class="btn-secondary is-danger-text focus-ring"
+                        (click)="openDecideDrawer(item, 'REJECT')"
+                      >
+                        ปฏิเสธ
+                      </button>
+                      <button
+                        type="button"
+                        class="btn-primary focus-ring"
+                        (click)="openDecideDrawer(item, 'APPROVE')"
+                      >
+                        อนุมัติ
+                      </button>
+                    </div>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+
+          @if (totalPages() > 1) {
+            <footer class="inbox-pagination">
+              <button type="button" class="btn-secondary focus-ring" [disabled]="page() <= 1" (click)="page.set(page() - 1)">
+                ← ก่อนหน้า
+              </button>
+              <span class="inbox-page-info tabular-nums">หน้า {{ page() }} / {{ totalPages() }}</span>
+              <button type="button" class="btn-secondary focus-ring" [disabled]="page() >= totalPages()" (click)="page.set(page() + 1)">
+                ถัดไป →
+              </button>
+            </footer>
+          }
+        }
+      </section>
+    } @else {
+      <app-data-table
+        [title]="activeTab() === 'PENDING' ? 'รายการที่รอคุณตัดสินใจ' : 'ประวัติคำขอที่พิจารณาแล้ว'"
+        [searchable]="true"
+        searchPlaceholder="ค้นหาชื่อผู้ขอ รหัส หรือรายละเอียด..."
+        [searchQuery]="searchQuery()"
+        [columns]="columns"
+        [rows]="pagedRows()"
+        [actions]="activeTab() === 'PENDING' ? pendingActions : []"
+        [sortBy]="sortBy()"
+        [sortDirection]="sortDirection()"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [totalCount]="activeRows().length"
+        [cellTemplates]="{
+          submittedAt: subCell,
+          requestType: typeCell,
+          payloadSummary: payloadCell,
+          status: statusCell
+        }"
+        (searchChange)="searchQuery.set($event); page.set(1)"
+        (sortChange)="onSortChange($event)"
+        (pageChange)="page.set($event)"
+        (pageSizeChange)="pageSize.set($event); page.set(1)"
+      >
+        <div slot-filters class="filter-controls">
+          <label class="filter-field">
+            <span class="filter-label">ประเภทคำขอ</span>
+            <select
+              class="filter-input focus-ring"
+              [value]="requestTypeFilter()"
+              (change)="requestTypeFilter.set($any($event.target).value); page.set(1)"
+            >
+              <option value="">ทุกประเภท</option>
+              <option value="LEAVE">ขอลา</option>
+              <option value="OVERTIME">ขอทำ OT</option>
+              <option value="TIME_ADJUSTMENT">ขอแก้ไขเวลา</option>
+              <option value="EXPENSE">เบิกค่าใช้จ่าย</option>
+            </select>
+          </label>
+        </div>
+      </app-data-table>
+
+      <ng-template #subCell let-row><span class="tabular-nums">{{ formatDateTime(row.submittedAt) }}</span></ng-template>
+      <ng-template #typeCell let-row><span>{{ formatType(row.requestType) }}</span></ng-template>
+      <ng-template #payloadCell let-row><span>{{ formatPayload(row.payloadSummary) }}</span></ng-template>
+      <ng-template #statusCell let-row>
+        <app-status-indicator [label]="getStatusLabel(row.status)" [tone]="getStatusTone(row.status)" />
+      </ng-template>
+    }
   </app-state-container>
 
   <app-slide-drawer

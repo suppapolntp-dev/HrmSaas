@@ -467,6 +467,8 @@ export function mapRequestTypeLabel(requestType: string): string {
       return 'คำขอ OT';
     case 'TIME_ADJUSTMENT':
       return 'ขอแก้ไขเวลา';
+    case 'EXPENSE':
+      return 'เบิกค่าใช้จ่าย';
     default:
       return requestType;
   }
@@ -479,6 +481,12 @@ export function parseApprovalPayloadSummary(payloadSummary: string): string {
 
   try {
     const parsed = JSON.parse(payloadSummary) as Record<string, unknown>;
+    if (typeof parsed['claimNumber'] === 'string' && typeof parsed['amount'] === 'number') {
+      const cat = typeof parsed['categoryName'] === 'string' ? parsed['categoryName'] : 'ค่าใช้จ่าย';
+      const amount = formatCurrencyThb(parsed['amount']);
+      const dateText = typeof parsed['expenseDate'] === 'string' ? ` · ${parsed['expenseDate']}` : '';
+      return `${cat} · ${amount}${dateText} (${parsed['claimNumber']})`;
+    }
     if (typeof parsed['note'] === 'string' && parsed['note'].trim().length > 0) {
       return parsed['note'];
     }

@@ -1,9 +1,15 @@
+using HrmSaas.Domain.Assets;
 using HrmSaas.Domain.Attendance;
 using HrmSaas.Domain.Audit;
 using HrmSaas.Domain.Employees;
+using HrmSaas.Domain.Engagement;
+using HrmSaas.Domain.Expenses;
 using HrmSaas.Domain.Identity;
+using HrmSaas.Domain.Learning;
 using HrmSaas.Domain.Organizations;
 using HrmSaas.Domain.Payroll;
+using HrmSaas.Domain.Performance;
+using HrmSaas.Domain.Recruitment;
 using HrmSaas.Domain.Workflows;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,6 +23,7 @@ public interface IAppDbContext
     DbSet<Department> Departments { get; }
     DbSet<Position> Positions { get; }
     DbSet<JobGrade> JobGrades { get; }
+    DbSet<CompanyCalendarEvent> CompanyCalendarEvents { get; }
 
     DbSet<User> Users { get; }
     DbSet<UserSession> UserSessions { get; }
@@ -49,6 +56,28 @@ public interface IAppDbContext
     DbSet<SsoConfiguration> SsoConfigurations { get; }
     DbSet<Payslip> Payslips { get; }
     DbSet<PayslipItem> PayslipItems { get; }
+
+    DbSet<JobPosting> JobPostings { get; }
+    DbSet<JobApplication> JobApplications { get; }
+    DbSet<OnboardingTask> OnboardingTasks { get; }
+
+    DbSet<PerformanceCycle> PerformanceCycles { get; }
+    DbSet<EmployeeGoal> EmployeeGoals { get; }
+    DbSet<PerformanceReview> PerformanceReviews { get; }
+
+    DbSet<SkillDefinition> SkillDefinitions { get; }
+    DbSet<EmployeeSkill> EmployeeSkills { get; }
+    DbSet<LearningCourse> LearningCourses { get; }
+    DbSet<CourseEnrollment> CourseEnrollments { get; }
+
+    DbSet<ExpenseCategory> ExpenseCategories { get; }
+    DbSet<ExpenseClaim> ExpenseClaims { get; }
+
+    DbSet<CompanyAsset> CompanyAssets { get; }
+    DbSet<AssetAssignment> AssetAssignments { get; }
+
+    DbSet<RecognitionBadge> RecognitionBadges { get; }
+    DbSet<EmployeeRecognition> EmployeeRecognitions { get; }
 
     DbSet<AuditLog> AuditLogs { get; }
 

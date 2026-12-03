@@ -6,6 +6,12 @@
 
 <!-- PAGE_LOG_ENTRIES_START -->
 
+## [2026-12-04] ปรับโฉม `/employees/list` เป็นทำเนียบการ์ด Grid + สลับตารางได้
+
+| สิ่งที่สั่ง (Request) | สิ่งที่ทำไปแล้ว / ไฟล์ที่เขียน (Done & Files) | ผลลัพธ์ / Error ที่เจอ (Result & Errors) | Backend / DB ที่แตะ | ค้างทำต่อ / หมายเหตุ (Pending) |
+| :--- | :--- | :--- | :--- | :--- |
+| ปรับ UI `/employees/list` ตามแบบ AI Employees SaaS UXUI | สร้าง `EmployeeDirectoryCardsComponent` (Grid 3 คอลัมน์, แบนเนอร์ตาราง, `<app-status-indicator>`, Avatar Tile, Filter/Search/Pagination) และเพิ่มตัวสลับ `การ์ด (Grid)` / `ตาราง (Table)` ใน `EmployeeListPageComponent` | `ng build` PASS (0 errors, 0 CSS budget warnings) · `EmployeeListPageComponent` `API: OFF` PASS | ไม่มี — ใช้ API เดิม `GET /api/v1/employees` และ `/api/v1/organizations/{branches,departments}` | ทดสอบแสดงผลจริงบน `http://localhost:4200/employees/list` |
+
 ## [2026-11-20] สร้างหน้ารายชื่อพนักงาน (`/employees/list`)
 
 | สิ่งที่สั่ง (Request) | สิ่งที่ทำไปแล้ว / ไฟล์ที่เขียน (Done & Files) | ผลลัพธ์ / Error ที่เจอ (Result & Errors) | Backend / DB ที่แตะ | ค้างทำต่อ / หมายเหตุ (Pending) |

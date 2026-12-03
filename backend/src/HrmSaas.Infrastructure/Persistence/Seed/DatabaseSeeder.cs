@@ -1,10 +1,16 @@
 using System.Net;
 using System.Security.Cryptography;
+using HrmSaas.Domain.Assets;
 using HrmSaas.Domain.Attendance;
 using HrmSaas.Domain.Employees;
+using HrmSaas.Domain.Engagement;
+using HrmSaas.Domain.Expenses;
 using HrmSaas.Domain.Identity;
+using HrmSaas.Domain.Learning;
 using HrmSaas.Domain.Organizations;
 using HrmSaas.Domain.Payroll;
+using HrmSaas.Domain.Performance;
+using HrmSaas.Domain.Recruitment;
 using HrmSaas.Domain.Workflows;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,9 +18,9 @@ namespace HrmSaas.Infrastructure.Persistence.Seed;
 
 public sealed class DatabaseSeeder
 {
-    private static readonly Guid DemoTenantId = Guid.Parse("01930000-0000-7000-8000-000000000001");
-    private static readonly Guid DemoCompanyId = Guid.Parse("01930000-0000-7000-8000-000000000002");
-    private static readonly Guid DemoBranchId = Guid.Parse("01930000-0000-7000-8000-000000000003");
+    public static readonly Guid DemoTenantId = Guid.Parse("01930000-0000-7000-8000-000000000001");
+    public static readonly Guid DemoCompanyId = Guid.Parse("01930000-0000-7000-8000-000000000002");
+    public static readonly Guid DemoBranchId = Guid.Parse("01930000-0000-7000-8000-000000000003");
 
     public async Task SeedAsync(AppDbContext dbContext, CancellationToken cancellationToken = default)
     {
@@ -32,6 +38,8 @@ public sealed class DatabaseSeeder
         if (hasTenant)
         {
             await EnsureHrDashboardPermissionAsync(dbContext, allPermissions, cancellationToken);
+            await EnsureDemoLeaveBalancesAsync(dbContext, cancellationToken);
+            await EnsureExtendedHrmModulesSeededAsync(dbContext, allPermissions, cancellationToken);
             await dbContext.SaveChangesAsync(cancellationToken);
             return;
         }
@@ -162,6 +170,8 @@ public sealed class DatabaseSeeder
         SeedPayrollDemoData(dbContext, DemoTenantId, DemoCompanyId, seededEmployees, seededComponents);
 
         await dbContext.SaveChangesAsync(cancellationToken);
+        await EnsureExtendedHrmModulesSeededAsync(dbContext, allPermissions, cancellationToken);
+        await dbContext.SaveChangesAsync(cancellationToken);
     }
 
     private static async Task<List<Permission>> SeedPermissionsAsync(
@@ -193,7 +203,22 @@ public sealed class DatabaseSeeder
             ("payroll.period.manage", "PAYROLL", "เปิดและจัดการงวดเงินเดือน"),
             ("payroll.calculate", "PAYROLL", "คำนวณเงินเดือน ภาษี และ Lock งวดเงินเดือน"),
             ("settings.rbac.manage", "SETTINGS", "จัดการ Role และ Permission Matrix"),
-            ("settings.audit.read", "SETTINGS", "ตรวจสอบ Audit Logs")
+            ("settings.audit.read", "SETTINGS", "ตรวจสอบ Audit Logs"),
+            ("portal.performance.read", "PORTAL", "ดูและประเมินเป้าหมาย KPI/OKR ของตนเอง"),
+            ("portal.learning.read", "PORTAL", "ดูทักษะและลงทะเบียนคอร์สเรียนออนไลน์ของตนเอง"),
+            ("portal.expense.read", "PORTAL", "ยื่นและติดตามคำขอเบิกค่าใช้จ่ายของตนเอง"),
+            ("portal.asset.read", "PORTAL", "ดูทรัพย์สินบริษัทที่ถือครองอยู่"),
+            ("portal.engagement.read", "PORTAL", "ดูและส่ง Achievement Card ชื่นชมเพื่อนร่วมงาน"),
+            ("recruitment.read", "RECRUITMENT", "ดูประกาศรับสมัครงาน ผู้สมัคร และรายการ Onboarding"),
+            ("recruitment.manage", "RECRUITMENT", "จัดการประกาศรับสมัครงาน คัดกรองผู้สมัคร และ Onboarding"),
+            ("performance.manage", "PERFORMANCE", "จัดการรอบประเมิน เป้าหมาย KPI/OKR และผลประเมินทีม"),
+            ("learning.manage", "LEARNING", "จัดการคลังทักษะและคอร์สเรียน LMS"),
+            ("expense.manage", "EXPENSE", "จัดการหมวดหมู่ค่าใช้จ่ายและบันทึกการจ่ายเงินชดเชย"),
+            ("asset.manage", "ASSET", "จัดการทะเบียนทรัพย์สินและส่งมอบ/รับคืนทรัพย์สิน"),
+            ("engagement.manage", "ENGAGEMENT", "จัดการป้าย Achievement Card"),
+            ("analytics.executive.read", "ANALYTICS", "ดูแดชบอร์ดวิเคราะห์ข้อมูล HR เชิงลึกสำหรับผู้บริหาร"),
+            ("portal.calendar.read", "PORTAL", "ดูปฏิทินวันหยุดและกิจกรรมของบริษัท"),
+            ("org.calendar.manage", "ORGANIZATION", "จัดการปฏิทินวันหยุดนักขัตฤกษ์และกิจกรรมบริษัท")
         };
 
         var existingByCode = new Dictionary<string, Permission>(StringComparer.OrdinalIgnoreCase);
@@ -597,19 +622,51 @@ public sealed class DatabaseSeeder
             LeaveEntitlementPolicy.Create(tenantId, companyId, maternityLeave.Id, null, 0, null, 98.0m, ProrateRule.None, 0m),
             LeaveEntitlementPolicy.Create(tenantId, companyId, ordinationLeave.Id, null, 12, null, 15.0m, ProrateRule.None, 0m));
 
-        int balanceCount = Math.Min(5, employees.Count);
-        for (int i = 0; i < balanceCount; i++)
+        for (int i = 0; i < employees.Count; i++)
         {
-            dbContext.EmployeeLeaveBalances.Add(
+            Employee emp = employees[i];
+            decimal annualUsed = i < 5 ? i * 0.5m : 0m;
+
+            dbContext.EmployeeLeaveBalances.AddRange(
                 EmployeeLeaveBalance.Create(
                     tenantId,
                     companyId,
-                    employees[i].Id,
+                    emp.Id,
                     annualLeave.Id,
                     quotaYear: 2026,
                     carriedOverDays: 2.0m,
                     entitledDays: 6.0m,
-                    usedDays: i * 0.5m,
+                    usedDays: annualUsed,
+                    pendingDays: 0m),
+                EmployeeLeaveBalance.Create(
+                    tenantId,
+                    companyId,
+                    emp.Id,
+                    sickLeave.Id,
+                    quotaYear: 2026,
+                    carriedOverDays: 0m,
+                    entitledDays: 30.0m,
+                    usedDays: 0m,
+                    pendingDays: 0m),
+                EmployeeLeaveBalance.Create(
+                    tenantId,
+                    companyId,
+                    emp.Id,
+                    personalLeave.Id,
+                    quotaYear: 2026,
+                    carriedOverDays: 0m,
+                    entitledDays: 6.0m,
+                    usedDays: 0m,
+                    pendingDays: 0m),
+                EmployeeLeaveBalance.Create(
+                    tenantId,
+                    companyId,
+                    emp.Id,
+                    ordinationLeave.Id,
+                    quotaYear: 2026,
+                    carriedOverDays: 0m,
+                    entitledDays: 15.0m,
+                    usedDays: 0m,
                     pendingDays: 0m));
         }
 
@@ -795,6 +852,508 @@ public sealed class DatabaseSeeder
                 dbContext.RolePermissions.Add(RolePermission.Create(hrRole.Id, hrDashPerm.Id));
             }
         }
+    }
+
+    private static async Task EnsureDemoLeaveBalancesAsync(
+        AppDbContext dbContext,
+        CancellationToken cancellationToken)
+    {
+        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+        string tenantIdText = DemoTenantId.ToString();
+        await dbContext.Database.ExecuteSqlInterpolatedAsync(
+            $"SELECT set_config('app.current_tenant_id', {tenantIdText}, true);",
+            cancellationToken);
+
+        List<LeaveType> leaveTypes = await dbContext.LeaveTypes
+            .IgnoreQueryFilters()
+            .Where(lt => lt.CompanyId == DemoCompanyId)
+            .ToListAsync(cancellationToken);
+
+        if (leaveTypes.Count == 0)
+        {
+            await transaction.CommitAsync(cancellationToken);
+            return;
+        }
+
+        List<Employee> employees = await dbContext.Employees
+            .IgnoreQueryFilters()
+            .Where(e => e.CompanyId == DemoCompanyId)
+            .ToListAsync(cancellationToken);
+
+        List<EmployeeLeaveBalance> existingBalances = await dbContext.EmployeeLeaveBalances
+            .IgnoreQueryFilters()
+            .Where(b => b.CompanyId == DemoCompanyId && b.QuotaYear == 2026)
+            .ToListAsync(cancellationToken);
+
+        var existingKeys = new HashSet<string>();
+        foreach (EmployeeLeaveBalance balance in existingBalances)
+        {
+            existingKeys.Add($"{balance.EmployeeId}:{balance.LeaveTypeId}");
+        }
+
+        var defaultEntitlements = new Dictionary<string, (decimal CarriedOver, decimal Entitled)>(
+            StringComparer.OrdinalIgnoreCase)
+        {
+            ["ANNUAL"] = (2.0m, 6.0m),
+            ["SICK"] = (0m, 30.0m),
+            ["PERSONAL"] = (0m, 6.0m),
+            ["ORDINATION"] = (0m, 15.0m),
+        };
+
+        foreach (Employee emp in employees)
+        {
+            foreach (LeaveType lt in leaveTypes)
+            {
+                if (!defaultEntitlements.TryGetValue(lt.Code, out (decimal CarriedOver, decimal Entitled) quota))
+                {
+                    continue;
+                }
+
+                string key = $"{emp.Id}:{lt.Id}";
+                if (existingKeys.Contains(key))
+                {
+                    continue;
+                }
+
+                dbContext.EmployeeLeaveBalances.Add(
+                    EmployeeLeaveBalance.Create(
+                        DemoTenantId,
+                        DemoCompanyId,
+                        emp.Id,
+                        lt.Id,
+                        quotaYear: 2026,
+                        carriedOverDays: quota.CarriedOver,
+                        entitledDays: quota.Entitled,
+                        usedDays: 0m,
+                        pendingDays: 0m));
+            }
+        }
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+    }
+
+    private static async Task EnsureExtendedHrmModulesSeededAsync(
+        AppDbContext dbContext,
+        List<Permission> allPermissions,
+        CancellationToken cancellationToken)
+    {
+        await EnsureExtendedRolePermissionsAsync(dbContext, allPermissions, cancellationToken);
+        await EnsureExpenseWorkflowAsync(dbContext, cancellationToken);
+
+        List<Employee> employees = await dbContext.Employees
+            .IgnoreQueryFilters()
+            .Where(e => e.CompanyId == DemoCompanyId && !e.IsDeleted)
+            .OrderBy(e => e.EmployeeCode)
+            .ToListAsync(cancellationToken);
+
+        if (employees.Count == 0)
+        {
+            return;
+        }
+
+        await EnsureRecruitmentSeedAsync(dbContext, employees, cancellationToken);
+        await EnsurePerformanceSeedAsync(dbContext, employees, cancellationToken);
+        await EnsureLearningSeedAsync(dbContext, employees, cancellationToken);
+        await EnsureExpenseSeedAsync(dbContext, employees, cancellationToken);
+        await EnsureAssetSeedAsync(dbContext, employees, cancellationToken);
+        await EnsureEngagementSeedAsync(dbContext, employees, cancellationToken);
+        await EnsureCalendarSeedAsync(dbContext, cancellationToken);
+    }
+
+    private static async Task EnsureExtendedRolePermissionsAsync(
+        AppDbContext dbContext,
+        List<Permission> allPermissions,
+        CancellationToken cancellationToken)
+    {
+        var permissionByCode = new Dictionary<string, Permission>(StringComparer.OrdinalIgnoreCase);
+        foreach (Permission p in allPermissions)
+        {
+            permissionByCode[p.Code] = p;
+        }
+
+        var roleMap = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["USER"] = [
+                "portal.performance.read", "portal.learning.read", "portal.expense.read",
+                "portal.asset.read", "portal.engagement.read", "portal.calendar.read"
+            ],
+            ["OPERATION"] = [
+                "portal.performance.read", "portal.learning.read", "portal.expense.read",
+                "portal.asset.read", "portal.engagement.read", "portal.calendar.read",
+                "recruitment.read", "performance.manage"
+            ],
+            ["HR"] = [
+                "portal.performance.read", "portal.learning.read", "portal.expense.read",
+                "portal.asset.read", "portal.engagement.read", "portal.calendar.read",
+                "recruitment.read", "recruitment.manage", "performance.manage",
+                "learning.manage", "expense.manage", "asset.manage",
+                "engagement.manage", "analytics.executive.read", "org.calendar.manage"
+            ],
+            ["ACCOUNTING"] = [
+                "portal.performance.read", "portal.learning.read", "portal.expense.read",
+                "portal.asset.read", "portal.engagement.read", "portal.calendar.read",
+                "expense.manage", "analytics.executive.read"
+            ],
+            ["ADMIN"] = [
+                "portal.performance.read", "portal.learning.read", "portal.expense.read",
+                "portal.asset.read", "portal.engagement.read", "portal.calendar.read",
+                "recruitment.read", "recruitment.manage", "performance.manage",
+                "learning.manage", "expense.manage", "asset.manage",
+                "engagement.manage", "analytics.executive.read", "org.calendar.manage"
+            ],
+            ["IT"] = [
+                "portal.performance.read", "portal.learning.read", "portal.expense.read",
+                "portal.asset.read", "portal.engagement.read", "portal.calendar.read",
+                "asset.manage"
+            ]
+        };
+
+        List<Role> roles = await dbContext.Roles
+            .IgnoreQueryFilters()
+            .Where(r => r.CompanyId == DemoCompanyId && !r.IsDeleted)
+            .ToListAsync(cancellationToken);
+
+        List<RolePermission> existingPairs = await dbContext.RolePermissions
+            .IgnoreQueryFilters()
+            .ToListAsync(cancellationToken);
+
+        var existingSet = new HashSet<string>();
+        foreach (RolePermission rp in existingPairs)
+        {
+            existingSet.Add($"{rp.RoleId}:{rp.PermissionId}");
+        }
+
+        foreach (Role role in roles)
+        {
+            if (!roleMap.TryGetValue(role.Code, out string[]? permCodes))
+            {
+                continue;
+            }
+
+            foreach (string code in permCodes)
+            {
+                if (!permissionByCode.TryGetValue(code, out Permission? perm))
+                {
+                    continue;
+                }
+
+                string key = $"{role.Id}:{perm.Id}";
+                if (existingSet.Add(key))
+                {
+                    dbContext.RolePermissions.Add(RolePermission.Create(role.Id, perm.Id));
+                }
+            }
+        }
+    }
+
+    private static async Task EnsureExpenseWorkflowAsync(AppDbContext dbContext, CancellationToken cancellationToken)
+    {
+        bool exists = await dbContext.WorkflowDefinitions
+            .IgnoreQueryFilters()
+            .AnyAsync(w => w.CompanyId == DemoCompanyId && w.RequestType == WorkflowRequestType.Expense && !w.IsDeleted, cancellationToken);
+
+        if (exists)
+        {
+            return;
+        }
+
+        Role? hrRole = await dbContext.Roles
+            .IgnoreQueryFilters()
+            .FirstOrDefaultAsync(r => r.CompanyId == DemoCompanyId && r.Code == "HR" && !r.IsDeleted, cancellationToken);
+
+        var expenseFlow = WorkflowDefinition.Create(
+            DemoTenantId,
+            DemoCompanyId,
+            WorkflowRequestType.Expense,
+            null,
+            "สายอนุมัติเบิกค่าใช้จ่ายมาตรฐาน (หัวหน้า -> HR/บัญชี)");
+        dbContext.WorkflowDefinitions.Add(expenseFlow);
+
+        dbContext.WorkflowSteps.Add(WorkflowStep.Create(DemoTenantId, expenseFlow.Id, 1, ApproverStrategy.DirectManager));
+        if (hrRole is not null)
+        {
+            dbContext.WorkflowSteps.Add(WorkflowStep.Create(DemoTenantId, expenseFlow.Id, 2, ApproverStrategy.SpecificRole, specificRoleId: hrRole.Id));
+        }
+    }
+
+    private static async Task EnsureRecruitmentSeedAsync(
+        AppDbContext dbContext,
+        List<Employee> employees,
+        CancellationToken cancellationToken)
+    {
+        bool hasPostings = await dbContext.JobPostings
+            .IgnoreQueryFilters()
+            .AnyAsync(x => x.CompanyId == DemoCompanyId && !x.IsDeleted, cancellationToken);
+
+        if (hasPostings)
+        {
+            return;
+        }
+
+        List<Department> departments = await dbContext.Departments
+            .IgnoreQueryFilters()
+            .Where(d => d.CompanyId == DemoCompanyId && !d.IsDeleted)
+            .ToListAsync(cancellationToken);
+        List<Position> positions = await dbContext.Positions
+            .IgnoreQueryFilters()
+            .Where(p => p.CompanyId == DemoCompanyId && !p.IsDeleted)
+            .ToListAsync(cancellationToken);
+
+        if (departments.Count == 0 || positions.Count == 0)
+        {
+            return;
+        }
+
+        Guid deptId = departments[0].Id;
+        Guid posId = positions[0].Id;
+        DateTimeOffset now = DateTimeOffset.UtcNow;
+
+        var posting1 = JobPosting.Create(DemoTenantId, DemoCompanyId, "JOB-2026-01", "Senior Full-Stack Engineer", deptId, posId, DemoBranchId, JobEmploymentType.FullTime, 2, 55000m, 85000m, "พัฒนาแพลตฟอร์ม Cloud HRMS (.NET + Angular)", new DateOnly(2026, 12, 31));
+        posting1.Publish(now);
+        var posting2 = JobPosting.Create(DemoTenantId, DemoCompanyId, "JOB-2026-02", "HR Operations Specialist", deptId, posId, DemoBranchId, JobEmploymentType.FullTime, 1, 30000m, 42000m, "ดูแลงานสรรหา สัญญาจ้าง และสวัสดิการพนักงาน", new DateOnly(2026, 12, 31));
+        posting2.Publish(now);
+        var posting3 = JobPosting.Create(DemoTenantId, DemoCompanyId, "JOB-2026-03", "Branch Operations Supervisor", deptId, posId, DemoBranchId, JobEmploymentType.FullTime, 1, 35000m, 48000m, "บริหารจัดการตารางกะและทีมปฏิบัติการประจำสาขา", new DateOnly(2026, 12, 31));
+        dbContext.JobPostings.AddRange(posting1, posting2, posting3);
+
+        var app1 = JobApplication.Create(DemoTenantId, DemoCompanyId, posting1.Id, "ปิยวัฒน์ วัฒนากูล", "piyawat.dev@example.com", "081-234-5678", null, 72000m, now.AddDays(-5));
+        app1.UpdateStage(ApplicationStage.Interview, now.AddDays(2), employees[0].Id, 4.5m, "พื้นฐาน .NET และ PostgreSQL แข็งแรง", null, now);
+        var app2 = JobApplication.Create(DemoTenantId, DemoCompanyId, posting1.Id, "ชนาภา ศรีสุวรรณ", "chanapa.fe@example.com", "089-888-1122", null, 65000m, now.AddDays(-3));
+        app2.UpdateStage(ApplicationStage.Screening, null, null, 4.0m, "ผ่านการคัดกรองเรซูเม่เบื้องต้น", null, now);
+        var app3 = JobApplication.Create(DemoTenantId, DemoCompanyId, posting2.Id, "กมลชนก ทองดี", "kamonchanok.hr@example.com", "086-555-3344", null, 36000m, now.AddDays(-2));
+        dbContext.JobApplications.AddRange(app1, app2, app3);
+
+        Employee targetEmp = employees[employees.Count - 1];
+        Employee mentorEmp = employees[0];
+        var task1 = OnboardingTask.Create(DemoTenantId, DemoCompanyId, targetEmp.Id, mentorEmp.Id, "ส่งสำเนาบัตรประชาชนและบัญชีธนาคารรับเงินเดือน", OnboardingTaskCategory.Document, new DateOnly(2026, 12, 10));
+        task1.UpdateStatus(OnboardingTaskStatus.Completed, "ตรวจสอบเอกสารเรียบร้อย", now);
+        var task2 = OnboardingTask.Create(DemoTenantId, DemoCompanyId, targetEmp.Id, mentorEmp.Id, "ตั้งค่าบัญชีอีเมลบริษัทและสิทธิ์เข้าถึงระบบ HRM", OnboardingTaskCategory.ItSetup, new DateOnly(2026, 12, 12));
+        var task3 = OnboardingTask.Create(DemoTenantId, DemoCompanyId, targetEmp.Id, mentorEmp.Id, "ปฐมนิเทศวัฒนธรรมองค์กรและคู่มือพนักงาน", OnboardingTaskCategory.Orientation, new DateOnly(2026, 12, 15));
+        dbContext.OnboardingTasks.AddRange(task1, task2, task3);
+    }
+
+    private static async Task EnsurePerformanceSeedAsync(
+        AppDbContext dbContext,
+        List<Employee> employees,
+        CancellationToken cancellationToken)
+    {
+        bool hasCycles = await dbContext.PerformanceCycles
+            .IgnoreQueryFilters()
+            .AnyAsync(x => x.CompanyId == DemoCompanyId && !x.IsDeleted, cancellationToken);
+
+        if (hasCycles)
+        {
+            return;
+        }
+
+        DateTimeOffset now = DateTimeOffset.UtcNow;
+        var cycle = PerformanceCycle.Create(
+            DemoTenantId,
+            DemoCompanyId,
+            "PERF-2026-H2",
+            "รอบประเมินผลประจำครึ่งปีหลัง 2026",
+            new DateOnly(2026, 7, 1),
+            new DateOnly(2026, 12, 31),
+            new DateOnly(2026, 12, 15),
+            new DateOnly(2026, 12, 25));
+        cycle.ChangeStatus(PerformanceCycleStatus.Open, now);
+        dbContext.PerformanceCycles.Add(cycle);
+
+        Employee manager = employees[0];
+        int count = Math.Min(4, employees.Count);
+        for (int i = 0; i < count; i++)
+        {
+            Employee emp = employees[i];
+            dbContext.EmployeeGoals.Add(EmployeeGoal.Create(
+                DemoTenantId,
+                DemoCompanyId,
+                cycle.Id,
+                emp.Id,
+                i % 2 == 0 ? GoalFrameworkType.Kpi : GoalFrameworkType.Okr,
+                $"ส่งมอบงานสำคัญประจำไตรมาส #{i + 1}",
+                "%",
+                100m,
+                65m + (i * 10m),
+                50m,
+                new DateOnly(2026, 12, 20)));
+
+            var review = PerformanceReview.Create(
+                DemoTenantId,
+                DemoCompanyId,
+                cycle.Id,
+                emp.Id,
+                manager.Id,
+                i == 0 ? ReviewType.Self : ReviewType.Manager);
+
+            if (i < 2)
+            {
+                review.Submit(4.2m, "ทำงานเป็นระบบและสื่อสารกับทีมได้ดี", "เพิ่มความเร็วในการปิดงานรายสัปดาห์", now);
+            }
+
+            dbContext.PerformanceReviews.Add(review);
+        }
+    }
+
+    private static async Task EnsureLearningSeedAsync(
+        AppDbContext dbContext,
+        List<Employee> employees,
+        CancellationToken cancellationToken)
+    {
+        bool hasSkills = await dbContext.SkillDefinitions
+            .IgnoreQueryFilters()
+            .AnyAsync(x => x.CompanyId == DemoCompanyId && !x.IsDeleted, cancellationToken);
+
+        if (hasSkills)
+        {
+            return;
+        }
+
+        DateTimeOffset now = DateTimeOffset.UtcNow;
+        var s1 = SkillDefinition.Create(DemoTenantId, DemoCompanyId, "SK-PDPA", "PDPA & Data Privacy Compliance", SkillCategory.Compliance, "ความเข้าใจกฎหมายคุ้มครองข้อมูลส่วนบุคคล");
+        var s2 = SkillDefinition.Create(DemoTenantId, DemoCompanyId, "SK-LEAD", "People Leadership & Coaching", SkillCategory.Leadership, "การบริหารทีมและให้ Feedback อย่างสร้างสรรค์");
+        var s3 = SkillDefinition.Create(DemoTenantId, DemoCompanyId, "SK-SQL", "PostgreSQL & Data Analytics", SkillCategory.Technical, "การวิเคราะห์ข้อมูลและเขียนคิวรีระดับองค์กร");
+        dbContext.SkillDefinitions.AddRange(s1, s2, s3);
+
+        var c1 = LearningCourse.Create(DemoTenantId, DemoCompanyId, "CRS-PDPA-101", "PDPA สำหรับพนักงานองค์กรยุคใหม่", SkillCategory.Compliance, s1.Id, 45, true, "https://learn.hrmsaas.local/pdpa-101", 80m);
+        c1.ChangeStatus(CourseStatus.Published, now);
+        var c2 = LearningCourse.Create(DemoTenantId, DemoCompanyId, "CRS-LEAD-201", "Coaching & 1-on-1 Feedback for Managers", SkillCategory.Leadership, s2.Id, 90, false, "https://learn.hrmsaas.local/lead-201", 75m);
+        c2.ChangeStatus(CourseStatus.Published, now);
+        var c3 = LearningCourse.Create(DemoTenantId, DemoCompanyId, "CRS-SEC-101", "Cybersecurity Awareness 2026", SkillCategory.Compliance, null, 30, true, "https://learn.hrmsaas.local/sec-101", 80m);
+        c3.ChangeStatus(CourseStatus.Published, now);
+        dbContext.LearningCourses.AddRange(c1, c2, c3);
+
+        Employee verifier = employees[0];
+        int count = Math.Min(4, employees.Count);
+        for (int i = 0; i < count; i++)
+        {
+            Employee emp = employees[i];
+            dbContext.EmployeeSkills.Add(EmployeeSkill.Create(
+                DemoTenantId,
+                DemoCompanyId,
+                emp.Id,
+                s1.Id,
+                proficiencyLevel: 3 + (i % 2),
+                targetLevel: 4,
+                verifier.Id,
+                now));
+
+            var enrollment = CourseEnrollment.Create(DemoTenantId, DemoCompanyId, c1.Id, emp.Id, now.AddDays(-7));
+            if (i < 2)
+            {
+                enrollment.UpdateProgress(100m, 92m, c1.PassingScore, now.AddDays(-1));
+            }
+            else
+            {
+                enrollment.UpdateProgress(50m, null, c1.PassingScore, now);
+            }
+
+            dbContext.CourseEnrollments.Add(enrollment);
+        }
+    }
+
+    private static async Task EnsureExpenseSeedAsync(
+        AppDbContext dbContext,
+        List<Employee> employees,
+        CancellationToken cancellationToken)
+    {
+        bool hasCategories = await dbContext.ExpenseCategories
+            .IgnoreQueryFilters()
+            .AnyAsync(x => x.CompanyId == DemoCompanyId && !x.IsDeleted, cancellationToken);
+
+        if (hasCategories)
+        {
+            return;
+        }
+
+        var catTravel = ExpenseCategory.Create(DemoTenantId, DemoCompanyId, "TRAVEL", "ค่าเดินทางและที่พักปฏิบัติงาน", 15000m, true);
+        var catMeal = ExpenseCategory.Create(DemoTenantId, DemoCompanyId, "MEAL", "ค่ารับรองและอาหารทีม", 5000m, true);
+        var catSupply = ExpenseCategory.Create(DemoTenantId, DemoCompanyId, "OFFICE_SUPPLY", "อุปกรณ์สำนักงานและซอฟต์แวร์", 8000m, true);
+        dbContext.ExpenseCategories.AddRange(catTravel, catMeal, catSupply);
+
+        var claim1 = ExpenseClaim.Create(DemoTenantId, DemoCompanyId, employees[employees.Count - 1].Id, catTravel.Id, "EXP-2026-0001", new DateOnly(2026, 11, 20), 1450m, "THB", "ค่าเดินทางไปพบลูกค้าสาขาชลบุรี", "REC-2026-1120-A");
+        var claim2 = ExpenseClaim.Create(DemoTenantId, DemoCompanyId, employees[0].Id, catMeal.Id, "EXP-2026-0002", new DateOnly(2026, 11, 22), 2200m, "THB", "ค่าอาหารประชุมวางแผนประจำเดือน", "REC-2026-1122-B");
+        claim2.Approve(DateTimeOffset.UtcNow.AddDays(-1));
+        dbContext.ExpenseClaims.AddRange(claim1, claim2);
+    }
+
+    private static async Task EnsureAssetSeedAsync(
+        AppDbContext dbContext,
+        List<Employee> employees,
+        CancellationToken cancellationToken)
+    {
+        bool hasAssets = await dbContext.CompanyAssets
+            .IgnoreQueryFilters()
+            .AnyAsync(x => x.CompanyId == DemoCompanyId && !x.IsDeleted, cancellationToken);
+
+        if (hasAssets)
+        {
+            return;
+        }
+
+        DateTimeOffset now = DateTimeOffset.UtcNow;
+        Employee issuer = employees[0];
+        Employee holder = employees[employees.Count - 1];
+
+        var a1 = CompanyAsset.Create(DemoTenantId, DemoCompanyId, "AST-IT-001", "MacBook Pro 14 M4", AssetCategory.ItEquipment, "SN-MBP-2026-001", new DateOnly(2026, 1, 10), 69900m);
+        a1.AssignTo(holder.Id, now.AddDays(-30));
+        var a2 = CompanyAsset.Create(DemoTenantId, DemoCompanyId, "AST-IT-002", "Dell Latitude 7450", AssetCategory.ItEquipment, "SN-DELL-2026-002", new DateOnly(2026, 2, 15), 42500m);
+        var a3 = CompanyAsset.Create(DemoTenantId, DemoCompanyId, "AST-CARD-015", "บัตรเข้า-ออกอาคารสำนักงานใหญ่", AssetCategory.AccessCard, "RFID-015", new DateOnly(2026, 1, 10), 350m);
+        a3.AssignTo(holder.Id, now.AddDays(-30));
+        dbContext.CompanyAssets.AddRange(a1, a2, a3);
+
+        dbContext.AssetAssignments.AddRange(
+            AssetAssignment.Create(DemoTenantId, DemoCompanyId, a1.Id, holder.Id, issuer.Id, now.AddDays(-30), null, "NEW", "ส่งมอบเครื่องทำงานประจำตำแหน่ง"),
+            AssetAssignment.Create(DemoTenantId, DemoCompanyId, a3.Id, holder.Id, issuer.Id, now.AddDays(-30), null, "GOOD", "บัตรคีย์การ์ดชั้น 12-15"));
+    }
+
+    private static async Task EnsureEngagementSeedAsync(
+        AppDbContext dbContext,
+        List<Employee> employees,
+        CancellationToken cancellationToken)
+    {
+        bool hasBadges = await dbContext.RecognitionBadges
+            .IgnoreQueryFilters()
+            .AnyAsync(x => x.CompanyId == DemoCompanyId && !x.IsDeleted, cancellationToken);
+
+        if (hasBadges)
+        {
+            return;
+        }
+
+        var b1 = RecognitionBadge.Create(DemoTenantId, DemoCompanyId, "TEAM_PLAYER", "สุดยอดทีมเวิร์ก", "Collaboration", "ช่วยเหลือเพื่อนร่วมทีมให้บรรลุเป้าหมายร่วมกัน", 50);
+        var b2 = RecognitionBadge.Create(DemoTenantId, DemoCompanyId, "OWNERSHIP", "รับผิดชอบเป็นเลิศ", "Ownership", "ส่งมอบงานคุณภาพสูงและรับผิดชอบจนสำเร็จ", 75);
+        var b3 = RecognitionBadge.Create(DemoTenantId, DemoCompanyId, "INNOVATOR", "นักคิดสร้างสรรค์", "Innovation", "เสนอไอเดียปรับปรุงกระบวนการทำงานให้ดีขึ้น", 100);
+        dbContext.RecognitionBadges.AddRange(b1, b2, b3);
+
+        if (employees.Count >= 2)
+        {
+            DateTimeOffset now = DateTimeOffset.UtcNow;
+            dbContext.EmployeeRecognitions.AddRange(
+                EmployeeRecognition.Create(DemoTenantId, DemoCompanyId, employees[0].Id, employees[1].Id, b2.Id, "ขอบคุณที่ช่วยสรุปแผนสรรหาและประสานงาน Onboarding ได้รวดเร็วมากครับ", b2.PointsReward, true, now.AddDays(-2)),
+                EmployeeRecognition.Create(DemoTenantId, DemoCompanyId, employees[1].Id, employees[employees.Count - 1].Id, b1.Id, "ขอบคุณที่ช่วยซัพพอร์ตงานสาขาในช่วงปิดรอบเดือนอย่างเต็มที่ค่ะ", b1.PointsReward, true, now.AddDays(-1)));
+        }
+    }
+
+    private static async Task EnsureCalendarSeedAsync(
+        AppDbContext dbContext,
+        CancellationToken cancellationToken)
+    {
+        bool hasEvents = await dbContext.CompanyCalendarEvents
+            .IgnoreQueryFilters()
+            .AnyAsync(x => x.CompanyId == DemoCompanyId && !x.IsDeleted, cancellationToken);
+
+        if (hasEvents)
+        {
+            return;
+        }
+
+        dbContext.CompanyCalendarEvents.AddRange(
+            CompanyCalendarEvent.Create(DemoTenantId, DemoCompanyId, null, "HOL-2026-1205", "วันคล้ายวันพระบรมราชสมภพ ร.9 / วันพ่อแห่งชาติ", new DateOnly(2026, 12, 5), new DateOnly(2026, 12, 5), CalendarEventType.PublicHoliday, false, "วันหยุดนักขัตฤกษ์ประจำปี"),
+            CompanyCalendarEvent.Create(DemoTenantId, DemoCompanyId, null, "HOL-2026-1210", "วันรัฐธรรมนูญ", new DateOnly(2026, 12, 10), new DateOnly(2026, 12, 10), CalendarEventType.PublicHoliday, false, "วันหยุดนักขัตฤกษ์ประจำปี"),
+            CompanyCalendarEvent.Create(DemoTenantId, DemoCompanyId, DemoBranchId, "EVT-2026-TOWN", "Company Town Hall & New Year Party", new DateOnly(2026, 12, 25), new DateOnly(2026, 12, 25), CalendarEventType.CompanyEvent, true, "งานประชุมใหญ่ประจำปีและงานเลี้ยงขอบคุณพนักงาน"),
+            CompanyCalendarEvent.Create(DemoTenantId, DemoCompanyId, null, "PAY-2026-1225", "วันตัดรอบเงินเดือนประจำเดือนธันวาคม", new DateOnly(2026, 12, 25), new DateOnly(2026, 12, 25), CalendarEventType.PayrollCutoff, true, "ตัดรอบบันทึกเวลา OT และคำขอเบิกค่าใช้จ่าย"),
+            CompanyCalendarEvent.Create(DemoTenantId, DemoCompanyId, null, "HOL-2026-1231", "วันสิ้นปี (วันหยุดพิเศษบริษัท)", new DateOnly(2026, 12, 31), new DateOnly(2026, 12, 31), CalendarEventType.CompanyHoliday, false, "วันหยุดต่อเนื่องเทศกาลปีใหม่"),
+            CompanyCalendarEvent.Create(DemoTenantId, DemoCompanyId, null, "HOL-2027-0101", "วันขึ้นปีใหม่", new DateOnly(2027, 1, 1), new DateOnly(2027, 1, 1), CalendarEventType.PublicHoliday, false, "วันหยุดนักขัตฤกษ์ประจำปี"));
     }
 
     private static string HashPassword(string plainPassword)

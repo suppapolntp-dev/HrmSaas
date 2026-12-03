@@ -1,0 +1,165 @@
+<section class="approval-board" aria-label="กระดานอนุมัติคำขอทำงานล่วงเวลา">
+  <div class="board-toolbar">
+    <div class="toolbar-left">
+      <input
+        type="search"
+        class="toolbar-input focus-ring"
+        placeholder="ค้นหาชื่อพนักงาน รหัส หรือเหตุผล OT..."
+        [value]="searchQuery()"
+        (input)="onSearchInput($event)"
+      />
+
+      <select
+        class="toolbar-select focus-ring"
+        aria-label="กรองสถานะคำขอ OT"
+        [value]="scopeFilter()"
+        (change)="onScopeChange($event)"
+      >
+        <option value="PENDING">รออนุมัติ ({{ pendingRequests().length }})</option>
+        <option value="HISTORY">ประวัติการพิจารณา ({{ historyRequests().length }})</option>
+        <option value="ALL">ทั้งหมด</option>
+      </select>
+
+      <select
+        class="toolbar-select focus-ring"
+        aria-label="เรียงลำดับคำขอ"
+        [value]="sortOrder()"
+        (change)="onSortChange($event)"
+      >
+        <option value="newest">ล่าสุดก่อน</option>
+        <option value="oldest">เก่าสุดก่อน</option>
+      </select>
+    </div>
+
+    <div class="view-switcher" role="group" aria-label="รูปแบบการแสดงผล">
+      <button
+        type="button"
+        class="view-btn focus-ring"
+        [class.is-active]="viewMode() === 'GRID'"
+        (click)="viewMode.set('GRID')"
+      >
+        การ์ด
+      </button>
+      <button
+        type="button"
+        class="view-btn focus-ring"
+        [class.is-active]="viewMode() === 'LIST'"
+        (click)="viewMode.set('LIST')"
+      >
+        รายการ
+      </button>
+    </div>
+  </div>
+
+  @if (filteredRequests().length === 0) {
+    <div class="surface-card empty-board">
+      <p class="empty-title">ไม่พบคำขอทำงานล่วงเวลาในหมวดที่เลือก</p>
+      <p class="empty-sub">ลองเปลี่ยนตัวกรองสถานะหรือคำค้นหาด้านบน</p>
+    </div>
+  } @else if (viewMode() === 'GRID') {
+    <div class="ot-card-grid">
+      @for (req of filteredRequests(); track req.id) {
+        @let details = parseOtDetails(req.payloadSummary);
+        <article class="surface-card ot-card">
+          <header class="ot-card-top">
+            <app-status-indicator
+              [label]="getStatusLabel(req.status)"
+              [tone]="getStatusTone(req.status)"
+            />
+            <span class="step-label tabular-nums">ขั้นที่ {{ req.currentStepOrder }}</span>
+          </header>
+
+          <div class="ot-identity">
+            <div class="ot-avatar" aria-hidden="true">{{ getInitials(req.requesterFullName) }}</div>
+            <strong class="ot-name">{{ req.requesterFullName }}</strong>
+            <span class="ot-code font-mono">{{ req.requesterEmployeeCode }}</span>
+          </div>
+
+          <div class="ot-inset">
+            <div class="inset-row">
+              <span class="inset-label">วันที่ทำ OT</span>
+              <span class="inset-val tabular-nums">{{ details.dateLabel }}</span>
+            </div>
+            <div class="inset-row">
+              <span class="inset-label">ช่วงเวลา / ชั่วโมง</span>
+              <span class="inset-val font-mono tabular-nums">
+                {{ details.timeRangeLabel }} ({{ details.hoursLabel }})
+              </span>
+            </div>
+            <p class="inset-reason">{{ details.reasonLabel }}</p>
+          </div>
+
+          <footer class="ot-card-foot">
+            <span class="submitted-at tabular-nums">ยื่น {{ formatSubmitted(req.submittedAt) }}</span>
+            <div class="card-actions">
+              @if (req.status === 'PENDING') {
+                <button
+                  type="button"
+                  class="btn-primary focus-ring action-sm"
+                  (click)="quickDecide.emit({ request: req, action: 'APPROVE' })"
+                >
+                  อนุมัติ
+                </button>
+              }
+              <button
+                type="button"
+                class="btn-secondary focus-ring action-sm"
+                (click)="reviewRequest.emit(req)"
+              >
+                พิจารณา &gt;
+              </button>
+            </div>
+          </footer>
+        </article>
+      }
+    </div>
+  } @else {
+    <div class="surface-card table-scroll">
+      <table class="ot-list-table">
+        <thead>
+          <tr>
+            <th>พนักงาน</th>
+            <th>วันที่ / ช่วงเวลา OT</th>
+            <th>เหตุผล</th>
+            <th>วันที่ยื่น</th>
+            <th>สถานะ</th>
+            <th class="align-right">จัดการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (req of filteredRequests(); track req.id) {
+            @let details = parseOtDetails(req.payloadSummary);
+            <tr>
+              <td>
+                <div class="list-person">
+                  <strong>{{ req.requesterFullName }}</strong>
+                  <span class="font-mono">{{ req.requesterEmployeeCode }}</span>
+                </div>
+              </td>
+              <td class="tabular-nums">
+                {{ details.dateLabel }} · {{ details.timeRangeLabel }} ({{ details.hoursLabel }})
+              </td>
+              <td>{{ details.reasonLabel }}</td>
+              <td class="tabular-nums">{{ formatSubmitted(req.submittedAt) }}</td>
+              <td>
+                <app-status-indicator
+                  [label]="getStatusLabel(req.status)"
+                  [tone]="getStatusTone(req.status)"
+                />
+              </td>
+              <td class="align-right">
+                <button
+                  type="button"
+                  class="btn-secondary focus-ring action-sm"
+                  (click)="reviewRequest.emit(req)"
+                >
+                  พิจารณา
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

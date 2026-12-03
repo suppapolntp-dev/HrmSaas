@@ -1,0 +1,174 @@
+<div class="page-stack">
+  <header class="page-header">
+    <div class="page-heading">
+      <h1 class="page-title">ทะเบียนทรัพย์สินและอุปกรณ์ (Asset Management)</h1>
+      <p class="page-subtitle">ตรวจสอบอุปกรณ์ที่ถือครอง มอบหมายทรัพย์สิน และบันทึกการรับคืน</p>
+    </div>
+    @if (canManage()) {
+      <div class="header-actions">
+        <button type="button" class="btn-primary focus-ring" (click)="openCreateDrawer()">เพิ่มทรัพย์สินใหม่</button>
+      </div>
+    }
+  </header>
+
+  @if (feedbackSuccess(); as msg) {
+    <div class="feedback-banner is-success" role="status">
+      <span>{{ msg }}</span>
+      <button type="button" class="btn-secondary focus-ring" (click)="feedbackSuccess.set(null)">ปิด</button>
+    </div>
+  }
+
+  <div class="tab-bar" role="tablist" aria-label="หมวดหมู่ทรัพย์สิน">
+    <button type="button" role="tab" class="tab-btn focus-ring" [class.is-active]="activeTab() === 'my'" (click)="selectTab('my')">
+      ทรัพย์สินของฉัน ({{ myAssets().length }})
+    </button>
+    @if (canManage()) {
+      <button type="button" role="tab" class="tab-btn focus-ring" [class.is-active]="activeTab() === 'inventory'" (click)="selectTab('inventory')">
+        ทะเบียนทรัพย์สินทั้งหมด ({{ allAssets().length }})
+      </button>
+      <button type="button" role="tab" class="tab-btn focus-ring" [class.is-active]="activeTab() === 'assignments'" (click)="selectTab('assignments')">
+        ประวัติเบิก-คืน ({{ assignments().length }})
+      </button>
+    }
+  </div>
+
+  <app-state-container
+    [isLoading]="isLoading()"
+    [isEmpty]="activeCount() === 0"
+    [errorMessage]="errorMessage()"
+    errorTitle="ไม่สามารถโหลดข้อมูลทรัพย์สินได้"
+    emptyTitle="ยังไม่มีรายการทรัพย์สิน"
+    emptyDescription="ยังไม่มีข้อมูลอุปกรณ์ที่ถือครองหรือลงทะเบียนในสาขานี้"
+    [skeletonRows]="5"
+    (retry)="loadData()"
+  >
+    @if (activeTab() === 'my') {
+      <app-data-table
+        title="อุปกรณ์ที่ฉันถือครอง"
+        [searchable]="true"
+        searchPlaceholder="ค้นหารหัสหรือชื่ออุปกรณ์..."
+        [searchQuery]="searchQuery()"
+        [columns]="assetColumns"
+        [rows]="filteredMyAssets()"
+        [showSortDropdown]="false"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [totalCount]="filteredMyAssets().length"
+        [cellTemplates]="{ status: statusCell }"
+        (searchChange)="searchQuery.set($event); page.set(1)"
+        (pageChange)="page.set($event)"
+        (pageSizeChange)="pageSize.set($event); page.set(1)"
+      />
+    } @else if (activeTab() === 'inventory') {
+      <app-data-table
+        title="ทะเบียนทรัพย์สินทั้งหมด"
+        [searchable]="true"
+        searchPlaceholder="ค้นหารหัส ชื่ออุปกรณ์ หรือผู้ถือครอง..."
+        [searchQuery]="searchQuery()"
+        [columns]="assetColumns"
+        [rows]="filteredAllAssets()"
+        [actions]="inventoryActions"
+        [showSortDropdown]="false"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [totalCount]="filteredAllAssets().length"
+        [cellTemplates]="{ status: statusCell }"
+        (searchChange)="searchQuery.set($event); page.set(1)"
+        (pageChange)="page.set($event)"
+        (pageSizeChange)="pageSize.set($event); page.set(1)"
+      />
+    } @else {
+      <app-data-table
+        title="ประวัติการเบิก-คืนทรัพย์สิน"
+        [searchable]="false"
+        [columns]="assignmentColumns"
+        [rows]="assignments()"
+        [showSortDropdown]="false"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [totalCount]="assignments().length"
+        [cellTemplates]="{ assignedAt: assignedCell, returnedAt: returnedCell }"
+        (pageChange)="page.set($event)"
+        (pageSizeChange)="pageSize.set($event); page.set(1)"
+      />
+    }
+
+    <ng-template #assignedCell let-row><span class="tabular-nums">{{ formatDate(row.assignedAt) }}</span></ng-template>
+    <ng-template #returnedCell let-row><span class="tabular-nums">{{ formatDate(row.returnedAt) }}</span></ng-template>
+    <ng-template #statusCell let-row><app-status-indicator [label]="row.status" [tone]="getStatusTone(row.status)" /></ng-template>
+  </app-state-container>
+
+  <app-slide-drawer [isOpen]="activeDrawer() === 'create'" title="เพิ่มทรัพย์สินใหม่" (closed)="activeDrawer.set(null)">
+    <form class="drawer-form" [formGroup]="assetForm" (ngSubmit)="submitCreateAsset()">
+      @if (formError(); as errMsg) {
+        <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
+      }
+      <app-form-field label="รหัสทรัพย์สิน" [required]="true" [control]="assetForm.controls.assetTag">
+        <input class="field-input focus-ring" formControlName="assetTag" placeholder="AST-2026-001" />
+      </app-form-field>
+      <app-form-field label="ชื่ออุปกรณ์" [required]="true" [control]="assetForm.controls.name">
+        <input class="field-input focus-ring" formControlName="name" />
+      </app-form-field>
+      <app-form-field label="หมวดหมู่" [required]="true" [control]="assetForm.controls.category">
+        <select class="field-input focus-ring" formControlName="category">
+          <option value="LAPTOP">LAPTOP</option>
+          <option value="MONITOR">MONITOR</option>
+          <option value="ACCESS_CARD">ACCESS_CARD</option>
+          <option value="PHONE">PHONE</option>
+        </select>
+      </app-form-field>
+      <app-form-field label="Serial Number" [control]="assetForm.controls.serialNumber">
+        <input class="field-input focus-ring" formControlName="serialNumber" />
+      </app-form-field>
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกทรัพย์สิน</button>
+      </div>
+    </form>
+  </app-slide-drawer>
+
+  <app-slide-drawer [isOpen]="activeDrawer() === 'assign'" title="มอบหมายทรัพย์สินให้พนักงาน" (closed)="activeDrawer.set(null)">
+    <form class="drawer-form" [formGroup]="assignForm" (ngSubmit)="submitAssignAsset()">
+      @if (formError(); as errMsg) {
+        <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
+      }
+      <app-form-field label="พนักงานผู้เบิก" [required]="true" [control]="assignForm.controls.employeeId">
+        <select class="field-input focus-ring" formControlName="employeeId">
+          <option value="">เลือกพนักงาน</option>
+          @for (emp of employees(); track emp.id) {
+            <option [value]="emp.id">{{ emp.employeeCode }} - {{ emp.firstName }} {{ emp.lastName }}</option>
+          }
+        </select>
+      </app-form-field>
+      <app-form-field label="สภาพอุปกรณ์" [required]="true" [control]="assignForm.controls.conditionOnAssign">
+        <input class="field-input focus-ring" formControlName="conditionOnAssign" />
+      </app-form-field>
+      <app-form-field label="หมายเหตุ" [control]="assignForm.controls.notes">
+        <textarea rows="2" class="field-input focus-ring" formControlName="notes"></textarea>
+      </app-form-field>
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">ยืนยันมอบหมาย</button>
+      </div>
+    </form>
+  </app-slide-drawer>
+
+  <app-slide-drawer [isOpen]="activeDrawer() === 'return'" title="รับคืนทรัพย์สิน" (closed)="activeDrawer.set(null)">
+    <form class="drawer-form" [formGroup]="returnForm" (ngSubmit)="submitReturnAsset()">
+      @if (formError(); as errMsg) {
+        <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
+      }
+      <app-form-field label="สภาพตอนรับคืน" [required]="true" [control]="returnForm.controls.conditionOnReturn">
+        <input class="field-input focus-ring" formControlName="conditionOnReturn" />
+      </app-form-field>
+      <label class="checkbox-row">
+        <input type="checkbox" formControlName="sendToMaintenance" />
+        <span>ส่งซ่อมบำรุงต่อ (Maintenance)</span>
+      </label>
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">ยืนยันรับคืน</button>
+      </div>
+    </form>
+  </app-slide-drawer>
+</div>

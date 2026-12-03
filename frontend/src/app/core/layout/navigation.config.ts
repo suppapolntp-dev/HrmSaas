@@ -69,4 +69,16 @@ export const SIDEBAR_NAV_GROUPS: readonly NavGroup[] = [
       { label: 'ประวัติการใช้งาน (Audit)', route: '/settings/audit-logs', icon: 'history', permission: 'settings.audit.read' },
     ],
   },
+  {
+    groupLabel: 'การเติบโตและสวัสดิการ',
+    items: [
+      { label: 'สรรหาบุคลากร', route: '/recruitment', icon: 'user-plus', permission: 'recruitment.read' },
+      { label: 'ประเมินผลงาน (KPI/OKR)', route: '/performance', icon: 'clipboard-check', permission: 'portal.performance.read' },
+      { label: 'พัฒนาทักษะ (LMS)', route: '/learning', icon: 'layers', permission: 'portal.learning.read' },
+      { label: 'เบิกค่าใช้จ่าย', route: '/expenses', icon: 'receipt', permission: 'portal.expense.read' },
+      { label: 'ทรัพย์สินบริษัท', route: '/assets', icon: 'grid', permission: 'portal.asset.read' },
+      { label: 'ชื่นชมพนักงาน', route: '/engagement', icon: 'bolt', permission: 'portal.engagement.read' },
+      { label: 'วิเคราะห์ผู้บริหาร', route: '/analytics', icon: 'dashboard', permission: 'analytics.executive.read' },
+    ],
+  },
 ];

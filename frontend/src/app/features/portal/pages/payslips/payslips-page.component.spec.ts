@@ -31,7 +31,7 @@ describe('PayslipsPageComponent', () => {
     sessionStorage.clear();
   });
 
-  it('loads payslips from /api/v1/payroll/payslips and renders 3-column salary workspace', () => {
+  it('loads payslips from /api/v1/payroll/payslips and renders sidebar history without data table', () => {
     const fixture = TestBed.createComponent(PayslipsPageComponent);
     fixture.detectChanges();
 
@@ -64,6 +64,10 @@ describe('PayslipsPageComponent', () => {
 
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('app-data-table')).toBeNull();
+    expect(compiled.querySelector('aside[aria-label="งวดเงินเดือนทั้งหมด"]')).not.toBeNull();
+    expect(compiled.textContent).toContain('งวดเงินเดือนทั้งหมด');
+    expect(compiled.textContent).toContain('หน้า 1 / 1');
     expect(compiled.textContent).toContain('2026-11');
     expect(compiled.textContent).toContain('สมชาย ใจดี');
     expect(compiled.textContent).toContain('เงินเดือนประจำ');

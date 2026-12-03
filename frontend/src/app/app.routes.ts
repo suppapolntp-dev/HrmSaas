@@ -45,6 +45,41 @@ export const routes: Routes = [
           import('./features/payroll/payroll.routes').then((m) => m.PAYROLL_ROUTES),
       },
       {
+        path: 'recruitment',
+        loadChildren: () =>
+          import('./features/recruitment/recruitment.routes').then((m) => m.RECRUITMENT_ROUTES),
+      },
+      {
+        path: 'performance',
+        loadChildren: () =>
+          import('./features/performance/performance.routes').then((m) => m.PERFORMANCE_ROUTES),
+      },
+      {
+        path: 'learning',
+        loadChildren: () =>
+          import('./features/learning/learning.routes').then((m) => m.LEARNING_ROUTES),
+      },
+      {
+        path: 'expenses',
+        loadChildren: () =>
+          import('./features/expenses/expenses.routes').then((m) => m.EXPENSES_ROUTES),
+      },
+      {
+        path: 'assets',
+        loadChildren: () =>
+          import('./features/assets/assets.routes').then((m) => m.ASSETS_ROUTES),
+      },
+      {
+        path: 'engagement',
+        loadChildren: () =>
+          import('./features/engagement/engagement.routes').then((m) => m.ENGAGEMENT_ROUTES),
+      },
+      {
+        path: 'analytics',
+        loadChildren: () =>
+          import('./features/analytics/analytics.routes').then((m) => m.ANALYTICS_ROUTES),
+      },
+      {
         path: 'settings',
         loadChildren: () =>
           import('./features/settings/settings.routes').then((m) => m.SETTINGS_ROUTES),

@@ -5,6 +5,24 @@
       <p class="page-subtitle">ตั้งค่ากะปกติ กะข้ามคืน กะยืดหยุ่น เวลาพัก และเกณฑ์ผ่อนผันการสาย</p>
     </div>
     <div class="header-actions">
+      <div class="view-mode-switch" role="group" aria-label="สลับมุมมองรูปแบบกะงาน">
+        <button
+          type="button"
+          class="view-mode-btn focus-ring"
+          [class.is-active]="viewMode() === 'TIMELINE'"
+          (click)="viewMode.set('TIMELINE')"
+        >
+          ไทม์ไลน์ตามแผนก
+        </button>
+        <button
+          type="button"
+          class="view-mode-btn focus-ring"
+          [class.is-active]="viewMode() === 'TABLE'"
+          (click)="viewMode.set('TABLE')"
+        >
+          ตารางรูปแบบกะ
+        </button>
+      </div>
       <button type="button" class="btn-primary focus-ring" (click)="openDrawer(null)">เพิ่มรูปแบบกะ</button>
     </div>
   </header>
@@ -18,7 +36,7 @@
 
   <app-state-container
     [isLoading]="isLoading()"
-    [isEmpty]="shifts().length === 0"
+    [isEmpty]="viewMode() === 'TABLE' ? shifts().length === 0 : departments().length === 0 && shifts().length === 0"
     [errorMessage]="errorMessage()"
     errorTitle="ไม่สามารถโหลดรูปแบบกะงานได้"
     emptyTitle="ยังไม่มีรูปแบบกะงาน"
@@ -26,33 +44,49 @@
     [skeletonRows]="5"
     (retry)="loadShifts()"
   >
-    <app-data-table
-      title="รายการกะงานทั้งหมด"
-      [searchable]="true"
-      searchPlaceholder="ค้นหารหัสหรือชื่อกะ..."
-      [searchQuery]="searchQuery()"
-      [columns]="columns"
-      [rows]="filteredShifts()"
-      [actions]="tableActions"
-      [showSortDropdown]="false"
-      [page]="page()"
-      [pageSize]="pageSize()"
-      [totalCount]="filteredShifts().length"
-      [cellTemplates]="{ startTime: timeCell, isOvernight: overnightCell }"
-      (searchChange)="searchQuery.set($event); page.set(1)"
-      (pageChange)="page.set($event)"
-      (pageSizeChange)="pageSize.set($event); page.set(1)"
-    />
-
-    <ng-template #timeCell let-row>
-      <span class="font-mono tabular-nums">{{ formatWindow(row.startTime, row.endTime) }}</span>
-    </ng-template>
-    <ng-template #overnightCell let-row>
-      <app-status-indicator
-        [label]="row.isOvernight ? 'ข้ามคืน' : 'วันเดียว'"
-        [tone]="row.isOvernight ? 'info' : 'neutral'"
+    @if (viewMode() === 'TIMELINE') {
+      <app-department-shift-timeline
+        [departments]="departments()"
+        [shifts]="shifts()"
+        [rosters]="rosters()"
+        [employees]="employees()"
+        [startDate]="timelineStartDate()"
+        [daysCount]="timelineDaysCount"
+        (previousWindow)="shiftTimelineWindow(-7)"
+        (nextWindow)="shiftTimelineWindow(7)"
+        (todayWindow)="resetTimelineToToday()"
+        (editShift)="openDrawer($event)"
+        (assignDepartmentShift)="openAssignDepartmentDrawer($event)"
       />
-    </ng-template>
+    } @else {
+      <app-data-table
+        title="รายการกะงานทั้งหมด"
+        [searchable]="true"
+        searchPlaceholder="ค้นหารหัสหรือชื่อกะ..."
+        [searchQuery]="searchQuery()"
+        [columns]="columns"
+        [rows]="filteredShifts()"
+        [actions]="tableActions"
+        [showSortDropdown]="false"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [totalCount]="filteredShifts().length"
+        [cellTemplates]="{ startTime: timeCell, isOvernight: overnightCell }"
+        (searchChange)="searchQuery.set($event); page.set(1)"
+        (pageChange)="page.set($event)"
+        (pageSizeChange)="pageSize.set($event); page.set(1)"
+      />
+
+      <ng-template #timeCell let-row>
+        <span class="font-mono tabular-nums">{{ formatWindow(row.startTime, row.endTime) }}</span>
+      </ng-template>
+      <ng-template #overnightCell let-row>
+        <app-status-indicator
+          [label]="row.isOvernight ? 'ข้ามคืน' : 'วันเดียว'"
+          [tone]="row.isOvernight ? 'info' : 'neutral'"
+        />
+      </ng-template>
+    }
   </app-state-container>
 
   <app-slide-drawer
@@ -116,6 +150,37 @@
       <div class="drawer-actions">
         <button type="button" class="btn-secondary focus-ring" (click)="isDrawerOpen.set(false)">ยกเลิก</button>
         <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกกะงาน</button>
+      </div>
+    </form>
+  </app-slide-drawer>
+
+  <app-slide-drawer
+    [isOpen]="isAssignDrawerOpen()"
+    [title]="'จัดตารางกะแผนก: ' + (assigningDepartment()?.name ?? '')"
+    (closed)="isAssignDrawerOpen.set(false)"
+  >
+    <form class="drawer-form" [formGroup]="assignForm" (ngSubmit)="submitAssignDepartment()">
+      @if (formError(); as errMsg) {
+        <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
+      }
+      <app-form-field label="เลือกรูปแบบกะ" forId="assign-shift" [required]="true" [control]="assignForm.controls.shiftDefinitionId">
+        <select id="assign-shift" class="form-control focus-ring" formControlName="shiftDefinitionId">
+          @for (s of shifts(); track s.id) {
+            <option [value]="s.id">{{ s.code }} · {{ s.name }} ({{ formatWindow(s.startTime, s.endTime) }})</option>
+          }
+        </select>
+      </app-form-field>
+      <div class="form-grid-2">
+        <app-form-field label="ตั้งแต่วันที่" forId="assign-start" [required]="true" [control]="assignForm.controls.startDate">
+          <input id="assign-start" type="date" class="form-control focus-ring" formControlName="startDate" />
+        </app-form-field>
+        <app-form-field label="ถึงวันที่" forId="assign-end" [required]="true" [control]="assignForm.controls.endDate">
+          <input id="assign-end" type="date" class="form-control focus-ring" formControlName="endDate" />
+        </app-form-field>
+      </div>
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="isAssignDrawerOpen.set(false)">ยกเลิก</button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกตารางกะแผนก</button>
       </div>
     </form>
   </app-slide-drawer>

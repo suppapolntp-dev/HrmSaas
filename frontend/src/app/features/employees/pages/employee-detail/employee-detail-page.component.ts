@@ -35,6 +35,8 @@ import {
 import { EmployeesService } from '../../data-access/employees.service';
 import {
   Employee360Dto,
+  EmployeeContractDto,
+  EmployeeLeaveBalanceSummaryDto,
   EmployeeListItemDto,
   mapEmploymentStatusLabel,
   mapEmploymentStatusTone,
@@ -335,6 +337,60 @@ export class EmployeeDetailPageComponent implements OnInit {
 
   getStatusTone(status: string) {
     return mapEmploymentStatusTone(status);
+  }
+
+  getInitials(firstName: string, lastName: string): string {
+    const f = firstName.trim().charAt(0).toUpperCase();
+    const l = lastName.trim().charAt(0).toUpperCase();
+    return `${f}${l}` || 'EM';
+  }
+
+  getTenureText(hireDate: string): string {
+    const hireTime = Date.parse(hireDate);
+    if (Number.isNaN(hireTime)) {
+      return '-';
+    }
+    const now = new Date();
+    const hire = new Date(hireTime);
+    const totalMonths = Math.max(0, (now.getFullYear() - hire.getFullYear()) * 12 + (now.getMonth() - hire.getMonth()));
+    if (totalMonths < 1) {
+      return 'น้อยกว่า 1 เดือน';
+    }
+    const years = Math.floor(totalMonths / 12);
+    const months = totalMonths % 12;
+    if (years === 0) {
+      return `${months} เดือน`;
+    }
+    if (months === 0) {
+      return `${years} ปี`;
+    }
+    return `${years} ปี ${months} เดือน`;
+  }
+
+  getActiveContract(emp: Employee360Dto): EmployeeContractDto | null {
+    return emp.contracts.find((c) => c.isActive) ?? emp.contracts[0] ?? null;
+  }
+
+  getTotalRemainingLeaveDays(emp: Employee360Dto): number {
+    let total = 0;
+    for (const item of emp.leaveBalances) {
+      total += item.remainingDays;
+    }
+    return total;
+  }
+
+  getPrimaryManagerName(emp: Employee360Dto): string {
+    const primary = emp.reportingLines[0];
+    return primary ? primary.managerFullName : 'ไม่มีสายบังคับบัญชา';
+  }
+
+  getLeaveRemainingPercent(bal: EmployeeLeaveBalanceSummaryDto): number {
+    const total = bal.entitledDays + bal.carriedOverDays;
+    if (total <= 0) {
+      return 0;
+    }
+    const pct = Math.round((bal.remainingDays / total) * 100);
+    return Math.min(100, Math.max(0, pct));
   }
 
   private todayIso(): string {

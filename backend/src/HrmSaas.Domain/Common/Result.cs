@@ -81,4 +81,74 @@ public static class DomainErrors
             "PAYROLL_PERIOD_NOT_CALCULATED",
             "Payroll period must be calculated or approved before locking.");
     }
+
+    public static class Recruitment
+    {
+        public static readonly Error InvalidPostingTransition = new(
+            "RECRUITMENT_INVALID_POSTING_TRANSITION",
+            "Cannot transition job posting from its current status.");
+
+        public static readonly Error InvalidStageTransition = new(
+            "RECRUITMENT_INVALID_STAGE_TRANSITION",
+            "Cannot transition job application from its current stage.");
+
+        public static readonly Error InvalidTaskTransition = new(
+            "RECRUITMENT_INVALID_TASK_TRANSITION",
+            "Invalid onboarding task status transition.");
+    }
+
+    public static class Performance
+    {
+        public static readonly Error InvalidCycleTransition = new(
+            "PERFORMANCE_INVALID_CYCLE_TRANSITION",
+            "Cannot transition performance cycle from its current status.");
+
+        public static readonly Error InvalidGoalUpdate = new(
+            "PERFORMANCE_INVALID_GOAL_UPDATE",
+            "Cannot update goal progress in its current state.");
+
+        public static readonly Error InvalidReviewTransition = new(
+            "PERFORMANCE_INVALID_REVIEW_TRANSITION",
+            "Cannot transition performance review from its current status.");
+    }
+
+    public static class Learning
+    {
+        public static readonly Error InvalidCourseTransition = new(
+            "LEARNING_INVALID_COURSE_TRANSITION",
+            "Cannot transition learning course from its current status.");
+
+        public static readonly Error InvalidEnrollmentUpdate = new(
+            "LEARNING_INVALID_ENROLLMENT_UPDATE",
+            "Cannot update course enrollment in its current status.");
+    }
+
+    public static class Expenses
+    {
+        public static readonly Error InvalidClaimTransition = new(
+            "EXPENSE_INVALID_CLAIM_TRANSITION",
+            "Cannot transition expense claim from its current status.");
+    }
+
+    public static class Assets
+    {
+        public static readonly Error AssetNotAvailable = new(
+            "ASSET_NOT_AVAILABLE",
+            "Asset is not available for assignment.");
+
+        public static readonly Error AssetNotAssigned = new(
+            "ASSET_NOT_ASSIGNED",
+            "Asset is not currently assigned to an employee.");
+
+        public static readonly Error AssignmentAlreadyReturned = new(
+            "ASSET_ASSIGNMENT_ALREADY_RETURNED",
+            "Asset assignment has already been returned.");
+    }
+
+    public static class Engagement
+    {
+        public static readonly Error SelfRecognitionNotAllowed = new(
+            "ENGAGEMENT_SELF_RECOGNITION",
+            "Employees cannot send a recognition card to themselves.");
+    }
 }

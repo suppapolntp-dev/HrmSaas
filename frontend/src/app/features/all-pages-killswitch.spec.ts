@@ -23,6 +23,13 @@ import { RolesPermissionsPageComponent } from './settings/pages/roles-permission
 import { ApprovalInboxPageComponent } from './workflows/pages/approval-inbox/approval-inbox-page.component';
 import { ApprovalRoutesPageComponent } from './workflows/pages/approval-routes/approval-routes-page.component';
 import { LeavePoliciesPageComponent } from './workflows/pages/leave-policies/leave-policies-page.component';
+import { AnalyticsPageComponent } from './analytics/pages/analytics/analytics-page.component';
+import { AssetsPageComponent } from './assets/pages/assets/assets-page.component';
+import { EngagementPageComponent } from './engagement/pages/engagement/engagement-page.component';
+import { ExpensesPageComponent } from './expenses/pages/expenses/expenses-page.component';
+import { LearningPageComponent } from './learning/pages/learning/learning-page.component';
+import { PerformancePageComponent } from './performance/pages/performance/performance-page.component';
+import { RecruitmentPageComponent } from './recruitment/pages/recruitment/recruitment-page.component';
 
 interface KillSwitchTarget {
   name: string;
@@ -48,6 +55,13 @@ const ALL_NEW_PAGES: readonly KillSwitchTarget[] = [
   { name: 'PayrollRunPageComponent', component: PayrollRunPageComponent },
   { name: 'RolesPermissionsPageComponent', component: RolesPermissionsPageComponent },
   { name: 'AuditLogsPageComponent', component: AuditLogsPageComponent },
+  { name: 'RecruitmentPageComponent', component: RecruitmentPageComponent },
+  { name: 'PerformancePageComponent', component: PerformancePageComponent },
+  { name: 'LearningPageComponent', component: LearningPageComponent },
+  { name: 'ExpensesPageComponent', component: ExpensesPageComponent },
+  { name: 'AssetsPageComponent', component: AssetsPageComponent },
+  { name: 'EngagementPageComponent', component: EngagementPageComponent },
+  { name: 'AnalyticsPageComponent', component: AnalyticsPageComponent },
 ];
 
 describe('All 18 New Pages — API: OFF Kill-Switch Verification', () => {

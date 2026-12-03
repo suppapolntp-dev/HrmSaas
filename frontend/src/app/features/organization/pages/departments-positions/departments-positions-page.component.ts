@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { APP_CONFIG } from '../../../../core/config/app-config.token';
 import { ProblemDetails } from '../../../../shared/models/api-response.model';
@@ -21,6 +22,8 @@ import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-d
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { applyProblemDetailsErrors } from '../../../../shared/utils/form-error.helper';
 import { extractProblemDetailsMessage } from '../../../../shared/utils/http-error.helper';
+import { EmployeesService } from '../../../employees/data-access/employees.service';
+import { EmployeeListItemDto } from '../../../employees/models/employee.models';
 import { OrganizationService } from '../../data-access/organization.service';
 import {
   DepartmentDto,
@@ -28,6 +31,9 @@ import {
   JobGradeDto,
   PositionDto,
 } from '../../models/organization.models';
+import { EmployeeGrowthCardsComponent } from '../../ui/employee-growth-cards/employee-growth-cards.component';
+import { OrgChartViewComponent } from '../../ui/org-chart-view/org-chart-view.component';
+import { RoleHeadcountCardsComponent } from '../../ui/role-headcount-cards/role-headcount-cards.component';
 
 interface FlatDepartmentRow {
   id: string;
@@ -48,6 +54,9 @@ interface FlatDepartmentRow {
     SlideDrawerComponent,
     ConfirmDialogComponent,
     FormFieldComponent,
+    OrgChartViewComponent,
+    RoleHeadcountCardsComponent,
+    EmployeeGrowthCardsComponent,
   ],
   templateUrl: './departments-positions-page.component.html',
   styleUrl: './departments-positions-page.component.css',
@@ -55,15 +64,22 @@ interface FlatDepartmentRow {
 })
 export class DepartmentsPositionsPageComponent implements OnInit {
   private readonly organizationService = inject(OrganizationService);
+  private readonly employeesService = inject(EmployeesService);
+  private readonly router = inject(Router);
   private readonly appConfig = inject(APP_CONFIG);
   private readonly formBuilder = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly activeTab = signal<'DEPARTMENTS' | 'POSITIONS' | 'GRADES'>('DEPARTMENTS');
+  readonly activeTab = signal<'DEPARTMENTS' | 'POSITIONS' | 'EMPLOYEES' | 'GRADES'>('DEPARTMENTS');
+  readonly deptViewMode = signal<'CHART' | 'TABLE'>('CHART');
+  readonly posViewMode = signal<'CARDS' | 'TABLE'>('CARDS');
+  readonly selectedEmployeeDeptId = signal('');
+
   readonly departments = signal<DepartmentDto[]>([]);
   readonly departmentTree = signal<DepartmentTreeNodeDto[]>([]);
   readonly positions = signal<PositionDto[]>([]);
   readonly jobGrades = signal<JobGradeDto[]>([]);
+  readonly employees = signal<EmployeeListItemDto[]>([]);
 
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
@@ -90,6 +106,7 @@ export class DepartmentsPositionsPageComponent implements OnInit {
     code: ['', [Validators.required, Validators.maxLength(50)]],
     name: ['', [Validators.required, Validators.maxLength(200)]],
     parentDepartmentId: [''],
+    headEmployeeId: [''],
   });
 
   readonly posForm = this.formBuilder.nonNullable.group({
@@ -197,6 +214,7 @@ export class DepartmentsPositionsPageComponent implements OnInit {
       tree: this.organizationService.getDepartmentTree(),
       positions: this.organizationService.getPositions(),
       grades: this.organizationService.getJobGrades(),
+      employees: this.employeesService.getEmployees({ page: 1, pageSize: 200 }),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -205,6 +223,7 @@ export class DepartmentsPositionsPageComponent implements OnInit {
           this.departmentTree.set(res.tree);
           this.positions.set(res.positions);
           this.jobGrades.set(res.grades);
+          this.employees.set(res.employees.items);
           this.isLoading.set(false);
         },
         error: (err: unknown) => {
@@ -212,6 +231,7 @@ export class DepartmentsPositionsPageComponent implements OnInit {
           this.departmentTree.set([]);
           this.positions.set([]);
           this.jobGrades.set([]);
+          this.employees.set([]);
           this.errorMessage.set(extractProblemDetailsMessage(err, 'ไม่สามารถโหลดโครงสร้างองค์กรได้'));
           this.isLoading.set(false);
         },
@@ -224,12 +244,14 @@ export class DepartmentsPositionsPageComponent implements OnInit {
       this.openDeptDrawer(null);
     } else if (tab === 'POSITIONS') {
       this.openPosDrawer(null);
+    } else if (tab === 'EMPLOYEES') {
+      void this.router.navigate(['/employees/onboarding']);
     } else {
       this.openGradeDrawer(null);
     }
   }
 
-  openDeptDrawer(row: FlatDepartmentRow | null): void {
+  openDeptDrawer(row: FlatDepartmentRow | null, presetParentId = ''): void {
     this.editingDept.set(row);
     this.formError.set(null);
     if (row) {
@@ -238,12 +260,61 @@ export class DepartmentsPositionsPageComponent implements OnInit {
         code: row.code,
         name: row.name,
         parentDepartmentId: row.parentDepartmentId ?? '',
+        headEmployeeId: row.headEmployeeId ?? '',
       });
     } else {
       this.deptForm.controls.code.enable();
-      this.deptForm.reset({ code: '', name: '', parentDepartmentId: '' });
+      this.deptForm.reset({
+        code: '',
+        name: '',
+        parentDepartmentId: presetParentId,
+        headEmployeeId: '',
+      });
     }
     this.isDeptDrawerOpen.set(true);
+  }
+
+  openDeptDrawerForNode(node: DepartmentTreeNodeDto): void {
+    const raw = this.departments().find((d) => d.id === node.id);
+    this.openDeptDrawer({
+      id: node.id,
+      code: node.code,
+      name: node.name,
+      depth: 0,
+      parentDepartmentId: raw ? raw.parentDepartmentId : null,
+      headEmployeeId: node.headEmployeeId,
+    });
+  }
+
+  openDeptDrawerForDepartment(dept: DepartmentDto): void {
+    this.openDeptDrawer({
+      id: dept.id,
+      code: dept.code,
+      name: dept.name,
+      depth: 0,
+      parentDepartmentId: dept.parentDepartmentId,
+      headEmployeeId: dept.headEmployeeId,
+    });
+  }
+
+  openChildDeptDrawer(parentNode: DepartmentTreeNodeDto): void {
+    this.openDeptDrawer(null, parentNode.id);
+  }
+
+  requestDeleteDeptNode(node: DepartmentTreeNodeDto): void {
+    const raw = this.departments().find((d) => d.id === node.id);
+    this.deleteDeptTarget.set({
+      id: node.id,
+      code: node.code,
+      name: node.name,
+      depth: 0,
+      parentDepartmentId: raw ? raw.parentDepartmentId : null,
+      headEmployeeId: node.headEmployeeId,
+    });
+  }
+
+  openEmployeeDetail(employeeId: string): void {
+    void this.router.navigate(['/employees', employeeId]);
   }
 
   submitDept(): void {
@@ -255,6 +326,7 @@ export class DepartmentsPositionsPageComponent implements OnInit {
     const raw = this.deptForm.getRawValue();
     const editing = this.editingDept();
     const parentId = raw.parentDepartmentId.trim().length > 0 ? raw.parentDepartmentId.trim() : null;
+    const headId = raw.headEmployeeId.trim().length > 0 ? raw.headEmployeeId.trim() : null;
     this.isSubmitting.set(true);
     this.formError.set(null);
 
@@ -262,13 +334,13 @@ export class DepartmentsPositionsPageComponent implements OnInit {
       ? this.organizationService.updateDepartment(editing.id, {
           name: raw.name.trim(),
           parentDepartmentId: parentId,
-          headEmployeeId: editing.headEmployeeId,
+          headEmployeeId: headId,
         })
       : this.organizationService.createDepartment({
           code: raw.code.trim().toUpperCase(),
           name: raw.name.trim(),
           parentDepartmentId: parentId,
-          headEmployeeId: null,
+          headEmployeeId: headId,
         });
 
     req$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({

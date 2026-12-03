@@ -25,24 +25,47 @@
     </div>
   }
 
-  <nav class="tab-strip" aria-label="สลับข้อมูลบริษัทและสาขา">
-    <button
-      type="button"
-      class="tab-btn focus-ring"
-      [class.is-active]="activeTab() === 'COMPANIES'"
-      (click)="activeTab.set('COMPANIES'); page.set(1)"
-    >
-      บริษัทในเครือ ({{ companies().length }})
-    </button>
-    <button
-      type="button"
-      class="tab-btn focus-ring"
-      [class.is-active]="activeTab() === 'BRANCHES'"
-      (click)="activeTab.set('BRANCHES'); page.set(1)"
-    >
-      สาขาและพิกัด GPS ({{ branches().length }})
-    </button>
-  </nav>
+  <div class="nav-strip-row">
+    <nav class="tab-strip" aria-label="สลับข้อมูลบริษัทและสาขา">
+      <button
+        type="button"
+        class="tab-btn focus-ring"
+        [class.is-active]="activeTab() === 'COMPANIES'"
+        (click)="activeTab.set('COMPANIES'); page.set(1)"
+      >
+        บริษัทในเครือ ({{ companies().length }})
+      </button>
+      <button
+        type="button"
+        class="tab-btn focus-ring"
+        [class.is-active]="activeTab() === 'BRANCHES'"
+        (click)="activeTab.set('BRANCHES'); page.set(1)"
+      >
+        สาขาและพิกัด GPS ({{ branches().length }})
+      </button>
+    </nav>
+
+    @if (activeTab() === 'BRANCHES') {
+      <div class="view-mode-switch" role="group" aria-label="เลือกรูปแบบการแสดงผลสาขา">
+        <button
+          type="button"
+          class="view-mode-btn focus-ring"
+          [class.is-active]="branchViewMode() === 'MAP'"
+          (click)="branchViewMode.set('MAP')"
+        >
+          แผนที่สาขา
+        </button>
+        <button
+          type="button"
+          class="view-mode-btn focus-ring"
+          [class.is-active]="branchViewMode() === 'TABLE'"
+          (click)="branchViewMode.set('TABLE')"
+        >
+          ตาราง
+        </button>
+      </div>
+    }
+  </div>
 
   <app-state-container
     [isLoading]="isLoading()"
@@ -72,27 +95,36 @@
         (pageSizeChange)="pageSize.set($event); page.set(1)"
       />
     } @else {
-      <app-data-table
-        title="สาขาและขอบเขตการลงเวลา"
-        [searchable]="true"
-        searchPlaceholder="ค้นหารหัสหรือชื่อสาขา..."
-        [searchQuery]="branchSearch()"
-        [columns]="branchColumns"
-        [rows]="filteredBranches()"
-        [actions]="branchActions"
-        [showSortDropdown]="false"
-        [page]="page()"
-        [pageSize]="pageSize()"
-        [totalCount]="filteredBranches().length"
-        [cellTemplates]="{ allowedIps: ipsCell }"
-        (searchChange)="branchSearch.set($event); page.set(1)"
-        (pageChange)="page.set($event)"
-        (pageSizeChange)="pageSize.set($event); page.set(1)"
-      />
+      @if (branchViewMode() === 'MAP') {
+        <app-branch-map-view
+          [branches]="branches()"
+          [searchQuery]="branchSearch()"
+          (searchChange)="branchSearch.set($event)"
+          (editBranch)="openBranchDrawer($event)"
+        />
+      } @else {
+        <app-data-table
+          title="สาขาและขอบเขตการลงเวลา"
+          [searchable]="true"
+          searchPlaceholder="ค้นหารหัสหรือชื่อสาขา..."
+          [searchQuery]="branchSearch()"
+          [columns]="branchColumns"
+          [rows]="filteredBranches()"
+          [actions]="branchActions"
+          [showSortDropdown]="false"
+          [page]="page()"
+          [pageSize]="pageSize()"
+          [totalCount]="filteredBranches().length"
+          [cellTemplates]="{ allowedIps: ipsCell }"
+          (searchChange)="branchSearch.set($event); page.set(1)"
+          (pageChange)="page.set($event)"
+          (pageSizeChange)="pageSize.set($event); page.set(1)"
+        />
 
-      <ng-template #ipsCell let-row>
-        <span class="font-mono">{{ formatAllowedIps(row.allowedIps) }}</span>
-      </ng-template>
+        <ng-template #ipsCell let-row>
+          <span class="font-mono">{{ formatAllowedIps(row.allowedIps) }}</span>
+        </ng-template>
+      }
     }
   </app-state-container>
 

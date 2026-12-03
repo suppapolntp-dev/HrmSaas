@@ -7,6 +7,7 @@ public static class WorkflowRequestType
     public const string Leave = "LEAVE";
     public const string Overtime = "OVERTIME";
     public const string TimeAdjustment = "TIME_ADJUSTMENT";
+    public const string Expense = "EXPENSE";
 }
 
 public sealed class WorkflowDefinition : TenantCompanyEntity

@@ -1,0 +1,177 @@
+<div class="page-stack">
+  <header class="page-header">
+    <div class="page-heading">
+      <h1 class="page-title">พัฒนาทักษะและการเรียนรู้ (LMS & Skills)</h1>
+      <p class="page-subtitle">คลังหลักสูตรอบรม การลงทะเบียนเรียนของฉัน และแผนผังทักษะพนักงาน</p>
+    </div>
+    @if (canManage()) {
+      <div class="header-actions">
+        @if (activeTab() === 'courses') {
+          <button type="button" class="btn-primary focus-ring" (click)="openCourseDrawer()">สร้างหลักสูตรใหม่</button>
+        } @else if (activeTab() === 'skills') {
+          <button type="button" class="btn-primary focus-ring" (click)="openSkillDrawer()">เพิ่มทักษะใหม่</button>
+        }
+      </div>
+    }
+  </header>
+
+  @if (feedbackSuccess(); as msg) {
+    <div class="feedback-banner is-success" role="status">
+      <span>{{ msg }}</span>
+      <button type="button" class="btn-secondary focus-ring" (click)="feedbackSuccess.set(null)">ปิด</button>
+    </div>
+  }
+
+  <div class="tab-bar" role="tablist" aria-label="หมวดหมู่การเรียนรู้">
+    <button type="button" role="tab" class="tab-btn focus-ring" [class.is-active]="activeTab() === 'courses'" (click)="selectTab('courses')">
+      หลักสูตรอบรม ({{ courses().length }})
+    </button>
+    <button type="button" role="tab" class="tab-btn focus-ring" [class.is-active]="activeTab() === 'enrollments'" (click)="selectTab('enrollments')">
+      การเรียนของฉัน ({{ enrollments().length }})
+    </button>
+    <button type="button" role="tab" class="tab-btn focus-ring" [class.is-active]="activeTab() === 'skills'" (click)="selectTab('skills')">
+      ทักษะของฉัน ({{ employeeSkills().length }})
+    </button>
+  </div>
+
+  <app-state-container
+    [isLoading]="isLoading()"
+    [isEmpty]="activeCount() === 0"
+    [errorMessage]="errorMessage()"
+    errorTitle="ไม่สามารถโหลดข้อมูลการเรียนรู้ได้"
+    emptyTitle="ยังไม่มีข้อมูลในหมวดหมู่นี้"
+    emptyDescription="ยังไม่มีหลักสูตร รายการลงทะเบียน หรือข้อมูลทักษะในระบบ"
+    [skeletonRows]="5"
+    (retry)="loadData()"
+  >
+    @if (activeTab() === 'courses') {
+      <app-data-table
+        title="คลังหลักสูตรอบรม"
+        [searchable]="true"
+        searchPlaceholder="ค้นหารหัสหรือชื่อหลักสูตร..."
+        [searchQuery]="searchQuery()"
+        [columns]="courseColumns"
+        [rows]="filteredCourses()"
+        [actions]="courseActions"
+        [showSortDropdown]="false"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [totalCount]="filteredCourses().length"
+        [cellTemplates]="{ status: statusCell }"
+        (searchChange)="searchQuery.set($event); page.set(1)"
+        (pageChange)="page.set($event)"
+        (pageSizeChange)="pageSize.set($event); page.set(1)"
+      />
+    } @else if (activeTab() === 'enrollments') {
+      <app-data-table
+        title="รายการลงทะเบียนเรียนของฉัน"
+        [searchable]="true"
+        searchPlaceholder="ค้นหารหัสหรือชื่อหลักสูตร..."
+        [searchQuery]="searchQuery()"
+        [columns]="enrollmentColumns"
+        [rows]="filteredEnrollments()"
+        [actions]="enrollmentActions"
+        [showSortDropdown]="false"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [totalCount]="filteredEnrollments().length"
+        [cellTemplates]="{ progressPercent: pctCell, enrolledAt: dateCell, status: statusCell }"
+        (searchChange)="searchQuery.set($event); page.set(1)"
+        (pageChange)="page.set($event)"
+        (pageSizeChange)="pageSize.set($event); page.set(1)"
+      />
+    } @else {
+      <app-data-table
+        title="ทักษะและระดับความสามารถ"
+        [searchable]="true"
+        searchPlaceholder="ค้นหารหัสหรือชื่อทักษะ..."
+        [searchQuery]="searchQuery()"
+        [columns]="skillColumns"
+        [rows]="filteredSkills()"
+        [showSortDropdown]="false"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [totalCount]="filteredSkills().length"
+        (searchChange)="searchQuery.set($event); page.set(1)"
+        (pageChange)="page.set($event)"
+        (pageSizeChange)="pageSize.set($event); page.set(1)"
+      />
+    }
+
+    <ng-template #pctCell let-row><span class="tabular-nums">{{ formatPercent(row.progressPercent) }}</span></ng-template>
+    <ng-template #dateCell let-row><span class="tabular-nums">{{ formatDate(row.enrolledAt) }}</span></ng-template>
+    <ng-template #statusCell let-row>
+      <app-status-indicator [label]="row.status" [tone]="getStatusTone(row.status)" />
+    </ng-template>
+  </app-state-container>
+
+  <app-slide-drawer [isOpen]="activeDrawer() === 'course'" title="สร้างหลักสูตรอบรมใหม่" (closed)="activeDrawer.set(null)">
+    <form class="drawer-form" [formGroup]="courseForm" (ngSubmit)="submitCourse()">
+      @if (formError(); as errMsg) {
+        <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
+      }
+      <app-form-field label="รหัสวิชา" [required]="true" [control]="courseForm.controls.code">
+        <input class="field-input focus-ring" formControlName="code" placeholder="SEC-101" />
+      </app-form-field>
+      <app-form-field label="ชื่อหลักสูตร" [required]="true" [control]="courseForm.controls.title">
+        <input class="field-input focus-ring" formControlName="title" />
+      </app-form-field>
+      <app-form-field label="หมวดหมู่" [required]="true" [control]="courseForm.controls.category">
+        <select class="field-input focus-ring" formControlName="category">
+          <option value="TECHNICAL">TECHNICAL</option>
+          <option value="COMPLIANCE">COMPLIANCE</option>
+          <option value="LEADERSHIP">LEADERSHIP</option>
+        </select>
+      </app-form-field>
+      <app-form-field label="ระยะเวลา (นาที)" [required]="true" [control]="courseForm.controls.durationMinutes">
+        <input type="number" class="field-input focus-ring" formControlName="durationMinutes" />
+      </app-form-field>
+      <app-form-field label="เกณฑ์คะแนนผ่าน" [required]="true" [control]="courseForm.controls.passingScore">
+        <input type="number" class="field-input focus-ring" formControlName="passingScore" />
+      </app-form-field>
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกหลักสูตร</button>
+      </div>
+    </form>
+  </app-slide-drawer>
+
+  <app-slide-drawer [isOpen]="activeDrawer() === 'skill'" title="เพิ่มนิยามทักษะ" (closed)="activeDrawer.set(null)">
+    <form class="drawer-form" [formGroup]="skillForm" (ngSubmit)="submitSkill()">
+      @if (formError(); as errMsg) {
+        <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
+      }
+      <app-form-field label="รหัสทักษะ" [required]="true" [control]="skillForm.controls.code">
+        <input class="field-input focus-ring" formControlName="code" placeholder="SKL-ANGULAR" />
+      </app-form-field>
+      <app-form-field label="ชื่อทักษะ" [required]="true" [control]="skillForm.controls.name">
+        <input class="field-input focus-ring" formControlName="name" />
+      </app-form-field>
+      <app-form-field label="หมวดหมู่" [required]="true" [control]="skillForm.controls.category">
+        <input class="field-input focus-ring" formControlName="category" />
+      </app-form-field>
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกทักษะ</button>
+      </div>
+    </form>
+  </app-slide-drawer>
+
+  <app-slide-drawer [isOpen]="activeDrawer() === 'progress'" title="อัปเดตความคืบหน้าการเรียน" (closed)="activeDrawer.set(null)">
+    <form class="drawer-form" [formGroup]="progressForm" (ngSubmit)="submitProgress()">
+      @if (formError(); as errMsg) {
+        <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
+      }
+      <app-form-field label="ความคืบหน้า (%)" [required]="true" [control]="progressForm.controls.progressPercent">
+        <input type="number" class="field-input focus-ring" formControlName="progressPercent" />
+      </app-form-field>
+      <app-form-field label="คะแนนประเมิน (ถ้ามี)" [control]="progressForm.controls.assessmentScore">
+        <input type="number" class="field-input focus-ring" formControlName="assessmentScore" />
+      </app-form-field>
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกความคืบหน้า</button>
+      </div>
+    </form>
+  </app-slide-drawer>
+</div>

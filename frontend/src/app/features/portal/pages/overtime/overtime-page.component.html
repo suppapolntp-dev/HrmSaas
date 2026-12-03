@@ -1,21 +1,57 @@
-<div class="page-stack">
+<div class="overtime-page">
   <header class="page-header">
     <div class="page-heading">
-      <h1 class="page-title">คำขอ OT ของฉัน</h1>
-      <p class="page-subtitle">ยื่นคำขอทำงานล่วงเวลาและติดตามสถานะการอนุมัติเข้าคำนวณเงินเดือน</p>
+      <h1 class="page-title">การทำงานล่วงเวลา (Overtime)</h1>
+      <div class="subtitle-indicators">
+        @if (canApproveOvertime()) {
+          <app-status-indicator
+            [label]="'รออนุมัติ ' + pendingOtRequests().length"
+            tone="warning"
+          />
+        }
+        <app-status-indicator
+          [label]="'คำขอของฉัน ' + requests().length"
+          tone="info"
+        />
+      </div>
     </div>
 
     <div class="header-actions">
       <a routerLink="/portal/dashboard" class="btn-secondary focus-ring link-btn">กลับแดชบอร์ด</a>
       <button type="button" class="btn-primary focus-ring" (click)="openCreateDrawer()">
-        ขอทำ OT
+        + ขอทำ OT
       </button>
     </div>
   </header>
 
+  <nav class="tab-bar" role="tablist" aria-label="มุมมองการทำงานล่วงเวลา">
+    @if (canApproveOvertime()) {
+      <button
+        type="button"
+        role="tab"
+        class="tab-btn focus-ring"
+        [class.is-active]="activeTab() === 'APPROVE'"
+        [attr.aria-selected]="activeTab() === 'APPROVE'"
+        (click)="setActiveTab('APPROVE')"
+      >
+        อนุมัติคำขอ OT ({{ pendingOtRequests().length }})
+      </button>
+    }
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn focus-ring"
+      [class.is-active]="activeTab() === 'MY_REQUESTS'"
+      [attr.aria-selected]="activeTab() === 'MY_REQUESTS'"
+      (click)="setActiveTab('MY_REQUESTS')"
+    >
+      คำขอ OT ของฉัน ({{ requests().length }})
+    </button>
+  </nav>
+
   @if (feedbackSuccess(); as msg) {
-    <div class="feedback-banner is-success" role="status">
-      <span>{{ msg }}</span>
+    <div class="feedback-banner" role="status">
+      <app-status-indicator [label]="msg" tone="success" />
       <button type="button" class="btn-secondary focus-ring" (click)="feedbackSuccess.set(null)">
         ปิด
       </button>
@@ -24,71 +60,158 @@
 
   <app-state-container
     [isLoading]="isLoading()"
-    [isEmpty]="requests().length === 0"
+    [isEmpty]="isViewEmpty()"
     [errorMessage]="errorMessage()"
-    errorTitle="ไม่สามารถโหลดคำขอ OT ได้"
-    emptyTitle="ยังไม่มีคำขอทำ OT"
-    emptyDescription="กดปุ่ม ขอทำ OT ด้านบนเพื่อส่งคำขอเข้าสายอนุมัติ"
+    errorTitle="ไม่สามารถโหลดข้อมูล OT ได้"
+    [emptyTitle]="activeTab() === 'APPROVE' ? 'ยังไม่มีคำขอ OT ที่รอพิจารณา' : 'ยังไม่มีคำขอทำ OT'"
+    [emptyDescription]="activeTab() === 'APPROVE' ? 'เมื่อพนักงานยื่นคำขอทำ OT รายการจะแสดงที่นี่' : 'กดปุ่ม + ขอทำ OT ด้านบนเพื่อส่งคำขอเข้าสายอนุมัติ'"
     [skeletonRows]="5"
     (retry)="loadRequests()"
   >
-    <app-data-table
-      title="ประวัติคำขอทำงานล่วงเวลา"
-      subtitle="ตรวจสอบชั่วโมง OT ที่ยื่นขอและผลอนุมัติ"
-      [searchable]="true"
-      searchPlaceholder="ค้นหารายละเอียด OT..."
-      [searchQuery]="searchQuery()"
-      [columns]="columns"
-      [rows]="pagedRequests()"
-      [sortBy]="sortBy()"
-      [sortDirection]="sortDirection()"
-      [page]="page()"
-      [pageSize]="pageSize()"
-      [totalCount]="sortedRequests().length"
-      [cellTemplates]="{
-        submittedAt: submittedCell,
-        payloadSummary: payloadCell,
-        currentStepOrder: stepCell,
-        status: statusCell
-      }"
-      (searchChange)="searchQuery.set($event); page.set(1)"
-      (sortChange)="onSortChange($event)"
-      (pageChange)="page.set($event)"
-      (pageSizeChange)="pageSize.set($event); page.set(1)"
-    >
-      <div slot-filters class="filter-controls">
-        <label class="filter-field">
-          <span class="filter-label">สถานะ</span>
-          <select class="filter-input focus-ring" [value]="statusFilter()" (change)="onStatusChange($event)">
-            <option value="">ทุกสถานะ</option>
-            <option value="PENDING">รออนุมัติ</option>
-            <option value="APPROVED">อนุมัติแล้ว</option>
-            <option value="REJECTED">ปฏิเสธ</option>
-          </select>
-        </label>
-      </div>
-    </app-data-table>
-
-    <ng-template #submittedCell let-row>
-      <span class="tabular-nums">{{ formatSubmitted(row.submittedAt) }}</span>
-    </ng-template>
-
-    <ng-template #payloadCell let-row>
-      <span>{{ formatPayload(row.payloadSummary) }}</span>
-    </ng-template>
-
-    <ng-template #stepCell let-row>
-      <span class="tabular-nums">ขั้นที่ {{ row.currentStepOrder }}</span>
-    </ng-template>
-
-    <ng-template #statusCell let-row>
-      <app-status-indicator
-        [label]="getStatusLabel(row.status)"
-        [tone]="getStatusTone(row.status)"
+    @if (activeTab() === 'APPROVE') {
+      <app-overtime-approval-board
+        [pendingRequests]="pendingOtRequests()"
+        [historyRequests]="historyOtRequests()"
+        (reviewRequest)="openReviewDrawer($event)"
+        (quickDecide)="handleQuickDecide($event)"
       />
-    </ng-template>
+    } @else {
+      <app-data-table
+        title="ประวัติคำขอทำงานล่วงเวลาของฉัน"
+        subtitle="ตรวจสอบชั่วโมง OT ที่ยื่นขอและผลอนุมัติ"
+        [searchable]="true"
+        searchPlaceholder="ค้นหารายละเอียด OT..."
+        [searchQuery]="searchQuery()"
+        [columns]="columns"
+        [rows]="pagedRequests()"
+        [sortBy]="sortBy()"
+        [sortDirection]="sortDirection()"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [totalCount]="sortedRequests().length"
+        [cellTemplates]="{
+          submittedAt: submittedCell,
+          payloadSummary: payloadCell,
+          currentStepOrder: stepCell,
+          status: statusCell
+        }"
+        (searchChange)="searchQuery.set($event); page.set(1)"
+        (sortChange)="onSortChange($event)"
+        (pageChange)="page.set($event)"
+        (pageSizeChange)="pageSize.set($event); page.set(1)"
+      >
+        <div slot-filters class="filter-controls">
+          <label class="filter-field">
+            <span class="filter-label">สถานะ</span>
+            <select class="filter-input focus-ring" [value]="statusFilter()" (change)="onStatusChange($event)">
+              <option value="">ทุกสถานะ</option>
+              <option value="PENDING">รออนุมัติ</option>
+              <option value="APPROVED">อนุมัติแล้ว</option>
+              <option value="REJECTED">ปฏิเสธ</option>
+            </select>
+          </label>
+        </div>
+      </app-data-table>
+
+      <ng-template #submittedCell let-row>
+        <span class="tabular-nums">{{ formatSubmitted(row.submittedAt) }}</span>
+      </ng-template>
+
+      <ng-template #payloadCell let-row>
+        <span>{{ formatPayload(row.payloadSummary) }}</span>
+      </ng-template>
+
+      <ng-template #stepCell let-row>
+        <span class="tabular-nums">ขั้นที่ {{ row.currentStepOrder }}</span>
+      </ng-template>
+
+      <ng-template #statusCell let-row>
+        <app-status-indicator
+          [label]="getStatusLabel(row.status)"
+          [tone]="getStatusTone(row.status)"
+        />
+      </ng-template>
+    }
   </app-state-container>
 
+  <!-- Review & Decide Drawer -->
+  <app-slide-drawer
+    [isOpen]="reviewTarget() !== null"
+    title="พิจารณาคำขอทำงานล่วงเวลา"
+    [subtitle]="reviewTarget() ? reviewTarget()!.requesterFullName + ' · ' + reviewTarget()!.requesterEmployeeCode : null"
+    (closed)="closeReviewDrawer()"
+  >
+    @if (reviewTarget(); as target) {
+      <div class="drawer-form">
+        @if (decisionError(); as decErr) {
+          <div class="feedback-banner" role="alert">
+            <app-status-indicator [label]="decErr" tone="danger" />
+          </div>
+        }
+
+        <div class="surface-card review-summary">
+          <div class="review-row">
+            <span class="review-label">สถานะปัจจุบัน</span>
+            <app-status-indicator
+              [label]="getStatusLabel(target.status)"
+              [tone]="getStatusTone(target.status)"
+            />
+          </div>
+          <div class="review-row">
+            <span class="review-label">วันที่ยื่นคำขอ</span>
+            <span class="tabular-nums">{{ formatSubmitted(target.submittedAt) }}</span>
+          </div>
+          <div class="review-row">
+            <span class="review-label">รายละเอียด OT</span>
+            <span>{{ formatPayload(target.payloadSummary) }}</span>
+          </div>
+        </div>
+
+        <label class="comment-field" for="ot-decision-comment">
+          <span class="comment-label">หมายเหตุการพิจารณา (ถ้ามี)</span>
+          <textarea
+            id="ot-decision-comment"
+            rows="3"
+            class="form-control focus-ring"
+            [value]="decisionComment()"
+            (input)="onDecisionCommentInput($event)"
+            placeholder="ระบุเหตุผลในการอนุมัติหรือปฏิเสธ..."
+          ></textarea>
+        </label>
+
+        <div class="drawer-actions">
+          <button
+            type="button"
+            class="btn-secondary focus-ring"
+            (click)="closeReviewDrawer()"
+            [disabled]="isDeciding()"
+          >
+            ปิด
+          </button>
+          @if (target.status === 'PENDING') {
+            <button
+              type="button"
+              class="btn-danger focus-ring"
+              [disabled]="isDeciding()"
+              (click)="submitDecision('REJECT')"
+            >
+              ปฏิเสธคำขอ
+            </button>
+            <button
+              type="button"
+              class="btn-primary focus-ring"
+              [disabled]="isDeciding()"
+              (click)="submitDecision('APPROVE')"
+            >
+              @if (isDeciding()) { กำลังบันทึก... } @else { อนุมัติคำขอ }
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </app-slide-drawer>
+
+  <!-- Request Overtime Drawer -->
   <app-slide-drawer
     [isOpen]="isDrawerOpen()"
     title="ยื่นคำขอทำ OT"
@@ -97,7 +220,9 @@
   >
     <form class="drawer-form" [formGroup]="otForm" (ngSubmit)="submitOvertime()">
       @if (formError(); as errMsg) {
-        <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
+        <div class="feedback-banner" role="alert">
+          <app-status-indicator [label]="errMsg" tone="danger" />
+        </div>
       }
 
       <app-form-field
@@ -165,7 +290,7 @@
           ยกเลิก
         </button>
         <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">
-          @if (isSubmitting()) { กำลังส่งคำขอ... } @else { ส่งคำขอ OT }
+          @if (isSubmitting()) { กำลังส่งคำขอ... } @else { ส่งคำขอทำ OT }
         </button>
       </div>
     </form>

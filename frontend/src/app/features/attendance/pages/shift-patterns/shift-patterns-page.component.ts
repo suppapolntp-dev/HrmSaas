@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { forkJoin } from 'rxjs';
 import { APP_CONFIG } from '../../../../core/config/app-config.token';
 import { ProblemDetails } from '../../../../shared/models/api-response.model';
 import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
@@ -20,9 +21,14 @@ import { StateContainerComponent } from '../../../../shared/ui/state-container/s
 import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
 import { applyProblemDetailsErrors } from '../../../../shared/utils/form-error.helper';
 import { extractProblemDetailsMessage } from '../../../../shared/utils/http-error.helper';
+import { EmployeesService } from '../../../employees/data-access/employees.service';
+import { EmployeeListItemDto } from '../../../employees/models/employee.models';
+import { OrganizationService } from '../../../organization/data-access/organization.service';
+import { DepartmentDto } from '../../../organization/models/organization.models';
 import { formatTimeOnly } from '../../../portal/models/portal-dashboard.models';
 import { AttendanceAdminService } from '../../data-access/attendance-admin.service';
-import { ShiftDefinitionDto } from '../../models/attendance.models';
+import { RosterItemDto, ShiftDefinitionDto } from '../../models/attendance.models';
+import { DepartmentShiftTimelineComponent } from '../../ui/department-shift-timeline/department-shift-timeline.component';
 
 @Component({
   selector: 'app-shift-patterns-page',
@@ -34,6 +40,7 @@ import { ShiftDefinitionDto } from '../../models/attendance.models';
     StatusIndicatorComponent,
     SlideDrawerComponent,
     FormFieldComponent,
+    DepartmentShiftTimelineComponent,
   ],
   templateUrl: './shift-patterns-page.component.html',
   styleUrl: './shift-patterns-page.component.css',
@@ -41,14 +48,31 @@ import { ShiftDefinitionDto } from '../../models/attendance.models';
 })
 export class ShiftPatternsPageComponent implements OnInit {
   private readonly attendanceAdminService = inject(AttendanceAdminService);
+  private readonly organizationService = inject(OrganizationService);
+  private readonly employeesService = inject(EmployeesService);
   private readonly appConfig = inject(APP_CONFIG);
   private readonly formBuilder = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
 
+  readonly viewMode = signal<'TIMELINE' | 'TABLE'>('TIMELINE');
+  readonly timelineStartDate = signal<string>(this.getCurrentMondayIso());
+  readonly timelineDaysCount = 14;
+
   readonly shifts = signal<ShiftDefinitionDto[]>([]);
+  readonly departments = signal<DepartmentDto[]>([]);
+  readonly employees = signal<EmployeeListItemDto[]>([]);
+  readonly rosters = signal<RosterItemDto[]>([]);
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly feedbackSuccess = signal<string | null>(null);
+
+  readonly isAssignDrawerOpen = signal(false);
+  readonly assigningDepartment = signal<DepartmentDto | null>(null);
+  readonly assignForm = this.formBuilder.nonNullable.group({
+    shiftDefinitionId: ['', [Validators.required]],
+    startDate: [this.getCurrentMondayIso(), [Validators.required]],
+    endDate: [this.addDaysIso(this.getCurrentMondayIso(), 4), [Validators.required]],
+  });
 
   readonly searchQuery = signal('');
   readonly page = signal(1);
@@ -106,18 +130,95 @@ export class ShiftPatternsPageComponent implements OnInit {
     this.isLoading.set(true);
     this.errorMessage.set(null);
 
-    this.attendanceAdminService
-      .getShifts()
+    const start = this.timelineStartDate();
+    const end = this.addDaysIso(start, this.timelineDaysCount - 1);
+
+    forkJoin({
+      shifts: this.attendanceAdminService.getShifts(),
+      departments: this.organizationService.getDepartments(),
+      employees: this.employeesService.getEmployees({ page: 1, pageSize: 200 }),
+      rosters: this.attendanceAdminService.getRosters(start, end),
+    })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (data) => {
-          this.shifts.set(data);
+        next: (res) => {
+          this.shifts.set(res.shifts);
+          this.departments.set(res.departments);
+          this.employees.set(res.employees.items);
+          this.rosters.set(res.rosters);
           this.isLoading.set(false);
         },
         error: (err: unknown) => {
           this.shifts.set([]);
+          this.departments.set([]);
+          this.employees.set([]);
+          this.rosters.set([]);
           this.errorMessage.set(extractProblemDetailsMessage(err, 'ไม่สามารถโหลดรูปแบบกะงานได้'));
           this.isLoading.set(false);
+        },
+      });
+  }
+
+  shiftTimelineWindow(daysDelta: number): void {
+    this.timelineStartDate.set(this.addDaysIso(this.timelineStartDate(), daysDelta));
+    this.loadShifts();
+  }
+
+  resetTimelineToToday(): void {
+    this.timelineStartDate.set(this.getCurrentMondayIso());
+    this.loadShifts();
+  }
+
+  openAssignDepartmentDrawer(dept: DepartmentDto): void {
+    this.assigningDepartment.set(dept);
+    this.formError.set(null);
+    const firstShiftId = this.shifts()[0]?.id ?? '';
+    this.assignForm.reset({
+      shiftDefinitionId: firstShiftId,
+      startDate: this.timelineStartDate(),
+      endDate: this.addDaysIso(this.timelineStartDate(), 4),
+    });
+    this.isAssignDrawerOpen.set(true);
+  }
+
+  submitAssignDepartment(): void {
+    const dept = this.assigningDepartment();
+    if (!dept || this.assignForm.invalid) {
+      this.assignForm.markAllAsTouched();
+      return;
+    }
+
+    const deptEmployees = this.employees()
+      .filter((e) => e.departmentId === dept.id)
+      .map((e) => e.id);
+    if (deptEmployees.length === 0) {
+      this.formError.set('ยังไม่มีพนักงานในแผนกนี้');
+      return;
+    }
+
+    const raw = this.assignForm.getRawValue();
+    this.isSubmitting.set(true);
+    this.formError.set(null);
+
+    this.attendanceAdminService
+      .bulkAssignRoster({
+        employeeIds: deptEmployees,
+        startDate: raw.startDate,
+        endDate: raw.endDate,
+        shiftDefinitionId: raw.shiftDefinitionId,
+        dayType: 'WORKDAY',
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => {
+          this.isSubmitting.set(false);
+          this.isAssignDrawerOpen.set(false);
+          this.feedbackSuccess.set(`จัดตารางกะแผนก ${dept.name} สำเร็จ (${res.assignedCount} รายการ)`);
+          this.loadShifts();
+        },
+        error: (err: unknown) => {
+          this.isSubmitting.set(false);
+          this.formError.set(extractProblemDetailsMessage(err, 'ไม่สามารถจัดตารางกะให้แผนกได้'));
         },
       });
   }
@@ -237,5 +338,28 @@ export class ShiftPatternsPageComponent implements OnInit {
 
   private toTimeOnly(val: string): string {
     return val.length === 5 ? `${val}:00` : val;
+  }
+
+  private getCurrentMondayIso(): string {
+    const now = new Date();
+    const day = now.getDay();
+    const diff = day === 0 ? -6 : 1 - day;
+    const monday = new Date(now);
+    monday.setDate(now.getDate() + diff);
+    return this.toIsoDate(monday);
+  }
+
+  private addDaysIso(iso: string, days: number): string {
+    const [y, m, d] = iso.split('-').map((n) => Number(n));
+    const date = new Date(y, (m || 1) - 1, d || 1);
+    date.setDate(date.getDate() + days);
+    return this.toIsoDate(date);
+  }
+
+  private toIsoDate(date: Date): string {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
   }
 }

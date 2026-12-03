@@ -15,6 +15,7 @@ import { ProblemDetails } from '../../../../shared/models/api-response.model';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { applyProblemDetailsErrors } from '../../../../shared/utils/form-error.helper';
+import { formatCurrencyAmount } from '../../../../shared/utils/format.helper';
 import { extractProblemDetailsMessage } from '../../../../shared/utils/http-error.helper';
 import { OrganizationService } from '../../../organization/data-access/organization.service';
 import {
@@ -45,6 +46,7 @@ export class EmployeeOnboardingPageComponent implements OnInit {
   readonly positions = signal<PositionDto[]>([]);
   readonly jobGrades = signal<JobGradeDto[]>([]);
 
+  readonly currentStep = signal<1 | 2 | 3>(1);
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly isSubmitting = signal(false);
@@ -108,6 +110,110 @@ export class EmployeeOnboardingPageComponent implements OnInit {
           this.isLoading.set(false);
         },
       });
+  }
+
+  goToStep(step: 1 | 2 | 3): void {
+    if (step > 1 && !this.isStep1Valid()) {
+      this.markStep1Touched();
+      return;
+    }
+    if (step > 2 && !this.isStep2Valid()) {
+      this.markStep2Touched();
+      return;
+    }
+    this.currentStep.set(step);
+  }
+
+  nextStep(): void {
+    const step = this.currentStep();
+    if (step === 1) {
+      if (!this.isStep1Valid()) {
+        this.markStep1Touched();
+        return;
+      }
+      this.currentStep.set(2);
+    } else if (step === 2) {
+      if (!this.isStep2Valid()) {
+        this.markStep2Touched();
+        return;
+      }
+      this.currentStep.set(3);
+    }
+  }
+
+  prevStep(): void {
+    const step = this.currentStep();
+    if (step === 3) {
+      this.currentStep.set(2);
+    } else if (step === 2) {
+      this.currentStep.set(1);
+    }
+  }
+
+  getInitials(): string {
+    const raw = this.onboardingForm.getRawValue();
+    const f = raw.firstName.trim().charAt(0).toUpperCase();
+    const l = raw.lastName.trim().charAt(0).toUpperCase();
+    return `${f}${l}` || 'EM';
+  }
+
+  getBranchName(id: string): string {
+    return this.branches().find((b) => b.id === id)?.name ?? '—';
+  }
+
+  getDepartmentName(id: string): string {
+    return this.departments().find((d) => d.id === id)?.name ?? '—';
+  }
+
+  getPositionTitle(id: string): string {
+    return this.positions().find((p) => p.id === id)?.title ?? '—';
+  }
+
+  getJobGradeName(id: string): string {
+    return this.jobGrades().find((g) => g.id === id)?.name ?? '—';
+  }
+
+  formatSalary(amount: number): string {
+    return formatCurrencyAmount(amount);
+  }
+
+  private isStep1Valid(): boolean {
+    const c = this.onboardingForm.controls;
+    return (
+      c.employeeCode.valid &&
+      c.firstName.valid &&
+      c.lastName.valid &&
+      c.branchId.valid &&
+      c.departmentId.valid &&
+      c.positionId.valid &&
+      c.jobGradeId.valid &&
+      c.hireDate.valid &&
+      c.employmentStatus.valid
+    );
+  }
+
+  private markStep1Touched(): void {
+    const c = this.onboardingForm.controls;
+    c.employeeCode.markAsTouched();
+    c.firstName.markAsTouched();
+    c.lastName.markAsTouched();
+    c.branchId.markAsTouched();
+    c.departmentId.markAsTouched();
+    c.positionId.markAsTouched();
+    c.jobGradeId.markAsTouched();
+    c.hireDate.markAsTouched();
+  }
+
+  private isStep2Valid(): boolean {
+    const c = this.onboardingForm.controls;
+    return c.contractType.valid && c.paymentCycle.valid && c.baseSalary.valid;
+  }
+
+  private markStep2Touched(): void {
+    const c = this.onboardingForm.controls;
+    c.contractType.markAsTouched();
+    c.paymentCycle.markAsTouched();
+    c.baseSalary.markAsTouched();
   }
 
   submitOnboarding(): void {

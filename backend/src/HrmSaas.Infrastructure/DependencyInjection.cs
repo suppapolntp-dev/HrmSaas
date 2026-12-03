@@ -1,10 +1,18 @@
 using HrmSaas.Application.Common.Interfaces;
+using HrmSaas.Application.Features.Analytics;
+using HrmSaas.Application.Features.Assets;
 using HrmSaas.Application.Features.Attendance;
 using HrmSaas.Application.Features.Auth;
+using HrmSaas.Application.Features.Calendar;
 using HrmSaas.Application.Features.Dashboard;
 using HrmSaas.Application.Features.Employees;
+using HrmSaas.Application.Features.Engagement;
+using HrmSaas.Application.Features.Expenses;
+using HrmSaas.Application.Features.Learning;
 using HrmSaas.Application.Features.Organizations;
 using HrmSaas.Application.Features.Payroll;
+using HrmSaas.Application.Features.Performance;
+using HrmSaas.Application.Features.Recruitment;
 using HrmSaas.Application.Features.Settings;
 using HrmSaas.Application.Features.Workflows;
 using HrmSaas.Infrastructure.Options;
@@ -63,6 +71,14 @@ public static class DependencyInjection
         services.AddScoped<PayrollService>();
         services.AddScoped<RbacAndAuditService>();
         services.AddScoped<DashboardService>();
+        services.AddScoped<RecruitmentService>();
+        services.AddScoped<PerformanceService>();
+        services.AddScoped<LearningService>();
+        services.AddScoped<ExpenseService>();
+        services.AddScoped<AssetService>();
+        services.AddScoped<EngagementService>();
+        services.AddScoped<AnalyticsService>();
+        services.AddScoped<CalendarService>();
 
         services.AddAuthentication(SessionAuthDefaults.AuthenticationScheme)
             .AddScheme<AuthenticationSchemeOptions, CookieSessionAuthHandler>(

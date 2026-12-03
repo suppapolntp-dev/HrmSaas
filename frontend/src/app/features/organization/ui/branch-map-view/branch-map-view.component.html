@@ -1,0 +1,86 @@
+<section class="branch-map-shell" aria-label="แผนที่ที่ตั้งสาขาและรัศมี Geofence">
+  <div class="map-toolbar">
+    <div class="map-search-wrap">
+      <input
+        type="search"
+        class="map-search-input focus-ring"
+        placeholder="ค้นหารหัสหรือชื่อสาขา..."
+        [value]="searchQuery()"
+        (input)="searchChange.emit($any($event.target).value)"
+      />
+    </div>
+    <span class="map-count-label tabular-nums">แสดง {{ filteredBranches().length }} สาขา</span>
+  </div>
+
+  <div class="map-workspace">
+    <div class="map-stage">
+      <div #mapContainer class="leaflet-host" aria-label="แผนที่สาขา"></div>
+
+      @if (filteredBranches().length > 0) {
+        <div class="floating-branch-strip" role="list" aria-label="รายการสาขาบนแผนที่">
+          @for (branch of filteredBranches(); track branch.id) {
+            <button
+              type="button"
+              role="listitem"
+              class="floating-branch-card focus-ring"
+              [class.is-active]="branch.id === selectedBranchId()"
+              (click)="selectBranch(branch)"
+            >
+              <span class="floating-card-code tabular-nums">{{ branch.code }}</span>
+              <span class="floating-card-name">{{ branch.name }}</span>
+              <span class="floating-card-radius tabular-nums">รัศมี {{ branch.geofenceRadiusMeters }} ม.</span>
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <aside class="branch-inspector" aria-label="รายละเอียดสาขาที่เลือก">
+      @if (selectedBranch(); as active) {
+        <div class="inspector-header">
+          <div>
+            <div class="inspector-code tabular-nums">{{ active.code }}</div>
+            <h3 class="inspector-title">{{ active.name }}</h3>
+          </div>
+          <button type="button" class="btn-primary focus-ring" (click)="editBranch.emit(active)">
+            ตั้งค่า GPS / IP
+          </button>
+        </div>
+
+        <dl class="inspector-specs">
+          <div class="spec-row">
+            <dt>พิกัด Latitude</dt>
+            <dd class="tabular-nums">{{ active.latitude }}</dd>
+          </div>
+          <div class="spec-row">
+            <dt>พิกัด Longitude</dt>
+            <dd class="tabular-nums">{{ active.longitude }}</dd>
+          </div>
+          <div class="spec-row">
+            <dt>รัศมี Geofence</dt>
+            <dd class="tabular-nums">{{ active.geofenceRadiusMeters }} เมตร</dd>
+          </div>
+          <div class="spec-row">
+            <dt>Timezone</dt>
+            <dd class="mono-val">{{ active.timezone }}</dd>
+          </div>
+        </dl>
+
+        <div class="inspector-ip-section">
+          <div class="ip-section-title">IP Whitelist ที่อนุญาต ({{ active.allowedIps.length }})</div>
+          @if (active.allowedIps.length === 0) {
+            <p class="ip-empty">ไม่ได้จำกัด IP (อนุญาตทุกเครือข่ายภายในรัศมี GPS)</p>
+          } @else {
+            <ul class="ip-list">
+              @for (ip of active.allowedIps; track ip) {
+                <li class="ip-item tabular-nums">{{ ip }}</li>
+              }
+            </ul>
+          }
+        </div>
+      } @else {
+        <div class="inspector-empty">ไม่พบข้อมูลสาขาที่ตรงกับคำค้นหา</div>
+      }
+    </aside>
+  </div>
+</section>

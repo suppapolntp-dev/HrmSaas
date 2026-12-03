@@ -4,3 +4,32 @@ GET {{HrmSaas.WebApi_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+
+
+### Extended Empeo HRM Modules (Recruitment, Performance, Learning, Expenses, Assets, Engagement, Analytics)
+
+GET {{HrmSaas_HostAddress}}/api/v1/recruitment/postings
+GET {{HrmSaas_HostAddress}}/api/v1/recruitment/applications
+GET {{HrmSaas_HostAddress}}/api/v1/recruitment/onboarding-tasks
+
+GET {{HrmSaas_HostAddress}}/api/v1/performance/cycles
+GET {{HrmSaas_HostAddress}}/api/v1/performance/my-goals
+GET {{HrmSaas_HostAddress}}/api/v1/performance/reviews
+
+GET {{HrmSaas_HostAddress}}/api/v1/learning/skills
+GET {{HrmSaas_HostAddress}}/api/v1/learning/courses
+GET {{HrmSaas_HostAddress}}/api/v1/learning/my-enrollments
+
+GET {{HrmSaas_HostAddress}}/api/v1/expenses/categories
+GET {{HrmSaas_HostAddress}}/api/v1/expenses/my-claims
+
+GET {{HrmSaas_HostAddress}}/api/v1/assets/my-assets
+GET {{HrmSaas_HostAddress}}/api/v1/assets
+
+GET {{HrmSaas_HostAddress}}/api/v1/engagement/badges
+GET {{HrmSaas_HostAddress}}/api/v1/engagement/feed
+GET {{HrmSaas_HostAddress}}/api/v1/engagement/my-summary
+
+GET {{HrmSaas_HostAddress}}/api/v1/analytics/executive-summary
+
+GET {{HrmSaas_HostAddress}}/api/v1/calendar/events?year=2026&month=12

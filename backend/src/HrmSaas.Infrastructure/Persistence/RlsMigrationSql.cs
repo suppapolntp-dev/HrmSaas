@@ -37,6 +37,55 @@ public static class RlsMigrationSql
         "audit_logs"
     ];
 
+    public static readonly string[] ExtendedHrmTables =
+    [
+        "job_postings",
+        "job_applications",
+        "onboarding_tasks",
+        "performance_cycles",
+        "employee_goals",
+        "performance_reviews",
+        "skill_definitions",
+        "employee_skills",
+        "learning_courses",
+        "course_enrollments",
+        "expense_categories",
+        "expense_claims",
+        "company_assets",
+        "asset_assignments",
+        "recognition_badges",
+        "employee_recognitions"
+    ];
+
+    public static readonly string[] CalendarTables =
+    [
+        "company_calendar_events"
+    ];
+
+    public static string GetEnableCalendarRlsSql()
+    {
+        var sql = new StringBuilder();
+        foreach (string tableName in CalendarTables)
+        {
+            sql.AppendLine($"ALTER TABLE \"{tableName}\" ENABLE ROW LEVEL SECURITY;");
+            sql.AppendLine(BuildStrictTenantPolicySql(tableName));
+        }
+
+        return sql.ToString();
+    }
+
+    public static string GetDisableCalendarRlsSql()
+    {
+        var sql = new StringBuilder();
+        foreach (string tableName in CalendarTables)
+        {
+            sql.AppendLine($"DROP POLICY IF EXISTS tenant_isolation_policy ON \"{tableName}\";");
+            sql.AppendLine($"ALTER TABLE \"{tableName}\" DISABLE ROW LEVEL SECURITY;");
+        }
+
+        return sql.ToString();
+    }
+
     public static string GetEnableRlsSql()
     {
         var sql = new StringBuilder();
@@ -45,6 +94,32 @@ public static class RlsMigrationSql
         {
             sql.AppendLine($"ALTER TABLE \"{tableName}\" ENABLE ROW LEVEL SECURITY;");
             sql.AppendLine(BuildCreatePolicySql(tableName));
+        }
+
+        return sql.ToString();
+    }
+
+    public static string GetEnableExtendedHrmRlsSql()
+    {
+        var sql = new StringBuilder();
+
+        foreach (string tableName in ExtendedHrmTables)
+        {
+            sql.AppendLine($"ALTER TABLE \"{tableName}\" ENABLE ROW LEVEL SECURITY;");
+            sql.AppendLine(BuildStrictTenantPolicySql(tableName));
+        }
+
+        return sql.ToString();
+    }
+
+    public static string GetDisableExtendedHrmRlsSql()
+    {
+        var sql = new StringBuilder();
+
+        foreach (string tableName in ExtendedHrmTables)
+        {
+            sql.AppendLine($"DROP POLICY IF EXISTS tenant_isolation_policy ON \"{tableName}\";");
+            sql.AppendLine($"ALTER TABLE \"{tableName}\" DISABLE ROW LEVEL SECURITY;");
         }
 
         return sql.ToString();

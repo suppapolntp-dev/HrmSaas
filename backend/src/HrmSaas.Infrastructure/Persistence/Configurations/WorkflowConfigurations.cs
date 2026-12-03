@@ -121,7 +121,7 @@ internal sealed class WorkflowDefinitionConfiguration : IEntityTypeConfiguration
         {
             table.HasCheckConstraint(
                 "ck_workflow_definitions_request_type",
-                "request_type IN ('LEAVE', 'OVERTIME', 'TIME_ADJUSTMENT')");
+                "request_type IN ('LEAVE', 'OVERTIME', 'TIME_ADJUSTMENT', 'EXPENSE')");
         });
 
         builder.HasKey(x => x.Id).HasName("pk_workflow_definitions");

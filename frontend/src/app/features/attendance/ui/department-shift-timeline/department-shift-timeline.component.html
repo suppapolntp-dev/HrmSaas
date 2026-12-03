@@ -1,0 +1,90 @@
+<section class="timeline-shell" aria-label="ตารางกะเข้างานแบ่งตามแผนกและฝ่าย">
+  <div class="timeline-toolbar">
+    <div class="timeline-search-wrap">
+      <input
+        type="search"
+        class="timeline-search-input focus-ring"
+        placeholder="ค้นหารหัสหรือชื่อแผนก..."
+        [value]="searchQuery()"
+        (input)="searchQuery.set($any($event.target).value)"
+      />
+    </div>
+
+    <div class="timeline-nav-group">
+      <span class="timeline-range-label tabular-nums">{{ windowLabel() }}</span>
+      <div class="nav-btn-strip" role="group" aria-label="เลื่อนช่วงวันที่">
+        <button type="button" class="nav-step-btn focus-ring" (click)="previousWindow.emit()">← ก่อนหน้า</button>
+        <button type="button" class="nav-step-btn focus-ring" (click)="todayWindow.emit()">วันนี้</button>
+        <button type="button" class="nav-step-btn focus-ring" (click)="nextWindow.emit()">ถัดไป →</button>
+      </div>
+    </div>
+  </div>
+
+  @if (rows().length === 0) {
+    <div class="timeline-empty">ไม่พบแผนกที่ตรงกับคำค้นหา</div>
+  } @else {
+    <div class="timeline-scroll">
+      <div class="timeline-grid-table">
+        <div class="timeline-header-row">
+          <div class="dept-col-header">แผนก / ฝ่าย</div>
+          <div class="days-grid-header" [style.gridTemplateColumns]="'repeat(' + daysCount() + ', minmax(54px, 1fr))'">
+            @for (col of dayColumns(); track col.isoDate) {
+              <div class="day-header-cell" [class.is-today]="col.isToday" [class.is-weekend]="col.isWeekend">
+                <span class="day-short">{{ col.dayShort }}</span>
+                <span class="day-num tabular-nums">{{ col.dayNumber }}</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        @for (row of rows(); track row.department.id) {
+          <div class="timeline-dept-row">
+            <div class="dept-cell">
+              <div class="dept-cell-main">
+                <span class="dept-code tabular-nums">{{ row.department.code }}</span>
+                <span class="dept-name">{{ row.department.name }}</span>
+                <span class="dept-hc tabular-nums">สมาชิก {{ row.headcount }} คน</span>
+              </div>
+              <button
+                type="button"
+                class="dept-assign-btn focus-ring"
+                title="จัดตารางกะให้ทั้งแผนก"
+                (click)="assignDepartmentShift.emit(row.department)"
+              >
+                + จัดกะ
+              </button>
+            </div>
+
+            <div class="days-track" [style.gridTemplateColumns]="'repeat(' + daysCount() + ', minmax(54px, 1fr))'">
+              @for (col of dayColumns(); track col.isoDate; let idx = $index) {
+                <div
+                  class="day-bg-cell"
+                  [class.is-weekend]="col.isWeekend"
+                  [class.is-today]="col.isToday"
+                  [style.gridColumn]="idx + 1"
+                  [style.gridRow]="1"
+                ></div>
+              }
+
+              @for (bar of row.bars; track bar.startCol + '-' + bar.shiftId) {
+                <button
+                  type="button"
+                  class="shift-bar focus-ring"
+                  [class.is-overnight]="bar.shiftType === 'OVERNIGHT'"
+                  [class.is-flexible]="bar.shiftType === 'FLEXIBLE'"
+                  [style.gridColumn]="bar.startCol + ' / span ' + bar.spanCols"
+                  [style.gridRow]="1"
+                  (click)="onBarClick(bar.shiftId)"
+                >
+                  <span class="shift-bar-dot"></span>
+                  <span class="shift-bar-title">{{ bar.shiftName }}</span>
+                  <span class="shift-bar-time tabular-nums">{{ bar.timeWindow }} ({{ bar.employeeCount }})</span>
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</section>

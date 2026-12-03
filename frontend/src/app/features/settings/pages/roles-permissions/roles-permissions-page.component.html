@@ -30,9 +30,26 @@
   >
     <div class="split-grid">
       <aside class="surface-card role-list-card">
-        <h2 class="section-title">รายการบทบาท ({{ roles().length }})</h2>
+        <div class="role-search-bar">
+          <input
+            type="search"
+            class="role-search-input focus-ring"
+            placeholder="ค้นหาบทบาท..."
+            [value]="roleSearchQuery()"
+            (input)="roleSearchQuery.set($any($event.target).value)"
+          />
+          <button
+            type="button"
+            class="btn-primary role-add-btn focus-ring"
+            title="สร้างบทบาทใหม่"
+            (click)="openCreateDrawer()"
+          >
+            +
+          </button>
+        </div>
+
         <div class="role-list">
-          @for (role of roles(); track role.id) {
+          @for (role of filteredRoles(); track role.id) {
             <button
               type="button"
               class="role-item focus-ring"
@@ -40,7 +57,7 @@
               (click)="selectRole(role)"
             >
               <span class="role-name">{{ role.name }}</span>
-              <span class="role-meta font-mono">{{ role.code }} · {{ role.permissionCodes.length }} สิทธิ์</span>
+              <span class="role-meta tabular-nums">{{ role.code }} · {{ role.permissionCodes.length }} สิทธิ์</span>
             </button>
           }
         </div>
@@ -48,42 +65,123 @@
 
       <section class="surface-card matrix-card">
         @if (selectedRole(); as role) {
-          <div class="card-header">
-            <div class="header-text">
-              <h2 class="section-title">{{ role.name }} ({{ role.code }})</h2>
-              <p class="section-subtitle">เลือกสิทธิ์ที่อนุญาตให้บทบาทนี้ใช้งานในระบบ</p>
+          <div class="matrix-topbar">
+            <div class="master-switch-row">
+              <button
+                type="button"
+                role="switch"
+                class="toggle-switch focus-ring"
+                [class.is-on]="allFilteredEnabled()"
+                [attr.aria-checked]="allFilteredEnabled()"
+                (click)="toggleAllFilteredPermissions()"
+              >
+                <span class="toggle-knob"></span>
+              </button>
+              <span class="master-switch-label">
+                เปิด/ปิดสิทธิ์ทั้งหมด ({{ role.name }} · {{ draftPermissionCodes().length }}/{{ permissions().length }})
+              </span>
             </div>
-            <button
-              type="button"
-              class="btn-primary focus-ring"
-              (click)="saveSelectedRole()"
-              [disabled]="isSavingRole()"
-            >
-              @if (isSavingRole()) { กำลังบันทึก... } @else { บันทึกสิทธิ์ }
-            </button>
+
+            <div class="matrix-topbar-actions">
+              <select
+                class="module-select focus-ring"
+                aria-label="กรองตามโมดูล"
+                [value]="moduleFilter()"
+                (change)="moduleFilter.set($any($event.target).value); page.set(1)"
+              >
+                <option value="">ทุกโมดูล ({{ permissionGroups().length }})</option>
+                @for (grp of permissionGroups(); track grp.module) {
+                  <option [value]="grp.module">{{ grp.module }} ({{ grp.permissions.length }})</option>
+                }
+              </select>
+              <button
+                type="button"
+                class="btn-primary focus-ring"
+                (click)="saveSelectedRole()"
+                [disabled]="isSavingRole()"
+              >
+                @if (isSavingRole()) { กำลังบันทึก... } @else { บันทึกสิทธิ์ }
+              </button>
+            </div>
           </div>
 
-          <div class="module-groups">
-            @for (grp of permissionGroups(); track grp.module) {
-              <div class="step-card">
-                <strong class="module-title">{{ grp.module }}</strong>
-                <div class="perm-grid">
+          <div class="module-sections">
+            @for (grp of pagedGroups(); track grp.module) {
+              <div class="module-section">
+                <div class="module-section-header">
+                  <div class="module-title-wrap">
+                    <h3 class="module-heading">{{ grp.module }}</h3>
+                    <span class="module-count tabular-nums">
+                      เปิดใช้ {{ getGroupEnabledCount(grp) }} / {{ grp.permissions.length }} สิทธิ์
+                    </span>
+                  </div>
+                  <div class="perm-switch-wrap">
+                    <span class="switch-state-text">ทั้งหมวด</span>
+                    <button
+                      type="button"
+                      role="switch"
+                      class="toggle-switch focus-ring"
+                      [class.is-on]="isGroupAllEnabled(grp)"
+                      [attr.aria-checked]="isGroupAllEnabled(grp)"
+                      [attr.aria-label]="'เปิดปิดทั้งหมวด ' + grp.module"
+                      (click)="toggleGroupPermissions(grp)"
+                    >
+                      <span class="toggle-knob"></span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="perm-cards-grid">
                   @for (perm of grp.permissions; track perm.id) {
-                    <label class="checkbox-row">
-                      <input
-                        type="checkbox"
-                        [checked]="hasDraftPermission(perm.code)"
-                        (change)="toggleDraftPermission(perm.code)"
-                      />
-                      <span>
-                        <code class="font-mono">{{ perm.code }}</code> — {{ perm.description }}
-                      </span>
-                    </label>
+                    <div class="perm-toggle-card" [class.is-enabled]="hasDraftPermission(perm.code)">
+                      <div class="perm-card-head">
+                        <strong class="perm-title">{{ perm.description }}</strong>
+
+                        <div class="perm-switch-wrap">
+                          <span class="switch-state-text">{{ hasDraftPermission(perm.code) ? 'On' : 'Off' }}</span>
+                          <button
+                            type="button"
+                            role="switch"
+                            class="toggle-switch focus-ring"
+                            [class.is-on]="hasDraftPermission(perm.code)"
+                            [attr.aria-checked]="hasDraftPermission(perm.code)"
+                            [attr.aria-label]="perm.description"
+                            (click)="toggleDraftPermission(perm.code)"
+                          >
+                            <span class="toggle-knob"></span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <code class="perm-code font-mono">{{ perm.code }}</code>
+                    </div>
                   }
                 </div>
               </div>
             }
           </div>
+
+          @if (totalPages() > 1) {
+            <footer class="matrix-pagination">
+              <button
+                type="button"
+                class="btn-secondary focus-ring"
+                [disabled]="page() <= 1"
+                (click)="page.set(page() - 1)"
+              >
+                ← ก่อนหน้า
+              </button>
+              <span class="matrix-page-info tabular-nums">หน้า {{ page() }} / {{ totalPages() }}</span>
+              <button
+                type="button"
+                class="btn-secondary focus-ring"
+                [disabled]="page() >= totalPages()"
+                (click)="page.set(page() + 1)"
+              >
+                ถัดไป →
+              </button>
+            </footer>
+          }
         }
       </section>
     </div>

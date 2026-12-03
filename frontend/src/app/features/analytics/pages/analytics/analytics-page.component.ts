@@ -1,0 +1,78 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { APP_CONFIG } from '../../../../core/config/app-config.token';
+import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
+import { DataTableColumn } from '../../../../shared/ui/data-table/data-table.models';
+import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
+import { formatCurrencyAmount, formatPercentValue } from '../../../../shared/utils/format.helper';
+import { extractProblemDetailsMessage } from '../../../../shared/utils/http-error.helper';
+import { AnalyticsService } from '../../data-access/analytics.service';
+import { ExecutiveAnalyticsSummaryDto } from '../../models/analytics.models';
+
+@Component({
+  selector: 'app-analytics-page',
+  standalone: true,
+  imports: [DataTableComponent, StateContainerComponent],
+  templateUrl: './analytics-page.component.html',
+  styleUrl: './analytics-page.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AnalyticsPageComponent implements OnInit {
+  private readonly analyticsService = inject(AnalyticsService);
+  private readonly appConfig = inject(APP_CONFIG);
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly summary = signal<ExecutiveAnalyticsSummaryDto | null>(null);
+  readonly isLoading = signal(false);
+  readonly errorMessage = signal<string | null>(null);
+
+  readonly page = signal(1);
+  readonly pageSize = signal(this.appConfig.defaultPageSize);
+
+  readonly departmentColumns: DataTableColumn[] = [
+    { key: 'departmentName', label: 'แผนก' },
+    { key: 'headcount', label: 'จำนวนพนักงาน', align: 'right', isNumeric: true },
+    { key: 'averageGoalAchievementPercent', label: 'ค่าเฉลี่ยผลสำเร็จ KPI/OKR', align: 'right', isNumeric: true },
+  ];
+
+  ngOnInit(): void {
+    this.loadData();
+  }
+
+  loadData(): void {
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+
+    this.analyticsService
+      .getExecutiveSummary()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (data) => {
+          this.summary.set(data);
+          this.isLoading.set(false);
+        },
+        error: (err: unknown) => {
+          this.summary.set(null);
+          this.errorMessage.set(
+            extractProblemDetailsMessage(err, 'ไม่สามารถโหลดข้อมูลวิเคราะห์ผู้บริหารได้'),
+          );
+          this.isLoading.set(false);
+        },
+      });
+  }
+
+  formatMoney(value: number): string {
+    return formatCurrencyAmount(value);
+  }
+
+  formatPercent(value: number): string {
+    return formatPercentValue(value);
+  }
+}

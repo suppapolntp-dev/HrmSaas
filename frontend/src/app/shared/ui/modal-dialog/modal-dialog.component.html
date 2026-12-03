@@ -1,0 +1,35 @@
+@if (isOpen()) {
+  <div class="modal-overlay" role="dialog" aria-modal="true" [attr.aria-label]="title()" (click)="onClose()">
+    <div
+      class="modal-card"
+      [class.is-sm]="size() === 'sm'"
+      [class.is-lg]="size() === 'lg'"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="modal-header">
+        <div class="modal-heading">
+          <h2 class="modal-title">{{ title() }}</h2>
+          @if (subtitle(); as sub) {
+            <p class="modal-subtitle">{{ sub }}</p>
+          }
+        </div>
+        <button
+          type="button"
+          class="btn-secondary focus-ring"
+          (click)="onClose()"
+          aria-label="ปิดหน้าต่าง"
+        >
+          ปิด
+        </button>
+      </header>
+
+      <div class="modal-body">
+        <ng-content />
+      </div>
+
+      <footer class="modal-footer">
+        <ng-content select="[slot-footer]" />
+      </footer>
+    </div>
+  </div>
+}

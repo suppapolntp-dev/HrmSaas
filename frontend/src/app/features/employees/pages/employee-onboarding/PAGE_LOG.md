@@ -6,6 +6,12 @@
 
 <!-- PAGE_LOG_ENTRIES_START -->
 
+## [2026-12-04] ปรับโฉม `/employees/onboarding` เป็น 3-Step Wizard + Live Summary Sidebar
+
+| สิ่งที่สั่ง (Request) | สิ่งที่ทำไปแล้ว / ไฟล์ที่เขียน (Done & Files) | ผลลัพธ์ / Error ที่เจอ (Result & Errors) | Backend / DB ที่แตะ | ค้างทำต่อ / หมายเหตุ (Pending) |
+| :--- | :--- | :--- | :--- | :--- |
+| `remodel` บน `/employees/onboarding` | ปรับ `employee-onboarding-page.component.ts/.html/.css` เป็น Wizard 3 ขั้นตอน (ตรวจ Validate ก่อนข้ามขั้น) คู่กับ Live Summary Sidebar ด้านขวา | `ng build` PASS (0 errors, 0 CSS budget warnings) · `EmployeeOnboardingPageComponent` `API: OFF` PASS | ไม่มี — ใช้ API เดิม `POST /api/v1/employees/onboarding` | ทดสอบแสดงผลจริงบน `http://localhost:4200/employees/onboarding` |
+
 ## [2026-11-20] สร้างหน้ารับพนักงานใหม่ (`/employees/onboarding`)
 
 | สิ่งที่สั่ง (Request) | สิ่งที่ทำไปแล้ว / ไฟล์ที่เขียน (Done & Files) | ผลลัพธ์ / Error ที่เจอ (Result & Errors) | Backend / DB ที่แตะ | ค้างทำต่อ / หมายเหตุ (Pending) |

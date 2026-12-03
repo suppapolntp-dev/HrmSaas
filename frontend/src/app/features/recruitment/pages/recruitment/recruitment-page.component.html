@@ -1,0 +1,339 @@
+<div class="page-stack">
+  <header class="page-header">
+    <div class="page-heading">
+      <h1 class="page-title">สรรหาบุคลากรและ Onboarding</h1>
+      <p class="page-subtitle">จัดการประกาศรับสมัครงาน ติดตามผู้สมัครงาน และรายการเตรียมความพร้อมพนักงานใหม่</p>
+    </div>
+    @if (canManage()) {
+      <div class="header-actions">
+        @if (activeTab() === 'postings') {
+          <button type="button" class="btn-primary focus-ring" (click)="openPostingDrawer()">สร้างประกาศรับสมัคร</button>
+        } @else if (activeTab() === 'applications') {
+          <button type="button" class="btn-primary focus-ring" (click)="openApplicationDrawer()">เพิ่มผู้สมัครงาน</button>
+        } @else {
+          <button type="button" class="btn-primary focus-ring" (click)="openOnboardingDrawer()">เพิ่มงาน Onboarding</button>
+        }
+      </div>
+    }
+  </header>
+
+  @if (feedbackSuccess(); as msg) {
+    <div class="feedback-banner is-success" role="status">
+      <span>{{ msg }}</span>
+      <button type="button" class="btn-secondary focus-ring" (click)="feedbackSuccess.set(null)">ปิด</button>
+    </div>
+  }
+
+  <section class="recruit-hero-grid" aria-label="ภาพรวมการสรรหาบุคลากร">
+    <article class="recruit-hero-card">
+      <div class="hero-card-top">
+        <span class="hero-card-label">ความคืบหน้าการคัดกรองผู้สมัคร</span>
+        <strong class="hero-card-kpi tabular-nums">{{ pipelineProgressPercent() }}%</strong>
+      </div>
+      <div class="hero-progress-track">
+        <div class="hero-progress-fill" [style.width.%]="pipelineProgressPercent()"></div>
+      </div>
+      <span class="hero-card-meta tabular-nums">ผู้สมัครทั้งหมด {{ applications().length }} คนในระบบ</span>
+    </article>
+
+    <article class="recruit-hero-card">
+      <div class="hero-card-top">
+        <span class="hero-card-label">ตำแหน่งงานที่เปิดรับอยู่</span>
+        <strong class="hero-card-kpi tabular-nums">{{ openPostingsCount() }} ตำแหน่ง</strong>
+      </div>
+      <span class="hero-card-meta tabular-nums">อัตราเปิดรับรวม {{ openHeadcountTotal() }} อัตรา</span>
+      @if (canManage()) {
+        <button type="button" class="btn-secondary hero-cta-btn focus-ring" (click)="openPostingDrawer()">
+          + เปิดประกาศใหม่
+        </button>
+      }
+    </article>
+
+    <article class="recruit-hero-card">
+      <div class="hero-card-top">
+        <span class="hero-card-label">ความพร้อมงาน Onboarding</span>
+        <strong class="hero-card-kpi tabular-nums">{{ onboardingCompletionPercent() }}%</strong>
+      </div>
+      <div class="hero-progress-track">
+        <div class="hero-progress-fill is-success" [style.width.%]="onboardingCompletionPercent()"></div>
+      </div>
+      <span class="hero-card-meta tabular-nums">งานเตรียมความพร้อมทั้งหมด {{ onboardingTasks().length }} รายการ</span>
+    </article>
+  </section>
+
+  <section class="pipeline-strip" aria-label="สรุปสถานะผู้สมัครตามขั้นตอน">
+    <div class="pipeline-step">
+      <span class="pipe-label">ยื่นสมัคร</span>
+      <strong class="pipe-count tabular-nums">{{ stageCounts().APPLIED }}</strong>
+    </div>
+    <div class="pipeline-step">
+      <span class="pipe-label">คัดกรอง</span>
+      <strong class="pipe-count tabular-nums">{{ stageCounts().SCREENING }}</strong>
+    </div>
+    <div class="pipeline-step">
+      <span class="pipe-label">สัมภาษณ์</span>
+      <strong class="pipe-count tabular-nums">{{ stageCounts().INTERVIEW }}</strong>
+    </div>
+    <div class="pipeline-step">
+      <span class="pipe-label">เสนอจ้าง</span>
+      <strong class="pipe-count tabular-nums">{{ stageCounts().OFFER }}</strong>
+    </div>
+    <div class="pipeline-step">
+      <span class="pipe-label">รับเข้าทำงาน</span>
+      <strong class="pipe-count tabular-nums">{{ stageCounts().HIRED }}</strong>
+    </div>
+  </section>
+
+  <div class="tab-bar" role="tablist" aria-label="หมวดหมู่สรรหาบุคลากร">
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn focus-ring"
+      [class.is-active]="activeTab() === 'postings'"
+      (click)="selectTab('postings')"
+    >
+      ตำแหน่งงานที่เปิดรับ ({{ postings().length }})
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn focus-ring"
+      [class.is-active]="activeTab() === 'applications'"
+      (click)="selectTab('applications')"
+    >
+      ผู้สมัครงาน ({{ applications().length }})
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn focus-ring"
+      [class.is-active]="activeTab() === 'onboarding'"
+      (click)="selectTab('onboarding')"
+    >
+      งาน Onboarding ({{ onboardingTasks().length }})
+    </button>
+  </div>
+
+  <app-state-container
+    [isLoading]="isLoading()"
+    [isEmpty]="activeItemsCount() === 0"
+    [errorMessage]="errorMessage()"
+    errorTitle="ไม่สามารถโหลดข้อมูลสรรหาบุคลากรได้"
+    emptyTitle="ยังไม่มีข้อมูลในหมวดหมู่นี้"
+    emptyDescription="เริ่มต้นเพิ่มประกาศรับสมัครงาน ผู้สมัคร หรือรายการ Onboarding ได้จากปุ่มด้านบน"
+    [skeletonRows]="5"
+    (retry)="loadData()"
+  >
+    @if (activeTab() === 'postings') {
+      <app-data-table
+        title="รายการประกาศรับสมัครงาน"
+        [searchable]="true"
+        searchPlaceholder="ค้นหารหัส ชื่อตำแหน่ง หรือแผนก..."
+        [searchQuery]="searchQuery()"
+        [columns]="postingColumns"
+        [rows]="filteredPostings()"
+        [actions]="canManage() ? postingActions : []"
+        [showSortDropdown]="false"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [totalCount]="filteredPostings().length"
+        [cellTemplates]="{ status: statusCell }"
+        (searchChange)="searchQuery.set($event); page.set(1)"
+        (pageChange)="page.set($event)"
+        (pageSizeChange)="pageSize.set($event); page.set(1)"
+      />
+    } @else if (activeTab() === 'applications') {
+      <app-data-table
+        title="รายชื่อผู้สมัครงาน"
+        [searchable]="true"
+        searchPlaceholder="ค้นหาชื่อผู้สมัคร ตำแหน่ง หรืออีเมล..."
+        [searchQuery]="searchQuery()"
+        [columns]="applicationColumns"
+        [rows]="filteredApplications()"
+        [actions]="canManage() ? applicationActions : []"
+        [showSortDropdown]="false"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [totalCount]="filteredApplications().length"
+        [cellTemplates]="{ expectedSalary: salaryCell, appliedAt: dateCell, stage: stageCell }"
+        (searchChange)="searchQuery.set($event); page.set(1)"
+        (pageChange)="page.set($event)"
+        (pageSizeChange)="pageSize.set($event); page.set(1)"
+      />
+    } @else {
+      <app-data-table
+        title="รายการงาน Onboarding"
+        [searchable]="true"
+        searchPlaceholder="ค้นหาชื่อพนักงาน หรืองาน..."
+        [searchQuery]="searchQuery()"
+        [columns]="onboardingColumns"
+        [rows]="filteredOnboarding()"
+        [actions]="canManage() ? onboardingActions : []"
+        [showSortDropdown]="false"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [totalCount]="filteredOnboarding().length"
+        [cellTemplates]="{ dueDate: dueDateCell, status: statusCell }"
+        (searchChange)="searchQuery.set($event); page.set(1)"
+        (pageChange)="page.set($event)"
+        (pageSizeChange)="pageSize.set($event); page.set(1)"
+      />
+    }
+
+    <ng-template #statusCell let-row>
+      <app-status-indicator [label]="row.status" [tone]="getStatusTone(row.status)" />
+    </ng-template>
+    <ng-template #stageCell let-row>
+      <app-status-indicator [label]="row.stage" [tone]="getStatusTone(row.stage)" />
+    </ng-template>
+    <ng-template #salaryCell let-row>
+      <span class="tabular-nums">{{ formatSalary(row.expectedSalary) }}</span>
+    </ng-template>
+    <ng-template #dateCell let-row>
+      <span class="tabular-nums">{{ formatDate(row.appliedAt) }}</span>
+    </ng-template>
+    <ng-template #dueDateCell let-row>
+      <span class="tabular-nums">{{ formatDate(row.dueDate) }}</span>
+    </ng-template>
+  </app-state-container>
+
+  <app-slide-drawer [isOpen]="activeDrawer() === 'posting'" title="สร้างประกาศรับสมัครงาน" (closed)="activeDrawer.set(null)">
+    <form class="drawer-form" [formGroup]="postingForm" (ngSubmit)="submitPosting()">
+      @if (formError(); as errMsg) {
+        <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
+      }
+      <app-form-field label="รหัสประกาศ" [required]="true" [control]="postingForm.controls.code">
+        <input class="field-input focus-ring" formControlName="code" placeholder="JOB-2026-01" />
+      </app-form-field>
+      <app-form-field label="ชื่อตำแหน่งงาน" [required]="true" [control]="postingForm.controls.title">
+        <input class="field-input focus-ring" formControlName="title" />
+      </app-form-field>
+      <app-form-field label="แผนก" [required]="true" [control]="postingForm.controls.departmentId">
+        <select class="field-input focus-ring" formControlName="departmentId">
+          <option value="">เลือกแผนก</option>
+          @for (dept of departments(); track dept.id) {
+            <option [value]="dept.id">{{ dept.name }}</option>
+          }
+        </select>
+      </app-form-field>
+      <app-form-field label="ตำแหน่ง" [required]="true" [control]="postingForm.controls.positionId">
+        <select class="field-input focus-ring" formControlName="positionId">
+          <option value="">เลือกตำแหน่ง</option>
+          @for (pos of positions(); track pos.id) {
+            <option [value]="pos.id">{{ pos.title }}</option>
+          }
+        </select>
+      </app-form-field>
+      <app-form-field label="สาขา" [required]="true" [control]="postingForm.controls.branchId">
+        <select class="field-input focus-ring" formControlName="branchId">
+          <option value="">เลือกสาขา</option>
+          @for (branch of branches(); track branch.id) {
+            <option [value]="branch.id">{{ branch.name }}</option>
+          }
+        </select>
+      </app-form-field>
+      <app-form-field label="จำนวนอัตรา" [required]="true" [control]="postingForm.controls.headcount">
+        <input type="number" class="field-input focus-ring" formControlName="headcount" />
+      </app-form-field>
+      <app-form-field label="รายละเอียดงาน" [required]="true" [control]="postingForm.controls.description">
+        <textarea rows="3" class="field-input focus-ring" formControlName="description"></textarea>
+      </app-form-field>
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกประกาศ</button>
+      </div>
+    </form>
+  </app-slide-drawer>
+
+  <app-slide-drawer [isOpen]="activeDrawer() === 'application'" title="เพิ่มผู้สมัครงาน" (closed)="activeDrawer.set(null)">
+    <form class="drawer-form" [formGroup]="applicationForm" (ngSubmit)="submitApplication()">
+      @if (formError(); as errMsg) {
+        <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
+      }
+      <app-form-field label="ตำแหน่งที่สมัคร" [required]="true" [control]="applicationForm.controls.jobPostingId">
+        <select class="field-input focus-ring" formControlName="jobPostingId">
+          @for (post of postings(); track post.id) {
+            <option [value]="post.id">{{ post.code }} - {{ post.title }}</option>
+          }
+        </select>
+      </app-form-field>
+      <app-form-field label="ชื่อ-นามสกุลผู้สมัคร" [required]="true" [control]="applicationForm.controls.candidateFullName">
+        <input class="field-input focus-ring" formControlName="candidateFullName" />
+      </app-form-field>
+      <app-form-field label="อีเมล" [required]="true" [control]="applicationForm.controls.email">
+        <input type="email" class="field-input focus-ring" formControlName="email" />
+      </app-form-field>
+      <app-form-field label="เบอร์โทรศัพท์" [required]="true" [control]="applicationForm.controls.phone">
+        <input class="field-input focus-ring" formControlName="phone" />
+      </app-form-field>
+      <app-form-field label="เงินเดือนที่คาดหวัง" [control]="applicationForm.controls.expectedSalary">
+        <input type="number" class="field-input focus-ring" formControlName="expectedSalary" />
+      </app-form-field>
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกผู้สมัคร</button>
+      </div>
+    </form>
+  </app-slide-drawer>
+
+  <app-slide-drawer [isOpen]="activeDrawer() === 'stage'" title="อัปเดตขั้นตอนผู้สมัคร" (closed)="activeDrawer.set(null)">
+    <form class="drawer-form" [formGroup]="stageForm" (ngSubmit)="submitStageUpdate()">
+      @if (formError(); as errMsg) {
+        <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
+      }
+      <app-form-field label="ขั้นตอน" [required]="true" [control]="stageForm.controls.stage">
+        <select class="field-input focus-ring" formControlName="stage">
+          <option value="APPLIED">APPLIED</option>
+          <option value="SCREENING">SCREENING</option>
+          <option value="INTERVIEW">INTERVIEW</option>
+          <option value="OFFER">OFFER</option>
+          <option value="HIRED">HIRED</option>
+          <option value="REJECTED">REJECTED</option>
+        </select>
+      </app-form-field>
+      <app-form-field label="คะแนนประเมิน" [control]="stageForm.controls.evaluationScore">
+        <input type="number" class="field-input focus-ring" formControlName="evaluationScore" />
+      </app-form-field>
+      <app-form-field label="บันทึกเพิ่มเติม" [control]="stageForm.controls.evaluationNotes">
+        <textarea rows="3" class="field-input focus-ring" formControlName="evaluationNotes"></textarea>
+      </app-form-field>
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">อัปเดตขั้นตอน</button>
+      </div>
+    </form>
+  </app-slide-drawer>
+
+  <app-slide-drawer [isOpen]="activeDrawer() === 'onboarding'" title="เพิ่มงาน Onboarding" (closed)="activeDrawer.set(null)">
+    <form class="drawer-form" [formGroup]="onboardingForm" (ngSubmit)="submitOnboarding()">
+      @if (formError(); as errMsg) {
+        <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
+      }
+      <app-form-field label="พนักงาน" [required]="true" [control]="onboardingForm.controls.employeeId">
+        <select class="field-input focus-ring" formControlName="employeeId">
+          <option value="">เลือกพนักงาน</option>
+          @for (emp of employees(); track emp.id) {
+            <option [value]="emp.id">{{ emp.employeeCode }} - {{ emp.firstName }} {{ emp.lastName }}</option>
+          }
+        </select>
+      </app-form-field>
+      <app-form-field label="ชื่องาน" [required]="true" [control]="onboardingForm.controls.title">
+        <input class="field-input focus-ring" formControlName="title" />
+      </app-form-field>
+      <app-form-field label="หมวดหมู่" [required]="true" [control]="onboardingForm.controls.category">
+        <select class="field-input focus-ring" formControlName="category">
+          <option value="IT_SETUP">IT_SETUP</option>
+          <option value="HR_DOCS">HR_DOCS</option>
+          <option value="ORIENTATION">ORIENTATION</option>
+        </select>
+      </app-form-field>
+      <app-form-field label="กำหนดเสร็จ" [required]="true" [control]="onboardingForm.controls.dueDate">
+        <input type="date" class="field-input focus-ring" formControlName="dueDate" />
+      </app-form-field>
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกงาน</button>
+      </div>
+    </form>
+  </app-slide-drawer>
+</div>

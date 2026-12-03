@@ -2,6 +2,7 @@ using System.Text.Json;
 using HrmSaas.Application.Common.Exceptions;
 using HrmSaas.Application.Common.Interfaces;
 using HrmSaas.Domain.Employees;
+using HrmSaas.Domain.Expenses;
 using HrmSaas.Domain.Identity;
 using HrmSaas.Domain.Workflows;
 using Microsoft.EntityFrameworkCore;
@@ -641,6 +642,10 @@ public sealed class LeaveAndWorkflowService
             {
                 await ApproveLeavePendingAsync(approval, cancellationToken);
             }
+            else if (approval.Status == ApprovalStatus.Approved && approval.RequestType == WorkflowRequestType.Expense)
+            {
+                await ApproveExpenseClaimAsync(approval, utcNow, cancellationToken);
+            }
         }
         else if (normalizedAction == ApprovalActionType.Reject)
         {
@@ -653,6 +658,10 @@ public sealed class LeaveAndWorkflowService
             if (approval.RequestType == WorkflowRequestType.Leave)
             {
                 await ReleaseLeavePendingAsync(approval, cancellationToken);
+            }
+            else if (approval.RequestType == WorkflowRequestType.Expense)
+            {
+                await RejectExpenseClaimAsync(approval, utcNow, cancellationToken);
             }
         }
         else
@@ -696,6 +705,28 @@ public sealed class LeaveAndWorkflowService
             .OrderByDescending(w => w.DepartmentId.HasValue)
             .FirstOrDefaultAsync(cancellationToken)
             ?? throw new NotFoundException($"No active workflow definition found for {requestType}.");
+    }
+
+    private async Task ApproveExpenseClaimAsync(
+        ApprovalRequest approval,
+        DateTimeOffset utcNow,
+        CancellationToken cancellationToken)
+    {
+        ExpenseClaim? claim = await _dbContext.ExpenseClaims
+            .FirstOrDefaultAsync(c => c.Id == approval.ReferenceId, cancellationToken);
+
+        claim?.Approve(utcNow);
+    }
+
+    private async Task RejectExpenseClaimAsync(
+        ApprovalRequest approval,
+        DateTimeOffset utcNow,
+        CancellationToken cancellationToken)
+    {
+        ExpenseClaim? claim = await _dbContext.ExpenseClaims
+            .FirstOrDefaultAsync(c => c.Id == approval.ReferenceId, cancellationToken);
+
+        claim?.Reject(utcNow);
     }
 
     private async Task ApproveLeavePendingAsync(ApprovalRequest approval, CancellationToken cancellationToken)

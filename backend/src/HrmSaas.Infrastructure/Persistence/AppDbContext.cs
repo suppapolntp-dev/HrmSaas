@@ -1,11 +1,17 @@
 using HrmSaas.Application.Common.Interfaces;
+using HrmSaas.Domain.Assets;
 using HrmSaas.Domain.Attendance;
 using HrmSaas.Domain.Audit;
 using HrmSaas.Domain.Common;
 using HrmSaas.Domain.Employees;
+using HrmSaas.Domain.Engagement;
+using HrmSaas.Domain.Expenses;
 using HrmSaas.Domain.Identity;
+using HrmSaas.Domain.Learning;
 using HrmSaas.Domain.Organizations;
 using HrmSaas.Domain.Payroll;
+using HrmSaas.Domain.Performance;
+using HrmSaas.Domain.Recruitment;
 using HrmSaas.Domain.Workflows;
 using Microsoft.EntityFrameworkCore;
 
@@ -30,6 +36,7 @@ public sealed class AppDbContext : DbContext, IAppDbContext
     public DbSet<Department> Departments => Set<Department>();
     public DbSet<Position> Positions => Set<Position>();
     public DbSet<JobGrade> JobGrades => Set<JobGrade>();
+    public DbSet<CompanyCalendarEvent> CompanyCalendarEvents => Set<CompanyCalendarEvent>();
 
     public DbSet<User> Users => Set<User>();
     public DbSet<UserSession> UserSessions => Set<UserSession>();
@@ -62,6 +69,28 @@ public sealed class AppDbContext : DbContext, IAppDbContext
     public DbSet<SsoConfiguration> SsoConfigurations => Set<SsoConfiguration>();
     public DbSet<Payslip> Payslips => Set<Payslip>();
     public DbSet<PayslipItem> PayslipItems => Set<PayslipItem>();
+
+    public DbSet<JobPosting> JobPostings => Set<JobPosting>();
+    public DbSet<JobApplication> JobApplications => Set<JobApplication>();
+    public DbSet<OnboardingTask> OnboardingTasks => Set<OnboardingTask>();
+
+    public DbSet<PerformanceCycle> PerformanceCycles => Set<PerformanceCycle>();
+    public DbSet<EmployeeGoal> EmployeeGoals => Set<EmployeeGoal>();
+    public DbSet<PerformanceReview> PerformanceReviews => Set<PerformanceReview>();
+
+    public DbSet<SkillDefinition> SkillDefinitions => Set<SkillDefinition>();
+    public DbSet<EmployeeSkill> EmployeeSkills => Set<EmployeeSkill>();
+    public DbSet<LearningCourse> LearningCourses => Set<LearningCourse>();
+    public DbSet<CourseEnrollment> CourseEnrollments => Set<CourseEnrollment>();
+
+    public DbSet<ExpenseCategory> ExpenseCategories => Set<ExpenseCategory>();
+    public DbSet<ExpenseClaim> ExpenseClaims => Set<ExpenseClaim>();
+
+    public DbSet<CompanyAsset> CompanyAssets => Set<CompanyAsset>();
+    public DbSet<AssetAssignment> AssetAssignments => Set<AssetAssignment>();
+
+    public DbSet<RecognitionBadge> RecognitionBadges => Set<RecognitionBadge>();
+    public DbSet<EmployeeRecognition> EmployeeRecognitions => Set<EmployeeRecognition>();
 
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
@@ -123,6 +152,7 @@ public sealed class AppDbContext : DbContext, IAppDbContext
         ApplyTenantCompanySoftDeleteFilter<Department>(modelBuilder);
         ApplyTenantCompanySoftDeleteFilter<Position>(modelBuilder);
         ApplyTenantCompanySoftDeleteFilter<JobGrade>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<CompanyCalendarEvent>(modelBuilder);
         ApplyTenantCompanySoftDeleteFilter<UserCompanyRole>(modelBuilder);
         ApplyTenantCompanySoftDeleteFilter<Employee>(modelBuilder);
         ApplyTenantCompanySoftDeleteFilter<EmploymentContract>(modelBuilder);
@@ -138,6 +168,28 @@ public sealed class AppDbContext : DbContext, IAppDbContext
         ApplyTenantCompanySoftDeleteFilter<PayrollPeriod>(modelBuilder);
         ApplyTenantCompanySoftDeleteFilter<SalaryComponent>(modelBuilder);
         ApplyTenantCompanySoftDeleteFilter<Payslip>(modelBuilder);
+
+        ApplyTenantCompanySoftDeleteFilter<JobPosting>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<JobApplication>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<OnboardingTask>(modelBuilder);
+
+        ApplyTenantCompanySoftDeleteFilter<PerformanceCycle>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<EmployeeGoal>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<PerformanceReview>(modelBuilder);
+
+        ApplyTenantCompanySoftDeleteFilter<SkillDefinition>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<EmployeeSkill>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<LearningCourse>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<CourseEnrollment>(modelBuilder);
+
+        ApplyTenantCompanySoftDeleteFilter<ExpenseCategory>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<ExpenseClaim>(modelBuilder);
+
+        ApplyTenantCompanySoftDeleteFilter<CompanyAsset>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<AssetAssignment>(modelBuilder);
+
+        ApplyTenantCompanySoftDeleteFilter<RecognitionBadge>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<EmployeeRecognition>(modelBuilder);
     }
 
     private void ApplyTenantOnlyFilter<TEntity>(ModelBuilder modelBuilder)

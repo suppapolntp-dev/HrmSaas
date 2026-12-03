@@ -1,0 +1,101 @@
+<section class="dir-shell" aria-label="ทำเนียบพนักงานแบบการ์ด">
+  <div class="dir-toolbar">
+    <div class="dir-title-row">
+      <h2 class="dir-heading">พนักงานทั้งหมด</h2>
+      <span class="dir-count tabular-nums">{{ totalCount() }} คน</span>
+    </div>
+
+    <div class="dir-filters">
+      <input
+        type="search"
+        class="dir-control dir-search focus-ring"
+        placeholder="ค้นหารหัสหรือชื่อพนักงาน..."
+        [value]="searchQuery()"
+        (input)="searchChange.emit($any($event.target).value)"
+      />
+      <select
+        class="dir-control focus-ring"
+        aria-label="กรองตามสาขา"
+        [value]="branchFilter()"
+        (change)="branchChange.emit($any($event.target).value)"
+      >
+        <option value="">ทุกสาขา</option>
+        @for (b of branches(); track b.id) {
+          <option [value]="b.id">{{ b.name }}</option>
+        }
+      </select>
+      <select
+        class="dir-control focus-ring"
+        aria-label="กรองตามแผนก"
+        [value]="departmentFilter()"
+        (change)="departmentChange.emit($any($event.target).value)"
+      >
+        <option value="">ทุกแผนก</option>
+        @for (d of departments(); track d.id) {
+          <option [value]="d.id">{{ d.name }}</option>
+        }
+      </select>
+      <select
+        class="dir-control focus-ring"
+        aria-label="กรองตามสถานะ"
+        [value]="statusFilter()"
+        (change)="statusChange.emit($any($event.target).value)"
+      >
+        <option value="">ทุกสถานะ</option>
+        <option value="ACTIVE">ปฏิบัติงาน</option>
+        <option value="PROBATION">ทดลองงาน</option>
+        <option value="SUSPENDED">พักงาน</option>
+        <option value="RESIGNED">ลาออก</option>
+        <option value="TERMINATED">พ้นสภาพ</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="dir-grid">
+    @for (emp of employees(); track emp.id) {
+      <button type="button" class="dir-card focus-ring" (click)="selectEmployee.emit(emp)">
+        <div class="dir-card-banner">
+          <div class="dir-status-wrap">
+            <app-status-indicator
+              [label]="getStatusLabel(emp.employmentStatus)"
+              [tone]="getStatusTone(emp.employmentStatus)"
+            />
+          </div>
+        </div>
+
+        <div class="dir-avatar-tile">{{ getInitials(emp.firstName, emp.lastName) }}</div>
+
+        <div class="dir-card-body">
+          <h3 class="dir-emp-name">{{ emp.firstName }} {{ emp.lastName }}</h3>
+          <p class="dir-emp-role">{{ emp.positionTitle }}</p>
+          <p class="dir-emp-meta">{{ emp.departmentName }} · {{ emp.branchName }}</p>
+          <p class="dir-emp-code tabular-nums">
+            {{ emp.employeeCode }} · เริ่มงาน {{ formatDate(emp.hireDate) }}
+          </p>
+        </div>
+      </button>
+    }
+  </div>
+
+  @if (totalPages() > 1) {
+    <footer class="dir-pagination">
+      <button
+        type="button"
+        class="btn-secondary focus-ring"
+        [disabled]="page() <= 1"
+        (click)="pageChange.emit(page() - 1)"
+      >
+        ← ก่อนหน้า
+      </button>
+      <span class="dir-page-info tabular-nums">หน้า {{ page() }} จาก {{ totalPages() }}</span>
+      <button
+        type="button"
+        class="btn-secondary focus-ring"
+        [disabled]="page() >= totalPages()"
+        (click)="pageChange.emit(page() + 1)"
+      >
+        ถัดไป →
+      </button>
+    </footer>
+  }
+</section>

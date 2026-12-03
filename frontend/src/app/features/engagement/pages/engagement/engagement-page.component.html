@@ -1,0 +1,126 @@
+<div class="page-stack">
+  <header class="page-header">
+    <div class="page-heading">
+      <h1 class="page-title">ชื่นชมพนักงาน (Achievement & Recognition)</h1>
+      <p class="page-subtitle">ส่งต่อคำชื่นชมตามค่านิยมองค์กรและสะสมคะแนนความสำเร็จ</p>
+    </div>
+    <div class="header-actions">
+      @if (canManage()) {
+        <button type="button" class="btn-secondary focus-ring" (click)="openBadgeDrawer()">เพิ่มการ์ดรางวัล</button>
+      }
+      <button type="button" class="btn-primary focus-ring" (click)="openSendDrawer()">ส่งคำชื่นชม</button>
+    </div>
+  </header>
+
+  @if (feedbackSuccess(); as msg) {
+    <div class="feedback-banner is-success" role="status">
+      <span>{{ msg }}</span>
+      <button type="button" class="btn-secondary focus-ring" (click)="feedbackSuccess.set(null)">ปิด</button>
+    </div>
+  }
+
+  <app-state-container
+    [isLoading]="isLoading()"
+    [isEmpty]="feed().length === 0 && summary() === null"
+    [errorMessage]="errorMessage()"
+    errorTitle="ไม่สามารถโหลดข้อมูลการชื่นชมพนักงานได้"
+    emptyTitle="ยังไม่มีรายการคำชื่นชม"
+    emptyDescription="เริ่มต้นส่งคำชื่นชมให้เพื่อนร่วมงานเพื่อสร้างวัฒนธรรมองค์กรเชิงบวก"
+    [skeletonRows]="4"
+    (retry)="loadData()"
+  >
+    @if (summary(); as s) {
+      <section class="summary-grid" aria-label="สรุปคะแนนของฉัน">
+        <article class="surface-card metric-card">
+          <span class="metric-label">คะแนนที่ได้รับสะสม</span>
+          <strong class="metric-value tabular-nums">{{ s.totalPointsReceived }}</strong>
+        </article>
+        <article class="surface-card metric-card">
+          <span class="metric-label">คำชื่นชมที่ได้รับ</span>
+          <strong class="metric-value tabular-nums">{{ s.receivedCount }}</strong>
+        </article>
+        <article class="surface-card metric-card">
+          <span class="metric-label">คำชื่นชมที่ส่งให้ทีม</span>
+          <strong class="metric-value tabular-nums">{{ s.sentCount }}</strong>
+        </article>
+      </section>
+    }
+
+    <section class="feed-list" aria-label="ฟีดคำชื่นชม">
+      @for (item of feed(); track item.id) {
+        <article class="surface-card feed-card">
+          <header class="feed-card-header">
+            <div class="feed-meta">
+              <strong>{{ item.senderName }}</strong>
+              <span class="text-muted">ส่งให้</span>
+              <strong>{{ item.recipientName }}</strong>
+            </div>
+            <app-status-indicator [label]="item.badgeName + ' (+' + item.pointsAwarded + ' คะแนน)'" tone="success" />
+          </header>
+          <p class="feed-message">{{ item.message }}</p>
+          <footer class="feed-footer">
+            <span class="text-muted">{{ item.coreValue }}</span>
+            <span class="text-muted tabular-nums">{{ formatDateTime(item.sentAt) }}</span>
+          </footer>
+        </article>
+      }
+    </section>
+  </app-state-container>
+
+  <app-slide-drawer [isOpen]="activeDrawer() === 'send'" title="ส่งคำชื่นชมให้เพื่อนร่วมงาน" (closed)="activeDrawer.set(null)">
+    <form class="drawer-form" [formGroup]="sendForm" (ngSubmit)="submitRecognition()">
+      @if (formError(); as errMsg) {
+        <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
+      }
+      <app-form-field label="ผู้รับคำชื่นชม" [required]="true" [control]="sendForm.controls.recipientEmployeeId">
+        <select class="field-input focus-ring" formControlName="recipientEmployeeId">
+          <option value="">เลือกพนักงาน</option>
+          @for (emp of employees(); track emp.id) {
+            <option [value]="emp.id">{{ emp.employeeCode }} - {{ emp.firstName }} {{ emp.lastName }}</option>
+          }
+        </select>
+      </app-form-field>
+      <app-form-field label="การ์ดความสำเร็จ" [required]="true" [control]="sendForm.controls.badgeId">
+        <select class="field-input focus-ring" formControlName="badgeId">
+          @for (b of badges(); track b.id) {
+            <option [value]="b.id">{{ b.name }} (+{{ b.pointsReward }} คะแนน)</option>
+          }
+        </select>
+      </app-form-field>
+      <app-form-field label="ข้อความชื่นชม" [required]="true" [control]="sendForm.controls.message">
+        <textarea rows="3" class="field-input focus-ring" formControlName="message"></textarea>
+      </app-form-field>
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">ส่งคำชื่นชม</button>
+      </div>
+    </form>
+  </app-slide-drawer>
+
+  <app-slide-drawer [isOpen]="activeDrawer() === 'badge'" title="เพิ่มการ์ดความสำเร็จ" (closed)="activeDrawer.set(null)">
+    <form class="drawer-form" [formGroup]="badgeForm" (ngSubmit)="submitBadge()">
+      @if (formError(); as errMsg) {
+        <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
+      }
+      <app-form-field label="รหัสการ์ด" [required]="true" [control]="badgeForm.controls.code">
+        <input class="field-input focus-ring" formControlName="code" placeholder="TEAM_HERO" />
+      </app-form-field>
+      <app-form-field label="ชื่อการ์ด" [required]="true" [control]="badgeForm.controls.name">
+        <input class="field-input focus-ring" formControlName="name" />
+      </app-form-field>
+      <app-form-field label="ค่านิยมองค์กร (Core Value)" [required]="true" [control]="badgeForm.controls.coreValue">
+        <input class="field-input focus-ring" formControlName="coreValue" />
+      </app-form-field>
+      <app-form-field label="คำอธิบาย" [required]="true" [control]="badgeForm.controls.description">
+        <textarea rows="2" class="field-input focus-ring" formControlName="description"></textarea>
+      </app-form-field>
+      <app-form-field label="คะแนนรางวัล" [required]="true" [control]="badgeForm.controls.pointsReward">
+        <input type="number" class="field-input focus-ring" formControlName="pointsReward" />
+      </app-form-field>
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกการ์ด</button>
+      </div>
+    </form>
+  </app-slide-drawer>
+</div>

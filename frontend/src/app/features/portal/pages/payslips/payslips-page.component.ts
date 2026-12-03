@@ -11,12 +11,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { AuthSessionStore } from '../../../../core/auth/auth-session.store';
 import { APP_CONFIG } from '../../../../core/config/app-config.token';
-import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
-import {
-  DataTableAction,
-  DataTableColumn,
-  DataTableSortEvent,
-} from '../../../../shared/ui/data-table/data-table.models';
 import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
@@ -31,7 +25,6 @@ import { PayslipDto } from '../../models/portal-ess.models';
   standalone: true,
   imports: [
     RouterLink,
-    DataTableComponent,
     StateContainerComponent,
     StatusIndicatorComponent,
     SlideDrawerComponent,
@@ -52,30 +45,13 @@ export class PayslipsPageComponent implements OnInit {
   readonly errorMessage = signal<string | null>(null);
 
   readonly searchQuery = signal('');
+  readonly sortOption = signal<string>('periodCode:desc');
   readonly sortBy = signal<string | null>('periodCode');
   readonly sortDirection = signal<SortDirection | null>('desc');
   readonly page = signal(1);
   readonly pageSize = signal(this.appConfig.defaultPageSize);
 
   readonly selectedPayslip = signal<PayslipDto | null>(null);
-
-  readonly columns: readonly DataTableColumn[] = [
-    { key: 'periodCode', label: 'งวดเงินเดือน', sortable: true, isMono: true },
-    { key: 'grossIncome', label: 'รายได้รวม', align: 'right', isNumeric: true, sortable: true },
-    { key: 'ssoEmployeeAmount', label: 'ประกันสังคม', align: 'right', isNumeric: true },
-    { key: 'withholdingTaxAmount', label: 'ภาษี ภ.ง.ด.1', align: 'right', isNumeric: true },
-    { key: 'totalDeductions', label: 'หักรวม', align: 'right', isNumeric: true },
-    { key: 'netPay', label: 'เงินสุทธิ', align: 'right', isNumeric: true, sortable: true },
-    { key: 'isLocked', label: 'สถานะงวด' },
-  ];
-
-  readonly tableActions: readonly DataTableAction<PayslipDto>[] = [
-    {
-      key: 'view',
-      label: 'ดูสลิปเงินเดือน',
-      onClick: (row) => this.selectedPayslip.set(row),
-    },
-  ];
 
   readonly filteredPayslips = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();
@@ -109,6 +85,12 @@ export class PayslipsPageComponent implements OnInit {
       }
     });
     return list;
+  });
+
+  readonly totalPages = computed(() => {
+    const total = this.sortedPayslips().length;
+    const size = Math.max(1, this.pageSize());
+    return Math.max(1, Math.ceil(total / size));
   });
 
   readonly pagedPayslips = computed(() => {
@@ -234,10 +216,45 @@ export class PayslipsPageComponent implements OnInit {
     this.page.set(1);
   }
 
-  onSortChange(event: DataTableSortEvent): void {
-    this.sortBy.set(event.sortBy);
-    this.sortDirection.set(event.sortDirection);
+  onSortOptionChange(event: Event): void {
+    const select = event.target as HTMLSelectElement;
+    const value = select.value;
+    this.sortOption.set(value);
+
+    switch (value) {
+      case 'periodCode:asc':
+        this.sortBy.set('periodCode');
+        this.sortDirection.set('asc');
+        break;
+      case 'netPay:desc':
+        this.sortBy.set('netPay');
+        this.sortDirection.set('desc');
+        break;
+      case 'grossIncome:desc':
+        this.sortBy.set('grossIncome');
+        this.sortDirection.set('desc');
+        break;
+      default:
+        this.sortBy.set('periodCode');
+        this.sortDirection.set('desc');
+        break;
+    }
+
     this.page.set(1);
+  }
+
+  goToPrevPage(): void {
+    const current = this.page();
+    if (current > 1) {
+      this.page.set(current - 1);
+    }
+  }
+
+  goToNextPage(): void {
+    const current = this.page();
+    if (current < this.totalPages()) {
+      this.page.set(current + 1);
+    }
   }
 
   formatMoney(amount: number): string {

@@ -63,7 +63,10 @@ var app = builder.Build();
 if (args.Contains("--seed", StringComparer.OrdinalIgnoreCase))
 {
     using IServiceScope scope = app.Services.CreateScope();
+    var tenantContext = scope.ServiceProvider.GetRequiredService<HrmSaas.Application.Common.Interfaces.ITenantContext>();
+    tenantContext.SetTenant(DatabaseSeeder.DemoTenantId);
     var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await dbContext.SetTenantRlsSessionAsync();
     var seeder = scope.ServiceProvider.GetRequiredService<DatabaseSeeder>();
     await seeder.SeedAsync(dbContext);
     Console.WriteLine("Database seeding completed successfully.");

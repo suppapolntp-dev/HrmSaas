@@ -1,0 +1,79 @@
+<div class="page-stack">
+  <header class="page-header">
+    <div class="page-heading">
+      <h1 class="page-title">Executive HR Analytics</h1>
+      <p class="page-subtitle">ภาพรวมกำลังคน การสรรหา เงินเดือน ค่าใช้จ่าย ผลงาน และทรัพย์สินทั้งองค์กร</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="loadData()">รีเฟรชข้อมูล</button>
+    </div>
+  </header>
+
+  <app-state-container
+    [isLoading]="isLoading()"
+    [isEmpty]="summary() === null"
+    [errorMessage]="errorMessage()"
+    errorTitle="ไม่สามารถโหลดข้อมูลวิเคราะห์ผู้บริหารได้"
+    emptyTitle="ยังไม่มีข้อมูลสรุป"
+    emptyDescription="ยังไม่มีข้อมูลสำหรับสรุปผลระดับผู้บริหารในขณะนี้"
+    [skeletonRows]="6"
+    (retry)="loadData()"
+  >
+    @if (summary(); as s) {
+      <section class="kpi-grid" aria-label="ตัวชี้วัดหลักผู้บริหาร">
+        <article class="surface-card kpi-card">
+          <span class="kpi-label">พนักงานทั้งหมด (Active / ทดลองงาน)</span>
+          <strong class="kpi-value tabular-nums">{{ s.totalActiveHeadcount }} / {{ s.probationHeadcount }}</strong>
+        </article>
+        <article class="surface-card kpi-card">
+          <span class="kpi-label">สรรหาบุคลากร (เปิดรับ / ผู้สมัคร / Onboarding)</span>
+          <strong class="kpi-value tabular-nums">{{ s.openJobPostingsCount }} / {{ s.activeCandidatesCount }} / {{ s.pendingOnboardingTasksCount }}</strong>
+        </article>
+        <article class="surface-card kpi-card">
+          <span class="kpi-label">เงินเดือนงวดล่าสุด (Gross / Net)</span>
+          <strong class="kpi-value tabular-nums">{{ formatMoney(s.latestPayrollGrossTotal) }}</strong>
+          <span class="kpi-sub tabular-nums">สุทธิ {{ formatMoney(s.latestPayrollNetTotal) }}</span>
+        </article>
+        <article class="surface-card kpi-card">
+          <span class="kpi-label">ค่าใช้จ่าย (รออนุมัติ / จ่ายคืนแล้ว)</span>
+          <strong class="kpi-value tabular-nums">{{ formatMoney(s.pendingExpensesTotal) }}</strong>
+          <span class="kpi-sub tabular-nums">จ่ายแล้ว {{ formatMoney(s.reimbursedExpensesTotal) }}</span>
+        </article>
+        <article class="surface-card kpi-card">
+          <span class="kpi-label">ผลสำเร็จ KPI/OKR เฉลี่ย</span>
+          <strong class="kpi-value tabular-nums">{{ formatPercent(s.averageGoalAchievementPercent) }}</strong>
+        </article>
+        <article class="surface-card kpi-card">
+          <span class="kpi-label">อบรมสำเร็จ / ลงทะเบียนทั้งหมด</span>
+          <strong class="kpi-value tabular-nums">{{ s.completedCoursesCount }} / {{ s.totalEnrollmentsCount }}</strong>
+        </article>
+        <article class="surface-card kpi-card">
+          <span class="kpi-label">ทรัพย์สิน (มอบหมายแล้ว / ทั้งหมด)</span>
+          <strong class="kpi-value tabular-nums">{{ s.assignedAssetsCount }} / {{ s.totalAssetsCount }}</strong>
+        </article>
+        <article class="surface-card kpi-card">
+          <span class="kpi-label">คำชื่นชมในองค์กรทั้งหมด</span>
+          <strong class="kpi-value tabular-nums">{{ s.totalRecognitionsCount }}</strong>
+        </article>
+      </section>
+
+      <app-data-table
+        title="สรุปข้อมูลแยกตามแผนก"
+        [searchable]="false"
+        [columns]="departmentColumns"
+        [rows]="s.departmentMetrics"
+        [showSortDropdown]="false"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [totalCount]="s.departmentMetrics.length"
+        [cellTemplates]="{ averageGoalAchievementPercent: pctCell }"
+        (pageChange)="page.set($event)"
+        (pageSizeChange)="pageSize.set($event); page.set(1)"
+      />
+
+      <ng-template #pctCell let-row>
+        <span class="tabular-nums">{{ formatPercent(row.averageGoalAchievementPercent) }}</span>
+      </ng-template>
+    }
+  </app-state-container>
+</div>

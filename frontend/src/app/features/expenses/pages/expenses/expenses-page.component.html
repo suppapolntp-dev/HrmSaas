@@ -1,0 +1,157 @@
+<div class="page-stack">
+  <header class="page-header">
+    <div class="page-heading">
+      <h1 class="page-title">เบิกค่าใช้จ่าย (Expense Claims)</h1>
+      <p class="page-subtitle">ยื่นคำขอเบิกค่าใช้จ่ายเดินทาง/ปฏิบัติงาน และติดตามสถานะการจ่ายคืน</p>
+    </div>
+    <div class="header-actions">
+      @if (activeTab() === 'categories' && canManage()) {
+        <button type="button" class="btn-primary focus-ring" (click)="openCategoryDrawer()">เพิ่มหมวดหมู่</button>
+      } @else {
+        <button type="button" class="btn-primary focus-ring" (click)="openClaimDrawer()">ยื่นคำขอเบิกค่าใช้จ่าย</button>
+      }
+    </div>
+  </header>
+
+  @if (feedbackSuccess(); as msg) {
+    <div class="feedback-banner is-success" role="status">
+      <span>{{ msg }}</span>
+      <button type="button" class="btn-secondary focus-ring" (click)="feedbackSuccess.set(null)">ปิด</button>
+    </div>
+  }
+
+  <div class="tab-bar" role="tablist" aria-label="หมวดหมู่ค่าใช้จ่าย">
+    <button type="button" role="tab" class="tab-btn focus-ring" [class.is-active]="activeTab() === 'my'" (click)="selectTab('my')">
+      คำขอเบิกของฉัน ({{ myClaims().length }})
+    </button>
+    @if (canManage()) {
+      <button type="button" role="tab" class="tab-btn focus-ring" [class.is-active]="activeTab() === 'all'" (click)="selectTab('all')">
+        รายการเบิกทั้งหมด ({{ allClaims().length }})
+      </button>
+      <button type="button" role="tab" class="tab-btn focus-ring" [class.is-active]="activeTab() === 'categories'" (click)="selectTab('categories')">
+        หมวดหมู่ค่าใช้จ่าย ({{ categories().length }})
+      </button>
+    }
+  </div>
+
+  <app-state-container
+    [isLoading]="isLoading()"
+    [isEmpty]="activeCount() === 0"
+    [errorMessage]="errorMessage()"
+    errorTitle="ไม่สามารถโหลดข้อมูลค่าใช้จ่ายได้"
+    emptyTitle="ยังไม่มีรายการเบิกค่าใช้จ่าย"
+    emptyDescription="กดปุ่ม ยื่นคำขอเบิกค่าใช้จ่าย เพื่อส่งคำขอใหม่เข้าระบบสายอนุมัติ"
+    [skeletonRows]="5"
+    (retry)="loadData()"
+  >
+    @if (activeTab() === 'my') {
+      <app-data-table
+        title="ประวัติการเบิกค่าใช้จ่ายของฉัน"
+        [searchable]="true"
+        searchPlaceholder="ค้นหาเลขที่คำขอ หมวดหมู่ หรือรายละเอียด..."
+        [searchQuery]="searchQuery()"
+        [columns]="claimColumns"
+        [rows]="filteredMyClaims()"
+        [actions]="myClaimActions"
+        [showSortDropdown]="false"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [totalCount]="filteredMyClaims().length"
+        [cellTemplates]="{ expenseDate: dateCell, amount: moneyCell, status: statusCell }"
+        (searchChange)="searchQuery.set($event); page.set(1)"
+        (pageChange)="page.set($event)"
+        (pageSizeChange)="pageSize.set($event); page.set(1)"
+      />
+    } @else if (activeTab() === 'all') {
+      <app-data-table
+        title="รายการเบิกค่าใช้จ่ายทั้งองค์กร"
+        [searchable]="true"
+        searchPlaceholder="ค้นหาเลขที่คำขอ ชื่อผู้เบิก หรือหมวดหมู่..."
+        [searchQuery]="searchQuery()"
+        [columns]="allClaimColumns"
+        [rows]="filteredAllClaims()"
+        [actions]="manageClaimActions"
+        [showSortDropdown]="false"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [totalCount]="filteredAllClaims().length"
+        [cellTemplates]="{ expenseDate: dateCell, amount: moneyCell, status: statusCell }"
+        (searchChange)="searchQuery.set($event); page.set(1)"
+        (pageChange)="page.set($event)"
+        (pageSizeChange)="pageSize.set($event); page.set(1)"
+      />
+    } @else {
+      <app-data-table
+        title="หมวดหมู่ค่าใช้จ่าย"
+        [searchable]="false"
+        [columns]="categoryColumns"
+        [rows]="categories()"
+        [showSortDropdown]="false"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [totalCount]="categories().length"
+        [cellTemplates]="{ maxAmountPerClaim: capCell, isActive: activeCell }"
+        (pageChange)="page.set($event)"
+        (pageSizeChange)="pageSize.set($event); page.set(1)"
+      />
+    }
+
+    <ng-template #dateCell let-row><span class="tabular-nums">{{ formatDate(row.expenseDate) }}</span></ng-template>
+    <ng-template #moneyCell let-row><span class="tabular-nums">{{ formatMoney(row.amount, row.currency) }}</span></ng-template>
+    <ng-template #capCell let-row><span class="tabular-nums">{{ formatMoney(row.maxAmountPerClaim) }}</span></ng-template>
+    <ng-template #statusCell let-row><app-status-indicator [label]="row.status" [tone]="getStatusTone(row.status)" /></ng-template>
+    <ng-template #activeCell let-row><app-status-indicator [label]="row.isActive ? 'ใช้งาน' : 'ปิด'" [tone]="row.isActive ? 'success' : 'neutral'" /></ng-template>
+  </app-state-container>
+
+  <app-slide-drawer [isOpen]="activeDrawer() === 'claim'" title="ยื่นคำขอเบิกค่าใช้จ่าย" (closed)="activeDrawer.set(null)">
+    <form class="drawer-form" [formGroup]="claimForm" (ngSubmit)="submitClaim()">
+      @if (formError(); as errMsg) {
+        <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
+      }
+      <app-form-field label="หมวดหมู่ค่าใช้จ่าย" [required]="true" [control]="claimForm.controls.expenseCategoryId">
+        <select class="field-input focus-ring" formControlName="expenseCategoryId">
+          @for (cat of categories(); track cat.id) {
+            <option [value]="cat.id">{{ cat.name }}</option>
+          }
+        </select>
+      </app-form-field>
+      <app-form-field label="วันที่เกิดค่าใช้จ่าย" [required]="true" [control]="claimForm.controls.expenseDate">
+        <input type="date" class="field-input focus-ring" formControlName="expenseDate" />
+      </app-form-field>
+      <app-form-field label="จำนวนเงิน (บาท)" [required]="true" [control]="claimForm.controls.amount">
+        <input type="number" step="0.01" class="field-input focus-ring" formControlName="amount" />
+      </app-form-field>
+      <app-form-field label="รายละเอียด" [required]="true" [control]="claimForm.controls.description">
+        <textarea rows="3" class="field-input focus-ring" formControlName="description"></textarea>
+      </app-form-field>
+      <app-form-field label="เลขที่ใบเสร็จ / อ้างอิง" [control]="claimForm.controls.receiptReference">
+        <input class="field-input focus-ring" formControlName="receiptReference" />
+      </app-form-field>
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">ส่งคำขอเบิก</button>
+      </div>
+    </form>
+  </app-slide-drawer>
+
+  <app-slide-drawer [isOpen]="activeDrawer() === 'category'" title="เพิ่มหมวดหมู่ค่าใช้จ่าย" (closed)="activeDrawer.set(null)">
+    <form class="drawer-form" [formGroup]="categoryForm" (ngSubmit)="submitCategory()">
+      @if (formError(); as errMsg) {
+        <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
+      }
+      <app-form-field label="รหัสหมวดหมู่" [required]="true" [control]="categoryForm.controls.code">
+        <input class="field-input focus-ring" formControlName="code" placeholder="TRAVEL" />
+      </app-form-field>
+      <app-form-field label="ชื่อหมวดหมู่" [required]="true" [control]="categoryForm.controls.name">
+        <input class="field-input focus-ring" formControlName="name" />
+      </app-form-field>
+      <app-form-field label="เพดานต่อครั้ง (ไม่บังคับ)" [control]="categoryForm.controls.maxAmountPerClaim">
+        <input type="number" class="field-input focus-ring" formControlName="maxAmountPerClaim" />
+      </app-form-field>
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกหมวดหมู่</button>
+      </div>
+    </form>
+  </app-slide-drawer>
+</div>

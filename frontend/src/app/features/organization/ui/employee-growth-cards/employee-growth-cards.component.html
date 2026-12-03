@@ -1,0 +1,70 @@
+<section class="emp-cards-shell" aria-label="รายชื่อพนักงานตามโครงสร้างองค์กร">
+  <div class="emp-toolbar">
+    <div class="emp-search-wrap">
+      <input
+        type="search"
+        class="emp-control focus-ring"
+        placeholder="ค้นหาชื่อ รหัสพนักงาน ตำแหน่ง หรือแผนก..."
+        [value]="searchQuery()"
+        (input)="searchChange.emit($any($event.target).value)"
+      />
+    </div>
+
+    <div class="emp-filter-wrap">
+      <select
+        class="emp-control focus-ring"
+        aria-label="กรองตามแผนก"
+        [value]="selectedDepartmentId()"
+        (change)="departmentFilterChange.emit($any($event.target).value)"
+      >
+        <option value="">ทุกแผนก ({{ departments().length }})</option>
+        @for (dept of departments(); track dept.id) {
+          <option [value]="dept.id">{{ dept.code }} · {{ dept.name }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (cards().length === 0) {
+    <div class="emp-empty">ไม่พบพนักงานที่ตรงกับเงื่อนไขการค้นหา</div>
+  } @else {
+    <div class="emp-cards-grid">
+      @for (card of cards(); track card.id) {
+        <article class="emp-card">
+          <div class="emp-card-top">
+            <span class="emp-dept-label">{{ card.departmentName }}</span>
+            <span class="emp-doj tabular-nums">เริ่มงาน {{ card.hireDateText }}</span>
+          </div>
+
+          <div class="emp-profile-center">
+            <div class="emp-avatar">{{ card.initials }}</div>
+            <h3 class="emp-name">
+              {{ card.fullName }}
+              <span class="emp-code tabular-nums">{{ card.employeeCode }}</span>
+            </h3>
+            <p class="emp-branch-grade">{{ card.branchName }} · {{ card.jobGradeName }}</p>
+          </div>
+
+          <div class="emp-role-strip">
+            <span>ตำแหน่ง: {{ card.positionTitle }}</span>
+            <span class="tabular-nums">อายุงาน: {{ card.tenureText }}</span>
+          </div>
+
+          <div class="emp-status-row">
+            <app-status-indicator [label]="card.statusLabel" [tone]="card.statusTone" />
+            <button type="button" class="emp-detail-btn focus-ring" (click)="openEmployee.emit(card.id)">
+              ดูข้อมูล 360° →
+            </button>
+          </div>
+
+          <div class="emp-growth-foot">
+            <svg class="emp-sparkline" viewBox="0 0 240 40" preserveAspectRatio="none" aria-hidden="true">
+              <polygon class="emp-area" [attr.points]="card.sparklineAreaPoints" />
+              <polyline class="emp-line" [attr.points]="card.sparklinePoints" />
+            </svg>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

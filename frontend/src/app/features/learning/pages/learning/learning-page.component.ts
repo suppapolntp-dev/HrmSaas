@@ -1,0 +1,388 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { forkJoin } from 'rxjs';
+import { AuthSessionStore } from '../../../../core/auth/auth-session.store';
+import { APP_CONFIG } from '../../../../core/config/app-config.token';
+import { ProblemDetails } from '../../../../shared/models/api-response.model';
+import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
+import { DataTableAction, DataTableColumn } from '../../../../shared/ui/data-table/data-table.models';
+import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
+import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
+import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
+import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
+import { applyProblemDetailsErrors } from '../../../../shared/utils/form-error.helper';
+import { formatPercentValue, formatThaiDate } from '../../../../shared/utils/format.helper';
+import { extractProblemDetailsMessage } from '../../../../shared/utils/http-error.helper';
+import { LearningService } from '../../data-access/learning.service';
+import {
+  CourseEnrollmentDto,
+  EmployeeSkillDto,
+  LearningCourseDto,
+  SkillDefinitionDto,
+} from '../../models/learning.models';
+
+type LearningTab = 'courses' | 'enrollments' | 'skills';
+type DrawerKind = 'course' | 'skill' | 'progress' | null;
+
+@Component({
+  selector: 'app-learning-page',
+  standalone: true,
+  imports: [
+    ReactiveFormsModule,
+    DataTableComponent,
+    StateContainerComponent,
+    StatusIndicatorComponent,
+    SlideDrawerComponent,
+    FormFieldComponent,
+  ],
+  templateUrl: './learning-page.component.html',
+  styleUrl: './learning-page.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class LearningPageComponent implements OnInit {
+  private readonly learningService = inject(LearningService);
+  private readonly authSessionStore = inject(AuthSessionStore);
+  private readonly appConfig = inject(APP_CONFIG);
+  private readonly formBuilder = inject(FormBuilder);
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly activeTab = signal<LearningTab>('courses');
+  readonly courses = signal<LearningCourseDto[]>([]);
+  readonly enrollments = signal<CourseEnrollmentDto[]>([]);
+  readonly skills = signal<SkillDefinitionDto[]>([]);
+  readonly employeeSkills = signal<EmployeeSkillDto[]>([]);
+
+  readonly isLoading = signal(false);
+  readonly errorMessage = signal<string | null>(null);
+  readonly feedbackSuccess = signal<string | null>(null);
+
+  readonly searchQuery = signal('');
+  readonly page = signal(1);
+  readonly pageSize = signal(this.appConfig.defaultPageSize);
+
+  readonly activeDrawer = signal<DrawerKind>(null);
+  readonly selectedEnrollment = signal<CourseEnrollmentDto | null>(null);
+  readonly isSubmitting = signal(false);
+  readonly formError = signal<string | null>(null);
+
+  readonly canManage = computed(() => this.authSessionStore.hasPermission('learning.manage'));
+
+  readonly courseForm = this.formBuilder.nonNullable.group({
+    code: ['', [Validators.required, Validators.maxLength(40)]],
+    title: ['', [Validators.required, Validators.maxLength(200)]],
+    category: ['TECHNICAL', [Validators.required]],
+    durationMinutes: [60, [Validators.required, Validators.min(5)]],
+    passingScore: [70, [Validators.required, Validators.min(0), Validators.max(100)]],
+    isMandatory: [false],
+    publishImmediately: [true],
+  });
+
+  readonly skillForm = this.formBuilder.nonNullable.group({
+    code: ['', [Validators.required, Validators.maxLength(40)]],
+    name: ['', [Validators.required, Validators.maxLength(150)]],
+    category: ['CORE', [Validators.required]],
+    description: [''],
+  });
+
+  readonly progressForm = this.formBuilder.nonNullable.group({
+    progressPercent: [100, [Validators.required, Validators.min(0), Validators.max(100)]],
+    assessmentScore: [''],
+  });
+
+  readonly courseColumns: DataTableColumn[] = [
+    { key: 'code', label: 'รหัสวิชา' },
+    { key: 'title', label: 'ชื่อหลักสูตร' },
+    { key: 'category', label: 'หมวดหมู่' },
+    { key: 'durationMinutes', label: 'เวลา (นาที)', align: 'right', isNumeric: true },
+    { key: 'passingScore', label: 'เกณฑ์ผ่าน', align: 'right', isNumeric: true },
+    { key: 'status', label: 'สถานะ' },
+  ];
+
+  readonly enrollmentColumns: DataTableColumn[] = [
+    { key: 'courseCode', label: 'รหัสวิชา' },
+    { key: 'courseTitle', label: 'หลักสูตร' },
+    { key: 'progressPercent', label: 'ความคืบหน้า', align: 'right', isNumeric: true },
+    { key: 'assessmentScore', label: 'คะแนน', align: 'right', isNumeric: true },
+    { key: 'enrolledAt', label: 'วันที่ลงทะเบียน', isNumeric: true },
+    { key: 'status', label: 'สถานะ' },
+  ];
+
+  readonly skillColumns: DataTableColumn[] = [
+    { key: 'skillCode', label: 'รหัสทักษะ' },
+    { key: 'skillName', label: 'ทักษะ' },
+    { key: 'category', label: 'หมวดหมู่' },
+    { key: 'proficiencyLevel', label: 'ระดับปัจจุบัน', align: 'right', isNumeric: true },
+    { key: 'targetLevel', label: 'ระดับเป้าหมาย', align: 'right', isNumeric: true },
+  ];
+
+  readonly courseActions: DataTableAction<LearningCourseDto>[] = [
+    { key: 'enroll', label: 'ลงทะเบียนเรียน', onClick: (row) => this.handleCourseAction(row) },
+  ];
+  readonly enrollmentActions: DataTableAction<CourseEnrollmentDto>[] = [
+    { key: 'progress', label: 'อัปเดตความคืบหน้า', onClick: (row) => this.handleEnrollmentAction(row) },
+  ];
+
+  readonly filteredCourses = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    if (!q) {
+      return this.courses();
+    }
+    return this.courses().filter(
+      (c) => c.code.toLowerCase().includes(q) || c.title.toLowerCase().includes(q),
+    );
+  });
+
+  readonly filteredEnrollments = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    if (!q) {
+      return this.enrollments();
+    }
+    return this.enrollments().filter(
+      (e) => e.courseCode.toLowerCase().includes(q) || e.courseTitle.toLowerCase().includes(q),
+    );
+  });
+
+  readonly filteredSkills = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    if (!q) {
+      return this.employeeSkills();
+    }
+    return this.employeeSkills().filter(
+      (s) => s.skillCode.toLowerCase().includes(q) || s.skillName.toLowerCase().includes(q),
+    );
+  });
+
+  readonly activeCount = computed(() => {
+    const tab = this.activeTab();
+    if (tab === 'courses') {
+      return this.courses().length;
+    }
+    if (tab === 'enrollments') {
+      return this.enrollments().length;
+    }
+    return this.employeeSkills().length;
+  });
+
+  ngOnInit(): void {
+    this.loadData();
+  }
+
+  loadData(): void {
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+
+    forkJoin({
+      courses: this.learningService.getCourses(this.canManage()),
+      enrollments: this.learningService.getMyEnrollments(),
+      skills: this.learningService.getSkills(),
+      employeeSkills: this.learningService.getEmployeeSkills(),
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => {
+          this.courses.set(res.courses);
+          this.enrollments.set(res.enrollments);
+          this.skills.set(res.skills);
+          this.employeeSkills.set(res.employeeSkills);
+          this.isLoading.set(false);
+        },
+        error: (err: unknown) => {
+          this.errorMessage.set(
+            extractProblemDetailsMessage(err, 'ไม่สามารถโหลดข้อมูลหลักสูตรและทักษะได้'),
+          );
+          this.isLoading.set(false);
+        },
+      });
+  }
+
+  selectTab(tab: LearningTab): void {
+    this.activeTab.set(tab);
+    this.searchQuery.set('');
+    this.page.set(1);
+  }
+
+  openCourseDrawer(): void {
+    this.formError.set(null);
+    this.courseForm.reset({
+      code: '',
+      title: '',
+      category: 'TECHNICAL',
+      durationMinutes: 60,
+      passingScore: 70,
+      isMandatory: false,
+      publishImmediately: true,
+    });
+    this.activeDrawer.set('course');
+  }
+
+  openSkillDrawer(): void {
+    this.formError.set(null);
+    this.skillForm.reset({ code: '', name: '', category: 'CORE', description: '' });
+    this.activeDrawer.set('skill');
+  }
+
+  handleCourseAction(row: LearningCourseDto): void {
+    this.learningService
+      .enroll({ courseId: row.id })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.feedbackSuccess.set(`ลงทะเบียนหลักสูตร ${row.title} เรียบร้อยแล้ว`);
+          this.loadData();
+        },
+        error: (err: unknown) => {
+          this.errorMessage.set(extractProblemDetailsMessage(err, 'ไม่สามารถลงทะเบียนหลักสูตรได้'));
+        },
+      });
+  }
+
+  handleEnrollmentAction(row: CourseEnrollmentDto): void {
+    this.selectedEnrollment.set(row);
+    this.formError.set(null);
+    this.progressForm.reset({
+      progressPercent: row.progressPercent,
+      assessmentScore: row.assessmentScore !== null ? String(row.assessmentScore) : '',
+    });
+    this.activeDrawer.set('progress');
+  }
+
+  submitCourse(): void {
+    if (this.courseForm.invalid) {
+      this.courseForm.markAllAsTouched();
+      return;
+    }
+    this.isSubmitting.set(true);
+    this.formError.set(null);
+
+    const raw = this.courseForm.getRawValue();
+    this.learningService
+      .createCourse({
+        code: raw.code.trim(),
+        title: raw.title.trim(),
+        category: raw.category,
+        skillDefinitionId: null,
+        durationMinutes: Number(raw.durationMinutes),
+        isMandatory: raw.isMandatory,
+        contentUrl: null,
+        passingScore: Number(raw.passingScore),
+        publishImmediately: raw.publishImmediately,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isSubmitting.set(false);
+          this.activeDrawer.set(null);
+          this.feedbackSuccess.set('สร้างหลักสูตรอบรมเรียบร้อยแล้ว');
+          this.loadData();
+        },
+        error: (err: unknown) => {
+          this.isSubmitting.set(false);
+          this.handleFormError(err, this.courseForm);
+        },
+      });
+  }
+
+  submitSkill(): void {
+    if (this.skillForm.invalid) {
+      this.skillForm.markAllAsTouched();
+      return;
+    }
+    this.isSubmitting.set(true);
+    this.formError.set(null);
+
+    const raw = this.skillForm.getRawValue();
+    this.learningService
+      .createSkill({
+        code: raw.code.trim(),
+        name: raw.name.trim(),
+        category: raw.category,
+        description: raw.description.trim() || null,
+        isActive: true,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isSubmitting.set(false);
+          this.activeDrawer.set(null);
+          this.feedbackSuccess.set('เพิ่มนิยามทักษะเรียบร้อยแล้ว');
+          this.loadData();
+        },
+        error: (err: unknown) => {
+          this.isSubmitting.set(false);
+          this.handleFormError(err, this.skillForm);
+        },
+      });
+  }
+
+  submitProgress(): void {
+    const enr = this.selectedEnrollment();
+    if (!enr || this.progressForm.invalid) {
+      this.progressForm.markAllAsTouched();
+      return;
+    }
+    this.isSubmitting.set(true);
+    this.formError.set(null);
+
+    const raw = this.progressForm.getRawValue();
+    this.learningService
+      .updateProgress(enr.id, {
+        progressPercent: Number(raw.progressPercent),
+        assessmentScore: raw.assessmentScore ? Number(raw.assessmentScore) : null,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isSubmitting.set(false);
+          this.activeDrawer.set(null);
+          this.feedbackSuccess.set('อัปเดตความคืบหน้าการเรียนเรียบร้อยแล้ว');
+          this.loadData();
+        },
+        error: (err: unknown) => {
+          this.isSubmitting.set(false);
+          this.handleFormError(err, this.progressForm);
+        },
+      });
+  }
+
+  formatPercent(value: number | null): string {
+    return formatPercentValue(value);
+  }
+
+  formatDate(value: string | null): string {
+    return formatThaiDate(value);
+  }
+
+  getStatusTone(status: string): 'success' | 'warning' | 'danger' | 'info' | 'neutral' {
+    switch (status) {
+      case 'PUBLISHED':
+      case 'COMPLETED':
+        return 'success';
+      case 'IN_PROGRESS':
+      case 'ENROLLED':
+        return 'info';
+      case 'DRAFT':
+        return 'warning';
+      case 'FAILED':
+        return 'danger';
+      default:
+        return 'neutral';
+    }
+  }
+
+  private handleFormError(err: unknown, form: FormGroup): void {
+    if (err instanceof HttpErrorResponse && err.error) {
+      applyProblemDetailsErrors(err.error as ProblemDetails, form);
+    }
+    this.formError.set(extractProblemDetailsMessage(err, 'ไม่สามารถบันทึกข้อมูลได้'));
+  }
+}

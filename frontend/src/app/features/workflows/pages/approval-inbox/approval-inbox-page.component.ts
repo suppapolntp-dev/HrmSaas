@@ -54,6 +54,7 @@ export class ApprovalInboxPageComponent implements OnInit {
   private readonly formBuilder = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
 
+  readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
   readonly activeTab = signal<'PENDING' | 'HISTORY'>('PENDING');
   readonly pendingItems = signal<ApprovalRequestDto[]>([]);
   readonly historyItems = signal<ApprovalRequestDto[]>([]);
@@ -147,6 +148,34 @@ export class ApprovalInboxPageComponent implements OnInit {
     const start = (this.page() - 1) * Math.max(1, this.pageSize());
     return this.activeRows().slice(start, start + Math.max(1, this.pageSize()));
   });
+
+  readonly totalPages = computed(() => {
+    const size = Math.max(1, this.pageSize());
+    const total = this.activeRows().length;
+    return total > 0 ? Math.ceil(total / size) : 1;
+  });
+
+  readonly pendingTypeBreakdown = computed(() => {
+    let leave = 0;
+    let ot = 0;
+    let expense = 0;
+    let adjust = 0;
+    for (const item of this.pendingItems()) {
+      const t = item.requestType.toUpperCase();
+      if (t === 'LEAVE') leave += 1;
+      else if (t === 'OVERTIME') ot += 1;
+      else if (t === 'EXPENSE') expense += 1;
+      else if (t === 'TIME_ADJUSTMENT') adjust += 1;
+    }
+    return `ลา ${leave} · OT ${ot} · แก้เวลา ${adjust} · ค่าใช้จ่าย ${expense}`;
+  });
+
+  getInitials(fullName: string): string {
+    const parts = fullName.trim().split(/\s+/);
+    const first = parts[0]?.charAt(0).toUpperCase() ?? '';
+    const second = parts[1]?.charAt(0).toUpperCase() ?? '';
+    return `${first}${second}` || 'EM';
+  }
 
   ngOnInit(): void {
     this.loadInbox();

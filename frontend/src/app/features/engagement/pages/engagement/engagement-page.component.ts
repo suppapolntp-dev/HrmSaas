@@ -1,0 +1,225 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { forkJoin } from 'rxjs';
+import { AuthSessionStore } from '../../../../core/auth/auth-session.store';
+import { ProblemDetails } from '../../../../shared/models/api-response.model';
+import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
+import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
+import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
+import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
+import { applyProblemDetailsErrors } from '../../../../shared/utils/form-error.helper';
+import { formatThaiDateTime } from '../../../../shared/utils/format.helper';
+import { extractProblemDetailsMessage } from '../../../../shared/utils/http-error.helper';
+import { EmployeesService } from '../../../employees/data-access/employees.service';
+import { EmployeeListItemDto } from '../../../employees/models/employee.models';
+import { EngagementService } from '../../data-access/engagement.service';
+import {
+  EmployeeRecognitionDto,
+  MyEngagementSummaryDto,
+  RecognitionBadgeDto,
+} from '../../models/engagement.models';
+
+type DrawerKind = 'send' | 'badge' | null;
+
+@Component({
+  selector: 'app-engagement-page',
+  standalone: true,
+  imports: [
+    ReactiveFormsModule,
+    StateContainerComponent,
+    StatusIndicatorComponent,
+    SlideDrawerComponent,
+    FormFieldComponent,
+  ],
+  templateUrl: './engagement-page.component.html',
+  styleUrl: './engagement-page.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class EngagementPageComponent implements OnInit {
+  private readonly engagementService = inject(EngagementService);
+  private readonly employeesService = inject(EmployeesService);
+  private readonly authSessionStore = inject(AuthSessionStore);
+  private readonly formBuilder = inject(FormBuilder);
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly summary = signal<MyEngagementSummaryDto | null>(null);
+  readonly feed = signal<EmployeeRecognitionDto[]>([]);
+  readonly badges = signal<RecognitionBadgeDto[]>([]);
+  readonly employees = signal<EmployeeListItemDto[]>([]);
+
+  readonly isLoading = signal(false);
+  readonly errorMessage = signal<string | null>(null);
+  readonly feedbackSuccess = signal<string | null>(null);
+
+  readonly activeDrawer = signal<DrawerKind>(null);
+  readonly isSubmitting = signal(false);
+  readonly formError = signal<string | null>(null);
+
+  readonly canManage = computed(() => this.authSessionStore.hasPermission('engagement.manage'));
+
+  readonly sendForm = this.formBuilder.nonNullable.group({
+    recipientEmployeeId: ['', [Validators.required]],
+    badgeId: ['', [Validators.required]],
+    message: ['', [Validators.required, Validators.maxLength(500)]],
+    isPublic: [true],
+  });
+
+  readonly badgeForm = this.formBuilder.nonNullable.group({
+    code: ['', [Validators.required, Validators.maxLength(40)]],
+    name: ['', [Validators.required, Validators.maxLength(150)]],
+    coreValue: ['', [Validators.required, Validators.maxLength(100)]],
+    description: ['', [Validators.required, Validators.maxLength(300)]],
+    pointsReward: [50, [Validators.required, Validators.min(1)]],
+  });
+
+  ngOnInit(): void {
+    this.loadData();
+  }
+
+  loadData(): void {
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+
+    forkJoin({
+      summary: this.engagementService.getMySummary(),
+      feed: this.engagementService.getFeed(25),
+      badges: this.engagementService.getBadges(this.canManage()),
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => {
+          this.summary.set(res.summary);
+          this.feed.set(res.feed);
+          this.badges.set(res.badges);
+          this.isLoading.set(false);
+        },
+        error: (err: unknown) => {
+          this.errorMessage.set(
+            extractProblemDetailsMessage(err, 'ไม่สามารถโหลดข้อมูลการชื่นชมพนักงานได้'),
+          );
+          this.isLoading.set(false);
+        },
+      });
+  }
+
+  openSendDrawer(): void {
+    this.formError.set(null);
+    this.sendForm.reset({
+      recipientEmployeeId: '',
+      badgeId: this.badges()[0]?.id ?? '',
+      message: '',
+      isPublic: true,
+    });
+    this.loadEmployees();
+    this.activeDrawer.set('send');
+  }
+
+  openBadgeDrawer(): void {
+    this.formError.set(null);
+    this.badgeForm.reset({
+      code: '',
+      name: '',
+      coreValue: '',
+      description: '',
+      pointsReward: 50,
+    });
+    this.activeDrawer.set('badge');
+  }
+
+  submitRecognition(): void {
+    if (this.sendForm.invalid) {
+      this.sendForm.markAllAsTouched();
+      return;
+    }
+    this.isSubmitting.set(true);
+    this.formError.set(null);
+
+    const raw = this.sendForm.getRawValue();
+    this.engagementService
+      .sendRecognition({
+        recipientEmployeeId: raw.recipientEmployeeId,
+        badgeId: raw.badgeId,
+        message: raw.message.trim(),
+        isPublic: raw.isPublic,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isSubmitting.set(false);
+          this.activeDrawer.set(null);
+          this.feedbackSuccess.set('ส่งคำชื่นชมให้เพื่อนร่วมงานเรียบร้อยแล้ว');
+          this.loadData();
+        },
+        error: (err: unknown) => {
+          this.isSubmitting.set(false);
+          this.handleFormError(err, this.sendForm);
+        },
+      });
+  }
+
+  submitBadge(): void {
+    if (this.badgeForm.invalid) {
+      this.badgeForm.markAllAsTouched();
+      return;
+    }
+    this.isSubmitting.set(true);
+    this.formError.set(null);
+
+    const raw = this.badgeForm.getRawValue();
+    this.engagementService
+      .createBadge({
+        code: raw.code.trim(),
+        name: raw.name.trim(),
+        coreValue: raw.coreValue.trim(),
+        description: raw.description.trim(),
+        pointsReward: Number(raw.pointsReward),
+        isActive: true,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isSubmitting.set(false);
+          this.activeDrawer.set(null);
+          this.feedbackSuccess.set('สร้างการ์ดความสำเร็จเรียบร้อยแล้ว');
+          this.loadData();
+        },
+        error: (err: unknown) => {
+          this.isSubmitting.set(false);
+          this.handleFormError(err, this.badgeForm);
+        },
+      });
+  }
+
+  formatDateTime(value: string): string {
+    return formatThaiDateTime(value);
+  }
+
+  private loadEmployees(): void {
+    if (this.employees().length > 0) {
+      return;
+    }
+    this.employeesService
+      .getEmployees({ page: 1, pageSize: 100 })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => this.employees.set(res.items),
+      });
+  }
+
+  private handleFormError(err: unknown, form: FormGroup): void {
+    if (err instanceof HttpErrorResponse && err.error) {
+      applyProblemDetailsErrors(err.error as ProblemDetails, form);
+    }
+    this.formError.set(extractProblemDetailsMessage(err, 'ไม่สามารถบันทึกข้อมูลได้'));
+  }
+}

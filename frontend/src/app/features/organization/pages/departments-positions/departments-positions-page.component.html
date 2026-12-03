@@ -11,6 +11,8 @@
           เพิ่มแผนกใหม่
         } @else if (activeTab() === 'POSITIONS') {
           เพิ่มตำแหน่งใหม่
+        } @else if (activeTab() === 'EMPLOYEES') {
+          รับพนักงานใหม่
         } @else {
           เพิ่มระดับพนักงาน
         }
@@ -25,32 +27,82 @@
     </div>
   }
 
-  <nav class="tab-strip" aria-label="สลับหมวดโครงสร้างองค์กร">
-    <button
-      type="button"
-      class="tab-btn focus-ring"
-      [class.is-active]="activeTab() === 'DEPARTMENTS'"
-      (click)="activeTab.set('DEPARTMENTS'); searchQuery.set(''); page.set(1)"
-    >
-      โครงสร้างแผนก ({{ departments().length }})
-    </button>
-    <button
-      type="button"
-      class="tab-btn focus-ring"
-      [class.is-active]="activeTab() === 'POSITIONS'"
-      (click)="activeTab.set('POSITIONS'); searchQuery.set(''); page.set(1)"
-    >
-      ตำแหน่งงาน ({{ positions().length }})
-    </button>
-    <button
-      type="button"
-      class="tab-btn focus-ring"
-      [class.is-active]="activeTab() === 'GRADES'"
-      (click)="activeTab.set('GRADES'); searchQuery.set(''); page.set(1)"
-    >
-      ระดับพนักงาน ({{ jobGrades().length }})
-    </button>
-  </nav>
+  <div class="nav-strip-row">
+    <nav class="tab-strip" aria-label="สลับหมวดโครงสร้างองค์กร">
+      <button
+        type="button"
+        class="tab-btn focus-ring"
+        [class.is-active]="activeTab() === 'DEPARTMENTS'"
+        (click)="activeTab.set('DEPARTMENTS'); searchQuery.set(''); page.set(1)"
+      >
+        ผังโครงสร้างแผนก ({{ departments().length }})
+      </button>
+      <button
+        type="button"
+        class="tab-btn focus-ring"
+        [class.is-active]="activeTab() === 'POSITIONS'"
+        (click)="activeTab.set('POSITIONS'); searchQuery.set(''); page.set(1)"
+      >
+        ตำแหน่งงานและบทบาท ({{ positions().length }})
+      </button>
+      <button
+        type="button"
+        class="tab-btn focus-ring"
+        [class.is-active]="activeTab() === 'EMPLOYEES'"
+        (click)="activeTab.set('EMPLOYEES'); searchQuery.set(''); page.set(1)"
+      >
+        พนักงานตามโครงสร้าง ({{ employees().length }})
+      </button>
+      <button
+        type="button"
+        class="tab-btn focus-ring"
+        [class.is-active]="activeTab() === 'GRADES'"
+        (click)="activeTab.set('GRADES'); searchQuery.set(''); page.set(1)"
+      >
+        ระดับพนักงาน ({{ jobGrades().length }})
+      </button>
+    </nav>
+
+    @if (activeTab() === 'DEPARTMENTS') {
+      <div class="view-mode-switch" role="group" aria-label="รูปแบบการแสดงผลแผนก">
+        <button
+          type="button"
+          class="view-mode-btn focus-ring"
+          [class.is-active]="deptViewMode() === 'CHART'"
+          (click)="deptViewMode.set('CHART')"
+        >
+          ผังองค์กร
+        </button>
+        <button
+          type="button"
+          class="view-mode-btn focus-ring"
+          [class.is-active]="deptViewMode() === 'TABLE'"
+          (click)="deptViewMode.set('TABLE')"
+        >
+          ตาราง
+        </button>
+      </div>
+    } @else if (activeTab() === 'POSITIONS') {
+      <div class="view-mode-switch" role="group" aria-label="รูปแบบการแสดงผลตำแหน่งงาน">
+        <button
+          type="button"
+          class="view-mode-btn focus-ring"
+          [class.is-active]="posViewMode() === 'CARDS'"
+          (click)="posViewMode.set('CARDS')"
+        >
+          การ์ดวิเคราะห์
+        </button>
+        <button
+          type="button"
+          class="view-mode-btn focus-ring"
+          [class.is-active]="posViewMode() === 'TABLE'"
+          (click)="posViewMode.set('TABLE')"
+        >
+          ตาราง
+        </button>
+      </div>
+    }
+  </div>
 
   <app-state-container
     [isLoading]="isLoading()"
@@ -59,7 +111,9 @@
         ? departments().length === 0
         : activeTab() === 'POSITIONS'
           ? positions().length === 0
-          : jobGrades().length === 0
+          : activeTab() === 'EMPLOYEES'
+            ? employees().length === 0
+            : jobGrades().length === 0
     "
     [errorMessage]="errorMessage()"
     errorTitle="ไม่สามารถโหลดโครงสร้างองค์กรได้"
@@ -69,43 +123,78 @@
     (retry)="loadData()"
   >
     @if (activeTab() === 'DEPARTMENTS') {
-      <app-data-table
-        title="ผังโครงสร้างแผนก"
-        [searchable]="true"
-        searchPlaceholder="ค้นหารหัสหรือชื่อแผนก..."
-        [searchQuery]="searchQuery()"
-        [columns]="deptColumns"
-        [rows]="flattenedDepartments()"
-        [actions]="deptActions"
-        [showSortDropdown]="false"
-        [page]="page()"
-        [pageSize]="pageSize()"
-        [totalCount]="flattenedDepartments().length"
-        [cellTemplates]="{ name: deptNameCell }"
-        (searchChange)="searchQuery.set($event); page.set(1)"
-        (pageChange)="page.set($event)"
-        (pageSizeChange)="pageSize.set($event); page.set(1)"
-      />
-      <ng-template #deptNameCell let-row>
-        <span class="text-muted">{{ formatDeptIndent(row.depth) }}</span>
-        <span>{{ row.name }}</span>
-      </ng-template>
+      @if (deptViewMode() === 'CHART') {
+        <app-org-chart-view
+          [departmentTree]="departmentTree()"
+          [employees]="employees()"
+          [searchQuery]="searchQuery()"
+          (searchChange)="searchQuery.set($event)"
+          (editDepartment)="openDeptDrawerForNode($event)"
+          (addChildDepartment)="openChildDeptDrawer($event)"
+          (deleteDepartment)="requestDeleteDeptNode($event)"
+          (viewEmployee)="openEmployeeDetail($event)"
+        />
+      } @else {
+        <app-data-table
+          title="ผังโครงสร้างแผนก"
+          [searchable]="true"
+          searchPlaceholder="ค้นหารหัสหรือชื่อแผนก..."
+          [searchQuery]="searchQuery()"
+          [columns]="deptColumns"
+          [rows]="flattenedDepartments()"
+          [actions]="deptActions"
+          [showSortDropdown]="false"
+          [page]="page()"
+          [pageSize]="pageSize()"
+          [totalCount]="flattenedDepartments().length"
+          [cellTemplates]="{ name: deptNameCell }"
+          (searchChange)="searchQuery.set($event); page.set(1)"
+          (pageChange)="page.set($event)"
+          (pageSizeChange)="pageSize.set($event); page.set(1)"
+        />
+        <ng-template #deptNameCell let-row>
+          <span class="text-muted">{{ formatDeptIndent(row.depth) }}</span>
+          <span>{{ row.name }}</span>
+        </ng-template>
+      }
     } @else if (activeTab() === 'POSITIONS') {
-      <app-data-table
-        title="รายการตำแหน่งงาน"
-        [searchable]="true"
-        searchPlaceholder="ค้นหารหัสหรือชื่อตำแหน่ง..."
+      @if (posViewMode() === 'CARDS') {
+        <app-role-headcount-cards
+          [departments]="departments()"
+          [positions]="positions()"
+          [employees]="employees()"
+          [searchQuery]="searchQuery()"
+          (searchChange)="searchQuery.set($event)"
+          (editPosition)="openPosDrawer($event)"
+          (editDepartment)="openDeptDrawerForDepartment($event)"
+        />
+      } @else {
+        <app-data-table
+          title="รายการตำแหน่งงาน"
+          [searchable]="true"
+          searchPlaceholder="ค้นหารหัสหรือชื่อตำแหน่ง..."
+          [searchQuery]="searchQuery()"
+          [columns]="posColumns"
+          [rows]="filteredPositions()"
+          [actions]="posActions"
+          [showSortDropdown]="false"
+          [page]="page()"
+          [pageSize]="pageSize()"
+          [totalCount]="filteredPositions().length"
+          (searchChange)="searchQuery.set($event); page.set(1)"
+          (pageChange)="page.set($event)"
+          (pageSizeChange)="pageSize.set($event); page.set(1)"
+        />
+      }
+    } @else if (activeTab() === 'EMPLOYEES') {
+      <app-employee-growth-cards
+        [employees]="employees()"
+        [departments]="departments()"
         [searchQuery]="searchQuery()"
-        [columns]="posColumns"
-        [rows]="filteredPositions()"
-        [actions]="posActions"
-        [showSortDropdown]="false"
-        [page]="page()"
-        [pageSize]="pageSize()"
-        [totalCount]="filteredPositions().length"
-        (searchChange)="searchQuery.set($event); page.set(1)"
-        (pageChange)="page.set($event)"
-        (pageSizeChange)="pageSize.set($event); page.set(1)"
+        [selectedDepartmentId]="selectedEmployeeDeptId()"
+        (searchChange)="searchQuery.set($event)"
+        (departmentFilterChange)="selectedEmployeeDeptId.set($event)"
+        (openEmployee)="openEmployeeDetail($event)"
       />
     } @else {
       <app-data-table
@@ -149,6 +238,14 @@
             @if (!editingDept() || d.id !== editingDept()!.id) {
               <option [value]="d.id">{{ d.code }} · {{ d.name }}</option>
             }
+          }
+        </select>
+      </app-form-field>
+      <app-form-field label="หัวหน้าแผนก" forId="dept-head" [control]="deptForm.controls.headEmployeeId">
+        <select id="dept-head" class="form-control focus-ring" formControlName="headEmployeeId">
+          <option value="">ยังไม่ระบุหัวหน้าแผนก</option>
+          @for (emp of employees(); track emp.id) {
+            <option [value]="emp.id">{{ emp.employeeCode }} · {{ emp.firstName }} {{ emp.lastName }}</option>
           }
         </select>
       </app-form-field>

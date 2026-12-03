@@ -44,6 +44,54 @@
     (retry)="loadDetail()"
   >
     @if (employee(); as emp) {
+      <section class="profile-hero-card" aria-label="สรุปข้อมูลพนักงาน">
+        <div class="hero-grid-banner">
+          <div class="hero-status-chip">
+            <app-status-indicator
+              [label]="getStatusLabel(emp.employmentStatus)"
+              [tone]="getStatusTone(emp.employmentStatus)"
+            />
+          </div>
+        </div>
+
+        <div class="hero-main-row">
+          <div class="hero-identity">
+            <div class="hero-avatar-tile">{{ getInitials(emp.firstName, emp.lastName) }}</div>
+            <div class="hero-text">
+              <div class="hero-name-line">
+                <h2 class="hero-name">{{ emp.firstName }} {{ emp.lastName }}</h2>
+                <span class="hero-code tabular-nums">{{ emp.employeeCode }}</span>
+              </div>
+              <p class="hero-role">{{ emp.positionTitle }} · {{ emp.departmentName }}</p>
+              <p class="hero-branch">{{ emp.branchName }} · ระดับ {{ emp.jobGradeName }}</p>
+            </div>
+          </div>
+
+          <div class="hero-kpi-strip">
+            <div class="hero-kpi-box">
+              <span class="kpi-label">อายุงาน</span>
+              <span class="kpi-value tabular-nums">{{ getTenureText(emp.hireDate) }}</span>
+            </div>
+            <div class="hero-kpi-box">
+              <span class="kpi-label">ฐานเงินเดือนปัจจุบัน</span>
+              @if (getActiveContract(emp); as activeContract) {
+                <span class="kpi-value tabular-nums">{{ formatMoney(activeContract.baseSalary) }}</span>
+              } @else {
+                <span class="kpi-value text-muted">ยังไม่ระบุ</span>
+              }
+            </div>
+            <div class="hero-kpi-box">
+              <span class="kpi-label">วันลาคงเหลือรวม</span>
+              <span class="kpi-value tabular-nums">{{ getTotalRemainingLeaveDays(emp) }} วัน</span>
+            </div>
+            <div class="hero-kpi-box">
+              <span class="kpi-label">หัวหน้างานหลัก</span>
+              <span class="kpi-value kpi-text">{{ getPrimaryManagerName(emp) }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <nav class="tab-strip" aria-label="หมวดข้อมูลพนักงาน 360">
         <button type="button" class="tab-btn focus-ring" [class.is-active]="activeTab() === 'PROFILE'" (click)="activeTab.set('PROFILE')">
           ข้อมูลพื้นฐาน
@@ -60,42 +108,110 @@
       </nav>
 
       @if (activeTab() === 'PROFILE') {
-        <section class="surface-card profile-card">
-          <div class="detail-grid">
-            <div class="detail-item">
-              <span class="detail-label">รหัสพนักงาน</span>
-              <span class="detail-value font-mono">{{ emp.employeeCode }}</span>
-            </div>
-            <div class="detail-item">
-              <span class="detail-label">สถานะการทำงาน</span>
-              <app-status-indicator [label]="getStatusLabel(emp.employmentStatus)" [tone]="getStatusTone(emp.employmentStatus)" />
-            </div>
-            <div class="detail-item">
-              <span class="detail-label">สาขา</span>
-              <span class="detail-value">{{ emp.branchName }}</span>
-            </div>
-            <div class="detail-item">
-              <span class="detail-label">แผนก</span>
-              <span class="detail-value">{{ emp.departmentName }}</span>
-            </div>
-            <div class="detail-item">
-              <span class="detail-label">ตำแหน่ง</span>
-              <span class="detail-value">{{ emp.positionTitle }}</span>
-            </div>
-            <div class="detail-item">
-              <span class="detail-label">ระดับพนักงาน</span>
-              <span class="detail-value">{{ emp.jobGradeName }}</span>
-            </div>
-            <div class="detail-item">
-              <span class="detail-label">วันเริ่มงาน</span>
-              <span class="detail-value tabular-nums">{{ formatDate(emp.hireDate) }}</span>
-            </div>
-            <div class="detail-item">
-              <span class="detail-label">วันครบกำหนดทดลองงาน</span>
-              <span class="detail-value tabular-nums">{{ formatDate(emp.probationEndDate) }}</span>
-            </div>
+        <div class="overview-columns">
+          <section class="surface-card profile-section-card">
+            <h3 class="section-heading">ข้อมูลสังกัดและการจ้างงาน</h3>
+            <dl class="kv-list">
+              <div class="kv-row">
+                <dt>รหัสพนักงาน</dt>
+                <dd class="font-mono tabular-nums">{{ emp.employeeCode }}</dd>
+              </div>
+              <div class="kv-row">
+                <dt>สถานะการทำงาน</dt>
+                <dd>
+                  <app-status-indicator [label]="getStatusLabel(emp.employmentStatus)" [tone]="getStatusTone(emp.employmentStatus)" />
+                </dd>
+              </div>
+              <div class="kv-row">
+                <dt>สาขาที่สังกัด</dt>
+                <dd>{{ emp.branchName }}</dd>
+              </div>
+              <div class="kv-row">
+                <dt>แผนก / ฝ่าย</dt>
+                <dd>{{ emp.departmentName }}</dd>
+              </div>
+              <div class="kv-row">
+                <dt>ตำแหน่งงาน</dt>
+                <dd>{{ emp.positionTitle }}</dd>
+              </div>
+              <div class="kv-row">
+                <dt>ระดับพนักงาน</dt>
+                <dd>{{ emp.jobGradeName }}</dd>
+              </div>
+              <div class="kv-row">
+                <dt>วันเริ่มงาน</dt>
+                <dd class="tabular-nums">{{ formatDate(emp.hireDate) }}</dd>
+              </div>
+              <div class="kv-row">
+                <dt>วันครบกำหนดทดลองงาน</dt>
+                <dd class="tabular-nums">{{ formatDate(emp.probationEndDate) }}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <div class="overview-side-stack">
+            <section class="surface-card profile-section-card">
+              <div class="section-header-inline">
+                <h3 class="section-heading">สัญญาจ้างปัจจุบัน</h3>
+                <button type="button" class="section-link-btn focus-ring" (click)="activeTab.set('CONTRACTS')">
+                  ดูทั้งหมด ({{ emp.contracts.length }}) →
+                </button>
+              </div>
+
+              @if (getActiveContract(emp); as contract) {
+                <dl class="kv-list">
+                  <div class="kv-row">
+                    <dt>ประเภทสัญญา</dt>
+                    <dd class="font-mono">{{ contract.contractType }}</dd>
+                  </div>
+                  <div class="kv-row">
+                    <dt>ฐานเงินเดือน</dt>
+                    <dd class="tabular-nums">{{ formatMoney(contract.baseSalary) }}</dd>
+                  </div>
+                  <div class="kv-row">
+                    <dt>รอบการจ่าย</dt>
+                    <dd>{{ contract.paymentCycle }}</dd>
+                  </div>
+                  <div class="kv-row">
+                    <dt>วันที่มีผล</dt>
+                    <dd class="tabular-nums">{{ formatDate(contract.effectiveFrom) }}</dd>
+                  </div>
+                </dl>
+              } @else {
+                <p class="empty-inline">ยังไม่มีข้อมูลสัญญาจ้าง</p>
+              }
+            </section>
+
+            <section class="surface-card profile-section-card">
+              <div class="section-header-inline">
+                <h3 class="section-heading">สรุปสิทธิ์วันลาคงเหลือ</h3>
+                <button type="button" class="section-link-btn focus-ring" (click)="activeTab.set('LEAVES')">
+                  รายละเอียด →
+                </button>
+              </div>
+
+              @if (emp.leaveBalances.length === 0) {
+                <p class="empty-inline">ยังไม่มีโควตาวันลาประจำปี</p>
+              } @else {
+                <ul class="leave-mini-list">
+                  @for (bal of emp.leaveBalances; track bal.leaveTypeId) {
+                    <li class="leave-mini-item">
+                      <div class="leave-mini-top">
+                        <span class="leave-mini-name">{{ bal.leaveTypeName }}</span>
+                        <span class="leave-mini-nums tabular-nums">
+                          คงเหลือ {{ bal.remainingDays }} / {{ bal.entitledDays + bal.carriedOverDays }} วัน
+                        </span>
+                      </div>
+                      <div class="leave-bar-track">
+                        <div class="leave-bar-fill" [style.width.%]="getLeaveRemainingPercent(bal)"></div>
+                      </div>
+                    </li>
+                  }
+                </ul>
+              }
+            </section>
           </div>
-        </section>
+        </div>
       } @else if (activeTab() === 'CONTRACTS') {
         <app-data-table
           title="ประวัติสัญญาจ้างและฐานเงินเดือน"

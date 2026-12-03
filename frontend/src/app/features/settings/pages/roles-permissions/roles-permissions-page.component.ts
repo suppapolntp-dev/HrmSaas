@@ -43,6 +43,10 @@ export class RolesPermissionsPageComponent implements OnInit {
   readonly selectedRoleId = signal<string | null>(null);
   readonly draftRoleName = signal('');
   readonly draftPermissionCodes = signal<string[]>([]);
+  readonly roleSearchQuery = signal('');
+  readonly moduleFilter = signal('');
+  readonly page = signal(1);
+  readonly groupsPerPage = 4;
 
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
@@ -56,6 +60,51 @@ export class RolesPermissionsPageComponent implements OnInit {
   readonly createRoleForm = this.formBuilder.nonNullable.group({
     code: ['', [Validators.required, Validators.maxLength(50)]],
     name: ['', [Validators.required, Validators.maxLength(120)]],
+  });
+
+  readonly filteredRoles = computed(() => {
+    const q = this.roleSearchQuery().trim().toLowerCase();
+    if (q.length === 0) {
+      return this.roles();
+    }
+    return this.roles().filter(
+      (r) => r.name.toLowerCase().includes(q) || r.code.toLowerCase().includes(q),
+    );
+  });
+
+  readonly filteredGroups = computed<PermissionGroup[]>(() => {
+    const mod = this.moduleFilter().trim();
+    if (mod.length === 0) {
+      return this.permissionGroups();
+    }
+    return this.permissionGroups().filter((g) => g.module === mod);
+  });
+
+  readonly totalPages = computed(() => {
+    const total = this.filteredGroups().length;
+    return total > 0 ? Math.ceil(total / this.groupsPerPage) : 1;
+  });
+
+  readonly pagedGroups = computed<PermissionGroup[]>(() => {
+    const start = (this.page() - 1) * this.groupsPerPage;
+    return this.filteredGroups().slice(start, start + this.groupsPerPage);
+  });
+
+  readonly filteredPermissions = computed(() => {
+    const mod = this.moduleFilter().trim();
+    if (mod.length === 0) {
+      return this.permissions();
+    }
+    return this.permissions().filter((p) => p.module === mod);
+  });
+
+  readonly allFilteredEnabled = computed(() => {
+    const list = this.filteredPermissions();
+    if (list.length === 0) {
+      return false;
+    }
+    const draft = this.draftPermissionCodes();
+    return list.every((p) => draft.includes(p.code));
   });
 
   readonly selectedRole = computed(() => {
@@ -132,6 +181,50 @@ export class RolesPermissionsPageComponent implements OnInit {
     } else {
       this.draftPermissionCodes.set([...current, code]);
     }
+  }
+
+  toggleAllFilteredPermissions(): void {
+    const visibleCodes = this.filteredPermissions().map((p) => p.code);
+    const current = new Set(this.draftPermissionCodes());
+    if (this.allFilteredEnabled()) {
+      for (const code of visibleCodes) {
+        current.delete(code);
+      }
+    } else {
+      for (const code of visibleCodes) {
+        current.add(code);
+      }
+    }
+    this.draftPermissionCodes.set([...current]);
+  }
+
+  getGroupEnabledCount(group: PermissionGroup): number {
+    const draft = this.draftPermissionCodes();
+    let count = 0;
+    for (const perm of group.permissions) {
+      if (draft.includes(perm.code)) {
+        count += 1;
+      }
+    }
+    return count;
+  }
+
+  isGroupAllEnabled(group: PermissionGroup): boolean {
+    return group.permissions.length > 0 && this.getGroupEnabledCount(group) === group.permissions.length;
+  }
+
+  toggleGroupPermissions(group: PermissionGroup): void {
+    const current = new Set(this.draftPermissionCodes());
+    if (this.isGroupAllEnabled(group)) {
+      for (const perm of group.permissions) {
+        current.delete(perm.code);
+      }
+    } else {
+      for (const perm of group.permissions) {
+        current.add(perm.code);
+      }
+    }
+    this.draftPermissionCodes.set([...current]);
   }
 
   saveSelectedRole(): void {
