@@ -1,6 +1,4 @@
-@import '../../../../../styles/_shared-layout.css';
-
-.editor-card {
+﻿.editor-card {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);

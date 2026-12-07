@@ -1,6 +1,4 @@
-@import '../../../../../styles/_shared-layout.css';
-
-.hr-card {
+﻿.hr-card {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);

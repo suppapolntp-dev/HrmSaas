@@ -55,7 +55,6 @@ export class LeavePoliciesPageComponent implements OnInit {
   readonly feedbackSuccess = signal<string | null>(null);
 
   readonly searchQuery = signal('');
-  readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
   readonly page = signal(1);
   readonly pageSize = signal(this.appConfig.defaultPageSize);
 

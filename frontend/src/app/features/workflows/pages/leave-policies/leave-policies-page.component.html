@@ -31,7 +31,7 @@
         <div class="ux-kpi-top">
           <div class="ux-kpi-head">
             <span class="ux-kpi-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
             </span>
             <span class="ux-kpi-label">นโยบายทั้งหมด</span>
           </div>
@@ -47,7 +47,7 @@
         <div class="ux-kpi-top">
           <div class="ux-kpi-head">
             <span class="ux-kpi-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
             </span>
             <span class="ux-kpi-label">ได้รับค่าจ้าง</span>
           </div>
@@ -63,7 +63,7 @@
         <div class="ux-kpi-top">
           <div class="ux-kpi-head">
             <span class="ux-kpi-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
             </span>
             <span class="ux-kpi-label">ยกยอดข้ามปีได้</span>
           </div>
@@ -79,7 +79,7 @@
         <div class="ux-kpi-top">
           <div class="ux-kpi-head">
             <span class="ux-kpi-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
             </span>
             <span class="ux-kpi-label">โควตาสูงสุด/ปี</span>
           </div>
@@ -92,103 +92,23 @@
       </article>
     </section>
 
-    <div class="ux-toolbar">
-      <input
-        type="search"
-        class="ux-search-input focus-ring"
-        placeholder="ค้นหารหัสหรือชื่อประเภทวันลา..."
-        [value]="searchQuery()"
-        (input)="searchQuery.set($any($event.target).value); page.set(1)"
-      />
-      <div class="ux-view-switch" role="group" aria-label="สลับมุมมองนโยบายวันลา">
-        <button
-          type="button"
-          class="ux-view-btn focus-ring"
-          [class.is-active]="viewMode() === 'CARDS'"
-          (click)="viewMode.set('CARDS')"
-        >
-          การ์ด
-        </button>
-        <button
-          type="button"
-          class="ux-view-btn focus-ring"
-          [class.is-active]="viewMode() === 'TABLE'"
-          (click)="viewMode.set('TABLE')"
-        >
-          ตาราง
-        </button>
-      </div>
-    </div>
-
-    @if (viewMode() === 'CARDS') {
-      @if (filteredPolicies().length === 0) {
-        <div class="ux-empty-inline">ไม่พบนโยบายวันลาที่ตรงกับคำค้นหา</div>
-      } @else {
-        <div class="ux-card-grid">
-          @for (policy of filteredPolicies(); track policy.id) {
-            <article class="ux-item-card">
-              <div class="ux-card-top">
-                <div>
-                  <span class="ux-card-code">{{ policy.leaveTypeCode }}</span>
-                  <h2 class="ux-card-title">{{ policy.leaveTypeName }}</h2>
-                </div>
-                <app-status-indicator
-                  [label]="policy.isPaid ? 'จ่ายค่าจ้าง' : 'ไม่รับค่าจ้าง'"
-                  [tone]="policy.isPaid ? 'success' : 'neutral'"
-                />
-              </div>
-
-              <div class="ux-card-hero-num tabular-nums">
-                {{ policy.annualQuotaDays }} วัน<span class="ux-inset-key"> / ปี</span>
-              </div>
-
-              <div class="ux-card-inset">
-                <div class="ux-inset-row">
-                  <span class="ux-inset-key">ช่วงอายุงาน</span>
-                  <span class="ux-inset-val tabular-nums">{{ formatTenureRange(policy) }} เดือน</span>
-                </div>
-                <div class="ux-inset-row">
-                  <span class="ux-inset-key">ระดับพนักงาน</span>
-                  <span class="ux-inset-val">{{ getJobGradeName(policy.jobGradeId) }}</span>
-                </div>
-                <div class="ux-inset-row">
-                  <span class="ux-inset-key">ยกยอดข้ามปีสูงสุด</span>
-                  <span class="ux-inset-val tabular-nums">{{ policy.maxCarryOverDays }} วัน</span>
-                </div>
-                <div class="ux-inset-row">
-                  <span class="ux-inset-key">กติกา Prorate</span>
-                  <span class="ux-inset-val">{{ formatProrateLabel(policy.prorateRule) }}</span>
-                </div>
-              </div>
-
-              <div class="ux-card-foot">
-                <span class="ux-inset-key">
-                  {{ policy.allowHalfDay ? 'ลาครึ่งวันได้' : 'ลาเต็มวัน' }}{{ policy.requiresAttachment ? ' · แนบเอกสาร' : '' }}
-                </span>
-                <button type="button" class="btn-secondary focus-ring" (click)="openDrawer(policy)">
-                  แก้ไขนโยบาย
-                </button>
-              </div>
-            </article>
-          }
-        </div>
-      }
-    } @else {
-      <app-data-table
-        title="ตารางนโยบายสิทธิ์วันลา"
-        [searchable]="false"
-        [columns]="columns"
-        [rows]="filteredPolicies()"
-        [actions]="tableActions"
-        [showSortDropdown]="false"
-        [page]="page()"
-        [pageSize]="pageSize()"
-        [totalCount]="filteredPolicies().length"
-        [cellTemplates]="{ minTenureMonths: tenureCell, isPaid: paidCell }"
-        (pageChange)="page.set($event)"
-        (pageSizeChange)="pageSize.set($event); page.set(1)"
-      />
-    }
+    <app-data-table
+      title="ตารางนโยบายสิทธิ์วันลา"
+      [searchable]="true"
+      searchPlaceholder="ค้นหารหัสหรือชื่อประเภทวันลา..."
+      [searchQuery]="searchQuery()"
+      [columns]="columns"
+      [rows]="filteredPolicies()"
+      [actions]="tableActions"
+      [showSortDropdown]="false"
+      [page]="page()"
+      [pageSize]="pageSize()"
+      [totalCount]="filteredPolicies().length"
+      [cellTemplates]="{ minTenureMonths: tenureCell, isPaid: paidCell }"
+      (searchChange)="searchQuery.set($event); page.set(1)"
+      (pageChange)="page.set($event)"
+      (pageSizeChange)="pageSize.set($event); page.set(1)"
+    />
 
     <ng-template #tenureCell let-row><span class="tabular-nums">{{ formatTenureRange(row) }}</span></ng-template>
     <ng-template #paidCell let-row>

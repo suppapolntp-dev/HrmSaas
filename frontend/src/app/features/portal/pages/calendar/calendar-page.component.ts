@@ -25,7 +25,7 @@ import { applyProblemDetailsErrors } from '../../../../shared/utils/form-error.h
 import { extractProblemDetailsMessage } from '../../../../shared/utils/http-error.helper';
 import { SortDirection } from '../../../../shared/utils/pagination.helper';
 import { PortalCalendarService } from '../../data-access/portal-calendar.service';
-import { CalendarEventModalComponent } from '../../ui/calendar-event-modal/calendar-event-modal.component';
+import { CalendarEventModalComponent, CalendarModalRange } from '../../ui/calendar-event-modal/calendar-event-modal.component';
 import { CalendarInsightsPanelComponent } from '../../ui/calendar-insights-panel/calendar-insights-panel.component';
 import {
   CALENDAR_EVENT_TYPE_OPTIONS,
@@ -601,6 +601,12 @@ export class CalendarPageComponent implements OnInit {
     if (this.eventForm.controls.endDate.value < isoDate) {
       this.eventForm.controls.endDate.setValue(isoDate);
     }
+  }
+
+  onModalRangePicked(range: CalendarModalRange): void {
+    this.selectedDayIso.set(range.startDate);
+    this.eventForm.controls.eventDate.setValue(range.startDate);
+    this.eventForm.controls.endDate.setValue(range.endDate);
   }
 
   openCreateDrawer(defaultDate?: string): void {

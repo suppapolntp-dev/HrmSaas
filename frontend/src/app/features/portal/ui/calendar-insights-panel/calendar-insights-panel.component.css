@@ -12,36 +12,12 @@
   border-radius: var(--radius-xl);
 }
 
-.card-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.header-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.section-title {
-  margin: 0;
-  font-size: var(--text-base);
-  font-weight: var(--font-weight-semibold);
-  color: var(--text-primary);
-}
-
-.section-subtitle {
-  margin: 0;
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-}
-
 .cal-donut-wrap {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-4);
+  flex-wrap: wrap;
 }
 
 .cal-donut-ring {
@@ -63,17 +39,22 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 3px;
+  text-align: center;
 }
 
 .cal-donut-total {
-  font-size: var(--text-lg);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
   font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.02em;
   color: var(--text-primary);
-  line-height: 1.1;
+  line-height: 1;
 }
 
 .cal-donut-unit {
   font-size: 11px;
+  line-height: 1.1;
   color: var(--text-muted);
 }
 
@@ -120,9 +101,9 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--radius-lg);
   background: var(--surface-subtle);
   text-align: left;
   cursor: pointer;
@@ -136,7 +117,7 @@
   height: 32px;
   border-radius: var(--radius-md);
   background: var(--surface-card);
-  color: var(--text-brand);
+  color: var(--text-secondary);
   display: inline-flex;
   align-items: center;
   justify-content: center;

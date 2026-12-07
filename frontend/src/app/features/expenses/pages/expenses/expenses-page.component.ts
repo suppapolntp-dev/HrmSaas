@@ -52,7 +52,6 @@ export class ExpensesPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly activeTab = signal<ExpenseTab>('my');
-  readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
   readonly myClaims = signal<ExpenseClaimDto[]>([]);
   readonly allClaims = signal<ExpenseClaimDto[]>([]);
   readonly categories = signal<ExpenseCategoryDto[]>([]);

@@ -1,6 +1,4 @@
-@import '../../../../../styles/_shared-layout.css';
-
-.wp-board {
+﻿.wp-board {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -98,8 +96,8 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 2px;
-  background-color: var(--action-primary-bg);
+  height: 1.5px;
+  background-color: var(--text-primary);
   border-radius: var(--radius-full);
 }
 

@@ -10,7 +10,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { AuthSessionStore } from '../../../../core/auth/auth-session.store';
 import { APP_CONFIG } from '../../../../core/config/app-config.token';
@@ -41,7 +40,6 @@ import { DepartmentShiftTimelineComponent } from '../../ui/department-shift-time
   standalone: true,
   imports: [
     ReactiveFormsModule,
-    RouterLink,
     DataTableComponent,
     StateContainerComponent,
     StatusIndicatorComponent,

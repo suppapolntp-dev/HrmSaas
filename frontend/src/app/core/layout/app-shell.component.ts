@@ -7,7 +7,8 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 import { AccessibleBranchDto } from '../auth/auth.models';
 import { AuthSessionStore } from '../auth/auth-session.store';
 import { AuthService } from '../auth/auth.service';
@@ -42,6 +43,40 @@ export class AppShellComponent {
   protected readonly isSwitchingContext = signal(false);
   protected readonly isLoggingOut = signal(false);
   protected readonly contextError = signal<string | null>(null);
+  protected readonly currentUrl = signal<string>(this.router.url);
+
+  protected readonly activeBreadcrumb = computed<{ groupLabel: string; pageLabel: string } | null>(() => {
+    const rawUrl = this.currentUrl();
+    const url = rawUrl.split('?')[0];
+
+    for (const group of SIDEBAR_NAV_GROUPS) {
+      for (const item of group.items) {
+        if (url === item.route || url.startsWith(item.route + '/')) {
+          return { groupLabel: group.groupLabel, pageLabel: item.label };
+        }
+      }
+    }
+
+    if (url.startsWith('/employees/')) {
+      return { groupLabel: 'องค์กรและพนักงาน', pageLabel: 'รายละเอียดพนักงาน' };
+    }
+    if (url.startsWith('/payroll/run/')) {
+      return { groupLabel: 'เงินเดือนและระบบ', pageLabel: 'คำนวณเงินเดือน' };
+    }
+
+    return null;
+  });
+
+  constructor() {
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((event) => {
+        this.currentUrl.set(event.urlAfterRedirects);
+      });
+  }
 
   protected readonly visibleNavGroups = computed<NavGroup[]>(() => {
     // Touch permissions() so computed re-evaluates whenever user permissions update.

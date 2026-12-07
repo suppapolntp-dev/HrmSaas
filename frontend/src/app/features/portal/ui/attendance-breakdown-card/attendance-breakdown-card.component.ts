@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 
 export interface AttendanceBreakdownStats {
   totalDays: number;
@@ -8,6 +8,10 @@ export interface AttendanceBreakdownStats {
   exceptionCount: number;
   onLeaveCount: number;
   punctualRate: number;
+  lateOrEarlyCount?: number;
+  totalLateMinutes?: number;
+  totalWorkedText?: string;
+  totalOtText?: string;
 }
 
 interface DonutSliceVm {
@@ -39,6 +43,12 @@ export class AttendanceBreakdownCardComponent {
   readonly periodLabel = input<string>('30 วันล่าสุด');
   readonly showAdjustmentAction = input<boolean>(true);
   readonly requestAdjustment = output<void>();
+
+  readonly activeTab = signal<'DONUT' | 'SUMMARY'>('DONUT');
+
+  protected setTab(tab: 'DONUT' | 'SUMMARY'): void {
+    this.activeTab.set(tab);
+  }
 
   private readonly donutRadius = 56;
   private readonly donutCircumference = 2 * Math.PI * this.donutRadius;

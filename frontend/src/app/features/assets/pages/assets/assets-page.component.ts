@@ -55,7 +55,6 @@ export class AssetsPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly activeTab = signal<AssetTab>('my');
-  readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
   readonly myAssets = signal<CompanyAssetDto[]>([]);
   readonly allAssets = signal<CompanyAssetDto[]>([]);
   readonly assignments = signal<AssetAssignmentDto[]>([]);

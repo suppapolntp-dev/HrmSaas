@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal, untracked } from '@angular/core';
 import { EmployeeListItemDto } from '../../../employees/models/employee.models';
 import { DepartmentDto } from '../../../organization/models/organization.models';
 import { formatTimeOnly } from '../../../portal/models/portal-dashboard.models';
@@ -65,6 +65,18 @@ export class DailyShiftTimelineComponent {
   readonly searchQuery = signal('');
   readonly expandedDeptIds = signal<Set<string>>(new Set());
   readonly hours = Array.from({ length: 24 }, (_, i) => i);
+
+  private hasAutoExpanded = false;
+
+  constructor() {
+    effect(() => {
+      const depts = this.departments();
+      if (depts.length > 0 && !this.hasAutoExpanded) {
+        this.hasAutoExpanded = true;
+        untracked(() => this.expandAll());
+      }
+    });
+  }
 
   readonly isViewingToday = computed(() => this.selectedDate() === this.toIsoDate(new Date()));
 
@@ -216,6 +228,14 @@ export class DailyShiftTimelineComponent {
 
   formatHourLabel(hour: number): string {
     return `${String(hour).padStart(2, '0')}:00`;
+  }
+
+  isOffPeakHour(hour: number): boolean {
+    return hour < 6 || hour >= 22;
+  }
+
+  isCurrentHour(hour: number): boolean {
+    return this.isViewingToday() && hour === new Date().getHours();
   }
 
   onInspectBar(deptName: string, bar: DailyShiftBarModel): void {

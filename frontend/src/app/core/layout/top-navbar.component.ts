@@ -13,6 +13,8 @@ export class TopNavbarComponent {
   readonly isApiEnabled = input<boolean>(true);
   readonly theme = input<ThemeMode>('light');
   readonly isLoggingOut = input<boolean>(false);
+  readonly breadcrumbGroup = input<string | null>(null);
+  readonly breadcrumbPage = input<string | null>(null);
 
   readonly mobileNavToggle = output<void>();
   readonly apiToggle = output<void>();

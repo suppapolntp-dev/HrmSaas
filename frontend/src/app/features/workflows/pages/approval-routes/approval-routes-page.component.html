@@ -31,7 +31,7 @@
         <div class="ux-kpi-top">
           <div class="ux-kpi-head">
             <span class="ux-kpi-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
             </span>
             <span class="ux-kpi-label">สายอนุมัติทั้งหมด</span>
           </div>
@@ -47,7 +47,7 @@
         <div class="ux-kpi-top">
           <div class="ux-kpi-head">
             <span class="ux-kpi-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
             </span>
             <span class="ux-kpi-label">เปิดใช้งานอยู่</span>
           </div>
@@ -63,7 +63,7 @@
         <div class="ux-kpi-top">
           <div class="ux-kpi-head">
             <span class="ux-kpi-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
             </span>
             <span class="ux-kpi-label">อนุมัติหลายขั้นตอน</span>
           </div>
@@ -76,100 +76,28 @@
       </article>
     </section>
 
-    <div class="ux-toolbar">
-      <input
-        type="search"
-        class="ux-search-input focus-ring"
-        placeholder="ค้นหาชื่อสายอนุมัติหรือแผนก..."
-        [value]="searchQuery()"
-        (input)="searchQuery.set($any($event.target).value); page.set(1)"
-      />
-      <div class="ux-view-switch" role="group" aria-label="สลับมุมมองสายอนุมัติ">
-        <button
-          type="button"
-          class="ux-view-btn focus-ring"
-          [class.is-active]="viewMode() === 'CARDS'"
-          (click)="viewMode.set('CARDS')"
-        >
-          การ์ด
-        </button>
-        <button
-          type="button"
-          class="ux-view-btn focus-ring"
-          [class.is-active]="viewMode() === 'TABLE'"
-          (click)="viewMode.set('TABLE')"
-        >
-          ตาราง
-        </button>
-      </div>
-    </div>
-
-    @if (viewMode() === 'CARDS') {
-      @if (filteredRoutes().length === 0) {
-        <div class="ux-empty-inline">ไม่พบสายอนุมัติที่ตรงกับคำค้นหา</div>
-      } @else {
-        <div class="ux-card-grid">
-          @for (route of filteredRoutes(); track route.id) {
-            <article class="ux-item-card">
-              <div class="ux-card-top">
-                <div>
-                  <h2 class="ux-card-title">{{ route.name }}</h2>
-                  <span class="ux-inset-key">
-                    {{ formatRequestType(route.requestType) }} · {{ route.departmentName || 'ทุกแผนก (ค่ากลาง)' }}
-                  </span>
-                </div>
-                <app-status-indicator
-                  [label]="route.isActive ? 'ใช้งานอยู่' : 'ปิดใช้งาน'"
-                  [tone]="route.isActive ? 'success' : 'neutral'"
-                />
-              </div>
-
-              <div class="ux-card-inset">
-                <span class="ux-inset-key tabular-nums">ลำดับผู้อนุมัติ ({{ route.steps.length }} ขั้นตอน)</span>
-                <div class="ux-step-flow">
-                  @for (step of route.steps; track step.id; let isLast = $last) {
-                    <span class="ux-step-node">
-                      <span class="ux-step-num tabular-nums">{{ step.stepOrder }}</span>
-                      <span>{{ formatStepLabel(step) }}</span>
-                    </span>
-                    @if (!isLast) {
-                      <span class="ux-step-arrow" aria-hidden="true">→</span>
-                    }
-                  }
-                </div>
-              </div>
-
-              <div class="ux-card-foot">
-                <span class="ux-inset-key tabular-nums">ทั้งหมด {{ route.steps.length }} ลำดับ</span>
-                <button type="button" class="btn-secondary focus-ring" (click)="openDrawer(route)">
-                  แก้ไขสายอนุมัติ
-                </button>
-              </div>
-            </article>
-          }
-        </div>
-      }
-    } @else {
-      <app-data-table
-        title="รายการสายอนุมัติ (Workflow Definitions)"
-        [searchable]="false"
-        [columns]="columns"
-        [rows]="filteredRoutes()"
-        [actions]="tableActions"
-        [showSortDropdown]="false"
-        [page]="page()"
-        [pageSize]="pageSize()"
-        [totalCount]="filteredRoutes().length"
-        [cellTemplates]="{
-          requestType: reqTypeCell,
-          departmentName: deptCell,
-          steps: stepsCell,
-          isActive: activeCell
-        }"
-        (pageChange)="page.set($event)"
-        (pageSizeChange)="pageSize.set($event); page.set(1)"
-      />
-    }
+    <app-data-table
+      title="รายการสายอนุมัติ (Workflow Definitions)"
+      [searchable]="true"
+      searchPlaceholder="ค้นหาชื่อสายอนุมัติหรือแผนก..."
+      [searchQuery]="searchQuery()"
+      [columns]="columns"
+      [rows]="filteredRoutes()"
+      [actions]="tableActions"
+      [showSortDropdown]="false"
+      [page]="page()"
+      [pageSize]="pageSize()"
+      [totalCount]="filteredRoutes().length"
+      [cellTemplates]="{
+        requestType: reqTypeCell,
+        departmentName: deptCell,
+        steps: stepsCell,
+        isActive: activeCell
+      }"
+      (searchChange)="searchQuery.set($event); page.set(1)"
+      (pageChange)="page.set($event)"
+      (pageSizeChange)="pageSize.set($event); page.set(1)"
+    />
 
     <ng-template #reqTypeCell let-row><span>{{ formatRequestType(row.requestType) }}</span></ng-template>
     <ng-template #deptCell let-row><span>{{ row.departmentName || 'ทุกแผนก (ค่ากลาง)' }}</span></ng-template>

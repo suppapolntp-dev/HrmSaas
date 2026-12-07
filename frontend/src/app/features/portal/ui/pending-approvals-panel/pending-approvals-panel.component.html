@@ -12,28 +12,36 @@
 
   <div class="approval-card-grid">
     @for (item of approvals(); track item.id) {
-      <article class="surface-card approval-card">
-        <header class="approval-card-top">
-          <app-status-indicator [label]="getRequestTypeLabel(item.requestType)" tone="warning" />
-          <span class="step-label tabular-nums">ขั้นที่ {{ item.currentStepOrder }}</span>
-        </header>
-
-        <div class="approval-identity">
-          <div class="approval-avatar" aria-hidden="true">{{ getInitials(item.requesterFullName) }}</div>
-          <strong class="approval-name">{{ item.requesterFullName }}</strong>
-          <span class="approval-code font-mono tabular-nums">{{ item.requesterEmployeeCode }}</span>
+      <article class="m01-card">
+        <div class="m01-stage approval-m01-stage">
+          <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+            <circle cx="60" cy="60" r="48" fill="currentColor" fill-opacity="0.1" />
+            <circle cx="60" cy="45" r="16" fill="currentColor" />
+            <path d="M27.7 95.5C33.5 81 45.8 72 60 72s26.5 9 32.3 23.5A48 48 0 0 1 27.7 95.5Z" fill="currentColor" />
+          </svg>
         </div>
 
-        <div class="approval-inset">
-          <p class="approval-summary">{{ getSummaryText(item.payloadSummary) }}</p>
-        </div>
+        <div class="m01-body">
+          <div class="m01-stage-top">
+            <app-status-indicator [label]="getRequestTypeLabel(item.requestType)" tone="warning" />
+            <span class="m01-stage-code tabular-nums">ขั้นที่ {{ item.currentStepOrder }}</span>
+          </div>
 
-        <footer class="approval-card-foot">
-          <span class="submitted-at tabular-nums">{{ formatSubmittedAt(item.submittedAt) }}</span>
-          <div class="approval-actions">
+          <div class="m01-head">
+            <h3 class="m01-title">{{ item.requesterFullName }}</h3>
+            <p class="m01-subtitle font-mono tabular-nums">
+              {{ item.requesterEmployeeCode }} · {{ formatSubmittedAt(item.submittedAt) }}
+            </p>
+          </div>
+
+          <div class="m01-meta-list">
+            <p class="approval-summary">{{ getSummaryText(item.payloadSummary) }}</p>
+          </div>
+
+          <div class="m01-actions">
             <button
               type="button"
-              class="btn-danger focus-ring action-sm"
+              class="btn-danger focus-ring m01-cta-flex approval-action-btn"
               [disabled]="submittingRequestId() === item.id"
               (click)="onReject(item)"
             >
@@ -42,14 +50,14 @@
 
             <button
               type="button"
-              class="btn-primary focus-ring action-sm"
+              class="btn-primary focus-ring m01-cta-flex approval-action-btn"
               [disabled]="submittingRequestId() === item.id"
               (click)="onApprove(item)"
             >
               {{ submittingRequestId() === item.id ? 'กำลังบันทึก...' : 'อนุมัติ' }}
             </button>
           </div>
-        </footer>
+        </div>
       </article>
     }
   </div>

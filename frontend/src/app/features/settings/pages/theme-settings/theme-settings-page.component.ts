@@ -60,14 +60,19 @@ export class ThemeSettingsPageComponent {
 
   protected readonly accentOptions: readonly ThemeAccentOption[] = [
     {
-      value: 'orange',
-      label: 'Sunset Orange',
-      description: 'สีส้มมาตรฐานของระบบ (ค่าเริ่มต้น)',
+      value: 'blue',
+      label: 'Apple Blue',
+      description: 'สีน้ำเงินมาตรฐานสไตล์ apple.com คมชัดและสบายตา (ค่าเริ่มต้น)',
     },
     {
-      value: 'blue',
-      label: 'Ocean Blue',
-      description: 'โทนน้ำเงินองค์กร สุขุม เป็นทางการ',
+      value: 'graphite',
+      label: 'Monochrome Graphite',
+      description: 'โทนขาว-ดำมินิมอล นิ่ง สุขุม เน้นตัวอักษรและพื้นที่ว่าง',
+    },
+    {
+      value: 'orange',
+      label: 'Sunset Orange',
+      description: 'โทนส้มพลังบวก โดดเด่น ชัดเจนในจุดสำคัญ',
     },
     {
       value: 'emerald',

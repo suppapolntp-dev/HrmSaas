@@ -35,7 +35,7 @@
           <div class="ux-kpi-top">
             <div class="ux-kpi-head">
               <span class="ux-kpi-icon" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
               </span>
               <span class="ux-kpi-label">คะแนนที่ได้รับสะสม</span>
             </div>
@@ -51,7 +51,7 @@
           <div class="ux-kpi-top">
             <div class="ux-kpi-head">
               <span class="ux-kpi-icon" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
               </span>
               <span class="ux-kpi-label">คำชื่นชมที่ได้รับ</span>
             </div>
@@ -67,7 +67,7 @@
           <div class="ux-kpi-top">
             <div class="ux-kpi-head">
               <span class="ux-kpi-icon" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
               </span>
               <span class="ux-kpi-label">คำชื่นชมที่ส่งให้ทีม</span>
             </div>
@@ -82,20 +82,17 @@
     }
 
     <div class="ux-two-col">
-      <section class="feed-list" aria-label="ฟีดคำชื่นชม">
+      <section class="surface-card eng-feed-panel" aria-label="ฟีดคำชื่นชม">
         @if (feed().length === 0) {
-          <div class="ux-empty-inline">ยังไม่มีข้อความชื่นชมในฟีด</div>
+          <div class="eng-empty">ยังไม่มีข้อความชื่นชมในฟีด</div>
         } @else {
           @for (item of feed(); track item.id) {
-            <article class="surface-card feed-card">
+            <article class="feed-item">
               <header class="feed-card-header">
                 <div class="feed-meta">
-                  <span class="ux-avatar" aria-hidden="true">{{ getInitials(item.senderName) }}</span>
-                  <div>
-                    <strong>{{ item.senderName }}</strong>
-                    <span class="text-muted"> ส่งให้ </span>
-                    <strong>{{ item.recipientName }}</strong>
-                  </div>
+                  <strong>{{ item.senderName }}</strong>
+                  <span class="text-muted">→</span>
+                  <strong>{{ item.recipientName }}</strong>
                 </div>
                 <app-status-indicator [label]="item.badgeName + ' (+' + item.pointsAwarded + ' คะแนน)'" tone="success" />
               </header>
@@ -109,8 +106,8 @@
         }
       </section>
 
-      <aside class="eng-sidebar" aria-label="สรุปค่านิยมและอันดับคำชื่นชม">
-        <article class="ux-item-card">
+      <aside class="surface-card eng-sidebar-panel" aria-label="สรุปค่านิยมและอันดับคำชื่นชม">
+        <div class="eng-section">
           <h2 class="ux-card-title">ค่านิยมองค์กรในฟีด</h2>
           @if (coreValueStats().length === 0) {
             <span class="ux-inset-key">ยังไม่มีข้อมูลค่านิยม</span>
@@ -129,33 +126,30 @@
               }
             </div>
           }
-        </article>
+        </div>
 
-        <article class="ux-item-card">
+        <div class="eng-section">
           <h2 class="ux-card-title">ผู้ได้รับคำชื่นชมเด่น</h2>
           @if (topRecipients().length === 0) {
             <span class="ux-inset-key">ยังไม่มีผู้ได้รับคำชื่นชม</span>
           } @else {
-            <div class="ux-card-inset">
-              @for (rec of topRecipients(); track rec.name) {
+            <div class="eng-list">
+              @for (rec of topRecipients(); track rec.name; let i = $index) {
                 <div class="ux-inset-row">
-                  <div class="ux-kpi-head">
-                    <span class="ux-avatar" aria-hidden="true">{{ rec.initials }}</span>
-                    <span class="ux-inset-val">{{ rec.name }}</span>
-                  </div>
+                  <span class="ux-inset-val tabular-nums">{{ i + 1 }}. {{ rec.name }}</span>
                   <span class="ux-inset-key tabular-nums">+{{ rec.points }} คะแนน</span>
                 </div>
               }
             </div>
           }
-        </article>
+        </div>
 
-        <article class="ux-item-card">
+        <div class="eng-section">
           <h2 class="ux-card-title">การ์ดความสำเร็จ ({{ badges().length }})</h2>
           @if (badges().length === 0) {
             <span class="ux-inset-key">ยังไม่มีการ์ดความสำเร็จ</span>
           } @else {
-            <div class="ux-card-inset">
+            <div class="eng-list">
               @for (b of badges(); track b.id) {
                 <div class="ux-inset-row">
                   <span class="ux-inset-val">{{ b.name }}</span>
@@ -164,7 +158,7 @@
               }
             </div>
           }
-        </article>
+        </div>
       </aside>
     </div>
   </app-state-container>

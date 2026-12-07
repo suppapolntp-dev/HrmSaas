@@ -11,7 +11,7 @@
 .org-tabs {
   display: flex;
   align-items: center;
-  gap: var(--space-6);
+  gap: 28px;
   border-bottom: 1px solid var(--border-subtle);
   flex: 1;
 }
@@ -45,103 +45,21 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 2px;
-  background-color: var(--action-primary-bg);
+  height: 1.5px;
+  background-color: var(--text-primary);
   border-radius: var(--radius-full);
 }
 
 .org-card-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
   gap: var(--space-4);
-}
-
-.org-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border-radius: var(--radius-xl);
-}
-
-.org-card-top,
-.org-card-foot,
-.inset-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
 }
 
 .org-tag {
   font-size: var(--text-xs);
-  font-weight: var(--font-weight-medium);
-  color: var(--text-brand);
-}
-
-.org-code,
-.org-foot-muted,
-.inset-label {
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-}
-
-.org-identity {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: var(--space-2);
-  padding: var(--space-1) 0;
-}
-
-.org-avatar {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-full);
-  background-color: var(--surface-selected);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-brand);
-  font-size: var(--text-sm);
   font-weight: var(--font-weight-semibold);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.org-name {
-  font-size: var(--text-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--text-primary);
-}
-
-.org-inset {
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-subtle);
-  background-color: var(--surface-subtle);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  flex: 1;
-}
-
-.inset-val {
-  font-size: var(--text-xs);
-  font-weight: var(--font-weight-medium);
-  color: var(--text-primary);
-}
-
-.action-sm {
-  min-height: 30px;
-  padding: 0 var(--space-2);
-  font-size: var(--text-xs);
-}
-
-@media (max-width: 1024px) {
-  .org-card-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  color: var(--text-brand);
 }
 
 @media (max-width: 640px) {

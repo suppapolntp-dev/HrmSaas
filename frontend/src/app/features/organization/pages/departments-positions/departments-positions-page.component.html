@@ -129,6 +129,7 @@
           [employees]="employees()"
           [searchQuery]="searchQuery()"
           (searchChange)="searchQuery.set($event)"
+          (addRootDepartment)="openDeptDrawer(null)"
           (editDepartment)="openDeptDrawerForNode($event)"
           (addChildDepartment)="openChildDeptDrawer($event)"
           (deleteDepartment)="requestDeleteDeptNode($event)"

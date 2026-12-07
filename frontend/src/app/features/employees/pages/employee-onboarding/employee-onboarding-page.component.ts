@@ -13,6 +13,11 @@ import { Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { ProblemDetails } from '../../../../shared/models/api-response.model';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
+import {
+  DatePickerModalComponent,
+  DatePickerPreset,
+  DateSelectionRange,
+} from '../../../../shared/ui/date-picker-modal/date-picker-modal.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { applyProblemDetailsErrors } from '../../../../shared/utils/form-error.helper';
 import { formatCurrencyAmount } from '../../../../shared/utils/format.helper';
@@ -29,7 +34,13 @@ import { EmployeesService } from '../../data-access/employees.service';
 @Component({
   selector: 'app-employee-onboarding-page',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, StateContainerComponent, FormFieldComponent],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    StateContainerComponent,
+    FormFieldComponent,
+    DatePickerModalComponent,
+  ],
   templateUrl: './employee-onboarding-page.component.html',
   styleUrl: './employee-onboarding-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,6 +62,13 @@ export class EmployeeOnboardingPageComponent implements OnInit {
   readonly errorMessage = signal<string | null>(null);
   readonly isSubmitting = signal(false);
   readonly submitError = signal<string | null>(null);
+  readonly dateModalTarget = signal<'HIRE' | 'PROBATION' | null>(null);
+
+  readonly onboardingPresets: readonly DatePickerPreset[] = [
+    { id: 'today', label: 'วันนี้', mode: 'single', startOffsetDays: 0, endOffsetDays: 0 },
+    { id: 'prob90', label: 'ทดลองงาน 90 วัน', mode: 'range', startOffsetDays: 0, endOffsetDays: 90 },
+    { id: 'prob119', label: '119 วัน (กฎหมาย)', mode: 'range', startOffsetDays: 0, endOffsetDays: 119 },
+  ];
 
   readonly onboardingForm = this.formBuilder.nonNullable.group({
     employeeCode: ['', [Validators.required, Validators.maxLength(50)]],
@@ -271,5 +289,52 @@ export class EmployeeOnboardingPageComponent implements OnInit {
     const m = String(now.getMonth() + 1).padStart(2, '0');
     const d = String(now.getDate()).padStart(2, '0');
     return `${y}-${m}-${d}`;
+  }
+
+  openDateModal(target: 'HIRE' | 'PROBATION'): void {
+    this.dateModalTarget.set(target);
+  }
+
+  onDateModalApplied(range: DateSelectionRange): void {
+    const target = this.dateModalTarget();
+    if (target === 'HIRE') {
+      this.onboardingForm.controls.hireDate.setValue(range.startDate);
+      if (range.endDate !== range.startDate) {
+        this.onboardingForm.controls.probationEndDate.setValue(range.endDate);
+      }
+      this.onboardingForm.controls.hireDate.markAsTouched();
+    } else if (target === 'PROBATION') {
+      if (range.endDate !== range.startDate) {
+        this.onboardingForm.controls.hireDate.setValue(range.startDate);
+        this.onboardingForm.controls.probationEndDate.setValue(range.endDate);
+      } else {
+        this.onboardingForm.controls.probationEndDate.setValue(range.endDate);
+      }
+    }
+    this.dateModalTarget.set(null);
+  }
+
+  onDateModalCleared(): void {
+    if (this.dateModalTarget() === 'PROBATION') {
+      this.onboardingForm.controls.probationEndDate.setValue('');
+    }
+    this.dateModalTarget.set(null);
+  }
+
+  formatDateDisplay(iso: string): string {
+    if (!iso) {
+      return 'เลือกวันที่...';
+    }
+    const parts = iso.split('-');
+    if (parts.length !== 3) {
+      return iso;
+    }
+    const year = Number(parts[0]);
+    const month = Number(parts[1]);
+    const day = Number(parts[2]);
+    if (Number.isNaN(year) || Number.isNaN(month) || Number.isNaN(day)) {
+      return iso;
+    }
+    return `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year + 543}`;
   }
 }

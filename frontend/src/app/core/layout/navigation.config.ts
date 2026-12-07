@@ -59,8 +59,7 @@ export const SIDEBAR_NAV_GROUPS: readonly NavGroup[] = [
     items: [
       { label: 'กล่องอนุมัติคำขอ', route: '/workflows/inbox', icon: 'inbox', permission: 'workflow.approve' },
       { label: 'บันทึกเวลาประจำวัน', route: '/attendance/daily-logs', icon: 'clipboard-check', permission: 'attendance.log.read' },
-      { label: 'ตารางกะ (Roster)', route: '/attendance/roster-matrix', icon: 'grid', permission: 'attendance.roster.manage' },
-      { label: 'รูปแบบกะงาน', route: '/attendance/shift-patterns', icon: 'layers', permission: 'attendance.shift.manage' },
+      { label: 'ตารางกะและรูปแบบกะงาน', route: '/attendance/shift-patterns', icon: 'layers', permissions: ['attendance.shift.manage', 'attendance.roster.manage'] },
       { label: 'นโยบายวันลา', route: '/workflows/leave-policies', icon: 'file-text', permission: 'workflow.policy.manage' },
       { label: 'ตั้งค่าสายอนุมัติ', route: '/workflows/approval-routes', icon: 'git-branch', permission: 'workflow.route.manage' },
     ],

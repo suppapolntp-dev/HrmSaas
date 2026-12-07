@@ -2,6 +2,8 @@
 plan/
 *.md
 *.markdown
+.agent/
+.agents/
 
 # Environment & secrets
 .env

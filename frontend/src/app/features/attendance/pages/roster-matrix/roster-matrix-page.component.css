@@ -23,7 +23,7 @@
 .matrix-table th {
   color: var(--text-muted);
   font-weight: var(--font-weight-medium);
-  background-color: var(--surface-subtle);
+  background-color: var(--surface-card);
 }
 
 .col-check {

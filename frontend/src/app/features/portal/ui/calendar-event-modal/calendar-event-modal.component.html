@@ -9,35 +9,93 @@
           }
         </div>
         <button type="button" class="cal-modal-close focus-ring" (click)="closed.emit()" aria-label="ปิดหน้าต่าง">
-          ✕
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path stroke-linecap="round" d="M18 6 6 18M6 6l12 12" />
+          </svg>
         </button>
       </header>
 
       <div class="cal-modal-body">
         <div class="mini-picker-card">
           <div class="mini-picker-head">
-            <button type="button" class="mini-nav-btn focus-ring" (click)="prevMonth()" aria-label="เดือนก่อน">‹</button>
-            <strong class="mini-month-lbl">{{ monthLabel() }}</strong>
-            <button type="button" class="mini-nav-btn focus-ring" (click)="nextMonth()" aria-label="เดือนถัดไป">›</button>
+            <div class="mini-nav-selectors">
+              <button type="button" class="mini-nav-btn focus-ring" (click)="prevMonth()" aria-label="เดือนก่อน">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6" />
+                </svg>
+              </button>
+
+              <select class="mini-select focus-ring" aria-label="เลือกเดือน" [value]="pickerMonth()" (change)="onMonthChange($event)">
+                @for (m of months; track m; let idx = $index) {
+                  <option [value]="idx + 1" [selected]="pickerMonth() === idx + 1">{{ m }}</option>
+                }
+              </select>
+
+              <select class="mini-select focus-ring tabular-nums" aria-label="เลือกปี" [value]="pickerYear()" (change)="onYearChange($event)">
+                @for (y of yearOptions(); track y) {
+                  <option [value]="y" [selected]="pickerYear() === y">{{ y + 543 }}</option>
+                }
+              </select>
+
+              <button type="button" class="mini-nav-btn focus-ring" (click)="nextMonth()" aria-label="เดือนถัดไป">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+            </div>
           </div>
+
+          <div class="mini-presets">
+            <button type="button" class="mini-preset-pill focus-ring" [class.is-active]="activePreset() === 'today'" (click)="applyPreset('today')">
+              วันนี้
+            </button>
+            <button type="button" class="mini-preset-pill focus-ring" [class.is-active]="activePreset() === 'days3'" (click)="applyPreset('days3')">
+              3 วัน
+            </button>
+            <button type="button" class="mini-preset-pill focus-ring" [class.is-active]="activePreset() === 'week'" (click)="applyPreset('week')">
+              7 วัน
+            </button>
+          </div>
+
           <div class="mini-weekdays">
-            @for (wd of weekdays; track wd) {
-              <span>{{ wd }}</span>
+            @for (wd of weekdays; track wd; let idx = $index) {
+              <span [class.is-active]="activeDayIndices().has(idx)">{{ wd }}</span>
             }
           </div>
+
           <div class="mini-days-grid">
             @for (cell of miniCells(); track cell.isoDate) {
               <button
                 type="button"
                 class="mini-day-pill focus-ring tabular-nums"
-                [class.is-outside]="!cell.isCurrentMonth"
+                [class.is-outside]="cell.monthOffset !== 0"
                 [class.is-today]="cell.isToday"
-                [class.is-picked]="selectedDateIso() === cell.isoDate"
-                (click)="onPickDay(cell.isoDate)"
+                [class.is-single]="isSingleCell(cell)"
+                [class.is-start]="isStartCell(cell)"
+                [class.is-middle]="isMiddleCell(cell)"
+                [class.is-end]="isEndCell(cell)"
+                [class.is-row-start]="cell.colIndex === 0"
+                [class.is-row-end]="cell.colIndex === 6"
+                (mousedown)="onCellMouseDown(cell, $event)"
+                (mouseenter)="onCellMouseEnter(cell)"
+                (mouseup)="onCellMouseUp(cell)"
               >
-                {{ cell.dayNumber }}
+                <span>{{ cell.dayNumber }}</span>
+                <span class="mini-dot" aria-hidden="true"></span>
               </button>
             }
+          </div>
+
+          <div class="mini-picker-foot">
+            <div class="mini-range-text tabular-nums">
+              <span class="mini-range-cap">{{ pickingStart() ? 'คลิกวันสิ้นสุด:' : 'ช่วงที่เลือก:' }}</span>
+              @if (activeRange().start === activeRange().end) {
+                <strong>{{ activeRange().start }}</strong>
+              } @else {
+                <strong>{{ activeRange().start }} – {{ activeRange().end }} ({{ rangeDaysCount() }} วัน)</strong>
+              }
+            </div>
+            <button type="button" class="mini-reset-btn focus-ring" (click)="resetRange()">ล้าง</button>
           </div>
         </div>
 

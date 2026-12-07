@@ -1,15 +1,15 @@
 <div class="auth-shell">
   <header class="auth-topbar">
     <div class="auth-brand">
-      <span class="auth-brand-mark" aria-hidden="true"></span>
-      <span class="auth-brand-name">hrm</span>
+      <span class="auth-brand-mark" aria-hidden="true">H</span>
+      <span class="auth-brand-name">HrmSaas</span>
     </div>
 
     <div class="auth-tools">
       @if (appConfig.enableApiToggle) {
         <button
           type="button"
-          class="btn-secondary focus-ring"
+          class="api-pill-btn focus-ring"
           (click)="onToggleApi()"
         >
           <span
@@ -23,7 +23,7 @@
 
       <button
         type="button"
-        class="btn-secondary focus-ring"
+        class="btn-ghost focus-ring"
         (click)="onToggleTheme()"
       >
         <span>{{ themeService.theme() === 'dark' ? 'โหมดสว่าง' : 'โหมดมืด' }}</span>

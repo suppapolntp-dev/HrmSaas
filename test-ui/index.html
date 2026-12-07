@@ -1,0 +1,1807 @@
+<!doctype html>
+<html lang="th" data-accent="blue" data-theme="light" data-dark-bg="carbon" data-social="clean">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HrmSaas — Apple.com Redesign Preview (/test-ui)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* =========================================================================
+       1. MASTER APPLE.COM DESIGN TOKENS (60-30-10 + Concentric Radius)
+       ========================================================================= */
+    :root {
+      color-scheme: light;
+      --surface-page: #f5f5f7;
+      --surface-sidebar: rgba(251, 251, 253, 0.86);
+      --surface-card: #ffffff;
+      --surface-subtle: #f2f2f5;
+      --surface-elevated: #ffffff;
+      --surface-glass: rgba(251, 251, 253, 0.78);
+      --surface-hover: rgba(0, 0, 0, 0.028);
+      --surface-selected: rgba(0, 113, 227, 0.085);
+      --surface-overlay: rgba(0, 0, 0, 0.28);
+
+      --text-primary: #1d1d1f;
+      --text-secondary: #424245;
+      --text-muted: #6e6e73;
+      --text-tertiary: #86868b;
+      --text-inverse: #ffffff;
+      --text-brand: #0066cc;
+
+      --border-subtle: rgba(0, 0, 0, 0.055);
+      --border-strong: rgba(0, 0, 0, 0.12);
+      --border-focus: #0071e3;
+      --focus-ring-tint: rgba(0, 113, 227, 0.22);
+
+      --action-primary-bg: #0071e3;
+      --action-primary-hover: #0077ed;
+      --action-primary-text: #ffffff;
+      --action-secondary-bg: rgba(0, 0, 0, 0.048);
+      --action-secondary-hover: rgba(0, 0, 0, 0.085);
+      --action-secondary-text: #1d1d1f;
+
+      --status-success-fg: #1d8348;
+      --status-warning-fg: #ad5700;
+      --status-danger-fg: #d70015;
+      --status-info-fg: #0066cc;
+      --status-neutral-fg: #6e6e73;
+
+      --chart-series-1: #0071e3;
+      --chart-series-2: #34c759;
+      --chart-series-3: #5856d6;
+      --chart-series-4: #ff9f0a;
+      --chart-series-5: #8e8e93;
+
+      --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Anuphan', system-ui, sans-serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Anuphan', system-ui, sans-serif;
+      --font-mono: 'SF Mono', 'JetBrains Mono', ui-monospace, monospace;
+
+      --radius-xs: 6px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 14px;
+      --radius-xl: 20px;
+      --radius-2xl: 24px;
+      --radius-full: 9999px;
+
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.028), 0 1px 2px rgba(0, 0, 0, 0.02);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.065), 0 2px 6px rgba(0, 0, 0, 0.03);
+      --shadow-overlay: 0 24px 60px rgba(0, 0, 0, 0.16), 0 4px 16px rgba(0, 0, 0, 0.06);
+
+      --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+      --transition-fast: 180ms var(--ease-apple);
+      --transition-base: 260ms var(--ease-apple);
+    }
+
+    /* Dark Mode: A) True Carbon (#0b0b0c) */
+    :root[data-theme='dark'] {
+      color-scheme: dark;
+      --surface-page: #0b0b0c;
+      --surface-sidebar: rgba(20, 20, 22, 0.88);
+      --surface-card: #161618;
+      --surface-subtle: #1f1f22;
+      --surface-elevated: #242427;
+      --surface-glass: rgba(18, 18, 20, 0.76);
+      --surface-hover: rgba(255, 255, 255, 0.055);
+      --surface-selected: rgba(10, 132, 255, 0.16);
+      --surface-overlay: rgba(0, 0, 0, 0.6);
+
+      --text-primary: #f5f5f7;
+      --text-secondary: #c7c7cc;
+      --text-muted: #8e8e93;
+      --text-tertiary: #636366;
+      --text-brand: #2997ff;
+
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --border-focus: #2997ff;
+      --focus-ring-tint: rgba(41, 151, 255, 0.28);
+
+      --action-primary-bg: #0a84ff;
+      --action-primary-hover: #2997ff;
+      --action-primary-text: #ffffff;
+      --action-secondary-bg: rgba(255, 255, 255, 0.09);
+      --action-secondary-hover: rgba(255, 255, 255, 0.15);
+      --action-secondary-text: #f5f5f7;
+
+      --status-success-fg: #30d158;
+      --status-warning-fg: #ffd60a;
+      --status-danger-fg: #ff453a;
+      --status-info-fg: #64d2ff;
+      --status-neutral-fg: #8e8e93;
+
+      --chart-series-1: #0a84ff;
+      --chart-series-2: #30d158;
+      --chart-series-3: #5e5ce6;
+      --chart-series-4: #ffd60a;
+      --chart-series-5: #636366;
+
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35), inset 0 0.5px 0 rgba(255, 255, 255, 0.06);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.5), inset 0 0.5px 0 rgba(255, 255, 255, 0.08);
+      --shadow-overlay: 0 24px 60px rgba(0, 0, 0, 0.7), inset 0 0.5px 0 rgba(255, 255, 255, 0.09);
+    }
+
+    /* Dark Mode: B) Pure OLED Black (#000000) */
+    :root[data-theme='dark'][data-dark-bg='oled'] {
+      --surface-page: #000000;
+      --surface-sidebar: rgba(12, 12, 13, 0.92);
+      --surface-card: #121214;
+      --surface-subtle: #1c1c1e;
+      --surface-elevated: #1f1f22;
+      --surface-glass: rgba(8, 8, 9, 0.8);
+    }
+
+    /* Accent B) Monochrome Graphite */
+    :root[data-accent='graphite'] {
+      --surface-selected: rgba(0, 0, 0, 0.07);
+      --text-brand: #1d1d1f;
+      --border-focus: #1d1d1f;
+      --focus-ring-tint: rgba(29, 29, 31, 0.16);
+      --action-primary-bg: #1d1d1f;
+      --action-primary-hover: #333336;
+      --action-primary-text: #ffffff;
+      --chart-series-1: #1d1d1f;
+    }
+
+    :root[data-theme='dark'][data-accent='graphite'] {
+      --surface-selected: rgba(255, 255, 255, 0.12);
+      --text-brand: #f5f5f7;
+      --border-focus: #f5f5f7;
+      --focus-ring-tint: rgba(245, 245, 247, 0.22);
+      --action-primary-bg: #f5f5f7;
+      --action-primary-hover: #ffffff;
+      --action-primary-text: #1d1d1f;
+      --chart-series-1: #f5f5f7;
+    }
+
+    /* Accent C) Sunset Orange */
+    :root[data-accent='orange'] {
+      --surface-selected: rgba(232, 93, 4, 0.09);
+      --text-brand: #c2410c;
+      --border-focus: #e85d04;
+      --focus-ring-tint: rgba(232, 93, 4, 0.22);
+      --action-primary-bg: #e85d04;
+      --action-primary-hover: #d94e04;
+      --action-primary-text: #ffffff;
+      --chart-series-1: #e85d04;
+    }
+
+    :root[data-theme='dark'][data-accent='orange'] {
+      --surface-selected: rgba(255, 159, 10, 0.15);
+      --text-brand: #ff9f0a;
+      --border-focus: #ff9f0a;
+      --focus-ring-tint: rgba(255, 159, 10, 0.25);
+      --action-primary-bg: #f97316;
+      --action-primary-hover: #fb923c;
+      --action-primary-text: #ffffff;
+      --chart-series-1: #f97316;
+    }
+
+    /* =========================================================================
+       2. BASE RESET & TYPOGRAPHY
+       ========================================================================= */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-primary);
+      background-color: var(--surface-page);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    button, input, select { font-family: inherit; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .font-mono { font-family: var(--font-mono); }
+
+    /* =========================================================================
+       3. PROTOTYPE OPTION CONTROLLER BAR (Top Sticky Spec Switcher)
+       ========================================================================= */
+    .spec-dock {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: var(--surface-glass);
+      backdrop-filter: saturate(180%) blur(22px);
+      -webkit-backdrop-filter: saturate(180%) blur(22px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 20px;
+    }
+
+    .spec-dock-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .spec-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .spec-title {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .spec-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .spec-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .spec-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .spec-group-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: var(--radius-full);
+      background: var(--surface-subtle);
+    }
+
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .seg-btn:hover { color: var(--text-primary); }
+
+    .seg-btn.is-active {
+      background: var(--surface-card);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .swatch-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: var(--radius-full);
+      display: inline-block;
+    }
+
+    /* =========================================================================
+       4. SHARED BUTTONS, STATUS INDICATOR & FORMS (ZERO BADGE / ZERO ACCENT BORDER)
+       ========================================================================= */
+    .btn-primary {
+      min-height: 38px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: var(--radius-full);
+      background: var(--action-primary-bg);
+      color: var(--action-primary-text);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .btn-primary:hover { background: var(--action-primary-hover); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      min-height: 38px;
+      padding: 0 16px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-full);
+      background: var(--action-secondary-bg);
+      color: var(--action-secondary-text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .btn-secondary:hover { background: var(--action-secondary-hover); }
+    .btn-secondary:active { transform: scale(0.98); }
+
+    .btn-ghost {
+      min-height: 34px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: var(--radius-full);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-hover);
+      color: var(--text-primary);
+    }
+
+    .btn-link {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      color: var(--text-brand);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .btn-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+    /* Strict No Badge: 6px dot + text, transparent background */
+    .status-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: var(--radius-full);
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .tone-success { color: var(--status-success-fg); }
+    .tone-warning { color: var(--status-warning-fg); }
+    .tone-danger  { color: var(--status-danger-fg); }
+    .tone-info    { color: var(--status-info-fg); }
+    .tone-neutral { color: var(--status-neutral-fg); }
+
+    .form-control {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface-card);
+      color: var(--text-primary);
+      font-size: 14px;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .form-control::placeholder { color: var(--text-tertiary); }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3.5px var(--focus-ring-tint);
+    }
+
+    /* =========================================================================
+       5. SCREEN SWITCHER SHELL
+       ========================================================================= */
+    .preview-stage {
+      max-width: 1440px;
+      margin: 20px auto 48px;
+      padding: 0 20px;
+    }
+
+    .screen-tabs-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .ux-tabs {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      border-bottom: 1px solid var(--border-subtle);
+      overflow-x: auto;
+    }
+
+    .ux-tab {
+      position: relative;
+      border: 0;
+      background: transparent;
+      padding: 12px 0;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color var(--transition-fast);
+    }
+
+    .ux-tab:hover { color: var(--text-primary); }
+
+    .ux-tab.is-active {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .ux-tab.is-active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1.5px;
+      background: var(--text-primary);
+      border-radius: var(--radius-full);
+    }
+
+    .view-panel { display: none; }
+    .view-panel.is-visible { display: block; animation: fadeSlide 240ms var(--ease-apple); }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================================
+       6. APP SHELL MOCKUP (macOS Sidebar + Frosted Topbar + Canvas)
+       ========================================================================= */
+    .app-frame {
+      display: flex;
+      min-height: 760px;
+      border-radius: var(--radius-2xl);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-page);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 248px;
+      flex-shrink: 0;
+      background: var(--surface-sidebar);
+      backdrop-filter: saturate(160%) blur(18px);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-header {
+      height: 52px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--action-primary-bg);
+      color: var(--action-primary-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .sidebar-search {
+      padding: 12px 12px 4px;
+      position: relative;
+    }
+
+    .sidebar-search input {
+      width: 100%;
+      height: 32px;
+      padding: 0 10px 0 30px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .sidebar-search input:focus {
+      outline: none;
+      background: var(--surface-card);
+      border-color: var(--border-focus);
+    }
+
+    .sidebar-search svg {
+      position: absolute;
+      left: 21px;
+      top: 21px;
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .nav-group-label {
+      padding: 0 10px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .nav-item {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border: 0;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .nav-item:hover {
+      background: var(--surface-hover);
+      color: var(--text-primary);
+    }
+
+    /* NO directional 3px left bar — soft rounded macOS selection tile */
+    .nav-item.is-active {
+      background: var(--surface-selected);
+      color: var(--text-brand);
+      font-weight: 500;
+    }
+
+    .nav-item svg {
+      width: 17px;
+      height: 17px;
+      stroke-width: 1.5;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar-sm {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      background: var(--surface-selected);
+      color: var(--text-brand);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .shell-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: 52px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--surface-glass);
+      backdrop-filter: saturate(180%) blur(20px);
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .breadcrumb strong {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .api-pill-btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-card);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+
+    .content-area {
+      padding: 28px 32px;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* =========================================================================
+       7. DASHBOARD CONTENT (Apple Editorial Hero + Mindful Bento)
+       ========================================================================= */
+    .hero-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.28;
+      letter-spacing: -0.015em;
+    }
+
+    .hero-subtitle {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .kpi-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .surface-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .kpi-card {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-head {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kpi-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .kpi-icon svg { width: 15px; height: 15px; stroke-width: 1.6; }
+
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .kpi-period {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .kpi-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .kpi-val {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .capsules {
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+    }
+
+    .capsule-track {
+      width: 6px;
+      height: 28px;
+      border-radius: var(--radius-full);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .capsule-fill {
+      width: 100%;
+      border-radius: var(--radius-full);
+      background: var(--action-primary-bg);
+    }
+
+    .bento-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .clock-hero {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 18px;
+      border-radius: var(--radius-lg);
+      background: var(--surface-subtle);
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .clock-time {
+      font-family: var(--font-display);
+      font-size: 34px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .kv-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .kv-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 13.5px;
+    }
+
+    .kv-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .kv-key { color: var(--text-muted); }
+    .kv-val { font-weight: 500; }
+
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .donut {
+      width: 112px;
+      height: 112px;
+      border-radius: var(--radius-full);
+      background: conic-gradient(
+        var(--chart-series-1) 0 64%,
+        var(--chart-series-2) 64% 88%,
+        var(--surface-subtle) 88% 100%
+      );
+      padding: 15px;
+      flex-shrink: 0;
+    }
+
+    .donut-hole {
+      width: 100%;
+      height: 100%;
+      border-radius: var(--radius-full);
+      background: var(--surface-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* =========================================================================
+       8. APPLE DATA TABLE (NO ZEBRA STRIPING, HAIRLINE DIVIDERS)
+       ========================================================================= */
+    .table-shell {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .table-head {
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .table-search {
+      width: 240px;
+      height: 36px;
+      padding: 0 12px 0 34px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface-card);
+      color: var(--text-primary);
+      font-size: 13px;
+    }
+
+    .table-search:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--focus-ring-tint);
+    }
+
+    .apple-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .apple-table thead th {
+      padding: 12px 22px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--surface-card);
+    }
+
+    .apple-table tbody tr {
+      height: 54px;
+      border-bottom: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: background-color var(--transition-fast);
+    }
+
+    .apple-table tbody tr:last-child { border-bottom: 0; }
+    .apple-table tbody tr:hover { background: var(--surface-hover); }
+
+    .apple-table td {
+      padding: 10px 22px;
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    .align-right { text-align: right; }
+
+    /* =========================================================================
+       9. LOGIN SCREEN (account.apple.com vs Social Option)
+       ========================================================================= */
+    .auth-canvas {
+      min-height: 680px;
+      border-radius: var(--radius-2xl);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-page);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .auth-topbar {
+      height: 52px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-glass);
+      backdrop-filter: blur(20px);
+    }
+
+    .auth-center {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-2xl);
+      padding: 36px 32px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 20px;
+    }
+
+    .auth-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--action-primary-bg);
+      color: var(--action-primary-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .auth-heading {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .auth-sub {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .auth-fields {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .auth-fields .form-control { height: 48px; }
+
+    .social-row {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    :root[data-social='clean'] .social-row { display: none; }
+
+    .social-btns {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .social-pill {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-card);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .divider-line {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .divider-line::before,
+    .divider-line::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border-subtle);
+    }
+
+    /* =========================================================================
+       10. EMPLOYEE 360 PROFILE
+       ========================================================================= */
+    .profile-hero-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .stats-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      padding: 14px;
+      border-radius: var(--radius-xl);
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-sm);
+      text-align: center;
+    }
+
+    /* =========================================================================
+       11. FROSTED SLIDE-OVER DRAWER
+       ========================================================================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: var(--surface-overlay);
+      backdrop-filter: blur(8px);
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.is-open { display: flex; }
+
+    .drawer-sheet {
+      width: 100%;
+      max-width: 460px;
+      height: 100%;
+      background: var(--surface-elevated);
+      border-left: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-overlay);
+      display: flex;
+      flex-direction: column;
+      animation: drawerIn 240ms var(--ease-apple);
+    }
+
+    @keyframes drawerIn {
+      from { transform: translateX(24px); opacity: 0; }
+      to   { transform: translateX(0); opacity: 1; }
+    }
+
+    .drawer-head {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-body {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .drawer-foot {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    @media (max-width: 1024px) {
+      .sidebar { display: none; }
+      .kpi-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bento-2, .profile-hero-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid-4 { grid-template-columns: 1fr; }
+      .content-area { padding: 20px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- =======================================================================
+       INTERACTIVE SPEC DOCK (สลับตัวเลือก A / B / C ได้ทันทีในเว็บ)
+       ======================================================================= -->
+  <header class="spec-dock">
+    <div class="spec-dock-inner">
+      <div class="spec-brand">
+        <span class="brand-mark" style="width:24px;height:24px;font-size:11px;border-radius:7px;">H</span>
+        <div>
+          <div class="spec-title">HrmSaas · Apple.com Design Preview (/test-ui)</div>
+          <div class="spec-sub" id="activeSpecSummary">Accent: A (Apple Blue) · Mode: Light · Login: A (Clean)</div>
+        </div>
+      </div>
+
+      <div class="spec-controls">
+        <div class="spec-group">
+          <span class="spec-group-label">1. สี Accent:</span>
+          <div class="segmented" role="group" aria-label="เลือกสี Accent">
+            <button type="button" class="seg-btn is-active" data-accent-pick="blue">
+              <span class="swatch-dot" style="background:#0071e3;"></span> A) Blue
+            </button>
+            <button type="button" class="seg-btn" data-accent-pick="graphite">
+              <span class="swatch-dot" style="background:#1d1d1f;"></span> B) Graphite
+            </button>
+            <button type="button" class="seg-btn" data-accent-pick="orange">
+              <span class="swatch-dot" style="background:#e85d04;"></span> C) Orange
+            </button>
+          </div>
+        </div>
+
+        <div class="spec-group">
+          <span class="spec-group-label">2. พื้นหลัง:</span>
+          <div class="segmented" role="group" aria-label="เลือกโหมดสว่างหรือมืด">
+            <button type="button" class="seg-btn is-active" data-mode-pick="light">Light</button>
+            <button type="button" class="seg-btn" data-mode-pick="dark-carbon">Dark A) Carbon</button>
+            <button type="button" class="seg-btn" data-mode-pick="dark-oled">Dark B) OLED</button>
+          </div>
+        </div>
+
+        <div class="spec-group">
+          <span class="spec-group-label">3. Login Social:</span>
+          <div class="segmented" role="group" aria-label="เลือกปุ่ม Social ในหน้า Login">
+            <button type="button" class="seg-btn is-active" data-social-pick="clean">A) ถอดออก</button>
+            <button type="button" class="seg-btn" data-social-pick="keep">B) เก็บไว้</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="preview-stage">
+    <div class="screen-tabs-wrap">
+      <nav class="ux-tabs" aria-label="เลือกหน้าจอตัวอย่าง">
+        <button type="button" class="ux-tab is-active" data-screen-tab="dashboard">1. Dashboard &amp; Shell</button>
+        <button type="button" class="ux-tab" data-screen-tab="table">2. Data Table &amp; Drawer</button>
+        <button type="button" class="ux-tab" data-screen-tab="login">3. Login (account.apple.com)</button>
+        <button type="button" class="ux-tab" data-screen-tab="profile">4. Employee 360 Profile</button>
+      </nav>
+      <span class="spec-sub">Zero Badge · Zero Directional Accent Border · Click row in Table to test Frosted Drawer</span>
+    </div>
+
+    <!-- =====================================================================
+         SCREEN 1: DASHBOARD & APP SHELL
+         ===================================================================== -->
+    <section class="view-panel is-visible" id="screen-dashboard">
+      <div class="app-frame">
+        <aside class="sidebar">
+          <div class="sidebar-header">
+            <div class="brand-cluster">
+              <span class="brand-mark">H</span>
+              <div>
+                <div class="brand-title">HrmSaas</div>
+                <div class="brand-subtitle">Enterprise HR</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sidebar-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+            <input type="search" placeholder="ค้นหาเมนู..." aria-label="ค้นหาเมนู" />
+          </div>
+
+          <nav class="sidebar-nav">
+            <div>
+              <div class="nav-group-label">พื้นที่พนักงาน (ESS)</div>
+              <button type="button" class="nav-item is-active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+                <span>แดชบอร์ด</span>
+              </button>
+              <button type="button" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+                <span>เวลาทำงานของฉัน</span>
+              </button>
+              <button type="button" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="17" rx="2"/><path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <span>การลาของฉัน</span>
+              </button>
+              <button type="button" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2V3Z"/></svg>
+                <span>สลิปเงินเดือน</span>
+              </button>
+            </div>
+
+            <div>
+              <div class="nav-group-label">องค์กรและพนักงาน</div>
+              <button type="button" class="nav-item" onclick="switchScreen('table')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="8" r="3.5"/><path stroke-linecap="round" d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>
+                <span>รายชื่อพนักงาน</span>
+              </button>
+              <button type="button" class="nav-item" onclick="switchScreen('profile')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="3" width="6" height="4" rx="1"/><rect x="3" y="17" width="6" height="4" rx="1"/><rect x="15" y="17" width="6" height="4" rx="1"/><path stroke-linecap="round" d="M12 7v5m0 0H6v5m6-5h6v5"/></svg>
+                <span>โปรไฟล์ 360°</span>
+              </button>
+            </div>
+          </nav>
+
+          <footer class="sidebar-footer">
+            <span class="avatar-sm">ก</span>
+            <div>
+              <div style="font-size:12.5px;font-weight:600;">ศุภพล (กาย)</div>
+              <div class="font-mono tabular-nums" style="font-size:11px;color:var(--text-muted);">EMP-0001</div>
+            </div>
+          </footer>
+        </aside>
+
+        <div class="shell-main">
+          <div class="topbar">
+            <div class="breadcrumb">
+              <span>พื้นที่พนักงาน</span>
+              <span>›</span>
+              <strong>แดชบอร์ด</strong>
+            </div>
+            <div class="topbar-right">
+              <button type="button" class="api-pill-btn" id="apiToggleDemo">
+                <span class="status-dot tone-success" id="apiDot"></span>
+                <span id="apiLabel">API: ON</span>
+              </button>
+              <button type="button" class="btn-ghost" onclick="toggleQuickTheme()">สลับธีม</button>
+              <button type="button" class="btn-ghost" onclick="switchScreen('login')">ออกจากระบบ</button>
+            </div>
+          </div>
+
+          <div class="content-area">
+            <div class="hero-row">
+              <div>
+                <h1 class="hero-title">สวัสดีตอนเช้า, ศุภพล</h1>
+                <p class="hero-subtitle">กะปกติ 09:00 – 18:00 · สาขาสำนักงานใหญ่ · EMP-0001</p>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="button" class="btn-secondary">ดูตารางกะ 7 วัน</button>
+                <button type="button" class="btn-primary">ลงเวลาเข้างาน</button>
+              </div>
+            </div>
+
+            <div class="ux-tabs">
+              <button type="button" class="ux-tab is-active">ภาพรวมวันนี้</button>
+              <button type="button" class="ux-tab">ภาพรวมทีมและองค์กร</button>
+              <button type="button" class="ux-tab">ดูแลรายบุคคล</button>
+            </div>
+
+            <div class="kpi-grid-4">
+              <div class="surface-card kpi-card">
+                <div class="kpi-top">
+                  <span class="kpi-head">
+                    <span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+                    <span class="kpi-label">เข้างานวันนี้</span>
+                  </span>
+                  <span class="kpi-period">วันนี้ ›</span>
+                </div>
+                <div class="kpi-bottom">
+                  <div>
+                    <div class="kpi-val tabular-nums">08:54</div>
+                    <div class="kpi-sub"><span class="status-indicator tone-success"><span class="status-dot"></span>ตรงเวลา</span></div>
+                  </div>
+                  <div class="capsules" aria-hidden="true">
+                    <div class="capsule-track"><div class="capsule-fill" style="height:82%;"></div></div>
+                    <div class="capsule-track"><div class="capsule-fill" style="height:90%;"></div></div>
+                    <div class="capsule-track"><div class="capsule-fill" style="height:75%;"></div></div>
+                    <div class="capsule-track"><div class="capsule-fill" style="height:95%;"></div></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="surface-card kpi-card">
+                <div class="kpi-top">
+                  <span class="kpi-head">
+                    <span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18"/></svg></span>
+                    <span class="kpi-label">วันลาพักร้อนคงเหลือ</span>
+                  </span>
+                  <span class="kpi-period">ปีนี้ ›</span>
+                </div>
+                <div class="kpi-bottom">
+                  <div>
+                    <div class="kpi-val tabular-nums">12.5 วัน</div>
+                    <div class="kpi-sub">จากสิทธิ์ทั้งหมด 15 วัน</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="surface-card kpi-card">
+                <div class="kpi-top">
+                  <span class="kpi-head">
+                    <span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 4h16l2 10v6H2v-6L4 4Z"/></svg></span>
+                    <span class="kpi-label">คำขอรออนุมัติ</span>
+                  </span>
+                  <span class="kpi-period">กล่องอนุมัติ ›</span>
+                </div>
+                <div class="kpi-bottom">
+                  <div>
+                    <div class="kpi-val tabular-nums">3 รายการ</div>
+                    <div class="kpi-sub"><span class="status-indicator tone-warning"><span class="status-dot"></span>รอพิจารณา</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="surface-card kpi-card">
+                <div class="kpi-top">
+                  <span class="kpi-head">
+                    <span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></span>
+                    <span class="kpi-label">ชั่วโมง OT เดือนนี้</span>
+                  </span>
+                  <span class="kpi-period">เดือนนี้ ›</span>
+                </div>
+                <div class="kpi-bottom">
+                  <div>
+                    <div class="kpi-val tabular-nums">8.5 ชม.</div>
+                    <div class="kpi-sub">อนุมัติเข้าคำนวณงวดแล้ว</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bento-2">
+              <section class="surface-card">
+                <div class="card-head">
+                  <h2 class="card-title">บันทึกเวลาประจำวัน</h2>
+                  <button type="button" class="btn-link">ดูประวัติทั้งหมด ›</button>
+                </div>
+                <div class="clock-hero">
+                  <div>
+                    <div style="font-size:12px;color:var(--text-muted);">เวลาปัจจุบัน</div>
+                    <div class="clock-time tabular-nums">08:54:12</div>
+                  </div>
+                  <span class="status-indicator tone-success"><span class="status-dot"></span>อยู่ในเขตพื้นที่ GPS สาขา</span>
+                </div>
+                <div class="kv-list">
+                  <div class="kv-row"><span class="kv-key">กะการทำงาน</span><span class="kv-val tabular-nums">09:00 – 18:00</span></div>
+                  <div class="kv-row"><span class="kv-key">เวลาเข้างาน</span><span class="kv-val tabular-nums">08:54 น.</span></div>
+                  <div class="kv-row"><span class="kv-key">เวลาออกงาน</span><span class="kv-val text-muted">ยังไม่ลงเวลาออก</span></div>
+                </div>
+              </section>
+
+              <section class="surface-card">
+                <div class="card-head">
+                  <h2 class="card-title">สรุปวันลาคงเหลือ</h2>
+                  <button type="button" class="btn-link">ยื่นใบลา ›</button>
+                </div>
+                <div class="donut-wrap">
+                  <div class="donut">
+                    <div class="donut-hole">
+                      <strong class="tabular-nums" style="font-size:18px;">24.5</strong>
+                      <span style="font-size:11px;color:var(--text-muted);">วันคงเหลือ</span>
+                    </div>
+                  </div>
+                  <div class="kv-list" style="flex:1;min-width:170px;">
+                    <div class="kv-row"><span class="kv-key">ลาพักร้อน</span><span class="kv-val tabular-nums">12.5 วัน</span></div>
+                    <div class="kv-row"><span class="kv-key">ลาป่วย</span><span class="kv-val tabular-nums">8.0 วัน</span></div>
+                    <div class="kv-row"><span class="kv-key">ลากิจ</span><span class="kv-val tabular-nums">4.0 วัน</span></div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SCREEN 2: APPLE DATA TABLE + FROSTED DRAWER
+         ===================================================================== -->
+    <section class="view-panel" id="screen-table">
+      <div class="table-shell">
+        <div class="table-head">
+          <div>
+            <h2 class="card-title">รายชื่อพนักงาน (4 รายการ)</h2>
+            <p class="hero-subtitle" style="font-size:12.5px;">ไม่มี Zebra Striping ใช้เส้น Hairline บางเฉียบ — คลิกที่แถวเพื่อเปิด Frosted Slide Drawer</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div style="position:relative;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="position:absolute;left:11px;top:10px;width:15px;height:15px;color:var(--text-muted);"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+              <input type="search" class="table-search" placeholder="ค้นหาชื่อ หรือรหัสพนักงาน..." />
+            </div>
+            <button type="button" class="btn-secondary">ส่งออก CSV</button>
+            <button type="button" class="btn-primary">+ รับพนักงานใหม่</button>
+          </div>
+        </div>
+
+        <table class="apple-table">
+          <thead>
+            <tr>
+              <th>รหัส</th>
+              <th>ชื่อ - นามสกุล</th>
+              <th>แผนก / ตำแหน่ง</th>
+              <th>สถานะ</th>
+              <th class="align-right">ฐานเงินเดือน (บาท)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr onclick="openDrawer('EMP-0001', 'ศุภพล พิมพ์ทอง', 'วิศวกรรมซอฟต์แวร์ · Lead Engineer', '85,000.00')">
+              <td class="font-mono tabular-nums" style="color:var(--text-muted);">EMP-0001</td>
+              <td style="font-weight:500;">ศุภพล พิมพ์ทอง</td>
+              <td>วิศวกรรมซอฟต์แวร์ · Lead Engineer</td>
+              <td><span class="status-indicator tone-success"><span class="status-dot"></span>ปฏิบัติงานปกติ</span></td>
+              <td class="align-right tabular-nums" style="font-weight:500;">85,000.00</td>
+            </tr>
+            <tr onclick="openDrawer('EMP-0014', 'ณัฐชา รัตนโชติ', 'Product Design · Senior UI/UX', '72,000.00')">
+              <td class="font-mono tabular-nums" style="color:var(--text-muted);">EMP-0014</td>
+              <td style="font-weight:500;">ณัฐชา รัตนโชติ</td>
+              <td>Product Design · Senior UI/UX</td>
+              <td><span class="status-indicator tone-success"><span class="status-dot"></span>ปฏิบัติงานปกติ</span></td>
+              <td class="align-right tabular-nums" style="font-weight:500;">72,000.00</td>
+            </tr>
+            <tr onclick="openDrawer('EMP-0029', 'ธนกฤต วงศ์สุวรรณ', 'People Operations · HR Specialist', '48,500.00')">
+              <td class="font-mono tabular-nums" style="color:var(--text-muted);">EMP-0029</td>
+              <td style="font-weight:500;">ธนกฤต วงศ์สุวรรณ</td>
+              <td>People Operations · HR Specialist</td>
+              <td><span class="status-indicator tone-warning"><span class="status-dot"></span>ทดลองงาน</span></td>
+              <td class="align-right tabular-nums" style="font-weight:500;">48,500.00</td>
+            </tr>
+            <tr onclick="openDrawer('EMP-0042', 'ปิยะธิดา สุขสวัสดิ์', 'Finance & Accounting · Payroll Lead', '64,000.00')">
+              <td class="font-mono tabular-nums" style="color:var(--text-muted);">EMP-0042</td>
+              <td style="font-weight:500;">ปิยะธิดา สุขสวัสดิ์</td>
+              <td>Finance &amp; Accounting · Payroll Lead</td>
+              <td><span class="status-indicator tone-neutral"><span class="status-dot"></span>ลาพักร้อนวันนี้</span></td>
+              <td class="align-right tabular-nums" style="font-weight:500;">64,000.00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SCREEN 3: LOGIN (account.apple.com)
+         ===================================================================== -->
+    <section class="view-panel" id="screen-login">
+      <div class="auth-canvas">
+        <div class="auth-topbar">
+          <div class="brand-cluster">
+            <span class="brand-mark">H</span>
+            <span class="brand-title">HrmSaas</span>
+          </div>
+          <button type="button" class="btn-ghost" onclick="toggleQuickTheme()">สลับโหมดสว่าง/มืด</button>
+        </div>
+
+        <div class="auth-center">
+          <form class="auth-card" onsubmit="return false;">
+            <span class="auth-logo">H</span>
+            <div>
+              <h1 class="auth-heading">ลงชื่อเข้าใช้ HrmSaas</h1>
+              <p class="auth-sub">เข้าสู่ระบบด้วยบัญชีองค์กรของคุณ</p>
+            </div>
+
+            <div class="auth-fields">
+              <input type="email" class="form-control" placeholder="อีเมลองค์กร (name@company.com)" value="guy@hrmsaas.local" />
+              <input type="password" class="form-control" placeholder="รหัสผ่าน" value="••••••••••••" />
+            </div>
+
+            <button type="submit" class="btn-primary" style="width:100%;min-height:46px;font-size:15px;">
+              ลงชื่อเข้าใช้
+            </button>
+
+            <div class="social-row">
+              <div class="divider-line">หรือเข้าสู่ระบบด้วย</div>
+              <div class="social-btns">
+                <button type="button" class="social-pill">Google</button>
+                <button type="button" class="social-pill">LinkedIn</button>
+                <button type="button" class="social-pill">Facebook</button>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:8px;width:100%;padding-top:4px;border-top:1px solid var(--border-subtle);">
+              <button type="button" class="btn-link" style="justify-content:center;">ลืมรหัสผ่านใช่ไหม ›</button>
+              <button type="button" class="btn-link" style="justify-content:center;color:var(--text-secondary);">ยังไม่มีบัญชี? สร้างบัญชีใหม่ ›</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SCREEN 4: EMPLOYEE 360 PROFILE
+         ===================================================================== -->
+    <section class="view-panel" id="screen-profile">
+      <div class="surface-card" style="padding:28px;">
+        <div class="profile-hero-grid">
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <span class="avatar-sm" style="width:58px;height:58px;font-size:18px;">ศพ</span>
+              <div>
+                <h2 class="hero-title" style="font-size:22px;">ศุภพล พิมพ์ทอง</h2>
+                <div style="display:flex;align-items:center;gap:10px;margin-top:2px;">
+                  <span class="font-mono" style="font-size:12px;color:var(--text-muted);">EMP-0001</span>
+                  <span class="status-indicator tone-success"><span class="status-dot"></span>Active</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="stats-4">
+              <div><div class="tabular-nums" style="font-weight:600;">3.4 ปี</div><div style="font-size:11px;color:var(--text-muted);">อายุงาน</div></div>
+              <div><div class="tabular-nums" style="font-weight:600;">12.5</div><div style="font-size:11px;color:var(--text-muted);">วันลาคงเหลือ</div></div>
+              <div><div class="tabular-nums" style="font-weight:600;">99.1%</div><div style="font-size:11px;color:var(--text-muted);">มาตรงเวลา</div></div>
+              <div><div class="tabular-nums" style="font-weight:600;">85,000</div><div style="font-size:11px;color:var(--text-muted);">ฐานเงินเดือน</div></div>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn-primary">แก้ไขข้อมูลพนักงาน</button>
+              <button type="button" class="btn-secondary">กำหนดสายอนุมัติ</button>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="ux-tabs">
+              <button type="button" class="ux-tab is-active">ข้อมูลทั่วไป</button>
+              <button type="button" class="ux-tab">สัญญาจ้างและเงินเดือน</button>
+              <button type="button" class="ux-tab">สายบังคับบัญชา</button>
+              <button type="button" class="ux-tab">สิทธิ์วันลา</button>
+            </div>
+
+            <div class="surface-card" style="box-shadow:none;background:var(--surface-subtle);">
+              <div class="kv-list">
+                <div class="kv-row"><span class="kv-key">บริษัท / สาขา</span><span class="kv-val">HrmSaas Tech · สำนักงานใหญ่</span></div>
+                <div class="kv-row"><span class="kv-key">แผนก</span><span class="kv-val">วิศวกรรมซอฟต์แวร์ (Engineering)</span></div>
+                <div class="kv-row"><span class="kv-key">ตำแหน่ง / ระดับ</span><span class="kv-val">Lead Full-Stack Engineer · JG-5</span></div>
+                <div class="kv-row"><span class="kv-key">วันที่เริ่มงาน</span><span class="kv-val tabular-nums">15 ม.ค. 2023</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FROSTED SLIDE-OVER DRAWER -->
+  <div class="drawer-backdrop" id="demoDrawer" onclick="if(event.target === this) closeDrawer()">
+    <aside class="drawer-sheet" role="dialog" aria-modal="true" aria-label="รายละเอียดพนักงาน">
+      <div class="drawer-head">
+        <div>
+          <h3 class="card-title" id="drawerName">ศุภพล พิมพ์ทอง</h3>
+          <div class="font-mono" style="font-size:12px;color:var(--text-muted);" id="drawerCode">EMP-0001</div>
+        </div>
+        <button type="button" class="btn-ghost" onclick="closeDrawer()">ปิด</button>
+      </div>
+      <div class="drawer-body">
+        <div class="surface-card" style="box-shadow:none;background:var(--surface-subtle);">
+          <div class="kv-list">
+            <div class="kv-row"><span class="kv-key">แผนก / ตำแหน่ง</span><span class="kv-val" id="drawerRole">-</span></div>
+            <div class="kv-row"><span class="kv-key">ฐานเงินเดือน</span><span class="kv-val tabular-nums" id="drawerSalary">-</span></div>
+            <div class="kv-row"><span class="kv-key">สถานะ</span><span class="status-indicator tone-success"><span class="status-dot"></span>Active</span></div>
+          </div>
+        </div>
+        <div>
+          <label style="display:block;font-size:12.5px;font-weight:500;margin-bottom:6px;">หมายเหตุการปรับข้อมูล</label>
+          <input type="text" class="form-control" placeholder="ระบุเหตุผล (ตัวอย่าง input แบบ focus halo)" />
+        </div>
+      </div>
+      <div class="drawer-foot">
+        <button type="button" class="btn-secondary" onclick="closeDrawer()">ยกเลิก</button>
+        <button type="button" class="btn-primary" onclick="closeDrawer()">บันทึกการเปลี่ยนแปลง</button>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const root = document.documentElement;
+    const state = { accent: 'blue', mode: 'light', social: 'clean' };
+
+    function updateSummary() {
+      const accentMap = { blue: 'A (Apple Blue)', graphite: 'B (Graphite)', orange: 'C (Orange)' };
+      const modeMap = { light: 'Light', 'dark-carbon': 'Dark A (Carbon)', 'dark-oled': 'Dark B (OLED)' };
+      const socialMap = { clean: 'A (Clean)', keep: 'B (With Social)' };
+      document.getElementById('activeSpecSummary').textContent =
+        `Accent: ${accentMap[state.accent]} · Mode: ${modeMap[state.mode]} · Login: ${socialMap[state.social]}`;
+    }
+
+    document.querySelectorAll('[data-accent-pick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.accent = btn.getAttribute('data-accent-pick');
+        root.setAttribute('data-accent', state.accent);
+        document.querySelectorAll('[data-accent-pick]').forEach((b) => b.classList.toggle('is-active', b === btn));
+        updateSummary();
+      });
+    });
+
+    document.querySelectorAll('[data-mode-pick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.getAttribute('data-mode-pick');
+        if (state.mode === 'light') {
+          root.setAttribute('data-theme', 'light');
+        } else {
+          root.setAttribute('data-theme', 'dark');
+          root.setAttribute('data-dark-bg', state.mode === 'dark-oled' ? 'oled' : 'carbon');
+        }
+        document.querySelectorAll('[data-mode-pick]').forEach((b) => b.classList.toggle('is-active', b === btn));
+        updateSummary();
+      });
+    });
+
+    document.querySelectorAll('[data-social-pick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.social = btn.getAttribute('data-social-pick');
+        root.setAttribute('data-social', state.social);
+        document.querySelectorAll('[data-social-pick]').forEach((b) => b.classList.toggle('is-active', b === btn));
+        updateSummary();
+      });
+    });
+
+    function switchScreen(name) {
+      document.querySelectorAll('[data-screen-tab]').forEach((t) => {
+        t.classList.toggle('is-active', t.getAttribute('data-screen-tab') === name);
+      });
+      document.querySelectorAll('.view-panel').forEach((p) => p.classList.remove('is-visible'));
+      document.getElementById('screen-' + name).classList.add('is-visible');
+    }
+
+    document.querySelectorAll('[data-screen-tab]').forEach((tab) => {
+      tab.addEventListener('click', () => switchScreen(tab.getAttribute('data-screen-tab')));
+    });
+
+    function toggleQuickTheme() {
+      const next = state.mode === 'light' ? 'dark-carbon' : 'light';
+      const btn = document.querySelector(`[data-mode-pick="${next}"]`);
+      if (btn) btn.click();
+    }
+
+    document.getElementById('apiToggleDemo').addEventListener('click', () => {
+      const dot = document.getElementById('apiDot');
+      const label = document.getElementById('apiLabel');
+      const isOn = label.textContent === 'API: ON';
+      label.textContent = isOn ? 'API: OFF' : 'API: ON';
+      dot.classList.toggle('tone-success', !isOn);
+      dot.classList.toggle('tone-danger', isOn);
+    });
+
+    function openDrawer(code, name, role, salary) {
+      document.getElementById('drawerCode').textContent = code;
+      document.getElementById('drawerName').textContent = name;
+      document.getElementById('drawerRole').textContent = role;
+      document.getElementById('drawerSalary').textContent = salary + ' บาท';
+      document.getElementById('demoDrawer').classList.add('is-open');
+    }
+
+    function closeDrawer() {
+      document.getElementById('demoDrawer').classList.remove('is-open');
+    }
+  </script>
+</body>
+</html>

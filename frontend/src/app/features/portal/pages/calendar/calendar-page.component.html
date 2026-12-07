@@ -86,85 +86,6 @@
     </div>
   }
 
-  <section class="filter-bar card" aria-label="ตัวกรองปฏิทินบริษัท">
-    <div class="filter-row">
-      <label class="filter-field">
-        <span class="filter-label">ปี</span>
-        <select class="filter-input focus-ring" [value]="selectedYear()" (change)="onYearChange($event)">
-          @for (year of yearOptions; track year) {
-            <option [value]="year">{{ year + 543 }} ({{ year }})</option>
-          }
-        </select>
-      </label>
-
-      @if (viewMode() === 'MONTH') {
-        <label class="filter-field">
-          <span class="filter-label">เดือน</span>
-          <select class="filter-input focus-ring" [value]="selectedMonth()" (change)="onMonthChange($event)">
-            @for (month of monthOptions; track month.value) {
-              <option [value]="month.value">{{ month.label }}</option>
-            }
-          </select>
-        </label>
-      }
-
-      <label class="filter-field">
-        <span class="filter-label">ประเภท</span>
-        <select class="filter-input focus-ring" [value]="selectedEventType()" (change)="onEventTypeChange($event)">
-          <option value="">ทุกประเภท</option>
-          @for (opt of eventTypeOptions; track opt.value) {
-            <option [value]="opt.value">{{ opt.label }}</option>
-          }
-        </select>
-      </label>
-
-      @if (activeCompanyBranches().length > 0) {
-        <label class="filter-field">
-          <span class="filter-label">สาขา</span>
-          <select class="filter-input focus-ring" [value]="selectedBranchId()" (change)="onBranchChange($event)">
-            <option value="">ทุกสาขา</option>
-            @for (branch of activeCompanyBranches(); track branch.branchId) {
-              <option [value]="branch.branchId">{{ branch.name }}</option>
-            }
-          </select>
-        </label>
-      }
-
-      @if (viewMode() === 'MONTH' || viewMode() === 'WEEK' || viewMode() === 'DAY') {
-        <label class="filter-field">
-          <span class="filter-label">ว/ด/ป</span>
-          <input
-            type="date"
-            class="filter-input focus-ring"
-            [value]="selectedDayIso()"
-            (change)="onFilterDateChange($event)"
-          />
-        </label>
-
-        <label class="filter-field">
-          <span class="filter-label">เวลา</span>
-          <input
-            type="time"
-            class="filter-input focus-ring"
-            [value]="filterTime()"
-            (change)="onFilterTimeChange($event)"
-          />
-        </label>
-
-        <label class="filter-field filter-search">
-          <span class="filter-label">ค้นหา</span>
-          <input
-            type="search"
-            class="filter-input focus-ring"
-            placeholder="ชื่อกิจกรรม หรือรหัส..."
-            [value]="searchQuery()"
-            (input)="onSearchInput($event)"
-          />
-        </label>
-      }
-    </div>
-  </section>
-
   <app-state-container
     [isLoading]="isLoading()"
     [isEmpty]="isListEmpty()"
@@ -463,10 +384,12 @@
   <app-calendar-event-modal
     [isOpen]="isDrawerOpen()"
     [title]="editingEvent() ? 'แก้ไขรายการปฏิทินบริษัท' : 'เพิ่มกิจกรรม / วันหยุด'"
-    subtitle="เลือกวันที่จากปฏิทินด้านซ้าย หรือกรอกรายละเอียดกำหนดการ"
+    subtitle="เลือกวันหรือช่วงวันที่จากปฏิทินด้านซ้าย หรือกรอกรายละเอียดกำหนดการ"
     [selectedDateIso]="eventForm.controls.eventDate.value || selectedDayIso()"
+    [selectedEndDateIso]="eventForm.controls.endDate.value || eventForm.controls.eventDate.value || selectedDayIso()"
     (closed)="closeDrawer()"
     (datePicked)="onModalDatePicked($event)"
+    (rangePicked)="onModalRangePicked($event)"
   >
     <form [formGroup]="eventForm" (ngSubmit)="submitEvent()" class="drawer-form">
       @if (formError(); as err) {
@@ -476,39 +399,41 @@
       }
 
       <app-form-field label="รหัสรายการ (Code)" forId="cal-code" [required]="true" [control]="eventForm.controls.code">
-        <input id="cal-code" type="text" class="form-input focus-ring" formControlName="code" placeholder="เช่น SONGKRAN-2026" />
+        <input id="cal-code" type="text" class="form-control focus-ring" formControlName="code" placeholder="เช่น SONGKRAN-2026" />
       </app-form-field>
 
       <app-form-field label="ชื่อกิจกรรม / วันหยุด" forId="cal-title" [required]="true" [control]="eventForm.controls.title">
-        <input id="cal-title" type="text" class="form-input focus-ring" formControlName="title" placeholder="เช่น วันสงกรานต์" />
+        <input id="cal-title" type="text" class="form-control focus-ring" formControlName="title" placeholder="เช่น วันสงกรานต์" />
       </app-form-field>
 
       <div class="form-grid-2">
         <app-form-field label="วันที่เริ่มต้น" forId="cal-start" [required]="true" [control]="eventForm.controls.eventDate">
-          <input id="cal-start" type="date" class="form-input focus-ring" formControlName="eventDate" />
+          <input id="cal-start" type="date" class="form-control focus-ring tabular-nums" formControlName="eventDate" />
         </app-form-field>
 
         <app-form-field label="วันที่สิ้นสุด" forId="cal-end" [required]="true" [control]="eventForm.controls.endDate">
-          <input id="cal-end" type="date" class="form-input focus-ring" formControlName="endDate" />
+          <input id="cal-end" type="date" class="form-control focus-ring tabular-nums" formControlName="endDate" />
         </app-form-field>
       </div>
 
-      <app-form-field label="ประเภท" forId="cal-type" [required]="true" [control]="eventForm.controls.eventType">
-        <select id="cal-type" class="form-input focus-ring" formControlName="eventType">
-          @for (opt of eventTypeOptions; track opt.value) {
-            <option [value]="opt.value">{{ opt.label }}</option>
-          }
-        </select>
-      </app-form-field>
+      <div class="form-grid-2">
+        <app-form-field label="ประเภท" forId="cal-type" [required]="true" [control]="eventForm.controls.eventType">
+          <select id="cal-type" class="form-control focus-ring" formControlName="eventType">
+            @for (opt of eventTypeOptions; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+        </app-form-field>
 
-      <app-form-field label="สาขาที่เกี่ยวข้อง" forId="cal-branch" [control]="eventForm.controls.branchId">
-        <select id="cal-branch" class="form-input focus-ring" formControlName="branchId">
-          <option value="">ทุกสาขา (ทั้งบริษัท)</option>
-          @for (branch of activeCompanyBranches(); track branch.branchId) {
-            <option [value]="branch.branchId">{{ branch.name }}</option>
-          }
-        </select>
-      </app-form-field>
+        <app-form-field label="สาขาที่เกี่ยวข้อง" forId="cal-branch" [control]="eventForm.controls.branchId">
+          <select id="cal-branch" class="form-control focus-ring" formControlName="branchId">
+            <option value="">ทุกสาขา (ทั้งบริษัท)</option>
+            @for (branch of activeCompanyBranches(); track branch.branchId) {
+              <option [value]="branch.branchId">{{ branch.name }}</option>
+            }
+          </select>
+        </app-form-field>
+      </div>
 
       <label class="checkbox-row">
         <input type="checkbox" formControlName="isWorkingDay" />
@@ -516,7 +441,7 @@
       </label>
 
       <app-form-field label="รายละเอียดเพิ่มเติม" forId="cal-desc" [control]="eventForm.controls.description">
-        <textarea id="cal-desc" rows="3" class="form-input focus-ring" formControlName="description" placeholder="หมายเหตุเพิ่มเติม (ถ้ามี)"></textarea>
+        <textarea id="cal-desc" rows="3" class="form-control form-textarea focus-ring" formControlName="description" placeholder="หมายเหตุเพิ่มเติม (ถ้ามี)"></textarea>
       </app-form-field>
 
       <div class="drawer-actions">

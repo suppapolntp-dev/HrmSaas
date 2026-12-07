@@ -26,7 +26,7 @@
         <div class="ux-kpi-top">
           <div class="ux-kpi-head">
             <span class="ux-kpi-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             </span>
             <span class="ux-kpi-label">รออนุมัติ</span>
           </div>
@@ -42,7 +42,7 @@
         <div class="ux-kpi-top">
           <div class="ux-kpi-head">
             <span class="ux-kpi-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
             </span>
             <span class="ux-kpi-label">อนุมัติแล้วรอจ่ายคืน</span>
           </div>
@@ -58,7 +58,7 @@
         <div class="ux-kpi-top">
           <div class="ux-kpi-head">
             <span class="ux-kpi-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
             </span>
             <span class="ux-kpi-label">จ่ายคืนเงินแล้ว</span>
           </div>
@@ -74,7 +74,7 @@
         <div class="ux-kpi-top">
           <div class="ux-kpi-head">
             <span class="ux-kpi-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
             </span>
             <span class="ux-kpi-label">หมวดหมู่ค่าใช้จ่าย</span>
           </div>
@@ -102,13 +102,6 @@
         </button>
       }
     </nav>
-
-    @if (activeTab() !== 'categories') {
-      <div class="ux-view-switch" role="group" aria-label="สลับมุมมองค่าใช้จ่าย">
-        <button type="button" class="ux-view-btn focus-ring" [class.is-active]="viewMode() === 'CARDS'" (click)="viewMode.set('CARDS')">การ์ด</button>
-        <button type="button" class="ux-view-btn focus-ring" [class.is-active]="viewMode() === 'TABLE'" (click)="viewMode.set('TABLE')">ตาราง</button>
-      </div>
-    }
   </div>
 
   <app-state-container
@@ -121,68 +114,7 @@
     [skeletonRows]="5"
     (retry)="loadData()"
   >
-    @if (activeTab() !== 'categories' && viewMode() === 'CARDS') {
-      <div class="ux-toolbar">
-        <input
-          type="search"
-          class="ux-search-input focus-ring"
-          placeholder="ค้นหาเลขที่คำขอ หมวดหมู่ หรือรายละเอียด..."
-          [value]="searchQuery()"
-          (input)="searchQuery.set($any($event.target).value); page.set(1)"
-        />
-      </div>
-
-      @if ((activeTab() === 'my' ? filteredMyClaims() : filteredAllClaims()).length === 0) {
-        <div class="ux-empty-inline">ไม่พบรายการเบิกค่าใช้จ่ายที่ตรงกับคำค้นหา</div>
-      } @else {
-        <div class="ux-card-grid">
-          @for (claim of activeTab() === 'my' ? filteredMyClaims() : filteredAllClaims(); track claim.id) {
-            <article class="ux-item-card">
-              <div class="ux-card-top">
-                <div>
-                  <span class="ux-card-code">{{ claim.claimNumber }}</span>
-                  <h2 class="ux-card-title">{{ claim.categoryName }}</h2>
-                </div>
-                <app-status-indicator [label]="claim.status" [tone]="getStatusTone(claim.status)" />
-              </div>
-
-              <div class="ux-card-hero-num tabular-nums">{{ formatMoney(claim.amount, claim.currency) }}</div>
-              <p class="ux-inset-key">{{ claim.description }}</p>
-
-              <div class="ux-card-inset">
-                @if (activeTab() === 'all') {
-                  <div class="ux-inset-row">
-                    <span class="ux-inset-key">ผู้เบิก</span>
-                    <span class="ux-inset-val">{{ claim.employeeName }}</span>
-                  </div>
-                }
-                <div class="ux-inset-row">
-                  <span class="ux-inset-key">วันที่เกิดค่าใช้จ่าย</span>
-                  <span class="ux-inset-val tabular-nums">{{ formatDate(claim.expenseDate) }}</span>
-                </div>
-                <div class="ux-inset-row">
-                  <span class="ux-inset-key">ใบเสร็จอ้างอิง</span>
-                  <span class="ux-inset-val font-mono">{{ claim.receiptReference || '—' }}</span>
-                </div>
-              </div>
-
-              <div class="ux-card-foot">
-                <span class="ux-inset-key">{{ claim.currency }}</span>
-                @if (activeTab() === 'my' && claim.status === 'PENDING') {
-                  <button type="button" class="btn-danger focus-ring" (click)="handleMyClaimAction(claim)">
-                    ยกเลิกคำขอ
-                  </button>
-                } @else if (activeTab() === 'all' && canManage() && claim.status === 'APPROVED') {
-                  <button type="button" class="btn-secondary focus-ring" (click)="handleManageClaimAction(claim)">
-                    จ่ายคืนเงินแล้ว
-                  </button>
-                }
-              </div>
-            </article>
-          }
-        </div>
-      }
-    } @else if (activeTab() === 'my') {
+    @if (activeTab() === 'my') {
       <app-data-table
         title="ประวัติการเบิกค่าใช้จ่ายของฉัน"
         [searchable]="true"

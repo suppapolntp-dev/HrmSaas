@@ -178,78 +178,85 @@
           }
         </main>
 
-        <!-- Right Column: Employee Payroll Profile & Accumulated Statistics -->
+        <!-- Right Column: Employee Payroll Profile & Accumulated Statistics (Model 01) -->
         <aside class="profile-col">
           @if (activePayslip(); as slip) {
-            <article class="surface-card profile-card">
-              <div class="profile-head">
-                <div class="avatar-circle" aria-hidden="true">{{ getInitials(slip.employeeName) }}</div>
-                <h2 class="profile-name">{{ slip.employeeName }}</h2>
-                <p class="profile-sub font-mono">{{ slip.employeeCode }}</p>
-                @if (activeBranchName().length > 0) {
-                  <p class="profile-sub">{{ activeBranchName() }}</p>
-                }
+            <article class="m01-card">
+              <div class="m01-stage payslip-m01-stage">
+                <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                  <circle cx="60" cy="60" r="48" fill="currentColor" fill-opacity="0.1" />
+                  <circle cx="60" cy="45" r="16" fill="currentColor" />
+                  <path d="M27.7 95.5C33.5 81 45.8 72 60 72s26.5 9 32.3 23.5A48 48 0 0 1 27.7 95.5Z" fill="currentColor" />
+                </svg>
               </div>
 
-              <div class="info-section">
-                <h3 class="info-heading">รายละเอียดงวด {{ slip.periodCode }}</h3>
-                <dl class="info-list">
-                  <div class="info-row">
-                    <dt>รายได้รวม</dt>
-                    <dd class="tabular-nums">฿{{ formatMoney(slip.grossIncome) }}</dd>
-                  </div>
-                  <div class="info-row">
-                    <dt>ประกันสังคม (SSO)</dt>
-                    <dd class="tabular-nums">฿{{ formatMoney(slip.ssoEmployeeAmount) }}</dd>
-                  </div>
-                  <div class="info-row">
-                    <dt>ภาษีหัก ณ ที่จ่าย</dt>
-                    <dd class="tabular-nums">฿{{ formatMoney(slip.withholdingTaxAmount) }}</dd>
-                  </div>
-                  <div class="info-row">
-                    <dt>รายการหักรวม</dt>
-                    <dd class="tabular-nums">฿{{ formatMoney(slip.totalDeductions) }}</dd>
-                  </div>
-                  <div class="info-row">
-                    <dt>สถานะงวด</dt>
-                    <dd>
-                      <app-status-indicator
-                        [label]="slip.isLocked ? 'ปิดงวดแล้ว' : 'ยังไม่ปิดงวด'"
-                        [tone]="slip.isLocked ? 'success' : 'warning'"
-                      />
-                    </dd>
-                  </div>
-                </dl>
-              </div>
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono tabular-nums">{{ slip.employeeCode }}</span>
+                  <app-status-indicator
+                    [label]="slip.isLocked ? 'ปิดงวดแล้ว' : 'ยังไม่ปิดงวด'"
+                    [tone]="slip.isLocked ? 'success' : 'warning'"
+                  />
+                </div>
 
-              <div class="info-section">
-                <h3 class="info-heading">สถิติสะสม ({{ ytdStats().periodCount }} งวด)</h3>
-                <div class="ytd-bars">
-                  <div class="ytd-row">
-                    <div class="ytd-meta">
-                      <span>เงินสุทธิสะสม</span>
-                      <span class="tabular-nums">฿{{ formatMoney(ytdStats().totalNet) }}</span>
+                <div class="m01-head">
+                  <h2 class="m01-title">{{ slip.employeeName }}</h2>
+                  @if (activeBranchName().length > 0) {
+                    <p class="m01-subtitle">{{ activeBranchName() }}</p>
+                  }
+                </div>
+
+                <div class="info-section">
+                  <h3 class="info-heading">รายละเอียดงวด {{ slip.periodCode }}</h3>
+                  <dl class="info-list">
+                    <div class="info-row">
+                      <dt>รายได้รวม</dt>
+                      <dd class="tabular-nums">฿{{ formatMoney(slip.grossIncome) }}</dd>
                     </div>
-                    <div class="ytd-track">
-                      <div class="ytd-fill fill-s1" [style.width.%]="ytdStats().netPercent"></div>
+                    <div class="info-row">
+                      <dt>ประกันสังคม (SSO)</dt>
+                      <dd class="tabular-nums">฿{{ formatMoney(slip.ssoEmployeeAmount) }}</dd>
                     </div>
-                  </div>
-                  <div class="ytd-row">
-                    <div class="ytd-meta">
-                      <span>ประกันสังคมสะสม</span>
-                      <span class="tabular-nums">฿{{ formatMoney(ytdStats().totalSso) }}</span>
+                    <div class="info-row">
+                      <dt>ภาษีหัก ณ ที่จ่าย</dt>
+                      <dd class="tabular-nums">฿{{ formatMoney(slip.withholdingTaxAmount) }}</dd>
                     </div>
-                    <div class="ytd-track">
-                      <div class="ytd-fill fill-s2" [style.width.%]="ytdStats().ssoPercent"></div>
+                    <div class="info-row">
+                      <dt>รายการหักรวม</dt>
+                      <dd class="tabular-nums">฿{{ formatMoney(slip.totalDeductions) }}</dd>
                     </div>
-                  </div>
-                  <div class="ytd-row">
-                    <div class="ytd-meta">
-                      <span>ภาษีสะสม</span>
-                      <span class="tabular-nums">฿{{ formatMoney(ytdStats().totalTax) }}</span>
+                  </dl>
+                </div>
+
+                <div class="info-section">
+                  <h3 class="info-heading">สถิติสะสม ({{ ytdStats().periodCount }} งวด)</h3>
+                  <div class="ytd-bars">
+                    <div class="ytd-row">
+                      <div class="ytd-meta">
+                        <span>เงินสุทธิสะสม</span>
+                        <span class="tabular-nums">฿{{ formatMoney(ytdStats().totalNet) }}</span>
+                      </div>
+                      <div class="ytd-track">
+                        <div class="ytd-fill fill-s1" [style.width.%]="ytdStats().netPercent"></div>
+                      </div>
                     </div>
-                    <div class="ytd-track">
-                      <div class="ytd-fill fill-s3" [style.width.%]="ytdStats().taxPercent"></div>
+                    <div class="ytd-row">
+                      <div class="ytd-meta">
+                        <span>ประกันสังคมสะสม</span>
+                        <span class="tabular-nums">฿{{ formatMoney(ytdStats().totalSso) }}</span>
+                      </div>
+                      <div class="ytd-track">
+                        <div class="ytd-fill fill-s2" [style.width.%]="ytdStats().ssoPercent"></div>
+                      </div>
+                    </div>
+                    <div class="ytd-row">
+                      <div class="ytd-meta">
+                        <span>ภาษีสะสม</span>
+                        <span class="tabular-nums">฿{{ formatMoney(ytdStats().totalTax) }}</span>
+                      </div>
+                      <div class="ytd-track">
+                        <div class="ytd-fill fill-s3" [style.width.%]="ytdStats().taxPercent"></div>
+                      </div>
                     </div>
                   </div>
                 </div>

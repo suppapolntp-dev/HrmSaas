@@ -72,85 +72,32 @@
     (retry)="loadAll()"
   >
     <div class="attendance-sections">
-      <!-- Row 1: 4 Mindful Metrics KPI Cards -->
-    <section class="kpi-strip" aria-label="สรุปเวลาทำงานในช่วงที่เลือก">
-      <article class="surface-card kpi-card">
-        <div class="kpi-top">
-          <span class="kpi-title-group">
-            <svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="17" rx="2" />
-              <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18" />
-            </svg>
-            <span class="kpi-label">วันทำงานที่มีข้อมูล</span>
-          </span>
-          <span class="kpi-period">ช่วงที่เลือก</span>
-        </div>
-        <div class="kpi-bottom">
-          <strong class="kpi-value tabular-nums">{{ summaryStats().totalDays }} วัน</strong>
-          <span class="kpi-sub tabular-nums">ลงเวลาปกติ {{ summaryStats().presentCount }} วัน</span>
-        </div>
-      </article>
-
-      <article class="surface-card kpi-card">
-        <div class="kpi-top">
-          <span class="kpi-title-group">
-            <svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
-            </svg>
-            <span class="kpi-label">อัตราตรงเวลา</span>
-          </span>
-          <span class="kpi-period">30 วัน</span>
-        </div>
-        <div class="kpi-bottom">
-          <strong class="kpi-value tabular-nums">{{ summaryStats().punctualRate }}%</strong>
-          <span class="kpi-sub tabular-nums">{{ summaryStats().totalWorkedText }}</span>
-        </div>
-      </article>
-
-      <article class="surface-card kpi-card">
-        <div class="kpi-top">
-          <span class="kpi-title-group">
-            <svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" />
-              <path stroke-linecap="round" d="M12 8v4M12 16h.01" />
-            </svg>
-            <span class="kpi-label">มาสาย / ออกก่อน</span>
-          </span>
-          <span class="kpi-period">สะสม</span>
-        </div>
-        <div class="kpi-bottom">
-          <strong class="kpi-value tabular-nums">{{ summaryStats().lateOrEarlyCount }} ครั้ง</strong>
-          <span class="kpi-sub tabular-nums">สายรวม {{ summaryStats().totalLateMinutes }} นาที</span>
-        </div>
-      </article>
-
-      <article class="surface-card kpi-card">
-        <div class="kpi-top">
-          <span class="kpi-title-group">
-            <svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M14 2v6h6" />
-            </svg>
-            <span class="kpi-label">ลืมลงเวลา / ขาดงาน</span>
-          </span>
-          <span class="kpi-period">OT</span>
-        </div>
-        <div class="kpi-bottom">
-          <strong class="kpi-value tabular-nums">{{ summaryStats().exceptionCount }} ครั้ง</strong>
-          <span class="kpi-sub tabular-nums">OT {{ summaryStats().totalOtText }}</span>
-        </div>
-      </article>
-    </section>
-
-    <!-- Row 2: 2-Column Hero Grid (Today Profile & Check-in + Attendance Breakdown Donut & Bars) -->
+    <!-- Row 1: 2-Column Hero Grid (Today Profile & Check-in + Attendance Breakdown Donut & Tabs) -->
     <section class="hero-grid" aria-label="ข้อมูลกะวันนี้และสัดส่วนเวลาทำงาน">
-      <article class="surface-card profile-today-card">
-        <div class="profile-top">
-          <div class="avatar-circle" aria-hidden="true">{{ currentUserInitials() }}</div>
-          <div class="profile-meta">
-            <h2 class="profile-name">{{ currentUserName() }}</h2>
-            <p class="profile-sub">
+      <article class="m01-card profile-today-card">
+        <div class="m01-stage">
+          <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+            <circle cx="60" cy="60" r="48" fill="currentColor" fill-opacity="0.1" />
+            <circle cx="60" cy="45" r="16" fill="currentColor" />
+            <path d="M27.7 95.5C33.5 81 45.8 72 60 72s26.5 9 32.3 23.5A48 48 0 0 1 27.7 95.5Z" fill="currentColor" />
+          </svg>
+        </div>
+
+        <div class="m01-body">
+          <div class="m01-stage-top">
+            @if (todayAttendance(); as today) {
+              <app-status-indicator
+                [label]="getStatusLabel(today.attendanceStatus)"
+                [tone]="getStatusTone(today.attendanceStatus)"
+              />
+              <span class="m01-stage-code">{{ today.branchName || activeBranchName() || '—' }}</span>
+            } @else {
+              <span class="m01-stage-code">{{ activeBranchName() || 'กำลังโหลด...' }}</span>
+            }
+          </div>
+          <div class="m01-head">
+            <h2 class="m01-title">{{ currentUserName() }}</h2>
+            <p class="m01-subtitle">
               @if (todayAttendance(); as today) {
                 {{ today.shiftName || 'ยังไม่ได้จัดกะวันนี้' }}
                 @if (today.shiftStartTime && today.shiftEndTime) {
@@ -163,71 +110,72 @@
               }
             </p>
           </div>
-        </div>
 
-        <div class="profile-action">
-          @if (canCheckInToday()) {
-            <button
-              type="button"
-              class="btn-primary focus-ring full-btn"
-              [disabled]="isPunching()"
-              (click)="handleCheckIn()"
-            >
-              @if (isPunching()) {
-                กำลังบันทึก...
-              } @else {
-                ลงเวลาเข้างาน (Check-in)
-              }
-            </button>
-          } @else if (canCheckOutToday()) {
-            <button
-              type="button"
-              class="btn-primary focus-ring full-btn"
-              [disabled]="isPunching()"
-              (click)="handleCheckOut()"
-            >
-              @if (isPunching()) {
-                กำลังบันทึก...
-              } @else {
-                ลงเวลาออกงาน (Check-out)
-              }
-            </button>
-          } @else {
-            <button
-              type="button"
-              class="btn-secondary focus-ring full-btn"
-              (click)="openAdjustmentDrawer(null)"
-            >
-              ขอแก้ไขเวลาวันนี้
-            </button>
+          @if (todayAttendance(); as today) {
+            <div class="m01-meta-list">
+              <div class="m01-meta-row">
+                <span class="m01-meta-key">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="12" r="9" />
+                    <path stroke-linecap="round" d="M12 7v5l3 2" />
+                  </svg>
+                  <span>เวลาเข้า / ออกวันนี้</span>
+                </span>
+                <span class="m01-meta-val font-mono tabular-nums">
+                  {{ formatTime(today.actualInUtc) }} – {{ formatTime(today.actualOutUtc) }}
+                </span>
+              </div>
+              <div class="m01-meta-row">
+                <span class="m01-meta-key">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z" />
+                    <circle cx="12" cy="11" r="2" />
+                  </svg>
+                  <span>สาขา</span>
+                </span>
+                <span class="m01-meta-val">{{ today.branchName || activeBranchName() || '—' }}</span>
+              </div>
+            </div>
           }
-        </div>
 
-        @if (todayAttendance(); as today) {
-          <dl class="today-facts">
-            <div class="fact-row">
-              <dt>เวลาเข้าวันนี้</dt>
-              <dd class="font-mono tabular-nums">{{ formatTime(today.actualInUtc) }}</dd>
-            </div>
-            <div class="fact-row">
-              <dt>เวลาออกวันนี้</dt>
-              <dd class="font-mono tabular-nums">{{ formatTime(today.actualOutUtc) }}</dd>
-            </div>
-            <div class="fact-row">
-              <dt>สถานะวันนี้</dt>
-              <dd>
-                <app-status-indicator
-                  [label]="getStatusLabel(today.attendanceStatus)"
-                  [tone]="getStatusTone(today.attendanceStatus)"
-                />
-              </dd>
-            </div>
-            <div class="fact-row">
-              <dt>สาขา</dt>
-              <dd>{{ today.branchName || activeBranchName() || '—' }}</dd>
-            </div>
-          </dl>
-        }
+          <div class="m01-actions">
+            @if (canCheckInToday()) {
+              <button
+                type="button"
+                class="btn-primary focus-ring m01-cta-full"
+                [disabled]="isPunching()"
+                (click)="handleCheckIn()"
+              >
+                @if (isPunching()) {
+                  กำลังบันทึก...
+                } @else {
+                  ลงเวลาเข้างาน (Check-in)
+                }
+              </button>
+            } @else if (canCheckOutToday()) {
+              <button
+                type="button"
+                class="btn-primary focus-ring m01-cta-full"
+                [disabled]="isPunching()"
+                (click)="handleCheckOut()"
+              >
+                @if (isPunching()) {
+                  กำลังบันทึก...
+                } @else {
+                  ลงเวลาออกงาน (Check-out)
+                }
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="btn-secondary focus-ring m01-cta-full"
+                (click)="openAdjustmentDrawer(null)"
+              >
+                ขอแก้ไขเวลาวันนี้
+              </button>
+            }
+          </div>
+        </div>
       </article>
 
       <app-attendance-breakdown-card

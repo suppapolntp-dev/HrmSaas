@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal, untracked } from '@angular/core';
 import { EmployeeListItemDto } from '../../../employees/models/employee.models';
 import { DepartmentTreeNodeDto } from '../../models/organization.models';
 
@@ -18,6 +18,7 @@ export class OrgChartViewComponent {
   readonly searchQuery = input<string>('');
 
   readonly searchChange = output<string>();
+  readonly addRootDepartment = output<void>();
   readonly editDepartment = output<DepartmentTreeNodeDto>();
   readonly addChildDepartment = output<DepartmentTreeNodeDto>();
   readonly deleteDepartment = output<DepartmentTreeNodeDto>();
@@ -30,10 +31,21 @@ export class OrgChartViewComponent {
   readonly isFullscreen = signal(false);
   readonly expandedNodeIds = signal<Set<string>>(new Set());
 
+  private hasAutoExpanded = false;
   private dragStartX = 0;
   private dragStartY = 0;
   private dragOriginPanX = 0;
   private dragOriginPanY = 0;
+
+  constructor() {
+    effect(() => {
+      const tree = this.departmentTree();
+      if (tree.length > 0 && !this.hasAutoExpanded) {
+        this.hasAutoExpanded = true;
+        untracked(() => this.expandAll());
+      }
+    });
+  }
 
   readonly totalDepartmentsCount = computed(() => {
     let count = 0;

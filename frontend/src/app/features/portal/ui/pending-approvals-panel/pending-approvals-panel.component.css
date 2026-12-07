@@ -1,6 +1,4 @@
-@import '../../../../../styles/_shared-layout.css';
-
-.approvals-section {
+﻿.approvals-section {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -12,70 +10,13 @@
   gap: var(--space-4);
 }
 
-.approval-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border-radius: var(--radius-xl);
+.approval-m01-stage {
+  height: 152px;
 }
 
-.approval-card-top,
-.approval-card-foot,
-.approval-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.approval-card-top,
-.approval-card-foot {
-  justify-content: space-between;
-}
-
-.step-label,
-.approval-code,
-.submitted-at {
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-}
-
-.approval-identity {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 2px;
-  padding: var(--space-1) 0;
-}
-
-.approval-avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-full);
-  background-color: var(--surface-selected);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-brand);
-  font-size: var(--text-sm);
-  font-weight: var(--font-weight-semibold);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: var(--space-1);
-}
-
-.approval-name {
-  font-size: var(--text-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--text-primary);
-}
-
-.approval-inset {
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-subtle);
-  background-color: var(--surface-subtle);
-  flex: 1;
+.approval-m01-stage .m01-default-silhouette {
+  width: 100px;
+  height: 100px;
 }
 
 .approval-summary {
@@ -83,11 +24,14 @@
   font-size: var(--text-xs);
   color: var(--text-secondary);
   line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-.action-sm {
-  min-height: 30px;
-  padding: 0 var(--space-2);
+.approval-action-btn {
+  padding: 0 10px;
   font-size: var(--text-xs);
 }
 

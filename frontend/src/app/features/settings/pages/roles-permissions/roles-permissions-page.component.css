@@ -3,9 +3,12 @@
 .role-list-card, .matrix-card { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); border-radius: var(--radius-xl); }
 .role-search-bar { display: flex; align-items: center; gap: var(--space-2); }
 .role-search-input {
-  height: 36px; padding: 0 var(--space-3); border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md); background: var(--surface-page); color: var(--text-primary); font-size: var(--text-xs);
-  flex: 1; min-width: 0;
+  height: 36px; padding: 0 var(--space-3); border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md); background: var(--surface-card); color: var(--text-primary); font-size: var(--text-xs);
+  flex: 1; min-width: 0; transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.role-search-input:focus {
+  outline: none; border-color: var(--border-focus); box-shadow: 0 0 0 3px var(--focus-ring-tint);
 }
 .perm-search { min-width: 180px; }
 .role-add-btn { width: 36px; height: 36px; padding: 0; font-size: var(--text-base); flex-shrink: 0; }
@@ -15,7 +18,7 @@
   border: 1px solid transparent; border-radius: var(--radius-md); background: transparent; cursor: pointer;
 }
 .role-item:hover { background: var(--surface-hover); }
-.role-item.is-active { background: var(--surface-selected); border-color: var(--border-focus); }
+.role-item.is-active { background: var(--surface-selected); color: var(--text-brand); border-color: transparent; }
 .role-name { font-size: var(--text-sm); font-weight: var(--font-weight-semibold); color: var(--text-primary); }
 .role-meta, .module-count { font-size: var(--text-xs); color: var(--text-muted); }
 .matrix-topbar {
@@ -36,7 +39,7 @@
   padding: var(--space-1) 0; cursor: pointer; text-align: left; flex: 1; min-width: 0;
 }
 .tree-chevron { font-size: var(--text-xs); color: var(--text-muted); width: 14px; }
-.module-heading { font-size: var(--text-sm); font-weight: var(--font-weight-semibold); color: var(--text-brand); }
+.module-heading { font-size: var(--text-sm); font-weight: var(--font-weight-semibold); color: var(--text-primary); }
 .tree-children { background: var(--surface-card); }
 .tree-perm-row {
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
@@ -50,13 +53,13 @@
 .perm-code { font-size: 11px; color: var(--text-muted); }
 .switch-state-text { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
 .toggle-switch {
-  position: relative; width: 40px; height: 22px; padding: 2px; border: 1px solid var(--border-strong);
-  border-radius: var(--radius-full); background: var(--surface-subtle); cursor: pointer; flex-shrink: 0;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+  position: relative; width: 42px; height: 24px; padding: 2px; border: 0;
+  border-radius: var(--radius-full); background: var(--border-strong); cursor: pointer; flex-shrink: 0;
+  transition: background-color var(--transition-fast);
 }
-.toggle-switch.is-on { background: var(--action-primary-bg); border-color: var(--action-primary-bg); }
-.toggle-knob { display: block; width: 16px; height: 16px; border-radius: var(--radius-full); background: var(--surface-card); transition: transform var(--transition-fast); }
-.toggle-switch.is-on .toggle-knob { transform: translateX(18px); }
+.toggle-switch.is-on { background: var(--action-primary-bg); }
+.toggle-knob { display: block; width: 20px; height: 20px; border-radius: var(--radius-full); background: var(--surface-card); box-shadow: var(--shadow-xs); transition: transform var(--transition-fast), background-color var(--transition-fast); }
+.toggle-switch.is-on .toggle-knob { transform: translateX(18px); background: var(--action-primary-text); }
 @media (max-width: 960px) {
   .split-grid { grid-template-columns: 1fr; }
 }

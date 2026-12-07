@@ -46,13 +46,6 @@
     </button>
   </nav>
 
-  @if (!isLoading() && !errorMessage() && !canManageRosters() && viewMode() !== 'TABLE') {
-    <div class="ux-notice-line" role="status">
-      <span>บัญชีนี้ยังไม่มีสิทธิ์ <code>attendance.roster.manage</code> สำหรับดูหรือจัดตารางกะแผนก</span>
-      <a class="btn-secondary focus-ring" routerLink="/settings/roles-permissions">ตั้งค่าสิทธิ์ →</a>
-    </div>
-  }
-
   <app-state-container
     [isLoading]="isLoading()"
     [isEmpty]="viewMode() === 'TABLE' ? shifts().length === 0 : departments().length === 0 && shifts().length === 0"

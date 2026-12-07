@@ -302,6 +302,10 @@ export class AttendancePageComponent implements OnInit {
       exceptionCount: s.exceptionCount,
       onLeaveCount: s.onLeaveCount,
       punctualRate: s.punctualRate,
+      lateOrEarlyCount: s.lateOrEarlyCount,
+      totalLateMinutes: s.totalLateMinutes,
+      totalWorkedText: s.totalWorkedText,
+      totalOtText: s.totalOtText,
     };
   });
 

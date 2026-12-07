@@ -110,13 +110,45 @@
             </div>
 
             <div class="form-group-block">
-              <h2 class="group-heading">วันที่เริ่มงาน</h2>
+              <div class="group-header-row">
+                <h2 class="group-heading">วันที่เริ่มงาน</h2>
+                <button
+                  type="button"
+                  class="date-range-hint-btn focus-ring"
+                  (click)="openDateModal('HIRE')"
+                >
+                  เลือกช่วงเริ่มงาน – ทดลองงาน
+                </button>
+              </div>
               <div class="form-grid-2">
                 <app-form-field label="วันเริ่มงาน" forId="ob-hire" [required]="true" [control]="onboardingForm.controls.hireDate">
-                  <input id="ob-hire" type="date" class="form-control focus-ring" formControlName="hireDate" />
+                  <button
+                    id="ob-hire"
+                    type="button"
+                    class="form-control date-trigger-btn focus-ring"
+                    (click)="openDateModal('HIRE')"
+                  >
+                    <span class="tabular-nums">{{ formatDateDisplay(onboardingForm.controls.hireDate.value) }}</span>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="17" rx="2" />
+                      <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18" />
+                    </svg>
+                  </button>
                 </app-form-field>
                 <app-form-field label="วันครบกำหนดทดลองงาน (ถ้ามี)" forId="ob-prob" [control]="onboardingForm.controls.probationEndDate">
-                  <input id="ob-prob" type="date" class="form-control focus-ring" formControlName="probationEndDate" />
+                  <button
+                    id="ob-prob"
+                    type="button"
+                    class="form-control date-trigger-btn focus-ring"
+                    [class.is-placeholder]="!onboardingForm.controls.probationEndDate.value"
+                    (click)="openDateModal('PROBATION')"
+                  >
+                    <span class="tabular-nums">{{ formatDateDisplay(onboardingForm.controls.probationEndDate.value) }}</span>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="17" rx="2" />
+                      <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18" />
+                    </svg>
+                  </button>
                 </app-form-field>
               </div>
             </div>
@@ -174,51 +206,80 @@
         </div>
       </form>
 
-      <aside class="surface-card summary-sidebar" aria-label="สรุปข้อมูลพนักงานใหม่">
-        <div class="summary-profile">
-          <div class="summary-avatar">{{ getInitials() }}</div>
-          <div>
-            <div class="summary-name">
-              {{ onboardingForm.controls.firstName.value || 'ชื่อจริง' }}
-              {{ onboardingForm.controls.lastName.value || 'นามสกุล' }}
-            </div>
-            <div class="summary-code font-mono tabular-nums">
-              {{ onboardingForm.controls.employeeCode.value || 'EMP-XXXX' }}
-            </div>
-          </div>
+      <aside class="m01-card summary-sidebar" aria-label="สรุปข้อมูลพนักงานใหม่">
+        <div class="m01-stage onboarding-m01-stage">
+          <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+            <circle cx="60" cy="60" r="48" fill="currentColor" fill-opacity="0.1" />
+            <circle cx="60" cy="45" r="16" fill="currentColor" />
+            <path d="M27.7 95.5C33.5 81 45.8 72 60 72s26.5 9 32.3 23.5A48 48 0 0 1 27.7 95.5Z" fill="currentColor" />
+          </svg>
         </div>
 
-        <dl class="summary-kv">
-          <div class="kv-row">
-            <dt>สาขา</dt>
-            <dd>{{ getBranchName(onboardingForm.controls.branchId.value) }}</dd>
+        <div class="m01-body">
+          <div class="m01-stage-top">
+            <span class="m01-stage-code font-mono tabular-nums">
+              {{ onboardingForm.controls.employeeCode.value || 'EMP-XXXX' }}
+            </span>
+            <span class="m01-stage-code">
+              {{ onboardingForm.controls.employmentStatus.value === 'ACTIVE' ? 'ปฏิบัติงาน' : 'ทดลองงาน' }}
+            </span>
           </div>
-          <div class="kv-row">
-            <dt>แผนก</dt>
-            <dd>{{ getDepartmentName(onboardingForm.controls.departmentId.value) }}</dd>
+
+          <div class="m01-head">
+            <h2 class="m01-title">
+              {{ onboardingForm.controls.firstName.value || 'ชื่อจริง' }}
+              {{ onboardingForm.controls.lastName.value || 'นามสกุล' }}
+            </h2>
+            <p class="m01-subtitle">
+              {{ getPositionTitle(onboardingForm.controls.positionId.value) }} ·
+              {{ getDepartmentName(onboardingForm.controls.departmentId.value) }}
+            </p>
           </div>
-          <div class="kv-row">
-            <dt>ตำแหน่ง</dt>
-            <dd>{{ getPositionTitle(onboardingForm.controls.positionId.value) }}</dd>
-          </div>
-          <div class="kv-row">
-            <dt>ระดับ</dt>
-            <dd>{{ getJobGradeName(onboardingForm.controls.jobGradeId.value) }}</dd>
-          </div>
-          <div class="kv-row">
-            <dt>วันเริ่มงาน</dt>
-            <dd class="tabular-nums">{{ onboardingForm.controls.hireDate.value || '—' }}</dd>
-          </div>
-          <div class="kv-row">
-            <dt>ฐานเงินเดือน</dt>
-            <dd class="tabular-nums">{{ formatSalary(onboardingForm.controls.baseSalary.value) }}</dd>
-          </div>
-          <div class="kv-row">
-            <dt>บัญชีเข้าสู่ระบบ</dt>
-            <dd>{{ onboardingForm.controls.email.value || 'ยังไม่สร้างบัญชี' }}</dd>
-          </div>
-        </dl>
+
+          <dl class="summary-kv">
+            <div class="kv-row">
+              <dt>สาขา</dt>
+              <dd>{{ getBranchName(onboardingForm.controls.branchId.value) }}</dd>
+            </div>
+            <div class="kv-row">
+              <dt>แผนก</dt>
+              <dd>{{ getDepartmentName(onboardingForm.controls.departmentId.value) }}</dd>
+            </div>
+            <div class="kv-row">
+              <dt>ตำแหน่ง</dt>
+              <dd>{{ getPositionTitle(onboardingForm.controls.positionId.value) }}</dd>
+            </div>
+            <div class="kv-row">
+              <dt>ระดับ</dt>
+              <dd>{{ getJobGradeName(onboardingForm.controls.jobGradeId.value) }}</dd>
+            </div>
+            <div class="kv-row">
+              <dt>วันเริ่มงาน</dt>
+              <dd class="tabular-nums">{{ formatDateDisplay(onboardingForm.controls.hireDate.value) }}</dd>
+            </div>
+            <div class="kv-row">
+              <dt>ฐานเงินเดือน</dt>
+              <dd class="tabular-nums">{{ formatSalary(onboardingForm.controls.baseSalary.value) }}</dd>
+            </div>
+            <div class="kv-row">
+              <dt>บัญชีเข้าสู่ระบบ</dt>
+              <dd>{{ onboardingForm.controls.email.value || 'ยังไม่สร้างบัญชี' }}</dd>
+            </div>
+          </dl>
+        </div>
       </aside>
     </div>
+
+    <app-date-picker-modal
+      [isOpen]="dateModalTarget() !== null"
+      [title]="dateModalTarget() === 'PROBATION' ? 'เลือกวันครบกำหนดทดลองงาน' : 'เลือกวันเริ่มงาน และช่วงทดลองงาน'"
+      [allowRange]="true"
+      [initialStartDate]="onboardingForm.controls.hireDate.value"
+      [initialEndDate]="onboardingForm.controls.probationEndDate.value || onboardingForm.controls.hireDate.value"
+      [presets]="onboardingPresets"
+      (closed)="dateModalTarget.set(null)"
+      (applied)="onDateModalApplied($event)"
+      (cleared)="onDateModalCleared()"
+    />
   </app-state-container>
 </div>

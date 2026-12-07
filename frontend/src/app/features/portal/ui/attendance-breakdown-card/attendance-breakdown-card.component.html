@@ -5,65 +5,138 @@
       <p class="section-subtitle">{{ periodLabel() }}</p>
     </div>
 
-    @if (showAdjustmentAction()) {
-      <button
-        type="button"
-        class="btn-primary focus-ring"
-        (click)="onRequestAdjustmentClick()"
-      >
-        ยื่นคำขอแก้ไขเวลา
-      </button>
-    }
-  </header>
+    <div class="header-right">
+      <nav class="card-tabs" role="tablist" aria-label="มุมมองสรุปเวลาทำงาน">
+        <button
+          type="button"
+          role="tab"
+          class="card-tab focus-ring"
+          [class.is-active]="activeTab() === 'DONUT'"
+          [attr.aria-selected]="activeTab() === 'DONUT'"
+          (click)="setTab('DONUT')"
+        >
+          กราฟสัดส่วน
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="card-tab focus-ring"
+          [class.is-active]="activeTab() === 'SUMMARY'"
+          [attr.aria-selected]="activeTab() === 'SUMMARY'"
+          (click)="setTab('SUMMARY')"
+        >
+          สรุปช่วงที่เลือก
+        </button>
+      </nav>
 
-  <div class="breakdown-body">
-    <div class="donut-wrap">
-      <svg
-        viewBox="0 0 144 144"
-        class="donut-svg"
-        role="img"
-        aria-label="กราฟโดนัทสัดส่วนสถานะการลงเวลา"
-      >
-        @if (showDonutTrack()) {
-          <circle cx="72" cy="72" r="56" class="donut-track" />
-        }
-        @for (seg of donutSegments(); track seg.id) {
-          <circle
-            cx="72"
-            cy="72"
-            r="56"
-            class="donut-seg"
-            [class.seg-present]="seg.id === 'present'"
-            [class.seg-late]="seg.id === 'late'"
-            [class.seg-early]="seg.id === 'early-out'"
-            [class.seg-exception]="seg.id === 'exception'"
-            [class.seg-leave]="seg.id === 'leave'"
-            [attr.stroke-dasharray]="seg.strokeDasharray"
-            [attr.stroke-dashoffset]="seg.strokeDashoffset"
-          >
-            <title>{{ seg.label }}: {{ seg.count }} วัน</title>
-          </circle>
-        }
-      </svg>
-
-      <div class="donut-center">
-        <strong class="center-val tabular-nums">{{ stats().punctualRate }}%</strong>
-        <span class="center-cap">ตรงเวลา</span>
-      </div>
-    </div>
-
-    <div class="bars-list" aria-label="สัดส่วนสถานะการลงเวลาแต่ละประเภท">
-      @for (bar of breakdownBars(); track bar.id) {
-        <div class="bar-row">
-          <div class="bar-meta">
-            <span class="bar-label">{{ bar.label }}</span>
-            <span class="bar-fraction tabular-nums">{{ bar.count }} / {{ bar.total }}</span>
-          </div>
-          <div class="bar-track" role="progressbar" [attr.aria-valuenow]="bar.percent" aria-valuemin="0" aria-valuemax="100">
-            <div class="bar-fill" [class]="bar.barClass" [style.width.%]="bar.percent"></div>
-          </div>
-        </div>
+      @if (showAdjustmentAction()) {
+        <button
+          type="button"
+          class="btn-primary focus-ring"
+          (click)="onRequestAdjustmentClick()"
+        >
+          ยื่นคำขอแก้ไขเวลา
+        </button>
       }
     </div>
-  </div>
+  </header>
+
+  @if (activeTab() === 'DONUT') {
+    <div class="breakdown-body">
+      <div class="donut-wrap">
+        <svg
+          viewBox="0 0 144 144"
+          class="donut-svg"
+          role="img"
+          aria-label="กราฟโดนัทสัดส่วนสถานะการลงเวลา"
+        >
+          @if (showDonutTrack()) {
+            <circle cx="72" cy="72" r="56" class="donut-track" />
+          }
+          @for (seg of donutSegments(); track seg.id) {
+            <circle
+              cx="72"
+              cy="72"
+              r="56"
+              class="donut-seg"
+              [class.seg-present]="seg.id === 'present'"
+              [class.seg-late]="seg.id === 'late'"
+              [class.seg-early]="seg.id === 'early-out'"
+              [class.seg-exception]="seg.id === 'exception'"
+              [class.seg-leave]="seg.id === 'leave'"
+              [attr.stroke-dasharray]="seg.strokeDasharray"
+              [attr.stroke-dashoffset]="seg.strokeDashoffset"
+            >
+              <title>{{ seg.label }}: {{ seg.count }} วัน</title>
+            </circle>
+          }
+        </svg>
+
+        <div class="donut-center">
+          <strong class="center-val tabular-nums">{{ stats().punctualRate }}%</strong>
+          <span class="center-cap">ตรงเวลา</span>
+        </div>
+      </div>
+
+      <div class="bars-list" aria-label="สัดส่วนสถานะการลงเวลาแต่ละประเภท">
+        @for (bar of breakdownBars(); track bar.id) {
+          <div class="bar-row">
+            <div class="bar-meta">
+              <span class="bar-label">{{ bar.label }}</span>
+              <span class="bar-fraction tabular-nums">{{ bar.count }} / {{ bar.total }}</span>
+            </div>
+            <div class="bar-track" role="progressbar" [attr.aria-valuenow]="bar.percent" aria-valuemin="0" aria-valuemax="100">
+              <div class="bar-fill" [class]="bar.barClass" [style.width.%]="bar.percent"></div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="summary-kpi-grid" aria-label="สรุปเวลาทำงานในช่วงที่เลือก">
+      <article class="summary-kpi-tile">
+        <div class="tile-top">
+          <span class="tile-label">วันทำงานที่มีข้อมูล</span>
+          <span class="tile-period">ช่วงที่เลือก</span>
+        </div>
+        <div class="tile-bottom">
+          <strong class="tile-value tabular-nums">{{ stats().totalDays }} วัน</strong>
+          <span class="tile-sub tabular-nums">ลงเวลาปกติ {{ stats().presentCount }} วัน</span>
+        </div>
+      </article>
+
+      <article class="summary-kpi-tile">
+        <div class="tile-top">
+          <span class="tile-label">อัตราตรงเวลา</span>
+          <span class="tile-period">30 วัน</span>
+        </div>
+        <div class="tile-bottom">
+          <strong class="tile-value tabular-nums">{{ stats().punctualRate }}%</strong>
+          <span class="tile-sub tabular-nums">{{ stats().totalWorkedText || '0 ชม. 00 นาที' }}</span>
+        </div>
+      </article>
+
+      <article class="summary-kpi-tile">
+        <div class="tile-top">
+          <span class="tile-label">มาสาย / ออกก่อน</span>
+          <span class="tile-period">สะสม</span>
+        </div>
+        <div class="tile-bottom">
+          <strong class="tile-value tabular-nums">{{ stats().lateOrEarlyCount ?? (stats().lateCount + stats().earlyOutCount) }} ครั้ง</strong>
+          <span class="tile-sub tabular-nums">สายรวม {{ stats().totalLateMinutes ?? 0 }} นาที</span>
+        </div>
+      </article>
+
+      <article class="summary-kpi-tile">
+        <div class="tile-top">
+          <span class="tile-label">ลืมลงเวลา / ขาดงาน</span>
+          <span class="tile-period">OT</span>
+        </div>
+        <div class="tile-bottom">
+          <strong class="tile-value tabular-nums">{{ stats().exceptionCount }} ครั้ง</strong>
+          <span class="tile-sub tabular-nums">OT {{ stats().totalOtText || '0 ชม. 00 นาที' }}</span>
+        </div>
+      </article>
+    </div>
+  }
 </article>

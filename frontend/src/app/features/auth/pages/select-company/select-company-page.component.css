@@ -12,8 +12,10 @@
 
 .select-title {
   margin: 0;
+  font-family: var(--font-display);
   font-size: var(--text-xl);
   font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.015em;
   color: var(--text-primary);
 }
 
@@ -31,28 +33,30 @@
 
 .company-option {
   width: 100%;
-  min-height: 48px;
-  padding: var(--space-3);
+  min-height: 56px;
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
+  gap: 3px;
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background-color: var(--surface-card);
   color: var(--text-primary);
   text-align: left;
   cursor: pointer;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .company-option:hover {
   background-color: var(--surface-hover);
+  border-color: var(--border-strong);
 }
 
 .company-option-selected {
   background-color: var(--surface-selected);
   border-color: var(--border-focus);
+  box-shadow: 0 0 0 1px var(--border-focus);
 }
 
 .company-code {

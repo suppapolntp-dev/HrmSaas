@@ -2,7 +2,7 @@ import { Injectable, computed, effect, signal } from '@angular/core';
 
 export type ThemeMode = 'light' | 'dark';
 export type ThemePreference = 'light' | 'dark' | 'system';
-export type ThemeAccent = 'orange' | 'blue' | 'emerald' | 'indigo' | 'khaojai' | 'custom';
+export type ThemeAccent = 'blue' | 'graphite' | 'orange' | 'emerald' | 'indigo' | 'khaojai' | 'custom';
 export type ThemeDensity = 'comfortable' | 'compact';
 export type GradientType = 'linear' | 'radial';
 
@@ -29,8 +29,8 @@ export const KHAOJAI_IT_GRADIENT_STOPS: readonly GradientStop[] = [
 ];
 
 const DEFAULT_GRADIENT_STOPS: readonly GradientStop[] = [
-  { id: 'stop-1', color: '#f97316', position: 0 },
-  { id: 'stop-2', color: '#fb923c', position: 100 },
+  { id: 'stop-1', color: '#0071e3', position: 0 },
+  { id: 'stop-2', color: '#2997ff', position: 100 },
 ];
 
 @Injectable({ providedIn: 'root' })
@@ -82,7 +82,7 @@ export class ThemeService {
         root.removeAttribute('data-theme');
       }
 
-      if (currentAccent === 'orange' || currentAccent === 'custom') {
+      if (currentAccent === 'blue' || currentAccent === 'custom') {
         root.removeAttribute('data-accent');
       } else {
         root.setAttribute('data-accent', currentAccent);
@@ -90,7 +90,7 @@ export class ThemeService {
 
       if (currentAccent === 'custom') {
         const sortedStops = this.sortStops(stops);
-        const primaryColor = sortedStops[0]?.color ?? '#f97316';
+        const primaryColor = sortedStops[0]?.color ?? '#0071e3';
         const secondaryColor = sortedStops[sortedStops.length - 1]?.color ?? primaryColor;
         root.style.setProperty('--theme-brand-gradient', gradientCss);
         root.style.setProperty('--action-primary-bg', primaryColor);
@@ -177,7 +177,7 @@ export class ThemeService {
 
   resetToDefaults(): void {
     this.setPreference('system');
-    this.setAccent('orange');
+    this.setAccent('blue');
     this.setDensity('comfortable');
     this.setGradientConfig('linear', 135, DEFAULT_GRADIENT_STOPS);
   }
@@ -207,7 +207,7 @@ export class ThemeService {
     if (/^[0-9a-fA-F]{6}$/.test(trimmed)) {
       return `#${trimmed.toLowerCase()}`;
     }
-    return '#f97316';
+    return '#0071e3';
   }
 
   private readInitialPreference(): ThemePreference {
@@ -224,8 +224,9 @@ export class ThemeService {
     if (typeof localStorage !== 'undefined') {
       const saved = localStorage.getItem(THEME_ACCENT_STORAGE_KEY);
       if (
-        saved === 'orange' ||
         saved === 'blue' ||
+        saved === 'graphite' ||
+        saved === 'orange' ||
         saved === 'emerald' ||
         saved === 'indigo' ||
         saved === 'khaojai' ||
@@ -234,7 +235,7 @@ export class ThemeService {
         return saved;
       }
     }
-    return 'orange';
+    return 'blue';
   }
 
   private readInitialDensity(): ThemeDensity {

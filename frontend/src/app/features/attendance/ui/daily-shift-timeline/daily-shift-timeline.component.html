@@ -11,8 +11,8 @@
     </div>
 
     <div class="daily-nav-group">
-      <button type="button" class="btn-secondary focus-ring" (click)="expandAll()">ขยายทั้งหมด</button>
-      <button type="button" class="btn-secondary focus-ring" (click)="collapseAll()">ยุบทั้งหมด</button>
+      <button type="button" class="daily-pill-btn focus-ring" (click)="expandAll()">ขยายทั้งหมด</button>
+      <button type="button" class="daily-pill-btn focus-ring" (click)="collapseAll()">ยุบทั้งหมด</button>
 
       <input
         type="date"
@@ -23,9 +23,9 @@
       />
 
       <div class="nav-btn-strip" role="group" aria-label="เลื่อนวัน">
-        <button type="button" class="nav-step-btn focus-ring" (click)="stepDate(-1)">← เมื่อวาน</button>
+        <button type="button" class="nav-step-btn focus-ring" (click)="stepDate(-1)">เมื่อวาน</button>
         <button type="button" class="nav-step-btn focus-ring" (click)="goToday()">วันนี้</button>
-        <button type="button" class="nav-step-btn focus-ring" (click)="stepDate(1)">พรุ่งนี้ →</button>
+        <button type="button" class="nav-step-btn focus-ring" (click)="stepDate(1)">พรุ่งนี้</button>
       </div>
     </div>
   </div>
@@ -36,17 +36,19 @@
     <div class="daily-scroll">
       <div class="daily-grid">
         <div class="daily-header-row">
-          <div class="dept-col-head">แผนก / กะงาน</div>
+          <div class="dept-col-head">แผนก / ทีม</div>
           <div class="hours-head-track">
             @for (h of hours; track h) {
-              <div class="hour-head-cell tabular-nums">{{ formatHourLabel(h) }}</div>
+              <div class="hour-head-cell tabular-nums" [class.is-current]="isCurrentHour(h)">
+                <span>{{ formatHourLabel(h) }}</span>
+              </div>
             }
           </div>
         </div>
 
         @for (row of rows(); track row.department.id) {
           <div class="daily-dept-row">
-            <div class="dept-cell" [style.paddingLeft.px]="12 + row.depth * 18">
+            <div class="dept-cell" [style.paddingLeft.px]="12 + row.depth * 14">
               @if (row.hasChildren) {
                 <button
                   type="button"
@@ -54,10 +56,27 @@
                   [attr.aria-expanded]="isExpanded(row.department.id)"
                   (click)="toggleExpand(row.department.id)"
                 >
-                  {{ isExpanded(row.department.id) ? '▼' : '▶' }}
+                  <svg
+                    class="tree-chevron"
+                    [class.is-expanded]="isExpanded(row.department.id)"
+                    viewBox="0 0 24 24"
+                    width="13"
+                    height="13"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6" />
+                  </svg>
                 </button>
               } @else {
-                <span class="tree-spacer"></span>
+                <span class="dept-avatar" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                    <circle cx="12" cy="8.5" r="3.2" />
+                    <path d="M6 19c.7-3.1 3-4.8 6-4.8s5.3 1.7 6 4.8Z" />
+                  </svg>
+                </span>
               }
 
               <div class="dept-info">
@@ -80,7 +99,7 @@
 
             <div class="hours-track">
               @for (h of hours; track h) {
-                <div class="hour-bg-cell"></div>
+                <div class="hour-bg-cell" [class.is-offpeak]="isOffPeakHour(h)"></div>
               }
 
               @if (isViewingToday()) {
@@ -104,10 +123,14 @@
                     [style.width.%]="seg.widthPercent"
                     (click)="onInspectBar(row.department.name, bar)"
                   >
-                    <span class="bar-dot"></span>
-                    <span class="bar-label">
-                      {{ bar.shift.name }} ({{ bar.timeWindow }}) · {{ bar.members.length }} คน
+                    <span class="bar-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="12" cy="12" r="9" />
+                        <path stroke-linecap="round" d="M12 7v5l3 2" />
+                      </svg>
                     </span>
+                    <span class="bar-label">{{ bar.shift.name }} ({{ bar.timeWindow }})</span>
+                    <span class="bar-count-pill tabular-nums">{{ bar.members.length }} คน</span>
                   </button>
                 }
 
@@ -126,7 +149,7 @@
           @if (isExpanded(row.department.id) && row.shiftBars.length > 0) {
             @for (bar of row.shiftBars; track bar.shift.id) {
               <div class="daily-sub-row">
-                <div class="dept-cell is-sub" [style.paddingLeft.px]="34 + row.depth * 18">
+                <div class="dept-cell is-sub" [style.paddingLeft.px]="30 + row.depth * 14">
                   <div class="dept-info">
                     <span class="sub-shift-name">{{ bar.shift.name }}</span>
                     <span class="dept-meta tabular-nums">{{ bar.timeWindow }} · {{ bar.members.length }} คน</span>
@@ -138,7 +161,7 @@
 
                 <div class="hours-track">
                   @for (h of hours; track h) {
-                    <div class="hour-bg-cell"></div>
+                    <div class="hour-bg-cell" [class.is-offpeak]="isOffPeakHour(h)"></div>
                   }
 
                   @for (seg of bar.segments; track seg.leftPercent) {
@@ -151,18 +174,9 @@
                       [style.width.%]="seg.widthPercent"
                       (click)="onInspectBar(row.department.name, bar)"
                     >
-                      <span class="bar-dot"></span>
-                      <span class="bar-label">{{ bar.timeWindow }} · ดูรายชื่อ ({{ bar.members.length }})</span>
+                      <span class="bar-label">{{ bar.timeWindow }} · ดูรายชื่อ</span>
+                      <span class="bar-count-pill tabular-nums">{{ bar.members.length }} คน</span>
                     </button>
-                  }
-
-                  @for (br of bar.breaks; track br.leftPercent) {
-                    <div
-                      class="break-overlay"
-                      [style.left.%]="br.leftPercent"
-                      [style.width.%]="br.widthPercent"
-                      [attr.title]="br.label"
-                    ></div>
                   }
                 </div>
               </div>

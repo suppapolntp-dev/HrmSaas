@@ -1,24 +1,4 @@
 <section class="org-chart-shell" [class.is-fullscreen]="isFullscreen()" aria-label="ผังโครงสร้างองค์กร">
-  <div class="org-toolbar">
-    <div class="org-search-wrap">
-      <input
-        type="search"
-        class="org-search-input focus-ring"
-        placeholder="ค้นหาแผนก รหัส หรือหัวหน้าแผนก..."
-        [value]="searchQuery()"
-        (input)="searchChange.emit($any($event.target).value)"
-      />
-    </div>
-
-    <div class="org-toolbar-actions">
-      <button type="button" class="btn-secondary focus-ring" (click)="expandAll()">ขยายทั้งหมด</button>
-      <button type="button" class="btn-secondary focus-ring" (click)="collapseAll()">ยุบทั้งหมด</button>
-      <button type="button" class="btn-secondary focus-ring" (click)="toggleFullscreen()">
-        {{ isFullscreen() ? 'ออกเต็มจอ' : 'เต็มจอ' }}
-      </button>
-    </div>
-  </div>
-
   <div
     class="org-canvas"
     [class.is-panning]="isPanning()"
@@ -28,6 +8,45 @@
     (pointercancel)="onCanvasPointerUp($event)"
     (wheel)="onCanvasWheel($event)"
   >
+    <div class="org-floating-toolbar">
+      <label class="org-search-wrap">
+        <svg class="org-search-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path stroke-linecap="round" d="m20 20-3.5-3.5" />
+        </svg>
+        <input
+          type="search"
+          class="org-search-input focus-ring"
+          placeholder="ค้นหาแผนกหรือพนักงาน..."
+          [value]="searchQuery()"
+          (input)="searchChange.emit($any($event.target).value)"
+        />
+      </label>
+
+      <div class="org-toolbar-right">
+        <div class="org-tool-group" role="group" aria-label="เครื่องมือผังองค์กร">
+          <button type="button" class="org-tool-btn focus-ring" (click)="expandAll()" title="ขยายทั้งหมด">ขยาย</button>
+          <button type="button" class="org-tool-btn focus-ring" (click)="collapseAll()" title="ยุบทั้งหมด">ยุบ</button>
+          <button type="button" class="org-tool-btn focus-ring" (click)="resetViewport()" title="จัดกึ่งกลาง">จัดกลาง</button>
+          <button type="button" class="org-tool-btn focus-ring" (click)="toggleFullscreen()" [attr.aria-label]="isFullscreen() ? 'ออกเต็มจอ' : 'เต็มจอ'" [title]="isFullscreen() ? 'ออกเต็มจอ' : 'เต็มจอ'">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="org-zoom-pill" role="group" aria-label="ซูมผังองค์กร">
+          <button type="button" class="zoom-btn focus-ring" (click)="zoomOut()" aria-label="ซูมออก">−</button>
+          <button type="button" class="zoom-val tabular-nums focus-ring" (click)="resetZoom()">{{ zoomPercent() }}%</button>
+          <button type="button" class="zoom-btn focus-ring" (click)="zoomIn()" aria-label="ซูมเข้า">+</button>
+        </div>
+
+        <button type="button" class="btn-primary org-cta-btn focus-ring" (click)="addRootDepartment.emit()">
+          + เพิ่มแผนก
+        </button>
+      </div>
+    </div>
+
     <div
       class="org-tree-stage"
       [class.is-panning]="isPanning()"
@@ -35,9 +54,14 @@
     >
       <div class="org-root-wrap">
         <div class="org-root-card">
-          <div class="org-root-title">{{ organizationName() }}</div>
-          <div class="org-root-meta tabular-nums">
-            {{ totalDepartmentsCount() }} แผนก · {{ employees().length }} พนักงาน
+          <div class="org-node-avatar is-root" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 10h2M13 10h2M9 14h2M13 14h2" />
+            </svg>
+          </div>
+          <div class="org-root-copy">
+            <div class="org-root-title">{{ organizationName() }}</div>
+            <div class="org-root-meta tabular-nums">{{ totalDepartmentsCount() }} แผนก · {{ employees().length }} พนักงาน</div>
           </div>
         </div>
         @if (filteredTree().length > 0) {
@@ -48,98 +72,130 @@
       @if (filteredTree().length === 0) {
         <div class="org-empty-filter">ไม่พบแผนกที่ตรงกับคำค้นหา</div>
       } @else {
-        <ul class="org-branch-list org-branch-root">
+        <ul class="org-row-children">
           @for (node of filteredTree(); track node.id) {
-            <ng-container [ngTemplateOutlet]="deptNodeTemplate" [ngTemplateOutletContext]="{ $implicit: node }" />
+            <ng-container [ngTemplateOutlet]="deptNodeTemplate" [ngTemplateOutletContext]="{ $implicit: node, depth: 0, layout: 'row' }" />
           }
         </ul>
       }
     </div>
-
-    <div class="org-map-dock" role="group" aria-label="ควบคุมมุมมองผังองค์กร">
-      <button type="button" class="dock-btn focus-ring" (click)="zoomOut()" aria-label="ซูมออก">−</button>
-      <button type="button" class="dock-btn dock-val tabular-nums focus-ring" (click)="resetZoom()">
-        {{ zoomPercent() }}%
-      </button>
-      <button type="button" class="dock-btn focus-ring" (click)="zoomIn()" aria-label="ซูมเข้า">+</button>
-      <button type="button" class="dock-btn focus-ring" (click)="resetViewport()">จัดกึ่งกลาง</button>
-    </div>
   </div>
 
-  <ng-template #deptNodeTemplate let-node>
-    <li class="org-branch-item">
-      <div class="org-node-card">
-        <div class="org-node-top">
-          <span class="org-node-code tabular-nums">{{ node.code }}</span>
+  <ng-template #deptNodeTemplate let-node let-depth="depth" let-layout="layout">
+    <li [class.org-row-item]="layout === 'row'" [class.org-spine-item]="layout === 'spine'">
+      @if (layout === 'row') {
+        <span class="org-arrow-down" aria-hidden="true"></span>
+      } @else {
+        <span class="org-arrow-right" aria-hidden="true"></span>
+      }
+
+      <div class="org-node-wrap">
+        <div class="org-node-card">
+          <div class="org-node-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <circle cx="12" cy="8.5" r="3.5" />
+              <path d="M5.5 19.5c.8-3.4 3.4-5.2 6.5-5.2s5.7 1.8 6.5 5.2Z" />
+            </svg>
+            <span class="org-online-dot"></span>
+          </div>
+
+          <div class="org-node-copy">
+            <div class="org-node-name" [title]="node.name">{{ node.name }}</div>
+            @if (getHeadEmployee(node.headEmployeeId); as head) {
+              <div class="org-node-sub tabular-nums" [title]="head.firstName + ' ' + head.lastName">
+                {{ head.firstName }} {{ head.lastName }} · {{ getDirectEmployees(node.id).length }} คน
+              </div>
+            } @else {
+              <div class="org-node-sub tabular-nums">{{ node.code }} · {{ getDirectEmployees(node.id).length }} คน</div>
+            }
+          </div>
+
           <div class="org-node-actions">
             <button
               type="button"
               class="node-action-btn focus-ring"
               title="เพิ่มแผนกย่อย"
+              aria-label="เพิ่มแผนกย่อย"
               (click)="addChildDepartment.emit(node)"
             >
-              + ย่อย
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path stroke-linecap="round" d="M12 5v14M5 12h14" />
+              </svg>
             </button>
             <button
               type="button"
               class="node-action-btn focus-ring"
               title="แก้ไขแผนก"
+              aria-label="แก้ไขแผนก"
               (click)="editDepartment.emit(node)"
             >
-              แก้ไข
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+              </svg>
             </button>
             <button
               type="button"
               class="node-action-btn is-danger focus-ring"
               title="ลบแผนก"
+              aria-label="ลบแผนก"
               (click)="deleteDepartment.emit(node)"
             >
-              ลบ
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
+              </svg>
             </button>
-          </div>
-        </div>
-
-        <div class="org-node-name">{{ node.name }}</div>
-
-        @if (getHeadEmployee(node.headEmployeeId); as head) {
-          <button type="button" class="org-head-row focus-ring" (click)="viewEmployee.emit(head.id)">
-            <span class="org-avatar">{{ getInitials(head.firstName, head.lastName) }}</span>
-            <span class="org-head-info">
-              <span class="org-head-name">{{ head.firstName }} {{ head.lastName }}</span>
-              <span class="org-head-role">{{ head.positionTitle }}</span>
-            </span>
-          </button>
-        } @else {
-          <div class="org-head-empty">ยังไม่ระบุหัวหน้าแผนก</div>
-        }
-
-        <button type="button" class="org-expand-btn focus-ring tabular-nums" (click)="toggleNode(node.id)">
-          <span>พนักงาน {{ getDirectEmployees(node.id).length }}</span>
-          @if (node.children.length > 0) {
-            <span>· แผนกย่อย {{ node.children.length }}</span>
-          }
-          <span class="expand-chevron">{{ isExpanded(node.id) ? '▲' : '▼' }}</span>
-        </button>
-
-        @if (isExpanded(node.id) && getDirectEmployees(node.id).length > 0) {
-          <div class="org-members-list">
-            @for (emp of getDirectEmployees(node.id); track emp.id) {
-              <button type="button" class="org-member-item focus-ring" (click)="viewEmployee.emit(emp.id)">
-                <span class="org-member-avatar">{{ getInitials(emp.firstName, emp.lastName) }}</span>
-                <span class="org-member-meta">
-                  <span class="org-member-name">{{ emp.firstName }} {{ emp.lastName }}</span>
-                  <span class="org-member-pos">{{ emp.positionTitle }}</span>
-                </span>
+            @if (node.children.length > 0 || getDirectEmployees(node.id).length > 0) {
+              <button
+                type="button"
+                class="node-action-btn focus-ring"
+                [attr.aria-expanded]="isExpanded(node.id)"
+                title="ย่อ/ขยาย"
+                aria-label="ย่อ/ขยายแผนก"
+                (click)="toggleNode(node.id)"
+              >
+                <svg class="expand-chevron" [class.is-expanded]="isExpanded(node.id)" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
+                </svg>
               </button>
             }
           </div>
+        </div>
+
+        @if (isExpanded(node.id) && (getDirectEmployees(node.id).length > 0 || (depth >= 2 && node.children.length > 0))) {
+          <ul class="org-spine-list">
+            @for (emp of getDirectEmployees(node.id); track emp.id) {
+              <li class="org-spine-item">
+                <span class="org-arrow-right" aria-hidden="true"></span>
+                <button type="button" class="org-emp-card focus-ring" (click)="viewEmployee.emit(emp.id)">
+                  <span class="org-node-avatar is-sm" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                      <circle cx="12" cy="8.5" r="3.5" />
+                      <path d="M5.5 19.5c.8-3.4 3.4-5.2 6.5-5.2s5.7 1.8 6.5 5.2Z" />
+                    </svg>
+                    <span class="org-online-dot"></span>
+                  </span>
+                  <span class="org-node-copy">
+                    <span class="org-node-name">{{ emp.firstName }} {{ emp.lastName }}</span>
+                    <span class="org-node-sub">{{ emp.positionTitle }}</span>
+                  </span>
+                </button>
+              </li>
+            }
+
+            @if (depth >= 2) {
+              @for (child of node.children; track child.id) {
+                <ng-container [ngTemplateOutlet]="deptNodeTemplate" [ngTemplateOutletContext]="{ $implicit: child, depth: depth + 1, layout: 'spine' }" />
+              }
+            }
+          </ul>
         }
       </div>
 
-      @if (isExpanded(node.id) && node.children.length > 0) {
-        <ul class="org-branch-list">
+      @if (isExpanded(node.id) && depth < 2 && node.children.length > 0) {
+        <div class="org-stem-down" aria-hidden="true"></div>
+        <ul class="org-row-children">
           @for (child of node.children; track child.id) {
-            <ng-container [ngTemplateOutlet]="deptNodeTemplate" [ngTemplateOutletContext]="{ $implicit: child }" />
+            <ng-container [ngTemplateOutlet]="deptNodeTemplate" [ngTemplateOutletContext]="{ $implicit: child, depth: depth + 1, layout: 'row' }" />
           }
         </ul>
       }

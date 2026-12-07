@@ -60,42 +60,58 @@
     <div class="ot-card-grid">
       @for (req of filteredRequests(); track req.id) {
         @let details = parseOtDetails(req.payloadSummary);
-        <article class="surface-card ot-card">
-          <header class="ot-card-top">
-            <app-status-indicator
-              [label]="getStatusLabel(req.status)"
-              [tone]="getStatusTone(req.status)"
-            />
-            <span class="step-label tabular-nums">ขั้นที่ {{ req.currentStepOrder }}</span>
-          </header>
-
-          <div class="ot-identity">
-            <div class="ot-avatar" aria-hidden="true">{{ getInitials(req.requesterFullName) }}</div>
-            <strong class="ot-name">{{ req.requesterFullName }}</strong>
-            <span class="ot-code font-mono">{{ req.requesterEmployeeCode }}</span>
+        <article class="m01-card">
+          <div class="m01-stage">
+            <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+              <circle cx="60" cy="60" r="48" fill="currentColor" fill-opacity="0.1" />
+              <circle cx="60" cy="45" r="16" fill="currentColor" />
+              <path d="M27.7 95.5C33.5 81 45.8 72 60 72s26.5 9 32.3 23.5A48 48 0 0 1 27.7 95.5Z" fill="currentColor" />
+            </svg>
           </div>
 
-          <div class="ot-inset">
-            <div class="inset-row">
-              <span class="inset-label">วันที่ทำ OT</span>
-              <span class="inset-val tabular-nums">{{ details.dateLabel }}</span>
+          <div class="m01-body">
+            <div class="m01-stage-top">
+              <app-status-indicator
+                [label]="getStatusLabel(req.status)"
+                [tone]="getStatusTone(req.status)"
+              />
+              <span class="m01-stage-code tabular-nums">ขั้นที่ {{ req.currentStepOrder }}</span>
             </div>
-            <div class="inset-row">
-              <span class="inset-label">ช่วงเวลา / ชั่วโมง</span>
-              <span class="inset-val font-mono tabular-nums">
-                {{ details.timeRangeLabel }} ({{ details.hoursLabel }})
-              </span>
+            <div class="m01-head">
+              <h3 class="m01-title">{{ req.requesterFullName }}</h3>
+              <p class="m01-subtitle font-mono tabular-nums">{{ req.requesterEmployeeCode }} · ยื่น {{ formatSubmitted(req.submittedAt) }}</p>
             </div>
-            <p class="inset-reason">{{ details.reasonLabel }}</p>
-          </div>
 
-          <footer class="ot-card-foot">
-            <span class="submitted-at tabular-nums">ยื่น {{ formatSubmitted(req.submittedAt) }}</span>
-            <div class="card-actions">
+            <div class="m01-meta-list">
+              <div class="m01-meta-row">
+                <span class="m01-meta-key">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="4" width="18" height="17" rx="2" />
+                    <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18" />
+                  </svg>
+                  <span>วันที่ทำ OT</span>
+                </span>
+                <span class="m01-meta-val tabular-nums">{{ details.dateLabel }}</span>
+              </div>
+              <div class="m01-meta-row">
+                <span class="m01-meta-key">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="12" r="9" />
+                    <path stroke-linecap="round" d="M12 7v5l3 2" />
+                  </svg>
+                  <span>ช่วงเวลา / ชั่วโมง</span>
+                </span>
+                <span class="m01-meta-val font-mono tabular-nums">{{ details.timeRangeLabel }} ({{ details.hoursLabel }})</span>
+              </div>
+            </div>
+
+            <p class="ot-reason-line">{{ details.reasonLabel }}</p>
+
+            <div class="m01-actions">
               @if (req.status === 'PENDING') {
                 <button
                   type="button"
-                  class="btn-primary focus-ring action-sm"
+                  class="btn-primary focus-ring m01-cta-flex"
                   (click)="quickDecide.emit({ request: req, action: 'APPROVE' })"
                 >
                   อนุมัติ
@@ -103,13 +119,13 @@
               }
               <button
                 type="button"
-                class="btn-secondary focus-ring action-sm"
+                class="btn-secondary focus-ring m01-cta-flex"
                 (click)="reviewRequest.emit(req)"
               >
-                พิจารณา &gt;
+                พิจารณา ›
               </button>
             </div>
-          </footer>
+          </div>
         </article>
       }
     </div>

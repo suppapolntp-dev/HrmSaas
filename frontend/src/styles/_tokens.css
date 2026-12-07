@@ -2,16 +2,17 @@
   color-scheme: light;
 
   /* =========================================================================
-     1. 60% SURFACE & ELEVATION TOKENS (Apple HIG Daylight Canvas)
+     1. 60% SURFACE & ELEVATION TOKENS (Apple.com Daylight Studio)
      ========================================================================= */
   --surface-page: #f5f5f7;
+  --surface-sidebar: rgba(251, 251, 253, 0.86);
   --surface-card: #ffffff;
   --surface-elevated: #ffffff;
-  --surface-subtle: #efeff4;
-  --surface-hover: rgba(0, 0, 0, 0.036);
-  --surface-selected: rgba(232, 93, 4, 0.09);
-  --surface-overlay: rgba(0, 0, 0, 0.36);
-  --surface-glass: rgba(255, 255, 255, 0.78);
+  --surface-subtle: #f2f2f5;
+  --surface-hover: rgba(0, 0, 0, 0.028);
+  --surface-selected: rgba(0, 113, 227, 0.085);
+  --surface-overlay: rgba(0, 0, 0, 0.28);
+  --surface-glass: rgba(251, 251, 253, 0.78);
 
   /* =========================================================================
      2. 30% TEXT & STRUCTURAL HAIRLINE BORDER TOKENS
@@ -19,35 +20,37 @@
   --text-primary: #1d1d1f;
   --text-secondary: #424245;
   --text-muted: #6e6e73;
+  --text-tertiary: #86868b;
   --text-inverse: #ffffff;
-  --text-brand: #c2410c;
+  --text-brand: #0066cc;
 
-  --border-subtle: rgba(0, 0, 0, 0.08);
-  --border-strong: rgba(0, 0, 0, 0.14);
-  --border-focus: #e85d04;
+  --border-subtle: rgba(0, 0, 0, 0.055);
+  --border-strong: rgba(0, 0, 0, 0.12);
+  --border-focus: #0071e3;
+  --focus-ring-tint: rgba(0, 113, 227, 0.22);
 
   /* =========================================================================
-     3. 10% BRAND & INTERACTIVE ACTION TOKENS (Calibrated Sunset Orange)
+     3. 10% BRAND & INTERACTIVE ACTION TOKENS (Apple Blue Default)
      ========================================================================= */
-  --action-primary-bg: #e85d04;
-  --action-primary-hover: #d94e04;
+  --action-primary-bg: #0071e3;
+  --action-primary-hover: #0077ed;
   --action-primary-text: #ffffff;
 
-  --action-secondary-bg: #ffffff;
-  --action-secondary-hover: #f5f5f7;
+  --action-secondary-bg: rgba(0, 0, 0, 0.048);
+  --action-secondary-hover: rgba(0, 0, 0, 0.085);
   --action-secondary-text: #1d1d1f;
 
   /* =========================================================================
      4. SEMANTIC STATUS TOKENS (Apple HIG Accessible — NO BADGE BG)
      ========================================================================= */
   --status-success-fg: #1d8348;
-  --status-warning-fg: #b25000;
+  --status-warning-fg: #ad5700;
   --status-danger-fg: #d70015;
   --status-info-fg: #0066cc;
   --status-neutral-fg: #6e6e73;
 
   /* =========================================================================
-     5. 8PT SPATIAL GRID & CONCENTRIC APPLE RADIUS TOKENS
+     5. 8PT SPATIAL GRID, LAYOUT MEASURE & CONCENTRIC APPLE RADIUS TOKENS
      ========================================================================= */
   --space-1: 0.25rem;  /* 4px */
   --space-2: 0.5rem;   /* 8px */
@@ -57,138 +60,207 @@
   --space-8: 2rem;     /* 32px */
   --space-12: 3rem;    /* 48px */
 
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  --content-max-width: 1360px;
+  --sidebar-width: 248px;
+  --topbar-height: 52px;
+  --table-row-height: 52px;
+
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
   --radius-full: 9999px;
 
   /* =========================================================================
      6. TYPOGRAPHY, SHADOW & MOTION TOKENS
      ========================================================================= */
-  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', 'Anuphan', system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Anuphan', system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Anuphan', system-ui, sans-serif;
   --font-mono: 'SF Mono', 'JetBrains Mono', ui-monospace, monospace;
 
-  --text-xs: 0.75rem;    /* 12px */
-  --text-sm: 0.875rem;   /* 14px */
-  --text-base: 1rem;     /* 16px */
-  --text-lg: 1.125rem;   /* 18px */
-  --text-xl: 1.25rem;    /* 20px */
-  --text-2xl: 1.5rem;    /* 24px */
+  --text-xs: 0.75rem;     /* 12px */
+  --text-sm: 0.875rem;    /* 14px */
+  --text-base: 0.9375rem; /* 15px */
+  --text-lg: 1.125rem;    /* 18px */
+  --text-xl: 1.3125rem;   /* 21px */
+  --text-2xl: 1.75rem;    /* 28px */
+  --text-3xl: 2.125rem;   /* 34px */
 
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
+  --font-weight-bold: 700;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.03);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
-  --shadow-drawer: -8px 0 32px rgba(0, 0, 0, 0.08);
-  --transition-fast: 180ms cubic-bezier(0.25, 0.1, 0.25, 1);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.028), 0 1px 2px rgba(0, 0, 0, 0.02);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.065), 0 2px 6px rgba(0, 0, 0, 0.03);
+  --shadow-drawer: -12px 0 40px rgba(0, 0, 0, 0.12);
+  --shadow-overlay: 0 24px 60px rgba(0, 0, 0, 0.16), 0 4px 16px rgba(0, 0, 0, 0.06);
+
+  --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 180ms var(--ease-apple);
+  --transition-base: 260ms var(--ease-apple);
 
   /* =========================================================================
-     7. DATA VISUALIZATION / CHART PALETTE TOKENS (Sunset Orange Tonal)
+     7. DATA VISUALIZATION / CHART PALETTE TOKENS (Apple HIG Semantic Ramp)
      ========================================================================= */
-  --chart-series-1: #e85d04;
-  --chart-series-2: #f59e0b;
-  --chart-series-3: #9a3412;
-  --chart-series-4: #fb923c;
-  --chart-series-5: #fdba74;
-  --chart-compare-primary: #d94e04;
-  --chart-compare-secondary: #fed7aa;
+  --chart-series-1: #0071e3;
+  --chart-series-2: #34c759;
+  --chart-series-3: #5856d6;
+  --chart-series-4: #ff9f0a;
+  --chart-series-5: #8e8e93;
+  --chart-compare-primary: #0066cc;
+  --chart-compare-secondary: #cce5ff;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
 
   /* =========================================================================
-     DARK THEME OVERRIDES (Apple macOS / iOS True-Neutral Elevation)
-     Scale: #141416 (Canvas) -> #1C1C1E (Card) -> #242426 (Subtle) -> #2C2C2E (Elevated)
+     DARK THEME OVERRIDES (Apple Pro True Carbon Elevation)
+     Scale: #0B0B0C (Canvas) -> #161618 (Card) -> #1F1F22 (Subtle) -> #242427 (Elevated)
      ========================================================================= */
-  --surface-page: #141416;
-  --surface-card: #1c1c1e;
-  --surface-elevated: #2c2c2e;
-  --surface-subtle: #242426;
-  --surface-hover: rgba(255, 255, 255, 0.06);
-  --surface-selected: rgba(255, 159, 10, 0.15);
-  --surface-overlay: rgba(0, 0, 0, 0.58);
-  --surface-glass: rgba(28, 28, 30, 0.76);
+  --surface-page: #0b0b0c;
+  --surface-sidebar: rgba(20, 20, 22, 0.88);
+  --surface-card: #161618;
+  --surface-elevated: #242427;
+  --surface-subtle: #1f1f22;
+  --surface-hover: rgba(255, 255, 255, 0.055);
+  --surface-selected: rgba(10, 132, 255, 0.16);
+  --surface-overlay: rgba(0, 0, 0, 0.6);
+  --surface-glass: rgba(18, 18, 20, 0.76);
 
   --text-primary: #f5f5f7;
-  --text-secondary: #d1d1d6;
-  --text-muted: #aeaeb2;
+  --text-secondary: #c7c7cc;
+  --text-muted: #98989d;
+  --text-tertiary: #636366;
   --text-inverse: #ffffff;
-  --text-brand: #ff9f0a;
+  --text-brand: #2997ff;
 
-  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-subtle: rgba(255, 255, 255, 0.085);
   --border-strong: rgba(255, 255, 255, 0.16);
-  --border-focus: #ff9f0a;
+  --border-focus: #2997ff;
+  --focus-ring-tint: rgba(41, 151, 255, 0.28);
 
-  --action-primary-bg: #f97316;
-  --action-primary-hover: #fb923c;
+  --action-primary-bg: #0a84ff;
+  --action-primary-hover: #2997ff;
   --action-primary-text: #ffffff;
 
-  --action-secondary-bg: #2c2c2e;
-  --action-secondary-hover: #3a3a3c;
+  --action-secondary-bg: rgba(255, 255, 255, 0.09);
+  --action-secondary-hover: rgba(255, 255, 255, 0.15);
   --action-secondary-text: #f5f5f7;
 
   --status-success-fg: #30d158;
   --status-warning-fg: #ffd60a;
   --status-danger-fg: #ff453a;
   --status-info-fg: #64d2ff;
-  --status-neutral-fg: #aeaeb2;
+  --status-neutral-fg: #98989d;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.04);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(255, 255, 255, 0.06);
-  --shadow-drawer: -8px 0 36px rgba(0, 0, 0, 0.55);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35), inset 0 0.5px 0 rgba(255, 255, 255, 0.06);
+  --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.5), inset 0 0.5px 0 rgba(255, 255, 255, 0.08);
+  --shadow-drawer: -12px 0 44px rgba(0, 0, 0, 0.65);
+  --shadow-overlay: 0 24px 60px rgba(0, 0, 0, 0.7), inset 0 0.5px 0 rgba(255, 255, 255, 0.09);
 
   /* =========================================================================
-     7. DATA VISUALIZATION / CHART PALETTE TOKENS (Sunset Orange Tonal — Dark)
+     7. DATA VISUALIZATION / CHART PALETTE TOKENS (Apple HIG Dark)
      ========================================================================= */
-  --chart-series-1: #f97316;
-  --chart-series-2: #ffd60a;
-  --chart-series-3: #c2410c;
-  --chart-series-4: #fb923c;
-  --chart-series-5: #fed7aa;
-  --chart-compare-primary: #ff9f0a;
-  --chart-compare-secondary: #7c3d1e;
+  --chart-series-1: #0a84ff;
+  --chart-series-2: #30d158;
+  --chart-series-3: #5e5ce6;
+  --chart-series-4: #ffd60a;
+  --chart-series-5: #636366;
+  --chart-compare-primary: #64d2ff;
+  --chart-compare-secondary: #0a3d73;
 }
 
 /* =========================================================================
    8. ACCENT COLOR PRESETS (Applied via <html data-accent="...">)
    ========================================================================= */
 :root[data-accent='blue'] {
-  --surface-selected: rgba(0, 113, 227, 0.1);
+  --surface-selected: rgba(0, 113, 227, 0.085);
   --text-brand: #0066cc;
   --border-focus: #0071e3;
+  --focus-ring-tint: rgba(0, 113, 227, 0.22);
   --action-primary-bg: #0071e3;
   --action-primary-hover: #0077ed;
   --chart-series-1: #0071e3;
-  --chart-series-4: #64d2ff;
-  --chart-series-5: #a5e3ff;
   --chart-compare-primary: #0066cc;
   --chart-compare-secondary: #cce5ff;
 }
 
 :root[data-theme='dark'][data-accent='blue'] {
-  --surface-selected: rgba(10, 132, 255, 0.18);
-  --text-brand: #64d2ff;
-  --border-focus: #0a84ff;
+  --surface-selected: rgba(10, 132, 255, 0.16);
+  --text-brand: #2997ff;
+  --border-focus: #2997ff;
+  --focus-ring-tint: rgba(41, 151, 255, 0.28);
   --action-primary-bg: #0a84ff;
-  --action-primary-hover: #409cff;
+  --action-primary-hover: #2997ff;
   --chart-series-1: #0a84ff;
   --chart-compare-primary: #64d2ff;
   --chart-compare-secondary: #0a3d73;
+}
+
+:root[data-accent='graphite'] {
+  --surface-selected: rgba(0, 0, 0, 0.07);
+  --text-brand: #1d1d1f;
+  --border-focus: #1d1d1f;
+  --focus-ring-tint: rgba(29, 29, 31, 0.16);
+  --action-primary-bg: #1d1d1f;
+  --action-primary-hover: #333336;
+  --action-primary-text: #ffffff;
+  --chart-series-1: #1d1d1f;
+  --chart-compare-primary: #1d1d1f;
+  --chart-compare-secondary: #d1d1d6;
+}
+
+:root[data-theme='dark'][data-accent='graphite'] {
+  --surface-selected: rgba(255, 255, 255, 0.12);
+  --text-brand: #f5f5f7;
+  --border-focus: #f5f5f7;
+  --focus-ring-tint: rgba(245, 245, 247, 0.22);
+  --action-primary-bg: #f5f5f7;
+  --action-primary-hover: #ffffff;
+  --action-primary-text: #1d1d1f;
+  --chart-series-1: #f5f5f7;
+  --chart-compare-primary: #f5f5f7;
+  --chart-compare-secondary: #3a3a3c;
+}
+
+:root[data-accent='orange'] {
+  --surface-selected: rgba(232, 93, 4, 0.09);
+  --text-brand: #c2410c;
+  --border-focus: #e85d04;
+  --focus-ring-tint: rgba(232, 93, 4, 0.22);
+  --action-primary-bg: #e85d04;
+  --action-primary-hover: #d94e04;
+  --chart-series-1: #e85d04;
+  --chart-compare-primary: #d94e04;
+  --chart-compare-secondary: #fed7aa;
+}
+
+:root[data-theme='dark'][data-accent='orange'] {
+  --surface-selected: rgba(255, 159, 10, 0.15);
+  --text-brand: #ff9f0a;
+  --border-focus: #ff9f0a;
+  --focus-ring-tint: rgba(255, 159, 10, 0.25);
+  --action-primary-bg: #f97316;
+  --action-primary-hover: #fb923c;
+  --chart-series-1: #f97316;
+  --chart-compare-primary: #ff9f0a;
+  --chart-compare-secondary: #7c3d1e;
 }
 
 :root[data-accent='emerald'] {
   --surface-selected: rgba(29, 131, 72, 0.1);
   --text-brand: #1d8348;
   --border-focus: #1d8348;
+  --focus-ring-tint: rgba(29, 131, 72, 0.22);
   --action-primary-bg: #1d8348;
   --action-primary-hover: #186a3b;
   --chart-series-1: #1d8348;
-  --chart-series-4: #34d399;
-  --chart-series-5: #6ee7b7;
   --chart-compare-primary: #1d8348;
   --chart-compare-secondary: #bbf7d0;
 }
@@ -197,6 +269,7 @@
   --surface-selected: rgba(48, 209, 88, 0.16);
   --text-brand: #30d158;
   --border-focus: #30d158;
+  --focus-ring-tint: rgba(48, 209, 88, 0.25);
   --action-primary-bg: #28b44c;
   --action-primary-hover: #30d158;
   --chart-series-1: #30d158;
@@ -208,11 +281,10 @@
   --surface-selected: rgba(88, 86, 214, 0.1);
   --text-brand: #4a48c4;
   --border-focus: #5856d6;
+  --focus-ring-tint: rgba(88, 86, 214, 0.22);
   --action-primary-bg: #5856d6;
   --action-primary-hover: #4846c2;
   --chart-series-1: #5856d6;
-  --chart-series-4: #818cf8;
-  --chart-series-5: #a5b4fc;
   --chart-compare-primary: #4a48c4;
   --chart-compare-secondary: #d5d4ff;
 }
@@ -221,6 +293,7 @@
   --surface-selected: rgba(94, 92, 230, 0.18);
   --text-brand: #9d9bf5;
   --border-focus: #5e5ce6;
+  --focus-ring-tint: rgba(94, 92, 230, 0.26);
   --action-primary-bg: #5e5ce6;
   --action-primary-hover: #7d7aff;
   --chart-series-1: #5e5ce6;
@@ -235,12 +308,14 @@
   --space-3: 0.625rem; /* 10px */
   --space-4: 0.75rem;  /* 12px */
   --space-6: 1.125rem; /* 18px */
+  --table-row-height: 42px;
 }
 
 /* Swatch preview tokens for Theme Settings */
 :root {
-  --accent-swatch-orange: #e85d04;
   --accent-swatch-blue: #0071e3;
+  --accent-swatch-graphite: #1d1d1f;
+  --accent-swatch-orange: #e85d04;
   --accent-swatch-emerald: #1d8348;
   --accent-swatch-indigo: #5856d6;
   --accent-swatch-khaojai: #0284c7;
@@ -263,12 +338,11 @@
   --surface-selected: rgba(2, 132, 199, 0.09);
   --text-brand: #0369a1;
   --border-focus: #0284c7;
+  --focus-ring-tint: rgba(2, 132, 199, 0.22);
   --action-primary-bg: #0284c7;
   --action-primary-hover: #0369a1;
   --theme-brand-gradient: linear-gradient(135deg, #0369a1 0%, #0284c7 50%, #06b6d4 100%);
   --chart-series-1: #0284c7;
-  --chart-series-4: #38bdf8;
-  --chart-series-5: #7dd3fc;
   --chart-compare-primary: #0369a1;
   --chart-compare-secondary: #bae6fd;
 }
@@ -277,6 +351,7 @@
   --surface-selected: rgba(56, 189, 248, 0.16);
   --text-brand: #64d2ff;
   --border-focus: #38bdf8;
+  --focus-ring-tint: rgba(56, 189, 248, 0.25);
   --action-primary-bg: #0284c7;
   --action-primary-hover: #38bdf8;
   --theme-brand-gradient: linear-gradient(135deg, #0284c7 0%, #0ea5e9 50%, #22d3ee 100%);

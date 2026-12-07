@@ -74,7 +74,7 @@ export class EmployeeDetailPageComponent implements OnInit {
   readonly allEmployees = signal<EmployeeListItemDto[]>([]);
 
   readonly activeTab = signal<'PROFILE' | 'CONTRACTS' | 'REPORTING' | 'LEAVES'>('PROFILE');
-  readonly showcaseTab = signal<'KPI' | 'LEAVE_DONUT'>('KPI');
+  readonly showcaseTab = signal<'LEAVE' | 'CONTRACT' | 'TEAM'>('LEAVE');
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly feedbackSuccess = signal<string | null>(null);

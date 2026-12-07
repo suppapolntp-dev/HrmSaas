@@ -1,6 +1,4 @@
-@import '../../../../../styles/_shared-layout.css';
-
-.wp-compact-card {
+﻿.wp-compact-card {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);

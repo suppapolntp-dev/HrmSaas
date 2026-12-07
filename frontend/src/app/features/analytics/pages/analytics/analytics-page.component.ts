@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   OnInit,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -42,6 +43,46 @@ export class AnalyticsPageComponent implements OnInit {
     { key: 'headcount', label: 'จำนวนพนักงาน', align: 'right', isNumeric: true },
     { key: 'averageGoalAchievementPercent', label: 'ค่าเฉลี่ยผลสำเร็จ KPI/OKR', align: 'right', isNumeric: true },
   ];
+
+  readonly financeColumns: DataTableColumn[] = [
+    { key: 'category', label: 'หมวดหมู่' },
+    { key: 'metric', label: 'รายการ' },
+    { key: 'value', label: 'มูลค่า / จำนวน', align: 'right', isNumeric: true },
+    { key: 'detail', label: 'รายละเอียดเพิ่มเติม' },
+  ];
+
+  readonly financeRows = computed(() => {
+    const s = this.summary();
+    if (!s) {
+      return [];
+    }
+    return [
+      {
+        category: 'Payroll',
+        metric: 'เงินเดือนงวดล่าสุด (Gross)',
+        value: this.formatMoney(s.latestPayrollGrossTotal),
+        detail: `สุทธิ (Net) ${this.formatMoney(s.latestPayrollNetTotal)}`,
+      },
+      {
+        category: 'Expenses',
+        metric: 'ค่าใช้จ่ายรออนุมัติ',
+        value: this.formatMoney(s.pendingExpensesTotal),
+        detail: `จ่ายคืนแล้ว ${this.formatMoney(s.reimbursedExpensesTotal)}`,
+      },
+      {
+        category: 'Assets',
+        metric: 'อัตราถือครองทรัพย์สิน',
+        value: `${s.assignedAssetsCount} / ${s.totalAssetsCount}`,
+        detail: 'มอบหมายแล้ว / ทรัพย์สินทั้งหมด',
+      },
+      {
+        category: 'Culture',
+        metric: 'คำชื่นชมในองค์กรทั้งหมด',
+        value: `${s.totalRecognitionsCount}`,
+        detail: 'ครั้งที่มีการส่งต่อค่านิยม',
+      },
+    ];
+  });
 
   ngOnInit(): void {
     this.loadData();

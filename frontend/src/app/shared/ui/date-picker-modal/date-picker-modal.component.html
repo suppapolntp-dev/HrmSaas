@@ -1,0 +1,109 @@
+@if (isOpen()) {
+  <div class="dm-backdrop" role="dialog" aria-modal="true" [attr.aria-label]="title()" (click)="onBackdropClick($event)">
+    <div class="dm-card" (mouseup)="isDragging.set(false)">
+      <header class="dm-header">
+        <div class="dm-nav-group">
+          <button type="button" class="dm-nav-circle focus-ring" (click)="prevMonth()" aria-label="เดือนก่อนหน้า">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6" />
+            </svg>
+          </button>
+
+          <select class="dm-select focus-ring" aria-label="เลือกเดือน" [value]="viewMonth()" (change)="onMonthSelect($event)">
+            @for (m of months; track m; let idx = $index) {
+              <option [value]="idx" [selected]="viewMonth() === idx">{{ m }}</option>
+            }
+          </select>
+
+          <select class="dm-select focus-ring tabular-nums" aria-label="เลือกปี" [value]="viewYear()" (change)="onYearSelect($event)">
+            @for (y of yearOptions(); track y) {
+              <option [value]="y" [selected]="viewYear() === y">{{ y + 543 }}</option>
+            }
+          </select>
+
+          <button type="button" class="dm-nav-circle focus-ring" (click)="nextMonth()" aria-label="เดือนถัดไป">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
+        </div>
+
+        <span class="dm-hint">
+          @if (!allowRange()) {
+            คลิกเลือกวันที่
+          } @else if (pickingStart()) {
+            คลิกวันสิ้นสุด
+          } @else {
+            ลากหรือคลิกเลือกช่วงวันได้
+          }
+        </span>
+      </header>
+
+      @if (presets().length > 0) {
+        <div class="dm-presets">
+          @for (p of presets(); track p.id) {
+            <button
+              type="button"
+              class="dm-preset-pill focus-ring"
+              [class.is-active]="activePresetId() === p.id"
+              (click)="applyPreset(p)"
+            >
+              {{ p.label }}
+            </button>
+          }
+        </div>
+      }
+
+      <div class="dm-weekdays">
+        @for (wd of dayLabels; track wd; let idx = $index) {
+          <span [class.is-active]="activeDayIndices().has(idx)">{{ wd }}</span>
+        }
+      </div>
+
+      <div class="dm-grid">
+        @for (cell of calendarCells(); track cell.isoDate) {
+          <button
+            type="button"
+            class="dm-cell focus-ring tabular-nums"
+            [class.is-outside]="cell.monthOffset !== 0"
+            [class.is-today]="cell.isoDate === todayIso"
+            [class.is-single]="isSingleCell(cell)"
+            [class.is-start]="isStartCell(cell)"
+            [class.is-middle]="isMiddleCell(cell)"
+            [class.is-end]="isEndCell(cell)"
+            [class.is-row-start]="cell.colIndex === 0"
+            [class.is-row-end]="cell.colIndex === 6"
+            (mousedown)="onCellMouseDown(cell, $event)"
+            (mouseenter)="onCellMouseEnter(cell)"
+            (mouseup)="onCellMouseUp(cell)"
+          >
+            <span class="dm-cell-num">{{ cell.day }}</span>
+            <span class="dm-cell-dot" aria-hidden="true"></span>
+          </button>
+        }
+      </div>
+
+      <footer class="dm-footer">
+        <div class="dm-summary">
+          <span class="dm-summary-cap">
+            {{ pickingStart() ? 'กำลังเลือกช่วงวัน (คลิกวันสิ้นสุด):' : 'วันที่ที่เลือก:' }}
+          </span>
+          <strong class="dm-summary-val tabular-nums">
+            @if (activeRange().start === activeRange().end) {
+              {{ formatThaiDateLabel(activeRange().start) }}
+            } @else {
+              {{ formatThaiDateLabel(activeRange().start) }} – {{ formatThaiDateLabel(activeRange().end) }}
+              <span class="dm-days-count">({{ rangeDaysCount() }} วัน)</span>
+            }
+          </strong>
+        </div>
+
+        <div class="dm-actions">
+          <button type="button" class="btn-secondary focus-ring dm-action-btn" (click)="onClear()">ล้าง</button>
+          <button type="button" class="btn-secondary focus-ring dm-action-btn" (click)="closed.emit()">ปิด</button>
+          <button type="button" class="btn-primary focus-ring dm-action-btn" (click)="onApply()">ตกลง</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+}

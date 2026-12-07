@@ -57,7 +57,6 @@ export class LearningPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly activeTab = signal<LearningTab>('courses');
-  readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
   readonly courses = signal<LearningCourseDto[]>([]);
   readonly enrollments = signal<CourseEnrollmentDto[]>([]);
   readonly skills = signal<SkillDefinitionDto[]>([]);

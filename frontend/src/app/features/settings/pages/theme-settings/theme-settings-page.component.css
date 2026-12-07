@@ -106,12 +106,17 @@
   flex-shrink: 0;
 }
 
-.swatch-orange {
-  background: var(--accent-swatch-orange);
-}
-
 .swatch-blue {
   background: var(--accent-swatch-blue);
+}
+
+.swatch-graphite {
+  background: var(--accent-swatch-graphite);
+  border: 1px solid var(--border-strong);
+}
+
+.swatch-orange {
+  background: var(--accent-swatch-orange);
 }
 
 .swatch-emerald {
@@ -164,6 +169,10 @@
   gap: var(--space-2);
 }
 
+.preview-progress-sample {
+  width: 92%;
+}
+
 .preview-mini-table {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
@@ -182,7 +191,7 @@
 
 .mini-table-row.is-head {
   border-top: none;
-  background: var(--surface-subtle);
+  background: var(--surface-card);
   color: var(--text-muted);
   font-weight: var(--font-weight-medium);
 }
