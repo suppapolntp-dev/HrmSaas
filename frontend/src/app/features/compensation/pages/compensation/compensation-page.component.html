@@ -1,0 +1,302 @@
+<section class="page-stack">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">ค่าตอบแทนและสวัสดิการ</h1>
+      <p class="page-subtitle">นโยบายสวัสดิการ การเบิกค่ารักษา ประกันกลุ่ม โครงสร้างเงินเดือน และสินเชื่อพนักงาน</p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="loadData()">รีเฟรช</button>
+    </div>
+  </header>
+
+  @if (!isLoading() && !errorMessage()) {
+    <section class="ux-kpi-grid-4" aria-label="สรุปค่าตอบแทนและสวัสดิการ">
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <span class="ux-kpi-label">นโยบายสวัสดิการ</span>
+          </div>
+          <span class="ux-kpi-tag">Policies</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ welfarePolicies().length }}</strong>
+          <span class="ux-kpi-sub tabular-nums">วงเงินรวม {{ formatCurrency(totalAnnualBenefitLimit()) }}</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </span>
+            <span class="ux-kpi-label">ยอดเบิกของฉัน</span>
+          </div>
+          <span class="ux-kpi-tag">Claims</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ formatCurrency(myClaimsTotalAmount()) }}</strong>
+          <span class="ux-kpi-sub tabular-nums">{{ myWelfareClaims().length }} รายการที่ยื่น</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </span>
+            <span class="ux-kpi-label">ยอดสินเชื่อคงเหลือ</span>
+          </div>
+          <span class="ux-kpi-tag">Loans</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ formatCurrency(myActiveLoansBalance()) }}</strong>
+          <span class="ux-kpi-sub tabular-nums">สัญญาของฉัน {{ myLoans().length }} รายการ</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </span>
+            <span class="ux-kpi-label">คำขอรออนุมัติ</span>
+          </div>
+          <span class="ux-kpi-tag">Pending</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ pendingClaimsCount() }}</strong>
+          <span class="ux-kpi-sub">รายการที่รอตรวจสอบ</span>
+        </div>
+      </article>
+    </section>
+  }
+
+  <nav class="ux-tabs has-divider" role="tablist" aria-label="มุมมองค่าตอบแทนและสวัสดิการ">
+    @if (canViewWelfare()) {
+      <button
+        type="button"
+        role="tab"
+        class="ux-tab focus-ring"
+        [class.is-active]="activeTab() === 'my-welfare'"
+        (click)="selectTab('my-welfare')"
+      >
+        สวัสดิการของฉัน <span class="ux-tab-count tabular-nums">({{ welfarePolicies().length }})</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="ux-tab focus-ring"
+        [class.is-active]="activeTab() === 'claims-loans'"
+        (click)="selectTab('claims-loans')"
+      >
+        คำขอเบิกและสินเชื่อ <span class="ux-tab-count tabular-nums">({{ myWelfareClaims().length + myLoans().length }})</span>
+      </button>
+    }
+    @if (canManage()) {
+      <button
+        type="button"
+        role="tab"
+        class="ux-tab focus-ring"
+        [class.is-active]="activeTab() === 'manage'"
+        (click)="selectTab('manage')"
+      >
+        จัดการค่าตอบแทนและสวัสดิการ
+      </button>
+    }
+  </nav>
+
+  <app-state-container
+    [isLoading]="isLoading()"
+    [isEmpty]="isEmpty()"
+    [errorMessage]="errorMessage()"
+    emptyTitle="ยังไม่มีข้อมูลค่าตอบแทนและสวัสดิการ"
+    emptyDescription="ยังไม่มีนโยบายสวัสดิการ โครงสร้างเงินเดือน หรือรายการเบิกในระบบ"
+    (retry)="loadData()"
+  >
+    @if (activeTab() === 'my-welfare') {
+      <div class="ux-toolbar">
+        <span class="ux-inset-key tabular-nums">นโยบายสวัสดิการที่เปิดใช้งาน ({{ welfarePolicies().length }} รายการ)</span>
+        <div class="ux-view-switch" role="group" aria-label="สลับมุมมองสวัสดิการ">
+          <button
+            type="button"
+            class="ux-view-btn focus-ring"
+            [class.is-active]="policyViewMode() === 'CARDS'"
+            (click)="policyViewMode.set('CARDS')"
+          >
+            การ์ด
+          </button>
+          <button
+            type="button"
+            class="ux-view-btn focus-ring"
+            [class.is-active]="policyViewMode() === 'TABLE'"
+            (click)="policyViewMode.set('TABLE')"
+          >
+            ตาราง
+          </button>
+        </div>
+      </div>
+
+      @if (policyViewMode() === 'CARDS') {
+        <div class="ux-card-grid">
+          @for (policy of welfarePolicies(); track policy.id) {
+            <article class="ux-item-card">
+              <div class="ux-card-top">
+                <div>
+                  <span class="ux-card-code">{{ policy.code }} · {{ policy.category }}</span>
+                  <h2 class="ux-card-title">{{ policy.name }}</h2>
+                </div>
+                <app-status-indicator
+                  [label]="policy.isActive ? 'เปิดใช้งาน' : 'ปิดใช้งาน'"
+                  [tone]="policy.isActive ? 'success' : 'neutral'"
+                />
+              </div>
+
+              <div class="ux-card-hero-num tabular-nums">
+                {{ formatCurrency(policy.annualLimitAmount) }}<span class="ux-inset-key"> / ปี</span>
+              </div>
+
+              <div class="ux-card-inset">
+                <div class="ux-inset-row">
+                  <span class="ux-inset-key">ระดับพนักงาน</span>
+                  <span class="ux-inset-val">{{ policy.jobGradeName || 'ทุกระดับพนักงาน' }}</span>
+                </div>
+                <div class="ux-inset-row">
+                  <span class="ux-inset-key">อายุงานขั้นต่ำ</span>
+                  <span class="ux-inset-val tabular-nums">{{ policy.minTenureMonths }} เดือน</span>
+                </div>
+                <div class="ux-inset-row">
+                  <span class="ux-inset-key">เอกสารใบเสร็จ</span>
+                  <span class="ux-inset-val">{{ policy.requiresReceipt ? 'ต้องแนบใบเสร็จ' : 'ไม่ต้องแนบ' }}</span>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="นโยบายสวัสดิการที่เปิดใช้งาน"
+          [rows]="welfarePolicies()"
+          [columns]="welfarePolicyColumns"
+          [showSortDropdown]="false"
+          [page]="policyPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="welfarePolicies().length"
+          [cellTemplates]="{ annualLimitAmount: moneyCell }"
+          (pageChange)="policyPage.set($event)"
+        />
+      }
+    } @else if (activeTab() === 'claims-loans') {
+      <div class="section-stack">
+        <app-data-table
+          title="คำขอเบิกสวัสดิการของฉัน"
+          [rows]="myWelfareClaims()"
+          [columns]="welfareClaimColumns"
+          [showSortDropdown]="false"
+          [page]="claimPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="myWelfareClaims().length"
+          [cellTemplates]="{ claimDate: dateCell, amount: moneyCell, status: statusCell }"
+          (pageChange)="claimPage.set($event)"
+        />
+
+        <app-data-table
+          title="สินเชื่อสวัสดิการของฉัน"
+          [rows]="myLoans()"
+          [columns]="loanColumns"
+          [showSortDropdown]="false"
+          [page]="loanPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="myLoans().length"
+          [cellTemplates]="{ principalAmount: moneyCell, remainingBalance: moneyCell, status: statusCell }"
+          (pageChange)="loanPage.set($event)"
+        />
+      </div>
+    } @else {
+      <div class="ux-toolbar">
+        <div class="ux-view-switch" role="group" aria-label="เลือกหมวดจัดการค่าตอบแทน">
+          <button type="button" class="ux-view-btn focus-ring" [class.is-active]="manageSubTab() === 'structures'" (click)="manageSubTab.set('structures')">
+            โครงสร้างเงินเดือน ({{ salaryStructures().length }})
+          </button>
+          <button type="button" class="ux-view-btn focus-ring" [class.is-active]="manageSubTab() === 'claims'" (click)="manageSubTab.set('claims')">
+            คำขอเบิกทั้งหมด ({{ allWelfareClaims().length }})
+          </button>
+          <button type="button" class="ux-view-btn focus-ring" [class.is-active]="manageSubTab() === 'insurance'" (click)="manageSubTab.set('insurance')">
+            ประกันกลุ่ม ({{ insurancePolicies().length }})
+          </button>
+          <button type="button" class="ux-view-btn focus-ring" [class.is-active]="manageSubTab() === 'loans'" (click)="manageSubTab.set('loans')">
+            สินเชื่อทั้งหมด ({{ allLoans().length }})
+          </button>
+        </div>
+      </div>
+
+      @if (manageSubTab() === 'structures') {
+        <app-data-table
+          title="โครงสร้างกระบอกเงินเดือน (Salary Structures)"
+          [rows]="salaryStructures()"
+          [columns]="salaryStructureColumns"
+          [showSortDropdown]="false"
+          [page]="structurePage()"
+          [pageSize]="pageSize()"
+          [totalCount]="salaryStructures().length"
+          [cellTemplates]="{ minSalary: moneyCell, midSalary: moneyCell, maxSalary: moneyCell }"
+          (pageChange)="structurePage.set($event)"
+        />
+      } @else if (manageSubTab() === 'claims') {
+        <app-data-table
+          title="คำขอเบิกสวัสดิการทั้งหมด"
+          [rows]="allWelfareClaims()"
+          [columns]="welfareClaimColumns"
+          [showSortDropdown]="false"
+          [page]="claimPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="allWelfareClaims().length"
+          [cellTemplates]="{ claimDate: dateCell, amount: moneyCell, status: statusCell }"
+          (pageChange)="claimPage.set($event)"
+        />
+      } @else if (manageSubTab() === 'insurance') {
+        <app-data-table
+          title="กรมธรรม์ประกันกลุ่ม"
+          [rows]="insurancePolicies()"
+          [columns]="insurancePolicyColumns"
+          [showSortDropdown]="false"
+          [page]="insurancePage()"
+          [pageSize]="pageSize()"
+          [totalCount]="insurancePolicies().length"
+          [cellTemplates]="{ employerPremiumMonthly: moneyCell, coverageEndDate: dateCell }"
+          (pageChange)="insurancePage.set($event)"
+        />
+      } @else {
+        <app-data-table
+          title="คำขอสินเชื่อพนักงานทั้งหมด"
+          [rows]="allLoans()"
+          [columns]="loanColumns"
+          [showSortDropdown]="false"
+          [page]="loanPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="allLoans().length"
+          [cellTemplates]="{ principalAmount: moneyCell, remainingBalance: moneyCell, status: statusCell }"
+          (pageChange)="loanPage.set($event)"
+        />
+      }
+    }
+  </app-state-container>
+
+  <ng-template #moneyCell let-value="value">
+    <span class="font-mono tabular-nums">{{ formatCurrency(value) }}</span>
+  </ng-template>
+
+  <ng-template #dateCell let-value="value">
+    <span>{{ formatDate(value) }}</span>
+  </ng-template>
+
+  <ng-template #statusCell let-value="value">
+    <app-status-indicator [label]="'' + (value ?? '')" [tone]="getStatusTone('' + (value ?? ''))" />
+  </ng-template>
+</section>

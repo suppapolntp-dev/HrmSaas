@@ -8,42 +8,6 @@
     >
       เมนู
     </button>
-
-    @if (companies().length > 0) {
-      <div class="context-switchers">
-        <label class="sr-only" for="company-switcher">เลือกบริษัท</label>
-        <select
-          id="company-switcher"
-          class="context-select focus-ring"
-          [value]="activeCompanyId() ?? ''"
-          [disabled]="isSwitchingContext()"
-          (change)="onSelectCompany($event)"
-        >
-          @for (company of companies(); track company.companyId) {
-            <option [value]="company.companyId">
-              {{ company.code }} — {{ company.legalName }}
-            </option>
-          }
-        </select>
-
-        @if (availableBranches().length > 0) {
-          <label class="sr-only" for="branch-switcher">เลือกสาขา</label>
-          <select
-            id="branch-switcher"
-            class="context-select focus-ring"
-            [value]="activeBranchId() ?? ''"
-            [disabled]="isSwitchingContext()"
-            (change)="onSelectBranch($event)"
-          >
-            @for (branch of availableBranches(); track branch.branchId) {
-              <option [value]="branch.branchId">
-                {{ branch.code }} — {{ branch.name }}
-              </option>
-            }
-          </select>
-        }
-      </div>
-    }
   </div>
 
   <div class="topbar-right">

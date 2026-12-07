@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { permissionGuard } from '../../core/auth/permission.guard';
 import { AuditLogsPageComponent } from './pages/audit-logs/audit-logs-page.component';
 import { RolesPermissionsPageComponent } from './pages/roles-permissions/roles-permissions-page.component';
+import { ThemeSettingsPageComponent } from './pages/theme-settings/theme-settings-page.component';
 
 export const SETTINGS_ROUTES: Routes = [
   {
@@ -15,5 +16,10 @@ export const SETTINGS_ROUTES: Routes = [
     canMatch: [permissionGuard('settings.audit.read')],
     component: AuditLogsPageComponent,
     data: { title: 'ประวัติการใช้งาน (Audit Logs)' },
+  },
+  {
+    path: 'theme',
+    component: ThemeSettingsPageComponent,
+    data: { title: 'ตั้งค่าธีมและหน้าจอ' },
   },
 ];

@@ -1,0 +1,548 @@
+<div class="calendar-page">
+  <header class="page-header">
+    <div class="page-heading">
+      <h1 class="page-title">ปฏิทินบริษัท (Company Calendar)</h1>
+      <div class="subtitle-indicators">
+        <app-status-indicator
+          [label]="'วันหยุด ' + holidayCount() + ' วัน'"
+          tone="danger"
+        />
+        <app-status-indicator
+          [label]="'ทั้งหมด ' + events().length + ' รายการ'"
+          tone="info"
+        />
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <a routerLink="/portal/dashboard" class="btn-secondary focus-ring link-btn">กลับแดชบอร์ด</a>
+      @if (canManageCalendar()) {
+        <button type="button" class="btn-primary focus-ring" (click)="openCreateDrawer()">
+          + เพิ่มกิจกรรม / วันหยุด
+        </button>
+      }
+    </div>
+  </header>
+
+  <nav class="tab-bar" role="tablist" aria-label="มุมมองปฏิทินบริษัท">
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn focus-ring"
+      [class.is-active]="viewMode() === 'DAY'"
+      [attr.aria-selected]="viewMode() === 'DAY'"
+      (click)="setViewMode('DAY')"
+    >
+      วัน
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn focus-ring"
+      [class.is-active]="viewMode() === 'WEEK'"
+      [attr.aria-selected]="viewMode() === 'WEEK'"
+      (click)="setViewMode('WEEK')"
+    >
+      สัปดาห์
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn focus-ring"
+      [class.is-active]="viewMode() === 'MONTH'"
+      [attr.aria-selected]="viewMode() === 'MONTH'"
+      (click)="setViewMode('MONTH')"
+    >
+      เดือน
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn focus-ring"
+      [class.is-active]="viewMode() === 'YEAR'"
+      [attr.aria-selected]="viewMode() === 'YEAR'"
+      (click)="setViewMode('YEAR')"
+    >
+      ปี
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn focus-ring"
+      [class.is-active]="viewMode() === 'LIST'"
+      [attr.aria-selected]="viewMode() === 'LIST'"
+      (click)="setViewMode('LIST')"
+    >
+      รายการทั้งหมด ({{ filteredEvents().length }})
+    </button>
+  </nav>
+
+  @if (feedbackSuccess(); as msg) {
+    <div class="feedback-banner" role="status">
+      <app-status-indicator [label]="msg" tone="success" />
+      <button type="button" class="btn-secondary focus-ring" (click)="feedbackSuccess.set(null)">
+        ปิด
+      </button>
+    </div>
+  }
+
+  <section class="filter-bar card" aria-label="ตัวกรองปฏิทินบริษัท">
+    <div class="filter-row">
+      <label class="filter-field">
+        <span class="filter-label">ปี</span>
+        <select class="filter-input focus-ring" [value]="selectedYear()" (change)="onYearChange($event)">
+          @for (year of yearOptions; track year) {
+            <option [value]="year">{{ year + 543 }} ({{ year }})</option>
+          }
+        </select>
+      </label>
+
+      @if (viewMode() === 'MONTH') {
+        <label class="filter-field">
+          <span class="filter-label">เดือน</span>
+          <select class="filter-input focus-ring" [value]="selectedMonth()" (change)="onMonthChange($event)">
+            @for (month of monthOptions; track month.value) {
+              <option [value]="month.value">{{ month.label }}</option>
+            }
+          </select>
+        </label>
+      }
+
+      <label class="filter-field">
+        <span class="filter-label">ประเภท</span>
+        <select class="filter-input focus-ring" [value]="selectedEventType()" (change)="onEventTypeChange($event)">
+          <option value="">ทุกประเภท</option>
+          @for (opt of eventTypeOptions; track opt.value) {
+            <option [value]="opt.value">{{ opt.label }}</option>
+          }
+        </select>
+      </label>
+
+      @if (activeCompanyBranches().length > 0) {
+        <label class="filter-field">
+          <span class="filter-label">สาขา</span>
+          <select class="filter-input focus-ring" [value]="selectedBranchId()" (change)="onBranchChange($event)">
+            <option value="">ทุกสาขา</option>
+            @for (branch of activeCompanyBranches(); track branch.branchId) {
+              <option [value]="branch.branchId">{{ branch.name }}</option>
+            }
+          </select>
+        </label>
+      }
+
+      @if (viewMode() === 'MONTH' || viewMode() === 'WEEK' || viewMode() === 'DAY') {
+        <label class="filter-field">
+          <span class="filter-label">ว/ด/ป</span>
+          <input
+            type="date"
+            class="filter-input focus-ring"
+            [value]="selectedDayIso()"
+            (change)="onFilterDateChange($event)"
+          />
+        </label>
+
+        <label class="filter-field">
+          <span class="filter-label">เวลา</span>
+          <input
+            type="time"
+            class="filter-input focus-ring"
+            [value]="filterTime()"
+            (change)="onFilterTimeChange($event)"
+          />
+        </label>
+
+        <label class="filter-field filter-search">
+          <span class="filter-label">ค้นหา</span>
+          <input
+            type="search"
+            class="filter-input focus-ring"
+            placeholder="ชื่อกิจกรรม หรือรหัส..."
+            [value]="searchQuery()"
+            (input)="onSearchInput($event)"
+          />
+        </label>
+      }
+    </div>
+  </section>
+
+  <app-state-container
+    [isLoading]="isLoading()"
+    [isEmpty]="isListEmpty()"
+    [errorMessage]="errorMessage()"
+    errorTitle="ไม่สามารถโหลดข้อมูลปฏิทินบริษัทได้"
+    emptyTitle="ไม่พบรายการในปฏิทินบริษัท"
+    emptyDescription="ยังไม่มีวันหยุดหรือกิจกรรมที่ตรงกับเงื่อนไขในปีนี้"
+    [skeletonRows]="5"
+    (retry)="loadEvents()"
+  >
+    @if (viewMode() === 'DAY') {
+      <div class="month-layout">
+        <section class="calendar-card surface-card" aria-label="มุมมองรายวัน">
+          <div class="month-toolbar">
+            <h2 class="month-title tabular-nums">
+              {{ formatDateRange(selectedDayIso(), selectedDayIso()) }} · {{ selectedDayStatusLabel() }}
+            </h2>
+            <div class="month-nav">
+              <button type="button" class="btn-secondary focus-ring" (click)="goToToday()">วันนี้</button>
+              @if (canManageCalendar()) {
+                <button type="button" class="btn-primary focus-ring" (click)="openCreateDrawer(selectedDayIso())">
+                  + เพิ่มในวันนี้
+                </button>
+              }
+            </div>
+          </div>
+
+          @if (selectedDayEvents().length === 0) {
+            <p class="context-empty">ไม่มีวันหยุดหรือกิจกรรมพิเศษในวันนี้</p>
+          } @else {
+            <ul class="detail-list">
+              @for (ev of selectedDayEvents(); track ev.id) {
+                <li class="detail-item">
+                  <div class="detail-item-top">
+                    <app-status-indicator [label]="getTypeLabel(ev.eventType)" [tone]="getTypeTone(ev.eventType)" />
+                    <span class="detail-code tabular-nums">{{ ev.code }}</span>
+                  </div>
+                  <div class="detail-item-title">{{ ev.title }}</div>
+                  <div class="detail-item-meta">
+                    <span>{{ formatDateRange(ev.eventDate, ev.endDate) }}</span>
+                    <span>· {{ ev.branchName ?? 'ทุกสาขา' }}</span>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
+        <app-calendar-insights-panel
+          [monthLabel]="selectedMonthLabel()"
+          [totalDays]="monthDaySummary().totalDays"
+          [workingDays]="monthDaySummary().workingDays"
+          [publicHolidays]="monthDaySummary().publicHolidays"
+          [companyEventDays]="monthDaySummary().companyEventDays"
+          [weeklyOffDays]="monthDaySummary().weeklyOffDays"
+          [donutGradient]="monthSummaryDonutGradient()"
+          [notifications]="upcomingNotifications()"
+          (selectDate)="selectDay($event)"
+        />
+      </div>
+    } @else if (viewMode() === 'WEEK') {
+      <div class="month-layout">
+        <section class="calendar-card surface-card" aria-label="มุมมองรายสัปดาห์">
+          <div class="month-toolbar">
+            <h2 class="month-title">สัปดาห์ของ {{ formatDateRange(selectedDayIso(), selectedDayIso()) }}</h2>
+            <button type="button" class="btn-secondary focus-ring" (click)="goToToday()">วันนี้</button>
+          </div>
+          <div class="weekday-grid">
+            @for (dayName of thaiWeekdays; track dayName) {
+              <div class="weekday-cell">{{ dayName }}</div>
+            }
+          </div>
+          <div class="days-grid">
+            @for (cell of weekCells(); track cell.isoDate) {
+              <button
+                type="button"
+                class="day-cell focus-ring"
+                [class.is-today]="cell.isToday"
+                [class.is-selected]="selectedDayIso() === cell.isoDate"
+                (click)="selectDay(cell.isoDate)"
+              >
+                <span class="day-number tabular-nums">{{ cell.dayNumber }}</span>
+                <div class="day-events">
+                  @for (ev of cell.events; track ev.id) {
+                    <span class="day-event-item" [attr.data-type]="ev.eventType">{{ ev.title }}</span>
+                  }
+                </div>
+              </button>
+            }
+          </div>
+        </section>
+
+        <app-calendar-insights-panel
+          [monthLabel]="selectedMonthLabel()"
+          [totalDays]="monthDaySummary().totalDays"
+          [workingDays]="monthDaySummary().workingDays"
+          [publicHolidays]="monthDaySummary().publicHolidays"
+          [companyEventDays]="monthDaySummary().companyEventDays"
+          [weeklyOffDays]="monthDaySummary().weeklyOffDays"
+          [donutGradient]="monthSummaryDonutGradient()"
+          [notifications]="upcomingNotifications()"
+          (selectDate)="selectDay($event)"
+        />
+      </div>
+    } @else if (viewMode() === 'YEAR') {
+      <section class="year-grid" aria-label="มุมมองรายปี">
+        @for (m of yearMonthSummaries(); track m.month) {
+          <button type="button" class="surface-card year-month-card focus-ring" (click)="openMonthFromYear(m.month)">
+            <strong class="year-month-name">{{ m.label }}</strong>
+            <span class="year-month-meta tabular-nums">ทั้งหมด {{ m.eventCount }} รายการ · วันหยุด {{ m.holidayCount }}</span>
+          </button>
+        }
+      </section>
+    } @else if (viewMode() === 'MONTH') {
+      <div class="month-layout">
+        <!-- LEFT: Corevue Company Calendar + Inline Day Context Box -->
+        <section class="calendar-card surface-card" aria-label="ตารางปฏิทินรายเดือน">
+          <div class="month-toolbar">
+            <h2 class="month-title">{{ selectedMonthLabel() }}</h2>
+            <div class="month-nav">
+              <button type="button" class="btn-secondary focus-ring" (click)="previousMonth()">
+                ‹
+              </button>
+              <button type="button" class="btn-secondary focus-ring" (click)="goToToday()">
+                วันนี้
+              </button>
+              <button type="button" class="btn-secondary focus-ring" (click)="nextMonth()">
+                ›
+              </button>
+            </div>
+          </div>
+
+          <div class="weekday-grid" role="row">
+            @for (dayName of thaiWeekdays; track dayName) {
+              <div class="weekday-cell">{{ dayName }}</div>
+            }
+          </div>
+
+          <div class="days-grid">
+            @for (cell of calendarCells(); track cell.isoDate) {
+              <button
+                type="button"
+                class="day-cell focus-ring"
+                [class.is-outside]="!cell.isCurrentMonth"
+                [class.is-today]="cell.isToday"
+                [class.is-selected]="selectedDayIso() === cell.isoDate"
+                (click)="selectDay(cell.isoDate)"
+              >
+                <span class="day-number tabular-nums">{{ cell.dayNumber }}</span>
+                <div class="day-events">
+                  @for (ev of cell.events.slice(0, 2); track ev.id) {
+                    <span class="day-event-item" [attr.data-type]="ev.eventType" [title]="ev.title">
+                      {{ ev.title }}
+                    </span>
+                  }
+                  @if (cell.events.length > 2) {
+                    <span class="day-more">+{{ cell.events.length - 2 }} รายการ</span>
+                  }
+                </div>
+              </button>
+            }
+          </div>
+
+          <!-- Inline Day Context Box -->
+          <div class="day-context-box" aria-label="รายละเอียดวันที่เลือก">
+            <div class="context-head">
+              <div>
+                <h3 class="detail-title tabular-nums">
+                  {{ formatDateRange(selectedDayIso(), selectedDayIso()) }} · {{ selectedDayStatusLabel() }}
+                </h3>
+                <p class="detail-date">คลิกเลือกวันบนปฏิทินเพื่อดูรายการหรือเพิ่มนัดหมาย</p>
+              </div>
+              @if (canManageCalendar()) {
+                <button
+                  type="button"
+                  class="btn-secondary focus-ring"
+                  (click)="openCreateDrawer(selectedDayIso())"
+                >
+                  + เพิ่มนัดหมาย / กิจกรรมในวันนี้
+                </button>
+              } @else {
+                <span class="context-soon">ฟีเจอร์นัดหมายส่วนตัวเร็วๆ นี้</span>
+              }
+            </div>
+
+            @if (selectedDayEvents().length === 0) {
+              <p class="context-empty">ไม่มีวันหยุดหรือกิจกรรมพิเศษในวันนี้</p>
+            } @else {
+              <ul class="detail-list">
+                @for (ev of selectedDayEvents(); track ev.id) {
+                  <li class="detail-item">
+                    <div class="detail-item-top">
+                      <app-status-indicator
+                        [label]="getTypeLabel(ev.eventType)"
+                        [tone]="getTypeTone(ev.eventType)"
+                      />
+                      <span class="detail-code tabular-nums">{{ ev.code }}</span>
+                    </div>
+                    <div class="detail-item-title">{{ ev.title }}</div>
+                    <div class="detail-item-meta">
+                      <span>{{ formatDateRange(ev.eventDate, ev.endDate) }}</span>
+                      <span>· {{ ev.branchName ?? 'ทุกสาขา' }}</span>
+                      <span>· {{ ev.isWorkingDay ? 'วันทำงานปกติ' : 'วันหยุด' }}</span>
+                    </div>
+                    @if (canManageCalendar()) {
+                      <div class="detail-item-actions">
+                        <button type="button" class="btn-secondary focus-ring" (click)="openEditDrawer(ev)">
+                          แก้ไข
+                        </button>
+                      </div>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        </section>
+
+        <!-- RIGHT: Corevue Donut Summary + Notifications -->
+        <app-calendar-insights-panel
+          [monthLabel]="selectedMonthLabel()"
+          [totalDays]="monthDaySummary().totalDays"
+          [workingDays]="monthDaySummary().workingDays"
+          [publicHolidays]="monthDaySummary().publicHolidays"
+          [companyEventDays]="monthDaySummary().companyEventDays"
+          [weeklyOffDays]="monthDaySummary().weeklyOffDays"
+          [donutGradient]="monthSummaryDonutGradient()"
+          [notifications]="upcomingNotifications()"
+          (selectDate)="selectDay($event)"
+        />
+      </div>
+    } @else {
+      <app-data-table
+        title="รายการปฏิทินบริษัทประจำปี"
+        subtitle="วันหยุดนักขัตฤกษ์ วันหยุดบริษัท กิจกรรม และวันตัดรอบเงินเดือน"
+        [searchable]="true"
+        searchPlaceholder="ค้นหาชื่อกิจกรรม, รหัส หรือสาขา..."
+        [searchQuery]="searchQuery()"
+        [columns]="columns"
+        [rows]="pagedEvents()"
+        [sortBy]="sortBy()"
+        [sortDirection]="sortDirection()"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [totalCount]="sortedEvents().length"
+        [cellTemplates]="{
+          eventDate: dateCell,
+          title: titleCell,
+          eventType: typeCell,
+          branchName: branchCell,
+          isWorkingDay: workingDayCell
+        }"
+        (searchChange)="searchQuery.set($event); page.set(1)"
+        (sortChange)="onSortChange($event)"
+        (pageChange)="page.set($event)"
+        (pageSizeChange)="pageSize.set($event); page.set(1)"
+      />
+
+      <ng-template #dateCell let-row>
+        <span class="tabular-nums">{{ formatDateRange(row.eventDate, row.endDate) }}</span>
+      </ng-template>
+
+      <ng-template #titleCell let-row>
+        <div class="table-title-cell">
+          @if (canManageCalendar()) {
+            <button type="button" class="link-action focus-ring" (click)="openEditDrawer(row)">
+              {{ row.title }}
+            </button>
+          } @else {
+            <span>{{ row.title }}</span>
+          }
+          <span class="table-sub">{{ row.code }}</span>
+        </div>
+      </ng-template>
+
+      <ng-template #typeCell let-row>
+        <app-status-indicator
+          [label]="getTypeLabel(row.eventType)"
+          [tone]="getTypeTone(row.eventType)"
+        />
+      </ng-template>
+
+      <ng-template #branchCell let-row>
+        <span>{{ row.branchName ?? 'ทุกสาขา' }}</span>
+      </ng-template>
+
+      <ng-template #workingDayCell let-row>
+        <app-status-indicator
+          [label]="row.isWorkingDay ? 'วันทำงานปกติ' : 'วันหยุด'"
+          [tone]="row.isWorkingDay ? 'neutral' : 'danger'"
+        />
+      </ng-template>
+    }
+  </app-state-container>
+
+  <app-calendar-event-modal
+    [isOpen]="isDrawerOpen()"
+    [title]="editingEvent() ? 'แก้ไขรายการปฏิทินบริษัท' : 'เพิ่มกิจกรรม / วันหยุด'"
+    subtitle="เลือกวันที่จากปฏิทินด้านซ้าย หรือกรอกรายละเอียดกำหนดการ"
+    [selectedDateIso]="eventForm.controls.eventDate.value || selectedDayIso()"
+    (closed)="closeDrawer()"
+    (datePicked)="onModalDatePicked($event)"
+  >
+    <form [formGroup]="eventForm" (ngSubmit)="submitEvent()" class="drawer-form">
+      @if (formError(); as err) {
+        <div class="form-error-box" role="alert">
+          <app-status-indicator [label]="err" tone="danger" />
+        </div>
+      }
+
+      <app-form-field label="รหัสรายการ (Code)" forId="cal-code" [required]="true" [control]="eventForm.controls.code">
+        <input id="cal-code" type="text" class="form-input focus-ring" formControlName="code" placeholder="เช่น SONGKRAN-2026" />
+      </app-form-field>
+
+      <app-form-field label="ชื่อกิจกรรม / วันหยุด" forId="cal-title" [required]="true" [control]="eventForm.controls.title">
+        <input id="cal-title" type="text" class="form-input focus-ring" formControlName="title" placeholder="เช่น วันสงกรานต์" />
+      </app-form-field>
+
+      <div class="form-grid-2">
+        <app-form-field label="วันที่เริ่มต้น" forId="cal-start" [required]="true" [control]="eventForm.controls.eventDate">
+          <input id="cal-start" type="date" class="form-input focus-ring" formControlName="eventDate" />
+        </app-form-field>
+
+        <app-form-field label="วันที่สิ้นสุด" forId="cal-end" [required]="true" [control]="eventForm.controls.endDate">
+          <input id="cal-end" type="date" class="form-input focus-ring" formControlName="endDate" />
+        </app-form-field>
+      </div>
+
+      <app-form-field label="ประเภท" forId="cal-type" [required]="true" [control]="eventForm.controls.eventType">
+        <select id="cal-type" class="form-input focus-ring" formControlName="eventType">
+          @for (opt of eventTypeOptions; track opt.value) {
+            <option [value]="opt.value">{{ opt.label }}</option>
+          }
+        </select>
+      </app-form-field>
+
+      <app-form-field label="สาขาที่เกี่ยวข้อง" forId="cal-branch" [control]="eventForm.controls.branchId">
+        <select id="cal-branch" class="form-input focus-ring" formControlName="branchId">
+          <option value="">ทุกสาขา (ทั้งบริษัท)</option>
+          @for (branch of activeCompanyBranches(); track branch.branchId) {
+            <option [value]="branch.branchId">{{ branch.name }}</option>
+          }
+        </select>
+      </app-form-field>
+
+      <label class="checkbox-row">
+        <input type="checkbox" formControlName="isWorkingDay" />
+        <span>นับเป็นวันทำงานปกติ (เช่น กิจกรรมบริษัทหรือวันตัดรอบ)</span>
+      </label>
+
+      <app-form-field label="รายละเอียดเพิ่มเติม" forId="cal-desc" [control]="eventForm.controls.description">
+        <textarea id="cal-desc" rows="3" class="form-input focus-ring" formControlName="description" placeholder="หมายเหตุเพิ่มเติม (ถ้ามี)"></textarea>
+      </app-form-field>
+
+      <div class="drawer-actions">
+        @if (editingEvent(); as target) {
+          @if (confirmDeleteId() === target.id) {
+            <button type="button" class="btn-danger focus-ring" [disabled]="isSubmitting()" (click)="confirmDelete(target.id)">
+              ยืนยันลบรายการนี้
+            </button>
+            <button type="button" class="btn-secondary focus-ring" [disabled]="isSubmitting()" (click)="cancelDelete()">
+              ยกเลิก
+            </button>
+          } @else {
+            <button type="button" class="btn-secondary focus-ring" [disabled]="isSubmitting()" (click)="requestDelete(target.id)">
+              ลบรายการ
+            </button>
+          }
+        }
+        <div class="drawer-actions-right">
+          <button type="button" class="btn-secondary focus-ring" [disabled]="isSubmitting()" (click)="closeDrawer()">
+            ปิด
+          </button>
+          <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">
+            {{ isSubmitting() ? 'กำลังบันทึก...' : 'บันทึก' }}
+          </button>
+        </div>
+      </div>
+    </form>
+  </app-calendar-event-modal>
+</div>

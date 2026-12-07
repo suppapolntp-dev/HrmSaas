@@ -1,5 +1,7 @@
-# Local AI planning specs (ignored from git)
+# Local AI planning specs & Markdown files (ignored from git)
 plan/
+*.md
+*.markdown
 
 # Environment & secrets
 .env

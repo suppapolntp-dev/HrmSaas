@@ -11,10 +11,14 @@ namespace HrmSaas.WebApi.Controllers.v1;
 public sealed class RecruitmentController : ControllerBase
 {
     private readonly RecruitmentService _recruitmentService;
+    private readonly RecruitmentExtendedService _recruitmentExtendedService;
 
-    public RecruitmentController(RecruitmentService recruitmentService)
+    public RecruitmentController(
+        RecruitmentService recruitmentService,
+        RecruitmentExtendedService recruitmentExtendedService)
     {
         _recruitmentService = recruitmentService;
+        _recruitmentExtendedService = recruitmentExtendedService;
     }
 
     [HttpGet("postings")]
@@ -121,5 +125,101 @@ public sealed class RecruitmentController : ControllerBase
         CancellationToken cancellationToken)
     {
         return Ok(await _recruitmentService.UpdateOnboardingTaskStatusAsync(id, request, cancellationToken));
+    }
+
+    [HttpGet("requisitions")]
+    [RequirePermission("recruitment.read")]
+    public async Task<ActionResult<IReadOnlyList<HeadcountRequisitionDto>>> GetRequisitions(
+        [FromQuery] string? status,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await _recruitmentExtendedService.GetRequisitionsAsync(status, cancellationToken));
+    }
+
+    [HttpPost("requisitions")]
+    [RequirePermission("recruitment.manage")]
+    public async Task<ActionResult<HeadcountRequisitionDto>> CreateRequisition(
+        [FromBody] CreateHeadcountRequisitionRequest request,
+        CancellationToken cancellationToken)
+    {
+        HeadcountRequisitionDto created = await _recruitmentExtendedService.CreateRequisitionAsync(request, cancellationToken);
+        return CreatedAtAction(nameof(GetRequisitions), new { id = created.Id }, created);
+    }
+
+    [HttpPost("requisitions/{id:guid}/decide")]
+    [RequirePermission("recruitment.manage")]
+    public async Task<ActionResult<HeadcountRequisitionDto>> DecideRequisition(
+        Guid id,
+        [FromBody] DecideHeadcountRequisitionRequest request,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await _recruitmentExtendedService.DecideRequisitionAsync(id, request, cancellationToken));
+    }
+
+    [HttpGet("interviews")]
+    [RequirePermission("recruitment.read")]
+    public async Task<ActionResult<IReadOnlyList<InterviewScheduleDto>>> GetInterviews(
+        [FromQuery] Guid? jobApplicationId,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await _recruitmentExtendedService.GetInterviewsAsync(jobApplicationId, cancellationToken));
+    }
+
+    [HttpPost("interviews")]
+    [RequirePermission("recruitment.manage")]
+    public async Task<ActionResult<InterviewScheduleDto>> ScheduleInterview(
+        [FromBody] CreateInterviewScheduleRequest request,
+        CancellationToken cancellationToken)
+    {
+        InterviewScheduleDto created = await _recruitmentExtendedService.ScheduleInterviewAsync(request, cancellationToken);
+        return CreatedAtAction(nameof(GetInterviews), new { id = created.Id }, created);
+    }
+
+    [HttpPost("interviews/{id:guid}/scorecards")]
+    [RequirePermission("recruitment.read")]
+    public async Task<ActionResult<InterviewScorecardDto>> SubmitScorecard(
+        Guid id,
+        [FromBody] SubmitInterviewScorecardRequest request,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await _recruitmentExtendedService.SubmitScorecardAsync(id, request, cancellationToken));
+    }
+
+    [HttpGet("offers")]
+    [RequirePermission("recruitment.read")]
+    public async Task<ActionResult<IReadOnlyList<JobOfferDto>>> GetOffers(
+        [FromQuery] string? status,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await _recruitmentExtendedService.GetOffersAsync(status, cancellationToken));
+    }
+
+    [HttpPost("offers")]
+    [RequirePermission("recruitment.manage")]
+    public async Task<ActionResult<JobOfferDto>> CreateOffer(
+        [FromBody] CreateJobOfferRequest request,
+        CancellationToken cancellationToken)
+    {
+        JobOfferDto created = await _recruitmentExtendedService.CreateOfferAsync(request, cancellationToken);
+        return CreatedAtAction(nameof(GetOffers), new { id = created.Id }, created);
+    }
+
+    [HttpPost("offers/{id:guid}/send")]
+    [RequirePermission("recruitment.manage")]
+    public async Task<ActionResult<JobOfferDto>> SendOffer(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await _recruitmentExtendedService.SendOfferAsync(id, cancellationToken));
+    }
+
+    [HttpPost("offers/{id:guid}/respond")]
+    [RequirePermission("recruitment.manage")]
+    public async Task<ActionResult<JobOfferDto>> RespondOffer(
+        Guid id,
+        [FromBody] RespondJobOfferRequest request,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await _recruitmentExtendedService.RespondOfferAsync(id, request, cancellationToken));
     }
 }

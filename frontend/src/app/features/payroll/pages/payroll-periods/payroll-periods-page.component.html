@@ -26,31 +26,136 @@
     [skeletonRows]="5"
     (retry)="loadPeriods()"
   >
-    <app-data-table
-      title="รอบบัญชีเงินเดือนทั้งหมด"
-      [searchable]="true"
-      searchPlaceholder="ค้นหารหัสงวด เช่น 2026-11..."
-      [searchQuery]="searchQuery()"
-      [columns]="columns"
-      [rows]="filteredPeriods()"
-      [actions]="tableActions"
-      [clickableRows]="true"
-      [showSortDropdown]="false"
-      [page]="page()"
-      [pageSize]="pageSize()"
-      [totalCount]="filteredPeriods().length"
-      [cellTemplates]="{
-        periodStart: startCell,
-        periodEnd: endCell,
-        attendanceCutoffDate: cutoffCell,
-        payDate: payCell,
-        status: statusCell
-      }"
-      (searchChange)="searchQuery.set($event); page.set(1)"
-      (pageChange)="page.set($event)"
-      (pageSizeChange)="pageSize.set($event); page.set(1)"
-      (rowClick)="openRunPage($event)"
-    />
+    @if (spotlightPeriod(); as active) {
+      <section class="ux-spotlight-card" aria-label="งวดเงินเดือนล่าสุดที่กำลังดำเนินการ">
+        <div class="ux-kpi-body">
+          <span class="ux-kpi-label">งวดเงินเดือนที่กำลังดำเนินการ · {{ openPeriodsCount() }} งวดเปิดอยู่ / ปิดแล้ว {{ completedPeriodsCount() }} งวด</span>
+          <div class="ux-kpi-head">
+            <strong class="ux-kpi-val font-mono tabular-nums">{{ active.periodCode }}</strong>
+            <app-status-indicator [label]="getStatusLabel(active.status)" [tone]="getStatusTone(active.status)" />
+          </div>
+          <div class="ux-spotlight-meta">
+            <span class="ux-kpi-sub tabular-nums">ช่วงงวด: {{ formatDate(active.periodStart) }} – {{ formatDate(active.periodEnd) }}</span>
+            <span class="ux-kpi-sub tabular-nums">ตัดรอบเวลา: {{ formatDate(active.attendanceCutoffDate) }}</span>
+            <span class="ux-kpi-sub tabular-nums">วันจ่ายเงินเดือน: {{ formatDate(active.payDate) }}</span>
+          </div>
+        </div>
+        <button type="button" class="btn-primary focus-ring" (click)="openRunPage(active)">
+          เข้าสู่หน้าคำนวณ →
+        </button>
+      </section>
+    }
+
+    <div class="ux-toolbar">
+      <input
+        type="search"
+        class="ux-search-input focus-ring"
+        placeholder="ค้นหารหัสงวด เช่น 2026-11..."
+        [value]="searchQuery()"
+        (input)="searchQuery.set($any($event.target).value); page.set(1)"
+      />
+      <div class="ux-view-switch" role="group" aria-label="สลับมุมมองงวดเงินเดือน">
+        <button
+          type="button"
+          class="ux-view-btn focus-ring"
+          [class.is-active]="viewMode() === 'CARDS'"
+          (click)="viewMode.set('CARDS')"
+        >
+          การ์ด
+        </button>
+        <button
+          type="button"
+          class="ux-view-btn focus-ring"
+          [class.is-active]="viewMode() === 'TABLE'"
+          (click)="viewMode.set('TABLE')"
+        >
+          ตาราง
+        </button>
+      </div>
+    </div>
+
+    @if (viewMode() === 'CARDS') {
+      @if (filteredPeriods().length === 0) {
+        <div class="ux-empty-inline">ไม่พบงวดเงินเดือนที่ตรงกับคำค้นหา</div>
+      } @else {
+        <div class="ux-card-grid">
+          @for (period of filteredPeriods(); track period.id) {
+            <article class="ux-item-card">
+              <div class="ux-card-top">
+                <div>
+                  <span class="ux-inset-key">รหัสงวดบัญชี</span>
+                  <h2 class="ux-card-title font-mono tabular-nums">{{ period.periodCode }}</h2>
+                </div>
+                <app-status-indicator
+                  [label]="getStatusLabel(period.status)"
+                  [tone]="getStatusTone(period.status)"
+                />
+              </div>
+
+              <div class="ux-card-inset">
+                <div class="ux-inset-row">
+                  <span class="ux-inset-key">ช่วงเวลาจ่าย</span>
+                  <span class="ux-inset-val tabular-nums">{{ formatDate(period.periodStart) }} – {{ formatDate(period.periodEnd) }}</span>
+                </div>
+                <div class="ux-inset-row">
+                  <span class="ux-inset-key">วันตัดรอบเวลา</span>
+                  <span class="ux-inset-val tabular-nums">{{ formatDate(period.attendanceCutoffDate) }}</span>
+                </div>
+                <div class="ux-inset-row">
+                  <span class="ux-inset-key">วันจ่ายเงินเดือน</span>
+                  <span class="ux-inset-val tabular-nums">{{ formatDate(period.payDate) }}</span>
+                </div>
+              </div>
+
+              <div class="ux-step-flow" aria-label="ความคืบหน้างวดเงินเดือน">
+                @for (step of getLifecycleSteps(period.status); track step.label; let isLast = $last) {
+                  <span
+                    class="ux-step-node"
+                    [class.is-done]="step.isDone"
+                    [class.is-current]="step.isCurrent"
+                  >
+                    {{ step.label }}
+                  </span>
+                  @if (!isLast) {
+                    <span class="ux-step-arrow" aria-hidden="true">→</span>
+                  }
+                }
+              </div>
+
+              <div class="ux-card-foot">
+                <span class="ux-inset-key">รอบบัญชีรายเดือน</span>
+                <button type="button" class="btn-secondary focus-ring" (click)="openRunPage(period)">
+                  เปิดหน้าคำนวณ →
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    } @else {
+      <app-data-table
+        title="รอบบัญชีเงินเดือนทั้งหมด"
+        [searchable]="false"
+        [columns]="columns"
+        [rows]="filteredPeriods()"
+        [actions]="tableActions"
+        [clickableRows]="true"
+        [showSortDropdown]="false"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [totalCount]="filteredPeriods().length"
+        [cellTemplates]="{
+          periodStart: startCell,
+          periodEnd: endCell,
+          attendanceCutoffDate: cutoffCell,
+          payDate: payCell,
+          status: statusCell
+        }"
+        (pageChange)="page.set($event)"
+        (pageSizeChange)="pageSize.set($event); page.set(1)"
+        (rowClick)="openRunPage($event)"
+      />
+    }
 
     <ng-template #startCell let-row><span class="tabular-nums">{{ formatDate(row.periodStart) }}</span></ng-template>
     <ng-template #endCell let-row><span class="tabular-nums">{{ formatDate(row.periodEnd) }}</span></ng-template>

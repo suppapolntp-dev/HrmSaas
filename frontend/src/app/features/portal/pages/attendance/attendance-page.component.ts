@@ -99,6 +99,11 @@ export class AttendancePageComponent implements OnInit {
   readonly sortDirection = signal<SortDirection | null>('desc');
   readonly page = signal<number>(1);
   readonly pageSize = signal<number>(this.appConfig.defaultPageSize);
+  readonly activeWorkspaceTab = signal<'LOGS' | 'ROSTER' | 'REQUESTS'>('LOGS');
+
+  protected setWorkspaceTab(tab: 'LOGS' | 'ROSTER' | 'REQUESTS'): void {
+    this.activeWorkspaceTab.set(tab);
+  }
 
   readonly isDrawerOpen = signal(false);
   readonly selectedRecord = signal<AttendanceDailySummaryDto | null>(null);

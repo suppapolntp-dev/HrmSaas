@@ -45,6 +45,11 @@ export const routes: Routes = [
           import('./features/payroll/payroll.routes').then((m) => m.PAYROLL_ROUTES),
       },
       {
+        path: 'compensation',
+        loadChildren: () =>
+          import('./features/compensation/compensation.routes').then((m) => m.COMPENSATION_ROUTES),
+      },
+      {
         path: 'recruitment',
         loadChildren: () =>
           import('./features/recruitment/recruitment.routes').then((m) => m.RECRUITMENT_ROUTES),

@@ -29,6 +29,7 @@ import { RoleDto } from '../../../settings/models/settings.models';
 import { WorkflowsService } from '../../data-access/workflows.service';
 import {
   WorkflowDefinitionDto,
+  WorkflowStepDto,
   WorkflowStepInput,
   mapApproverStrategyLabel,
 } from '../../models/workflow.models';
@@ -68,6 +69,7 @@ export class ApprovalRoutesPageComponent implements OnInit {
   readonly feedbackSuccess = signal<string | null>(null);
 
   readonly searchQuery = signal('');
+  readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
   readonly page = signal(1);
   readonly pageSize = signal(this.appConfig.defaultPageSize);
 
@@ -104,6 +106,30 @@ export class ApprovalRoutesPageComponent implements OnInit {
     return this.routes().filter(
       (r) => r.name.toLowerCase().includes(q) || (r.departmentName ?? '').toLowerCase().includes(q),
     );
+  });
+
+  readonly activeRoutesCount = computed(() => {
+    let count = 0;
+    for (const r of this.routes()) {
+      if (r.isActive) count += 1;
+    }
+    return count;
+  });
+
+  readonly multiStepRoutesCount = computed(() => {
+    let count = 0;
+    for (const r of this.routes()) {
+      if (r.steps.length > 1) count += 1;
+    }
+    return count;
+  });
+
+  readonly departmentSpecificCount = computed(() => {
+    let count = 0;
+    for (const r of this.routes()) {
+      if (r.departmentId !== null) count += 1;
+    }
+    return count;
   });
 
   ngOnInit(): void {
@@ -285,5 +311,16 @@ export class ApprovalRoutesPageComponent implements OnInit {
     return route.steps
       .map((s) => `${s.stepOrder}. ${mapApproverStrategyLabel(s.approverStrategy)}`)
       .join(' → ');
+  }
+
+  formatStepLabel(step: WorkflowStepDto): string {
+    const base = mapApproverStrategyLabel(step.approverStrategy);
+    if (step.specificRoleName) {
+      return `${base}: ${step.specificRoleName}`;
+    }
+    if (step.specificEmployeeName) {
+      return `${base}: ${step.specificEmployeeName}`;
+    }
+    return base;
   }
 }

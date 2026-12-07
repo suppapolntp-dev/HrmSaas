@@ -26,10 +26,10 @@
   }
 
   <div class="nav-strip-row">
-    <nav class="tab-strip" aria-label="สลับข้อมูลบริษัทและสาขา">
+    <nav class="org-tabs" aria-label="สลับข้อมูลบริษัทและสาขา">
       <button
         type="button"
-        class="tab-btn focus-ring"
+        class="org-tab focus-ring"
         [class.is-active]="activeTab() === 'COMPANIES'"
         (click)="activeTab.set('COMPANIES'); page.set(1)"
       >
@@ -37,7 +37,7 @@
       </button>
       <button
         type="button"
-        class="tab-btn focus-ring"
+        class="org-tab focus-ring"
         [class.is-active]="activeTab() === 'BRANCHES'"
         (click)="activeTab.set('BRANCHES'); page.set(1)"
       >
@@ -45,8 +45,35 @@
       </button>
     </nav>
 
-    @if (activeTab() === 'BRANCHES') {
+    @if (activeTab() === 'COMPANIES') {
+      <div class="view-mode-switch" role="group" aria-label="เลือกรูปแบบการแสดงผลบริษัท">
+        <button
+          type="button"
+          class="view-mode-btn focus-ring"
+          [class.is-active]="companyViewMode() === 'CARDS'"
+          (click)="companyViewMode.set('CARDS')"
+        >
+          การ์ด
+        </button>
+        <button
+          type="button"
+          class="view-mode-btn focus-ring"
+          [class.is-active]="companyViewMode() === 'TABLE'"
+          (click)="companyViewMode.set('TABLE')"
+        >
+          ตาราง
+        </button>
+      </div>
+    } @else {
       <div class="view-mode-switch" role="group" aria-label="เลือกรูปแบบการแสดงผลสาขา">
+        <button
+          type="button"
+          class="view-mode-btn focus-ring"
+          [class.is-active]="branchViewMode() === 'CARDS'"
+          (click)="branchViewMode.set('CARDS')"
+        >
+          การ์ด
+        </button>
         <button
           type="button"
           class="view-mode-btn focus-ring"
@@ -78,24 +105,98 @@
     (retry)="loadData()"
   >
     @if (activeTab() === 'COMPANIES') {
-      <app-data-table
-        title="รายชื่อบริษัทในเครือ"
-        [searchable]="true"
-        searchPlaceholder="ค้นหารหัส ชื่อบริษัท หรือเลขผู้เสียภาษี..."
-        [searchQuery]="companySearch()"
-        [columns]="companyColumns"
-        [rows]="filteredCompanies()"
-        [actions]="companyActions"
-        [showSortDropdown]="false"
-        [page]="page()"
-        [pageSize]="pageSize()"
-        [totalCount]="filteredCompanies().length"
-        (searchChange)="companySearch.set($event); page.set(1)"
-        (pageChange)="page.set($event)"
-        (pageSizeChange)="pageSize.set($event); page.set(1)"
-      />
+      @if (companyViewMode() === 'CARDS') {
+        <div class="org-card-grid">
+          @for (company of filteredCompanies(); track company.id) {
+            <article class="surface-card org-card">
+              <header class="org-card-top">
+                <span class="org-tag">{{ company.baseCurrency }}</span>
+                <span class="org-code font-mono tabular-nums">{{ company.code }}</span>
+              </header>
+
+              <div class="org-identity">
+                <div class="org-avatar" aria-hidden="true">{{ getInitials(company.legalName) }}</div>
+                <strong class="org-name">{{ company.legalName }}</strong>
+              </div>
+
+              <div class="org-inset">
+                <div class="inset-row">
+                  <span class="inset-label">เลขผู้เสียภาษี</span>
+                  <span class="inset-val font-mono tabular-nums">{{ company.taxId }}</span>
+                </div>
+                <div class="inset-row">
+                  <span class="inset-label">รหัสประกันสังคม</span>
+                  <span class="inset-val font-mono tabular-nums">{{ company.ssoEmployerCode }}</span>
+                </div>
+              </div>
+
+              <footer class="org-card-foot">
+                <span class="org-foot-muted">นิติบุคคลในเครือ</span>
+                <button type="button" class="btn-secondary focus-ring action-sm" (click)="openCompanyDrawer(company)">
+                  แก้ไข &gt;
+                </button>
+              </footer>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="รายชื่อบริษัทในเครือ"
+          [searchable]="true"
+          searchPlaceholder="ค้นหารหัส ชื่อบริษัท หรือเลขผู้เสียภาษี..."
+          [searchQuery]="companySearch()"
+          [columns]="companyColumns"
+          [rows]="filteredCompanies()"
+          [actions]="companyActions"
+          [showSortDropdown]="false"
+          [page]="page()"
+          [pageSize]="pageSize()"
+          [totalCount]="filteredCompanies().length"
+          (searchChange)="companySearch.set($event); page.set(1)"
+          (pageChange)="page.set($event)"
+          (pageSizeChange)="pageSize.set($event); page.set(1)"
+        />
+      }
     } @else {
-      @if (branchViewMode() === 'MAP') {
+      @if (branchViewMode() === 'CARDS') {
+        <div class="org-card-grid">
+          @for (branch of filteredBranches(); track branch.id) {
+            <article class="surface-card org-card">
+              <header class="org-card-top">
+                <span class="org-tag tabular-nums">รัศมี {{ branch.geofenceRadiusMeters }} ม.</span>
+                <span class="org-code font-mono tabular-nums">{{ branch.code }}</span>
+              </header>
+
+              <div class="org-identity">
+                <div class="org-avatar" aria-hidden="true">{{ getInitials(branch.name) }}</div>
+                <strong class="org-name">{{ branch.name }}</strong>
+              </div>
+
+              <div class="org-inset">
+                <div class="inset-row">
+                  <span class="inset-label">พิกัด GPS</span>
+                  <span class="inset-val font-mono tabular-nums">{{ branch.latitude }}, {{ branch.longitude }}</span>
+                </div>
+                <div class="inset-row">
+                  <span class="inset-label">เขตเวลา</span>
+                  <span class="inset-val font-mono">{{ branch.timezone }}</span>
+                </div>
+                <div class="inset-row">
+                  <span class="inset-label">IP Whitelist</span>
+                  <span class="inset-val font-mono tabular-nums">{{ branch.allowedIps.length }} รายการ</span>
+                </div>
+              </div>
+
+              <footer class="org-card-foot">
+                <span class="org-foot-muted">สาขาปฏิบัติการ</span>
+                <button type="button" class="btn-secondary focus-ring action-sm" (click)="openBranchDrawer(branch)">
+                  แก้ไข &gt;
+                </button>
+              </footer>
+            </article>
+          }
+        </div>
+      } @else if (branchViewMode() === 'MAP') {
         <app-branch-map-view
           [branches]="branches()"
           [searchQuery]="branchSearch()"

@@ -72,64 +72,73 @@
     (retry)="loadAll()"
   >
     <div class="attendance-sections">
-      <!-- Row 1: 4 KPI Summary Cards -->
+      <!-- Row 1: 4 Mindful Metrics KPI Cards -->
     <section class="kpi-strip" aria-label="สรุปเวลาทำงานในช่วงที่เลือก">
       <article class="surface-card kpi-card">
-        <div class="kpi-text">
-          <span class="kpi-label">วันทำงานที่มีข้อมูล</span>
+        <div class="kpi-top">
+          <span class="kpi-title-group">
+            <svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="17" rx="2" />
+              <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
+            <span class="kpi-label">วันทำงานที่มีข้อมูล</span>
+          </span>
+          <span class="kpi-period">ช่วงที่เลือก</span>
+        </div>
+        <div class="kpi-bottom">
           <strong class="kpi-value tabular-nums">{{ summaryStats().totalDays }} วัน</strong>
           <span class="kpi-sub tabular-nums">ลงเวลาปกติ {{ summaryStats().presentCount }} วัน</span>
         </div>
-        <div class="kpi-icon-box" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="18" rx="2" />
-            <line x1="16" y1="2" x2="16" y2="6" />
-            <line x1="8" y1="2" x2="8" y2="6" />
-            <line x1="3" y1="10" x2="21" y2="10" />
-          </svg>
-        </div>
       </article>
 
       <article class="surface-card kpi-card">
-        <div class="kpi-text">
-          <span class="kpi-label">อัตราตรงเวลา</span>
+        <div class="kpi-top">
+          <span class="kpi-title-group">
+            <svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
+            </svg>
+            <span class="kpi-label">อัตราตรงเวลา</span>
+          </span>
+          <span class="kpi-period">30 วัน</span>
+        </div>
+        <div class="kpi-bottom">
           <strong class="kpi-value tabular-nums">{{ summaryStats().punctualRate }}%</strong>
           <span class="kpi-sub tabular-nums">{{ summaryStats().totalWorkedText }}</span>
         </div>
-        <div class="kpi-icon-box" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9" />
-            <polyline points="12 7 12 12 15 14" />
-          </svg>
-        </div>
       </article>
 
       <article class="surface-card kpi-card">
-        <div class="kpi-text">
-          <span class="kpi-label">มาสาย / ออกก่อน</span>
+        <div class="kpi-top">
+          <span class="kpi-title-group">
+            <svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path stroke-linecap="round" d="M12 8v4M12 16h.01" />
+            </svg>
+            <span class="kpi-label">มาสาย / ออกก่อน</span>
+          </span>
+          <span class="kpi-period">สะสม</span>
+        </div>
+        <div class="kpi-bottom">
           <strong class="kpi-value tabular-nums">{{ summaryStats().lateOrEarlyCount }} ครั้ง</strong>
           <span class="kpi-sub tabular-nums">สายรวม {{ summaryStats().totalLateMinutes }} นาที</span>
         </div>
-        <div class="kpi-icon-box" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9" />
-            <line x1="12" y1="8" x2="12" y2="12" />
-            <line x1="12" y1="16" x2="12.01" y2="16" />
-          </svg>
-        </div>
       </article>
 
       <article class="surface-card kpi-card">
-        <div class="kpi-text">
-          <span class="kpi-label">ลืมลงเวลา / ขาดงาน</span>
+        <div class="kpi-top">
+          <span class="kpi-title-group">
+            <svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 2v6h6" />
+            </svg>
+            <span class="kpi-label">ลืมลงเวลา / ขาดงาน</span>
+          </span>
+          <span class="kpi-period">OT</span>
+        </div>
+        <div class="kpi-bottom">
           <strong class="kpi-value tabular-nums">{{ summaryStats().exceptionCount }} ครั้ง</strong>
           <span class="kpi-sub tabular-nums">OT {{ summaryStats().totalOtText }}</span>
-        </div>
-        <div class="kpi-icon-box" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-            <polyline points="14 2 14 8 20 8" />
-          </svg>
         </div>
       </article>
     </section>
@@ -224,12 +233,40 @@
       <app-attendance-breakdown-card
         [stats]="breakdownStats()"
         [periodLabel]="periodLabel()"
+        [showAdjustmentAction]="false"
         (requestAdjustment)="openAdjustmentDrawer(null)"
       />
     </section>
 
-    <!-- Row 3: 2-Column Schedule & Recent Requests Grid -->
-    <section class="secondary-grid" aria-label="ตารางกะงานล่วงหน้าและคำขอแก้ไขเวลา">
+    <!-- Row 3: Progressive Disclosure Tabs for Lower Workspace -->
+    <nav class="att-tabs" aria-label="หมวดข้อมูลเวลาทำงาน">
+      <button
+        type="button"
+        class="att-tab focus-ring"
+        [class.is-active]="activeWorkspaceTab() === 'LOGS'"
+        (click)="setWorkspaceTab('LOGS')"
+      >
+        บันทึกเวลาเข้า-ออกงานรายวัน ({{ records().length }})
+      </button>
+      <button
+        type="button"
+        class="att-tab focus-ring"
+        [class.is-active]="activeWorkspaceTab() === 'ROSTER'"
+        (click)="setWorkspaceTab('ROSTER')"
+      >
+        กะงาน 7 วันข้างหน้า ({{ upcomingRosters().length }})
+      </button>
+      <button
+        type="button"
+        class="att-tab focus-ring"
+        [class.is-active]="activeWorkspaceTab() === 'REQUESTS'"
+        (click)="setWorkspaceTab('REQUESTS')"
+      >
+        คำขอแก้ไขเวลาล่าสุด ({{ recentTimeRequests().length }})
+      </button>
+    </nav>
+
+    @if (activeWorkspaceTab() === 'ROSTER') {
       <article class="surface-card list-card">
         <header class="card-header">
           <div class="header-text">
@@ -262,7 +299,7 @@
           </ul>
         }
       </article>
-
+    } @else if (activeWorkspaceTab() === 'REQUESTS') {
       <article class="surface-card list-card">
         <header class="card-header">
           <div class="header-text">
@@ -299,10 +336,9 @@
           </ul>
         }
       </article>
-    </section>
-
-    <!-- Row 4: Full Daily Attendance Logs Table -->
-    <app-data-table
+    } @else {
+      <!-- Full Daily Attendance Logs Table -->
+      <app-data-table
       title="บันทึกเวลาเข้า-ออกงานรายวัน"
       subtitle="ตรวจสอบเวลาสแกนเข้า-ออก ชั่วโมงทำงาน และสถานะผิดปกติ"
       [searchable]="true"
@@ -420,6 +456,7 @@
           [tone]="getStatusTone(row.attendanceStatus)"
         />
       </ng-template>
+    }
     </div>
   </app-state-container>
 

@@ -46,7 +46,20 @@ export class CompaniesBranchesPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly activeTab = signal<'COMPANIES' | 'BRANCHES'>('COMPANIES');
-  readonly branchViewMode = signal<'MAP' | 'TABLE'>('MAP');
+  readonly companyViewMode = signal<'CARDS' | 'TABLE'>('CARDS');
+  readonly branchViewMode = signal<'CARDS' | 'MAP' | 'TABLE'>('CARDS');
+
+  getInitials(name: string): string {
+    const trimmed = name.trim();
+    if (trimmed.length === 0) {
+      return 'OR';
+    }
+    const parts = trimmed.split(/\s+/);
+    if (parts.length >= 2) {
+      return `${parts[0].charAt(0)}${parts[1].charAt(0)}`.toUpperCase();
+    }
+    return trimmed.slice(0, 2).toUpperCase();
+  }
   readonly companies = signal<CompanyDto[]>([]);
   readonly branches = signal<BranchDto[]>([]);
   readonly isLoading = signal(false);

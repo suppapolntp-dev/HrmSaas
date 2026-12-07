@@ -6,6 +6,11 @@ import { EmployeeOnboardingPageComponent } from './pages/employee-onboarding/emp
 
 export const EMPLOYEES_ROUTES: Routes = [
   {
+    path: '',
+    pathMatch: 'full',
+    redirectTo: 'list',
+  },
+  {
     path: 'list',
     canMatch: [permissionGuard('employee.read')],
     component: EmployeeListPageComponent,

@@ -6,13 +6,44 @@
     </div>
 
     <div class="dir-filters">
-      <input
-        type="search"
-        class="dir-control dir-search focus-ring"
-        placeholder="ค้นหารหัสหรือชื่อพนักงาน..."
-        [value]="searchQuery()"
-        (input)="searchChange.emit($any($event.target).value)"
-      />
+      <div class="dir-search-wrap">
+        <input
+          type="search"
+          class="dir-control dir-search focus-ring"
+          placeholder="ค้นหารหัสหรือชื่อพนักงาน..."
+          autocomplete="off"
+          role="combobox"
+          [attr.aria-expanded]="isAutocompleteOpen() && autocompleteSuggestions().length > 0"
+          aria-autocomplete="list"
+          [value]="searchQuery()"
+          (input)="onSearchInput($any($event.target).value)"
+          (focus)="onSearchFocus()"
+          (blur)="onSearchBlur()"
+          (keydown)="onSearchKeydown($event)"
+        />
+        @if (isAutocompleteOpen() && autocompleteSuggestions().length > 0) {
+          <ul class="dir-autocomplete-menu" role="listbox" aria-label="คำแนะนำพนักงาน">
+            @for (emp of autocompleteSuggestions(); track emp.id; let idx = $index) {
+              <li>
+                <button
+                  type="button"
+                  role="option"
+                  class="dir-ac-item focus-ring"
+                  [class.is-highlighted]="highlightedIndex() === idx"
+                  [attr.aria-selected]="highlightedIndex() === idx"
+                  (mousedown)="pickSuggestion(emp)"
+                >
+                  <span class="dir-ac-avatar" aria-hidden="true">{{ getInitials(emp.firstName, emp.lastName) }}</span>
+                  <span class="dir-ac-meta">
+                    <span class="dir-ac-name">{{ emp.firstName }} {{ emp.lastName }}</span>
+                    <span class="dir-ac-sub tabular-nums">&#64;{{ emp.employeeCode }} · {{ emp.departmentName }}</span>
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
       <select
         class="dir-control focus-ring"
         aria-label="กรองตามสาขา"
@@ -54,24 +85,28 @@
   <div class="dir-grid">
     @for (emp of employees(); track emp.id) {
       <button type="button" class="dir-card focus-ring" (click)="selectEmployee.emit(emp)">
-        <div class="dir-card-banner">
-          <div class="dir-status-wrap">
-            <app-status-indicator
-              [label]="getStatusLabel(emp.employmentStatus)"
-              [tone]="getStatusTone(emp.employmentStatus)"
-            />
+        <div class="dir-card-head">
+          <div class="dir-identity">
+            <div class="dir-avatar-tile">{{ getInitials(emp.firstName, emp.lastName) }}</div>
+            <div class="dir-identity-text">
+              <h3 class="dir-emp-name">{{ emp.firstName }} {{ emp.lastName }}</h3>
+              <span class="dir-emp-code tabular-nums">&#64;{{ emp.employeeCode }}</span>
+            </div>
           </div>
+          <app-status-indicator
+            [label]="getStatusLabel(emp.employmentStatus)"
+            [tone]="getStatusTone(emp.employmentStatus)"
+          />
         </div>
 
-        <div class="dir-avatar-tile">{{ getInitials(emp.firstName, emp.lastName) }}</div>
-
         <div class="dir-card-body">
-          <h3 class="dir-emp-name">{{ emp.firstName }} {{ emp.lastName }}</h3>
           <p class="dir-emp-role">{{ emp.positionTitle }}</p>
           <p class="dir-emp-meta">{{ emp.departmentName }} · {{ emp.branchName }}</p>
-          <p class="dir-emp-code tabular-nums">
-            {{ emp.employeeCode }} · เริ่มงาน {{ formatDate(emp.hireDate) }}
-          </p>
+        </div>
+
+        <div class="dir-card-foot">
+          <span class="dir-hire-date tabular-nums">เริ่มงาน {{ formatDate(emp.hireDate) }}</span>
+          <span class="dir-action-pill">ดูโปรไฟล์ 360</span>
         </div>
       </button>
     }

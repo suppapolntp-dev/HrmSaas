@@ -2,6 +2,7 @@ using System.Net;
 using System.Security.Cryptography;
 using HrmSaas.Domain.Assets;
 using HrmSaas.Domain.Attendance;
+using HrmSaas.Domain.Compensation;
 using HrmSaas.Domain.Employees;
 using HrmSaas.Domain.Engagement;
 using HrmSaas.Domain.Expenses;
@@ -218,7 +219,9 @@ public sealed class DatabaseSeeder
             ("engagement.manage", "ENGAGEMENT", "จัดการป้าย Achievement Card"),
             ("analytics.executive.read", "ANALYTICS", "ดูแดชบอร์ดวิเคราะห์ข้อมูล HR เชิงลึกสำหรับผู้บริหาร"),
             ("portal.calendar.read", "PORTAL", "ดูปฏิทินวันหยุดและกิจกรรมของบริษัท"),
-            ("org.calendar.manage", "ORGANIZATION", "จัดการปฏิทินวันหยุดนักขัตฤกษ์และกิจกรรมบริษัท")
+            ("org.calendar.manage", "ORGANIZATION", "จัดการปฏิทินวันหยุดนักขัตฤกษ์และกิจกรรมบริษัท"),
+            ("portal.welfare.read", "PORTAL", "ดูนโยบายสวัสดิการ ยื่นเบิกสวัสดิการ และขอกู้ยืมสวัสดิการของตนเอง"),
+            ("compensation.manage", "COMPENSATION", "จัดการโครงสร้างเงินเดือน สวัสดิการ ประกันกลุ่ม และสินเชื่อพนักงาน")
         };
 
         var existingByCode = new Dictionary<string, Permission>(StringComparer.OrdinalIgnoreCase);
@@ -959,6 +962,7 @@ public sealed class DatabaseSeeder
         await EnsureAssetSeedAsync(dbContext, employees, cancellationToken);
         await EnsureEngagementSeedAsync(dbContext, employees, cancellationToken);
         await EnsureCalendarSeedAsync(dbContext, cancellationToken);
+        await EnsurePhase2ASeedAsync(dbContext, employees, cancellationToken);
     }
 
     private static async Task EnsureExtendedRolePermissionsAsync(
@@ -976,35 +980,43 @@ public sealed class DatabaseSeeder
         {
             ["USER"] = [
                 "portal.performance.read", "portal.learning.read", "portal.expense.read",
-                "portal.asset.read", "portal.engagement.read", "portal.calendar.read"
+                "portal.asset.read", "portal.engagement.read", "portal.calendar.read",
+                "portal.welfare.read"
             ],
             ["OPERATION"] = [
                 "portal.performance.read", "portal.learning.read", "portal.expense.read",
                 "portal.asset.read", "portal.engagement.read", "portal.calendar.read",
+                "portal.welfare.read",
                 "recruitment.read", "performance.manage"
             ],
             ["HR"] = [
                 "portal.performance.read", "portal.learning.read", "portal.expense.read",
                 "portal.asset.read", "portal.engagement.read", "portal.calendar.read",
+                "portal.welfare.read",
                 "recruitment.read", "recruitment.manage", "performance.manage",
                 "learning.manage", "expense.manage", "asset.manage",
-                "engagement.manage", "analytics.executive.read", "org.calendar.manage"
+                "engagement.manage", "analytics.executive.read", "org.calendar.manage",
+                "compensation.manage"
             ],
             ["ACCOUNTING"] = [
                 "portal.performance.read", "portal.learning.read", "portal.expense.read",
                 "portal.asset.read", "portal.engagement.read", "portal.calendar.read",
-                "expense.manage", "analytics.executive.read"
+                "portal.welfare.read",
+                "expense.manage", "analytics.executive.read", "compensation.manage"
             ],
             ["ADMIN"] = [
                 "portal.performance.read", "portal.learning.read", "portal.expense.read",
                 "portal.asset.read", "portal.engagement.read", "portal.calendar.read",
+                "portal.welfare.read",
                 "recruitment.read", "recruitment.manage", "performance.manage",
                 "learning.manage", "expense.manage", "asset.manage",
-                "engagement.manage", "analytics.executive.read", "org.calendar.manage"
+                "engagement.manage", "analytics.executive.read", "org.calendar.manage",
+                "compensation.manage"
             ],
             ["IT"] = [
                 "portal.performance.read", "portal.learning.read", "portal.expense.read",
                 "portal.asset.read", "portal.engagement.read", "portal.calendar.read",
+                "portal.welfare.read",
                 "asset.manage"
             ]
         };
@@ -1354,6 +1366,108 @@ public sealed class DatabaseSeeder
             CompanyCalendarEvent.Create(DemoTenantId, DemoCompanyId, null, "PAY-2026-1225", "วันตัดรอบเงินเดือนประจำเดือนธันวาคม", new DateOnly(2026, 12, 25), new DateOnly(2026, 12, 25), CalendarEventType.PayrollCutoff, true, "ตัดรอบบันทึกเวลา OT และคำขอเบิกค่าใช้จ่าย"),
             CompanyCalendarEvent.Create(DemoTenantId, DemoCompanyId, null, "HOL-2026-1231", "วันสิ้นปี (วันหยุดพิเศษบริษัท)", new DateOnly(2026, 12, 31), new DateOnly(2026, 12, 31), CalendarEventType.CompanyHoliday, false, "วันหยุดต่อเนื่องเทศกาลปีใหม่"),
             CompanyCalendarEvent.Create(DemoTenantId, DemoCompanyId, null, "HOL-2027-0101", "วันขึ้นปีใหม่", new DateOnly(2027, 1, 1), new DateOnly(2027, 1, 1), CalendarEventType.PublicHoliday, false, "วันหยุดนักขัตฤกษ์ประจำปี"));
+    }
+
+    private static async Task EnsurePhase2ASeedAsync(
+        AppDbContext dbContext,
+        List<Employee> employees,
+        CancellationToken cancellationToken)
+    {
+        bool hasWelfarePolicies = await dbContext.WelfarePolicies
+            .IgnoreQueryFilters()
+            .AnyAsync(x => x.CompanyId == DemoCompanyId && !x.IsDeleted, cancellationToken);
+
+        if (!hasWelfarePolicies)
+        {
+            List<JobGrade> grades = await dbContext.JobGrades
+                .IgnoreQueryFilters()
+                .Where(x => x.CompanyId == DemoCompanyId && !x.IsDeleted)
+                .OrderBy(x => x.LevelOrder)
+                .ToListAsync(cancellationToken);
+
+            var effectiveFrom = new DateOnly(2026, 1, 1);
+            foreach (JobGrade grade in grades)
+            {
+                decimal min = 22000m * grade.LevelOrder;
+                decimal mid = 32000m * grade.LevelOrder;
+                decimal max = 45000m * grade.LevelOrder;
+
+                dbContext.SalaryStructures.Add(SalaryStructure.Create(
+                    DemoTenantId,
+                    DemoCompanyId,
+                    grade.Id,
+                    $"BAND-{grade.Code}",
+                    $"โครงสร้างเงินเดือนระดับ {grade.Name}",
+                    "THB",
+                    min,
+                    mid,
+                    max,
+                    effectiveFrom,
+                    null));
+            }
+
+            var polOpd = WelfarePolicy.Create(DemoTenantId, DemoCompanyId, "MED_OPD", "ค่ารักษาพยาบาลผู้ป่วยนอก (OPD)", WelfareCategory.MedicalOpd, 15000m, null, 3, true);
+            var polDental = WelfarePolicy.Create(DemoTenantId, DemoCompanyId, "DENTAL", "สวัสดิการทำฟันประจำปี", WelfareCategory.Dental, 5000m, null, 3, true);
+            var polOptical = WelfarePolicy.Create(DemoTenantId, DemoCompanyId, "OPTICAL", "ค่าตัดแว่นสายตา", WelfareCategory.Optical, 4000m, null, 6, true);
+            dbContext.WelfarePolicies.AddRange(polOpd, polDental, polOptical);
+
+            var insurance = GroupInsurancePolicy.Create(
+                DemoTenantId,
+                DemoCompanyId,
+                "GRP-2026-AIA-01",
+                "AIA Thailand",
+                "Executive & Staff Group Health Plan",
+                new DateOnly(2026, 1, 1),
+                new DateOnly(2026, 12, 31),
+                1250m);
+            dbContext.GroupInsurancePolicies.Add(insurance);
+
+            foreach (Employee emp in employees.Take(3))
+            {
+                dbContext.GroupInsuranceMembers.Add(GroupInsuranceMember.Create(
+                    DemoTenantId,
+                    DemoCompanyId,
+                    insurance.Id,
+                    emp.Id,
+                    InsuranceMemberType.Employee,
+                    $"{emp.FirstName} {emp.LastName}",
+                    "1234",
+                    new DateOnly(2026, 1, 1)));
+            }
+        }
+
+        bool hasExpenseRates = await dbContext.MileagePerDiemRates
+            .IgnoreQueryFilters()
+            .AnyAsync(x => x.CompanyId == DemoCompanyId && !x.IsDeleted, cancellationToken);
+
+        if (!hasExpenseRates)
+        {
+            var effectiveFrom = new DateOnly(2026, 1, 1);
+            dbContext.MileagePerDiemRates.AddRange(
+                MileagePerDiemRate.Create(DemoTenantId, DemoCompanyId, "MILEAGE_CAR", "ค่าเดินทางรถยนต์ส่วนตัว (บาท/กม.)", ExpenseRateType.MileagePerKm, 8.00m, "THB", effectiveFrom, null),
+                MileagePerDiemRate.Create(DemoTenantId, DemoCompanyId, "PERDIEM_DOM", "เบี้ยเลี้ยงเดินทางในประเทศ (ต่อวัน)", ExpenseRateType.PerDiemDomestic, 600.00m, "THB", effectiveFrom, null),
+                MileagePerDiemRate.Create(DemoTenantId, DemoCompanyId, "PERDIEM_INTL", "เบี้ยเลี้ยงเดินทางต่างประเทศ (ต่อวัน)", ExpenseRateType.PerDiemInternational, 2500.00m, "THB", effectiveFrom, null));
+        }
+
+        bool hasMeritMatrix = await dbContext.MeritBonusMatrices
+            .IgnoreQueryFilters()
+            .AnyAsync(x => x.CompanyId == DemoCompanyId && !x.IsDeleted, cancellationToken);
+
+        if (!hasMeritMatrix)
+        {
+            PerformanceCycle? cycle = await dbContext.PerformanceCycles
+                .IgnoreQueryFilters()
+                .FirstOrDefaultAsync(x => x.CompanyId == DemoCompanyId && !x.IsDeleted, cancellationToken);
+
+            if (cycle is not null)
+            {
+                dbContext.MeritBonusMatrices.AddRange(
+                    MeritBonusMatrix.Create(DemoTenantId, DemoCompanyId, cycle.Id, "A", 4.50m, 5.00m, 8.00m, 250.00m, "Outstanding"),
+                    MeritBonusMatrix.Create(DemoTenantId, DemoCompanyId, cycle.Id, "B", 3.50m, 4.49m, 5.50m, 150.00m, "Exceeds Expectations"),
+                    MeritBonusMatrix.Create(DemoTenantId, DemoCompanyId, cycle.Id, "C", 2.50m, 3.49m, 3.50m, 100.00m, "Meets Expectations"),
+                    MeritBonusMatrix.Create(DemoTenantId, DemoCompanyId, cycle.Id, "D", 0.00m, 2.49m, 0.00m, 0.00m, "Needs Improvement (PIP Eligible)"));
+            }
+        }
     }
 
     private static string HashPassword(string plainPassword)

@@ -23,32 +23,34 @@
     <nav class="wizard-stepper" aria-label="ขั้นตอนรับพนักงานใหม่">
       <button
         type="button"
-        class="step-pill focus-ring"
+        class="step-item focus-ring"
         [class.is-active]="currentStep() === 1"
         [class.is-done]="currentStep() > 1"
         (click)="goToStep(1)"
       >
         <span class="step-num tabular-nums">1</span>
-        <span>ข้อมูลพนักงานและสังกัด</span>
+        <span class="step-label">ข้อมูลพนักงานและสังกัด</span>
       </button>
+      <span class="step-line" aria-hidden="true"></span>
       <button
         type="button"
-        class="step-pill focus-ring"
+        class="step-item focus-ring"
         [class.is-active]="currentStep() === 2"
         [class.is-done]="currentStep() > 2"
         (click)="goToStep(2)"
       >
         <span class="step-num tabular-nums">2</span>
-        <span>สัญญาจ้างและค่าตอบแทน</span>
+        <span class="step-label">สัญญาจ้างและค่าตอบแทน</span>
       </button>
+      <span class="step-line" aria-hidden="true"></span>
       <button
         type="button"
-        class="step-pill focus-ring"
+        class="step-item focus-ring"
         [class.is-active]="currentStep() === 3"
         (click)="goToStep(3)"
       >
         <span class="step-num tabular-nums">3</span>
-        <span>บัญชีผู้ใช้ & ยืนยัน</span>
+        <span class="step-label">บัญชีผู้ใช้ &amp; ยืนยัน</span>
       </button>
     </nav>
 
@@ -60,49 +62,63 @@
 
         @if (currentStep() === 1) {
           <section class="form-section">
-            <h2 class="section-title">1. ข้อมูลพนักงานและสังกัด</h2>
-            <div class="form-grid-2">
-              <app-form-field label="รหัสพนักงาน" forId="ob-code" [required]="true" [control]="onboardingForm.controls.employeeCode">
-                <input id="ob-code" type="text" class="form-control focus-ring" formControlName="employeeCode" placeholder="EMP-0010" />
-              </app-form-field>
-              <app-form-field label="สถานะเริ่มต้น" forId="ob-status" [required]="true" [control]="onboardingForm.controls.employmentStatus">
-                <select id="ob-status" class="form-control focus-ring" formControlName="employmentStatus">
-                  <option value="PROBATION">ทดลองงาน</option>
-                  <option value="ACTIVE">ปฏิบัติงาน</option>
-                </select>
-              </app-form-field>
-              <app-form-field label="ชื่อจริง" forId="ob-fn" [required]="true" [control]="onboardingForm.controls.firstName">
-                <input id="ob-fn" type="text" class="form-control focus-ring" formControlName="firstName" />
-              </app-form-field>
-              <app-form-field label="นามสกุล" forId="ob-ln" [required]="true" [control]="onboardingForm.controls.lastName">
-                <input id="ob-ln" type="text" class="form-control focus-ring" formControlName="lastName" />
-              </app-form-field>
-              <app-form-field label="สาขา" forId="ob-br" [required]="true" [control]="onboardingForm.controls.branchId">
-                <select id="ob-br" class="form-control focus-ring" formControlName="branchId">
-                  @for (b of branches(); track b.id) { <option [value]="b.id">{{ b.name }}</option> }
-                </select>
-              </app-form-field>
-              <app-form-field label="แผนก" forId="ob-dept" [required]="true" [control]="onboardingForm.controls.departmentId">
-                <select id="ob-dept" class="form-control focus-ring" formControlName="departmentId">
-                  @for (d of departments(); track d.id) { <option [value]="d.id">{{ d.name }}</option> }
-                </select>
-              </app-form-field>
-              <app-form-field label="ตำแหน่ง" forId="ob-pos" [required]="true" [control]="onboardingForm.controls.positionId">
-                <select id="ob-pos" class="form-control focus-ring" formControlName="positionId">
-                  @for (p of positions(); track p.id) { <option [value]="p.id">{{ p.title }}</option> }
-                </select>
-              </app-form-field>
-              <app-form-field label="ระดับพนักงาน" forId="ob-grade" [required]="true" [control]="onboardingForm.controls.jobGradeId">
-                <select id="ob-grade" class="form-control focus-ring" formControlName="jobGradeId">
-                  @for (g of jobGrades(); track g.id) { <option [value]="g.id">{{ g.name }}</option> }
-                </select>
-              </app-form-field>
-              <app-form-field label="วันเริ่มงาน" forId="ob-hire" [required]="true" [control]="onboardingForm.controls.hireDate">
-                <input id="ob-hire" type="date" class="form-control focus-ring" formControlName="hireDate" />
-              </app-form-field>
-              <app-form-field label="วันครบกำหนดทดลองงาน (ถ้ามี)" forId="ob-prob" [control]="onboardingForm.controls.probationEndDate">
-                <input id="ob-prob" type="date" class="form-control focus-ring" formControlName="probationEndDate" />
-              </app-form-field>
+            <div class="form-group-block">
+              <h2 class="group-heading">ข้อมูลส่วนตัว</h2>
+              <div class="form-grid-2">
+                <app-form-field label="รหัสพนักงาน" forId="ob-code" [required]="true" [control]="onboardingForm.controls.employeeCode">
+                  <input id="ob-code" type="text" class="form-control focus-ring" formControlName="employeeCode" placeholder="EMP-0010" />
+                </app-form-field>
+                <app-form-field label="สถานะเริ่มต้น" forId="ob-status" [required]="true" [control]="onboardingForm.controls.employmentStatus">
+                  <select id="ob-status" class="form-control focus-ring" formControlName="employmentStatus">
+                    <option value="PROBATION">ทดลองงาน</option>
+                    <option value="ACTIVE">ปฏิบัติงาน</option>
+                  </select>
+                </app-form-field>
+                <app-form-field label="ชื่อจริง" forId="ob-fn" [required]="true" [control]="onboardingForm.controls.firstName">
+                  <input id="ob-fn" type="text" class="form-control focus-ring" formControlName="firstName" />
+                </app-form-field>
+                <app-form-field label="นามสกุล" forId="ob-ln" [required]="true" [control]="onboardingForm.controls.lastName">
+                  <input id="ob-ln" type="text" class="form-control focus-ring" formControlName="lastName" />
+                </app-form-field>
+              </div>
+            </div>
+
+            <div class="form-group-block">
+              <h2 class="group-heading">สังกัดและตำแหน่ง</h2>
+              <div class="form-grid-2">
+                <app-form-field label="สาขา" forId="ob-br" [required]="true" [control]="onboardingForm.controls.branchId">
+                  <select id="ob-br" class="form-control focus-ring" formControlName="branchId">
+                    @for (b of branches(); track b.id) { <option [value]="b.id">{{ b.name }}</option> }
+                  </select>
+                </app-form-field>
+                <app-form-field label="แผนก" forId="ob-dept" [required]="true" [control]="onboardingForm.controls.departmentId">
+                  <select id="ob-dept" class="form-control focus-ring" formControlName="departmentId">
+                    @for (d of departments(); track d.id) { <option [value]="d.id">{{ d.name }}</option> }
+                  </select>
+                </app-form-field>
+                <app-form-field label="ตำแหน่ง" forId="ob-pos" [required]="true" [control]="onboardingForm.controls.positionId">
+                  <select id="ob-pos" class="form-control focus-ring" formControlName="positionId">
+                    @for (p of positions(); track p.id) { <option [value]="p.id">{{ p.title }}</option> }
+                  </select>
+                </app-form-field>
+                <app-form-field label="ระดับพนักงาน" forId="ob-grade" [required]="true" [control]="onboardingForm.controls.jobGradeId">
+                  <select id="ob-grade" class="form-control focus-ring" formControlName="jobGradeId">
+                    @for (g of jobGrades(); track g.id) { <option [value]="g.id">{{ g.name }}</option> }
+                  </select>
+                </app-form-field>
+              </div>
+            </div>
+
+            <div class="form-group-block">
+              <h2 class="group-heading">วันที่เริ่มงาน</h2>
+              <div class="form-grid-2">
+                <app-form-field label="วันเริ่มงาน" forId="ob-hire" [required]="true" [control]="onboardingForm.controls.hireDate">
+                  <input id="ob-hire" type="date" class="form-control focus-ring" formControlName="hireDate" />
+                </app-form-field>
+                <app-form-field label="วันครบกำหนดทดลองงาน (ถ้ามี)" forId="ob-prob" [control]="onboardingForm.controls.probationEndDate">
+                  <input id="ob-prob" type="date" class="form-control focus-ring" formControlName="probationEndDate" />
+                </app-form-field>
+              </div>
             </div>
           </section>
         } @else if (currentStep() === 2) {

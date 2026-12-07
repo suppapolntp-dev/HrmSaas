@@ -67,6 +67,47 @@ export class EngagementPageComponent implements OnInit {
 
   readonly canManage = computed(() => this.authSessionStore.hasPermission('engagement.manage'));
 
+  readonly coreValueStats = computed(() => {
+    const items = this.feed();
+    if (items.length === 0) return [];
+    const counts = new Map<string, number>();
+    for (const item of items) {
+      const key = item.coreValue.trim() || 'ทั่วไป';
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    const list: { coreValue: string; count: number; percent: number }[] = [];
+    counts.forEach((count, coreValue) => {
+      list.push({
+        coreValue,
+        count,
+        percent: Math.round((count / items.length) * 100),
+      });
+    });
+    return list.sort((a, b) => b.count - a.count);
+  });
+
+  readonly topRecipients = computed(() => {
+    const items = this.feed();
+    const map = new Map<string, { name: string; points: number; count: number }>();
+    for (const item of items) {
+      const existing = map.get(item.recipientName);
+      if (existing) {
+        existing.points += item.pointsAwarded;
+        existing.count += 1;
+      } else {
+        map.set(item.recipientName, {
+          name: item.recipientName,
+          points: item.pointsAwarded,
+          count: 1,
+        });
+      }
+    }
+    return Array.from(map.values())
+      .sort((a, b) => b.points - a.points)
+      .slice(0, 5)
+      .map((r) => ({ ...r, initials: this.getInitials(r.name) }));
+  });
+
   readonly sendForm = this.formBuilder.nonNullable.group({
     recipientEmployeeId: ['', [Validators.required]],
     badgeId: ['', [Validators.required]],
@@ -202,6 +243,13 @@ export class EngagementPageComponent implements OnInit {
 
   formatDateTime(value: string): string {
     return formatThaiDateTime(value);
+  }
+
+  getInitials(name: string): string {
+    const parts = name.trim().split(/\s+/);
+    if (parts.length === 0 || !parts[0]) return '?';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return `${parts[0].charAt(0)}${parts[1].charAt(0)}`.toUpperCase();
   }
 
   private loadEmployees(): void {

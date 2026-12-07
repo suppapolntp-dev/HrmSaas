@@ -1,4 +1,4 @@
-<section class="org-chart-shell" aria-label="ผังโครงสร้างองค์กร">
+<section class="org-chart-shell" [class.is-fullscreen]="isFullscreen()" aria-label="ผังโครงสร้างองค์กร">
   <div class="org-toolbar">
     <div class="org-search-wrap">
       <input
@@ -13,18 +13,26 @@
     <div class="org-toolbar-actions">
       <button type="button" class="btn-secondary focus-ring" (click)="expandAll()">ขยายทั้งหมด</button>
       <button type="button" class="btn-secondary focus-ring" (click)="collapseAll()">ยุบทั้งหมด</button>
-      <div class="zoom-group" role="group" aria-label="ปรับขนาดผังองค์กร">
-        <button type="button" class="zoom-btn focus-ring" (click)="zoomOut()" aria-label="ย่อ">−</button>
-        <button type="button" class="zoom-btn zoom-value tabular-nums focus-ring" (click)="resetZoom()">
-          {{ zoomPercent() }}%
-        </button>
-        <button type="button" class="zoom-btn focus-ring" (click)="zoomIn()" aria-label="ขยาย">+</button>
-      </div>
+      <button type="button" class="btn-secondary focus-ring" (click)="toggleFullscreen()">
+        {{ isFullscreen() ? 'ออกเต็มจอ' : 'เต็มจอ' }}
+      </button>
     </div>
   </div>
 
-  <div class="org-canvas">
-    <div class="org-tree-stage" [style.transform]="'scale(' + zoomPercent() / 100 + ')'">
+  <div
+    class="org-canvas"
+    [class.is-panning]="isPanning()"
+    (pointerdown)="onCanvasPointerDown($event)"
+    (pointermove)="onCanvasPointerMove($event)"
+    (pointerup)="onCanvasPointerUp($event)"
+    (pointercancel)="onCanvasPointerUp($event)"
+    (wheel)="onCanvasWheel($event)"
+  >
+    <div
+      class="org-tree-stage"
+      [class.is-panning]="isPanning()"
+      [style.transform]="'translate(' + panX() + 'px, ' + panY() + 'px) scale(' + zoomPercent() / 100 + ')'"
+    >
       <div class="org-root-wrap">
         <div class="org-root-card">
           <div class="org-root-title">{{ organizationName() }}</div>
@@ -46,6 +54,15 @@
           }
         </ul>
       }
+    </div>
+
+    <div class="org-map-dock" role="group" aria-label="ควบคุมมุมมองผังองค์กร">
+      <button type="button" class="dock-btn focus-ring" (click)="zoomOut()" aria-label="ซูมออก">−</button>
+      <button type="button" class="dock-btn dock-val tabular-nums focus-ring" (click)="resetZoom()">
+        {{ zoomPercent() }}%
+      </button>
+      <button type="button" class="dock-btn focus-ring" (click)="zoomIn()" aria-label="ซูมเข้า">+</button>
+      <button type="button" class="dock-btn focus-ring" (click)="resetViewport()">จัดกึ่งกลาง</button>
     </div>
   </div>
 

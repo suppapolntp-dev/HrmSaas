@@ -24,7 +24,16 @@ export class OrgChartViewComponent {
   readonly viewEmployee = output<string>();
 
   readonly zoomPercent = signal(100);
+  readonly panX = signal(0);
+  readonly panY = signal(0);
+  readonly isPanning = signal(false);
+  readonly isFullscreen = signal(false);
   readonly expandedNodeIds = signal<Set<string>>(new Set());
+
+  private dragStartX = 0;
+  private dragStartY = 0;
+  private dragOriginPanX = 0;
+  private dragOriginPanY = 0;
 
   readonly totalDepartmentsCount = computed(() => {
     let count = 0;
@@ -123,20 +132,76 @@ export class OrgChartViewComponent {
 
   zoomOut(): void {
     const current = this.zoomPercent();
-    if (current > 70) {
+    if (current > 40) {
       this.zoomPercent.set(current - 10);
     }
   }
 
   zoomIn(): void {
     const current = this.zoomPercent();
-    if (current < 120) {
+    if (current < 160) {
       this.zoomPercent.set(current + 10);
     }
   }
 
   resetZoom(): void {
     this.zoomPercent.set(100);
+  }
+
+  resetViewport(): void {
+    this.zoomPercent.set(100);
+    this.panX.set(0);
+    this.panY.set(0);
+  }
+
+  toggleFullscreen(): void {
+    this.isFullscreen.set(!this.isFullscreen());
+  }
+
+  onCanvasPointerDown(event: PointerEvent): void {
+    const target = event.target as HTMLElement | null;
+    if (target && target.closest('button, input, a')) {
+      return;
+    }
+    const canvas = event.currentTarget as HTMLElement | null;
+    if (canvas) {
+      canvas.setPointerCapture(event.pointerId);
+    }
+    this.isPanning.set(true);
+    this.dragStartX = event.clientX;
+    this.dragStartY = event.clientY;
+    this.dragOriginPanX = this.panX();
+    this.dragOriginPanY = this.panY();
+  }
+
+  onCanvasPointerMove(event: PointerEvent): void {
+    if (!this.isPanning()) {
+      return;
+    }
+    const deltaX = event.clientX - this.dragStartX;
+    const deltaY = event.clientY - this.dragStartY;
+    this.panX.set(this.dragOriginPanX + deltaX);
+    this.panY.set(this.dragOriginPanY + deltaY);
+  }
+
+  onCanvasPointerUp(event: PointerEvent): void {
+    if (!this.isPanning()) {
+      return;
+    }
+    this.isPanning.set(false);
+    const canvas = event.currentTarget as HTMLElement | null;
+    if (canvas && canvas.hasPointerCapture(event.pointerId)) {
+      canvas.releasePointerCapture(event.pointerId);
+    }
+  }
+
+  onCanvasWheel(event: WheelEvent): void {
+    event.preventDefault();
+    if (event.deltaY < 0) {
+      this.zoomIn();
+    } else if (event.deltaY > 0) {
+      this.zoomOut();
+    }
   }
 
   private filterNodes(nodes: DepartmentTreeNodeDto[], query: string): DepartmentTreeNodeDto[] {

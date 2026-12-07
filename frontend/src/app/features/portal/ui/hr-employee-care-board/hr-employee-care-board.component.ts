@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   StatusIndicatorComponent,
@@ -39,6 +39,12 @@ export class HrEmployeeCareBoardComponent {
   readonly selectedEmployeeId = input<string | null>(null);
   readonly selectEmployee = output<string>();
 
+  readonly activeDetailTab = signal<'ATTENDANCE_ACTIVITY' | 'PAYROLL_GOALS'>('ATTENDANCE_ACTIVITY');
+
+  protected setDetailTab(tab: 'ATTENDANCE_ACTIVITY' | 'PAYROLL_GOALS'): void {
+    this.activeDetailTab.set(tab);
+  }
+
   protected readonly employees = computed(() => this.dashboard()?.employees ?? []);
   protected readonly selectedEmployee = computed(() => this.dashboard()?.selectedEmployee ?? null);
 
@@ -70,18 +76,6 @@ export class HrEmployeeCareBoardComponent {
       total += item.remainingDays;
     }
     return Number(total.toFixed(1));
-  });
-
-  protected readonly leaveQuotaItems = computed(() => {
-    const balances = this.dashboard()?.leaveBalances ?? [];
-    return balances.map((item) => {
-      const ratio = item.entitledDays > 0 ? (item.remainingDays / item.entitledDays) * 100 : 0;
-      const clamped = Math.max(0, Math.min(100, Math.round(ratio)));
-      return {
-        ...item,
-        remainingPercent: clamped,
-      };
-    });
   });
 
   protected readonly recentActivities = computed(() => {

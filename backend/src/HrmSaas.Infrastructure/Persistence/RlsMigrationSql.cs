@@ -62,6 +62,27 @@ public static class RlsMigrationSql
         "company_calendar_events"
     ];
 
+    public static readonly string[] Phase2ATables =
+    [
+        "salary_structures",
+        "welfare_policies",
+        "welfare_claims",
+        "group_insurance_policies",
+        "group_insurance_members",
+        "employee_loans",
+        "headcount_requisitions",
+        "interview_schedules",
+        "interview_scorecards",
+        "job_offers",
+        "feedback_360_requests",
+        "feedback_360_responses",
+        "merit_bonus_matrices",
+        "performance_improvement_plans",
+        "mileage_per_diem_rates",
+        "cash_advances",
+        "cash_advance_settlements"
+    ];
+
     public static string GetEnableCalendarRlsSql()
     {
         var sql = new StringBuilder();
@@ -78,6 +99,30 @@ public static class RlsMigrationSql
     {
         var sql = new StringBuilder();
         foreach (string tableName in CalendarTables)
+        {
+            sql.AppendLine($"DROP POLICY IF EXISTS tenant_isolation_policy ON \"{tableName}\";");
+            sql.AppendLine($"ALTER TABLE \"{tableName}\" DISABLE ROW LEVEL SECURITY;");
+        }
+
+        return sql.ToString();
+    }
+
+    public static string GetEnablePhase2ARlsSql()
+    {
+        var sql = new StringBuilder();
+        foreach (string tableName in Phase2ATables)
+        {
+            sql.AppendLine($"ALTER TABLE \"{tableName}\" ENABLE ROW LEVEL SECURITY;");
+            sql.AppendLine(BuildStrictTenantPolicySql(tableName));
+        }
+
+        return sql.ToString();
+    }
+
+    public static string GetDisablePhase2ARlsSql()
+    {
+        var sql = new StringBuilder();
+        foreach (string tableName in Phase2ATables)
         {
             sql.AppendLine($"DROP POLICY IF EXISTS tenant_isolation_policy ON \"{tableName}\";");
             sql.AppendLine($"ALTER TABLE \"{tableName}\" DISABLE ROW LEVEL SECURITY;");

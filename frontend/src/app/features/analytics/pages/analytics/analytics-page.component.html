@@ -20,42 +20,166 @@
     (retry)="loadData()"
   >
     @if (summary(); as s) {
-      <section class="kpi-grid" aria-label="ตัวชี้วัดหลักผู้บริหาร">
-        <article class="surface-card kpi-card">
-          <span class="kpi-label">พนักงานทั้งหมด (Active / ทดลองงาน)</span>
-          <strong class="kpi-value tabular-nums">{{ s.totalActiveHeadcount }} / {{ s.probationHeadcount }}</strong>
-        </article>
-        <article class="surface-card kpi-card">
-          <span class="kpi-label">สรรหาบุคลากร (เปิดรับ / ผู้สมัคร / Onboarding)</span>
-          <strong class="kpi-value tabular-nums">{{ s.openJobPostingsCount }} / {{ s.activeCandidatesCount }} / {{ s.pendingOnboardingTasksCount }}</strong>
-        </article>
-        <article class="surface-card kpi-card">
-          <span class="kpi-label">เงินเดือนงวดล่าสุด (Gross / Net)</span>
-          <strong class="kpi-value tabular-nums">{{ formatMoney(s.latestPayrollGrossTotal) }}</strong>
-          <span class="kpi-sub tabular-nums">สุทธิ {{ formatMoney(s.latestPayrollNetTotal) }}</span>
-        </article>
-        <article class="surface-card kpi-card">
-          <span class="kpi-label">ค่าใช้จ่าย (รออนุมัติ / จ่ายคืนแล้ว)</span>
-          <strong class="kpi-value tabular-nums">{{ formatMoney(s.pendingExpensesTotal) }}</strong>
-          <span class="kpi-sub tabular-nums">จ่ายแล้ว {{ formatMoney(s.reimbursedExpensesTotal) }}</span>
-        </article>
-        <article class="surface-card kpi-card">
-          <span class="kpi-label">ผลสำเร็จ KPI/OKR เฉลี่ย</span>
-          <strong class="kpi-value tabular-nums">{{ formatPercent(s.averageGoalAchievementPercent) }}</strong>
-        </article>
-        <article class="surface-card kpi-card">
-          <span class="kpi-label">อบรมสำเร็จ / ลงทะเบียนทั้งหมด</span>
-          <strong class="kpi-value tabular-nums">{{ s.completedCoursesCount }} / {{ s.totalEnrollmentsCount }}</strong>
-        </article>
-        <article class="surface-card kpi-card">
-          <span class="kpi-label">ทรัพย์สิน (มอบหมายแล้ว / ทั้งหมด)</span>
-          <strong class="kpi-value tabular-nums">{{ s.assignedAssetsCount }} / {{ s.totalAssetsCount }}</strong>
-        </article>
-        <article class="surface-card kpi-card">
-          <span class="kpi-label">คำชื่นชมในองค์กรทั้งหมด</span>
-          <strong class="kpi-value tabular-nums">{{ s.totalRecognitionsCount }}</strong>
-        </article>
-      </section>
+      <nav class="ux-tabs has-divider" role="tablist" aria-label="หมวดหมู่การวิเคราะห์ผู้บริหาร">
+        <button
+          type="button"
+          role="tab"
+          class="ux-tab focus-ring"
+          [class.is-active]="activeTab() === 'people'"
+          (click)="selectTab('people')"
+        >
+          กำลังคนและผลงาน
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="ux-tab focus-ring"
+          [class.is-active]="activeTab() === 'finance'"
+          (click)="selectTab('finance')"
+        >
+          การเงิน ทรัพย์สิน และวัฒนธรรม
+        </button>
+      </nav>
+
+      @if (activeTab() === 'people') {
+        <section class="ux-kpi-grid-4" aria-label="ตัวชี้วัดด้านกำลังคนและผลงาน">
+          <article class="ux-kpi-card">
+            <div class="ux-kpi-top">
+              <div class="ux-kpi-head">
+                <span class="ux-kpi-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                </span>
+                <span class="ux-kpi-label">พนักงานปฏิบัติงาน</span>
+              </div>
+              <span class="ux-kpi-tag">Headcount</span>
+            </div>
+            <div class="ux-kpi-body">
+              <strong class="ux-kpi-val tabular-nums">{{ s.totalActiveHeadcount }}</strong>
+              <span class="ux-kpi-sub tabular-nums">อยู่ระหว่างทดลองงาน {{ s.probationHeadcount }} คน</span>
+            </div>
+          </article>
+
+          <article class="ux-kpi-card">
+            <div class="ux-kpi-top">
+              <div class="ux-kpi-head">
+                <span class="ux-kpi-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
+                </span>
+                <span class="ux-kpi-label">การสรรหาและ Onboarding</span>
+              </div>
+              <span class="ux-kpi-tag">Talent</span>
+            </div>
+            <div class="ux-kpi-body">
+              <strong class="ux-kpi-val tabular-nums">{{ s.openJobPostingsCount }} ตำแหน่ง</strong>
+              <span class="ux-kpi-sub tabular-nums">ผู้สมัคร {{ s.activeCandidatesCount }} คน · Onboarding {{ s.pendingOnboardingTasksCount }}</span>
+            </div>
+          </article>
+
+          <article class="ux-kpi-card">
+            <div class="ux-kpi-top">
+              <div class="ux-kpi-head">
+                <span class="ux-kpi-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                </span>
+                <span class="ux-kpi-label">ผลสำเร็จ KPI / OKR เฉลี่ย</span>
+              </div>
+              <span class="ux-kpi-tag">Performance</span>
+            </div>
+            <div class="ux-kpi-body">
+              <strong class="ux-kpi-val tabular-nums">{{ formatPercent(s.averageGoalAchievementPercent) }}</strong>
+              <div class="ux-progress-track">
+                <div class="ux-progress-fill is-success" [style.width.%]="clampPercent(s.averageGoalAchievementPercent)"></div>
+              </div>
+              <span class="ux-kpi-sub tabular-nums">ประเมินจาก {{ s.departmentMetrics.length }} แผนก</span>
+            </div>
+          </article>
+
+          <article class="ux-kpi-card">
+            <div class="ux-kpi-top">
+              <div class="ux-kpi-head">
+                <span class="ux-kpi-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                </span>
+                <span class="ux-kpi-label">การอบรม (LMS)</span>
+              </div>
+              <span class="ux-kpi-tag">Learning</span>
+            </div>
+            <div class="ux-kpi-body">
+              <strong class="ux-kpi-val tabular-nums">{{ s.completedCoursesCount }} / {{ s.totalEnrollmentsCount }}</strong>
+              <span class="ux-kpi-sub">อบรมสำเร็จ / ลงทะเบียนทั้งหมด</span>
+            </div>
+          </article>
+        </section>
+      } @else {
+        <section class="ux-kpi-grid-4" aria-label="ตัวชี้วัดด้านการเงิน ทรัพย์สิน และวัฒนธรรม">
+          <article class="ux-kpi-card">
+            <div class="ux-kpi-top">
+              <div class="ux-kpi-head">
+                <span class="ux-kpi-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </span>
+                <span class="ux-kpi-label">เงินเดือนงวดล่าสุด (Gross)</span>
+              </div>
+              <span class="ux-kpi-tag">Payroll</span>
+            </div>
+            <div class="ux-kpi-body">
+              <strong class="ux-kpi-val tabular-nums">{{ formatMoney(s.latestPayrollGrossTotal) }}</strong>
+              <span class="ux-kpi-sub tabular-nums">สุทธิ (Net) {{ formatMoney(s.latestPayrollNetTotal) }}</span>
+            </div>
+          </article>
+
+          <article class="ux-kpi-card">
+            <div class="ux-kpi-top">
+              <div class="ux-kpi-head">
+                <span class="ux-kpi-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                </span>
+                <span class="ux-kpi-label">ค่าใช้จ่ายรออนุมัติ</span>
+              </div>
+              <span class="ux-kpi-tag">Expenses</span>
+            </div>
+            <div class="ux-kpi-body">
+              <strong class="ux-kpi-val tabular-nums">{{ formatMoney(s.pendingExpensesTotal) }}</strong>
+              <span class="ux-kpi-sub tabular-nums">จ่ายคืนแล้ว {{ formatMoney(s.reimbursedExpensesTotal) }}</span>
+            </div>
+          </article>
+
+          <article class="ux-kpi-card">
+            <div class="ux-kpi-top">
+              <div class="ux-kpi-head">
+                <span class="ux-kpi-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/></svg>
+                </span>
+                <span class="ux-kpi-label">อัตราถือครองทรัพย์สิน</span>
+              </div>
+              <span class="ux-kpi-tag">Assets</span>
+            </div>
+            <div class="ux-kpi-body">
+              <strong class="ux-kpi-val tabular-nums">{{ s.assignedAssetsCount }} / {{ s.totalAssetsCount }}</strong>
+              <div class="ux-progress-track">
+                <div class="ux-progress-fill" [style.width.%]="getAssetUtilizationPercent(s.assignedAssetsCount, s.totalAssetsCount)"></div>
+              </div>
+              <span class="ux-kpi-sub">มอบหมายแล้ว / ทรัพย์สินทั้งหมด</span>
+            </div>
+          </article>
+
+          <article class="ux-kpi-card">
+            <div class="ux-kpi-top">
+              <div class="ux-kpi-head">
+                <span class="ux-kpi-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </span>
+                <span class="ux-kpi-label">คำชื่นชมในองค์กรทั้งหมด</span>
+              </div>
+              <span class="ux-kpi-tag">Culture</span>
+            </div>
+            <div class="ux-kpi-body">
+              <strong class="ux-kpi-val tabular-nums">{{ s.totalRecognitionsCount }}</strong>
+              <span class="ux-kpi-sub">ครั้งที่มีการส่งต่อค่านิยม</span>
+            </div>
+          </article>
+        </section>
+      }
 
       <app-data-table
         title="สรุปข้อมูลแยกตามแผนก"
@@ -72,7 +196,12 @@
       />
 
       <ng-template #pctCell let-row>
-        <span class="tabular-nums">{{ formatPercent(row.averageGoalAchievementPercent) }}</span>
+        <div class="dept-pct-inline">
+          <div class="ux-progress-track">
+            <div class="ux-progress-fill is-success" [style.width.%]="clampPercent(row.averageGoalAchievementPercent)"></div>
+          </div>
+          <span class="tabular-nums">{{ formatPercent(row.averageGoalAchievementPercent) }}</span>
+        </div>
       </ng-template>
     }
   </app-state-container>

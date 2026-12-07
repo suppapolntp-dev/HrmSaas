@@ -52,8 +52,7 @@ export class AppShellComponent {
     for (const group of SIDEBAR_NAV_GROUPS) {
       const visibleItems: NavItem[] = [];
       for (const item of group.items) {
-        const hasPerm = !item.permission || this.authSessionStore.hasPermission(item.permission);
-        if (!hasPerm) {
+        if (!this.hasNavItemPermission(item)) {
           continue;
         }
         if (query.length > 0 && !item.label.toLowerCase().includes(query)) {
@@ -181,6 +180,23 @@ export class AppShellComponent {
           void this.router.navigate(['/auth/login']);
         },
       });
+  }
+
+  private hasNavItemPermission(item: NavItem): boolean {
+    if (item.permissions && item.permissions.length > 0) {
+      for (const code of item.permissions) {
+        if (this.authSessionStore.hasPermission(code)) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    if (item.permission) {
+      return this.authSessionStore.hasPermission(item.permission);
+    }
+
+    return true;
   }
 
   private applyContextSwitch(companyId: string, branchId: string | null): void {

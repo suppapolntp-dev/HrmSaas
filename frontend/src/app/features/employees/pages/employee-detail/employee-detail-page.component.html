@@ -1,30 +1,18 @@
 <div class="page-stack">
-  <header class="page-header">
-    <div class="page-heading">
-      <h1 class="page-title">
+  <header class="fw-breadcrumb-bar">
+    <nav class="fw-breadcrumb" aria-label="ตำแหน่งหน้าปัจจุบัน">
+      <a routerLink="/employees/list" class="fw-crumb-link focus-ring">รายชื่อพนักงาน</a>
+      <span class="fw-crumb-sep">›</span>
+      <span class="fw-crumb-current">
         @if (employee(); as emp) {
           {{ emp.firstName }} {{ emp.lastName }}
         } @else {
           โปรไฟล์พนักงาน 360
         }
-      </h1>
-      <p class="page-subtitle">
-        @if (employee(); as emp) {
-          <span class="font-mono">{{ emp.employeeCode }}</span> · {{ emp.positionTitle }} · {{ emp.departmentName }}
-        } @else {
-          ข้อมูลสัญญาจ้าง สายบังคับบัญชา และสิทธิ์วันลา
-        }
-      </p>
-    </div>
+      </span>
+    </nav>
 
-    <div class="header-actions">
-      <a routerLink="/employees/list" class="btn-secondary focus-ring link-btn">กลับรายชื่อพนักงาน</a>
-      @if (employee()) {
-        <button *appHasPermission="'employee.update'" type="button" class="btn-primary focus-ring" (click)="openEditDrawer()">
-          แก้ไขข้อมูลพนักงาน
-        </button>
-      }
-    </div>
+    <a routerLink="/employees/list" class="fw-cta-ghost focus-ring">กลับหน้ารายชื่อ</a>
   </header>
 
   @if (feedbackSuccess(); as msg) {
@@ -44,68 +32,194 @@
     (retry)="loadDetail()"
   >
     @if (employee(); as emp) {
-      <section class="profile-hero-card" aria-label="สรุปข้อมูลพนักงาน">
-        <div class="hero-grid-banner">
-          <div class="hero-status-chip">
-            <app-status-indicator
-              [label]="getStatusLabel(emp.employmentStatus)"
-              [tone]="getStatusTone(emp.employmentStatus)"
-            />
-          </div>
-        </div>
-
-        <div class="hero-main-row">
-          <div class="hero-identity">
-            <div class="hero-avatar-tile">{{ getInitials(emp.firstName, emp.lastName) }}</div>
-            <div class="hero-text">
-              <div class="hero-name-line">
-                <h2 class="hero-name">{{ emp.firstName }} {{ emp.lastName }}</h2>
-                <span class="hero-code tabular-nums">{{ emp.employeeCode }}</span>
+      <section class="fw-profile-hero" aria-label="สรุปข้อมูลพนักงาน">
+        <div class="fw-profile-left">
+          <div class="fw-identity-row">
+            <div class="fw-avatar">{{ getInitials(emp.firstName, emp.lastName) }}</div>
+            <div class="fw-identity-text">
+              <h2 class="fw-name">{{ emp.firstName }} {{ emp.lastName }}</h2>
+              <div class="fw-handle-line">
+                <span class="fw-handle tabular-nums">&#64;{{ emp.employeeCode }}</span>
+                <span>·</span>
+                <app-status-indicator
+                  [label]="getStatusLabel(emp.employmentStatus)"
+                  [tone]="getStatusTone(emp.employmentStatus)"
+                />
               </div>
-              <p class="hero-role">{{ emp.positionTitle }} · {{ emp.departmentName }}</p>
-              <p class="hero-branch">{{ emp.branchName }} · ระดับ {{ emp.jobGradeName }}</p>
             </div>
           </div>
 
-          <div class="hero-kpi-strip">
-            <div class="hero-kpi-box">
-              <span class="kpi-label">อายุงาน</span>
-              <span class="kpi-value tabular-nums">{{ getTenureText(emp.hireDate) }}</span>
+          <p class="fw-role-line">{{ emp.positionTitle }} · {{ emp.departmentName }}</p>
+          <p class="fw-branch-line">{{ emp.branchName }} · ระดับ {{ emp.jobGradeName }}</p>
+
+          <div class="fw-stats-box">
+            <div class="fw-stat-cell">
+              <strong class="fw-stat-num tabular-nums">{{ getTenureText(emp.hireDate) }}</strong>
+              <span class="fw-stat-label">อายุงาน</span>
             </div>
-            <div class="hero-kpi-box">
-              <span class="kpi-label">ฐานเงินเดือนปัจจุบัน</span>
+            <div class="fw-stat-cell">
               @if (getActiveContract(emp); as activeContract) {
-                <span class="kpi-value tabular-nums">{{ formatMoney(activeContract.baseSalary) }}</span>
+                <strong class="fw-stat-num tabular-nums">{{ formatMoney(activeContract.baseSalary) }}</strong>
               } @else {
-                <span class="kpi-value text-muted">ยังไม่ระบุ</span>
+                <strong class="fw-stat-num text-muted">-</strong>
               }
+              <span class="fw-stat-label">ฐานเงินเดือน</span>
             </div>
-            <div class="hero-kpi-box">
-              <span class="kpi-label">วันลาคงเหลือรวม</span>
-              <span class="kpi-value tabular-nums">{{ getTotalRemainingLeaveDays(emp) }} วัน</span>
+            <div class="fw-stat-cell">
+              <strong class="fw-stat-num tabular-nums">{{ getTotalRemainingLeaveDays(emp) }}</strong>
+              <span class="fw-stat-label">วันลาคงเหลือ</span>
             </div>
-            <div class="hero-kpi-box">
-              <span class="kpi-label">หัวหน้างานหลัก</span>
-              <span class="kpi-value kpi-text">{{ getPrimaryManagerName(emp) }}</span>
+            <div class="fw-stat-cell">
+              <strong class="fw-stat-num kpi-text" [title]="getPrimaryManagerName(emp)">{{ getPrimaryManagerName(emp) }}</strong>
+              <span class="fw-stat-label">หัวหน้าหลัก</span>
             </div>
           </div>
+
+          <div class="fw-cta-row">
+            <button
+              *appHasPermission="'employee.update'"
+              type="button"
+              class="fw-cta-solid focus-ring"
+              (click)="openEditDrawer()"
+            >
+              แก้ไขข้อมูล
+            </button>
+            <button
+              *appHasPermission="'employee.update'"
+              type="button"
+              class="fw-cta-ghost focus-ring"
+              (click)="openReportingDrawer()"
+            >
+              + กำหนดสายบังคับบัญชา
+            </button>
+            <a routerLink="/employees/list" class="fw-cta-ghost focus-ring">รายชื่อพนักงาน</a>
+          </div>
         </div>
+
+      <div class="fw-right-stack">
+        <div class="fw-showcase-card fw-donut-card">
+          <div class="fw-donut-tabs" role="tablist" aria-label="สลับมุมมอง KPI">
+            <button
+              type="button"
+              role="tab"
+              class="fw-donut-tab focus-ring"
+              [class.is-active]="showcaseTab() === 'KPI'"
+              [attr.aria-selected]="showcaseTab() === 'KPI'"
+              (click)="showcaseTab.set('KPI')"
+            >
+              Donut KPI
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="fw-donut-tab focus-ring"
+              [class.is-active]="showcaseTab() === 'LEAVE_DONUT'"
+              [attr.aria-selected]="showcaseTab() === 'LEAVE_DONUT'"
+              (click)="showcaseTab.set('LEAVE_DONUT')"
+            >
+              Donut วันลา
+            </button>
+          </div>
+
+          @if (showcaseTab() === 'KPI') {
+            <div class="fw-donut-body">
+              <div class="fw-donut-ring" [style.background]="getLeaveDonutBackground(emp)">
+                <div class="fw-donut-hole">
+                  <strong class="fw-donut-val tabular-nums">{{ getLeaveRemainingSummaryPercent(emp) }}%</strong>
+                  <span class="fw-donut-unit">โควตาคงเหลือ</span>
+                </div>
+              </div>
+
+              <div class="fw-donut-meta">
+                @if (getActiveContract(emp); as activeContract) {
+                  <span class="fw-showcase-eyebrow">สัญญาจ้าง · {{ activeContract.contractType }}</span>
+                  <h3 class="fw-showcase-title tabular-nums">{{ formatMoney(activeContract.baseSalary) }}</h3>
+                  <p class="fw-showcase-sub tabular-nums">
+                    เริ่ม {{ formatDate(activeContract.effectiveFrom) }} · {{ activeContract.paymentCycle }}
+                  </p>
+                } @else {
+                  <span class="fw-showcase-eyebrow">สัญญาจ้างและค่าตอบแทน</span>
+                  <h3 class="fw-showcase-title">ยังไม่ระบุสัญญา</h3>
+                  <p class="fw-showcase-sub">เพิ่มสัญญาจ้างเพื่อกำหนดฐานเงินเดือน</p>
+                }
+
+                <button
+                  *appHasPermission="'employee.update'"
+                  type="button"
+                  class="fw-cta-ghost focus-ring"
+                  (click)="openContractDrawer()"
+                >
+                  + เพิ่มสัญญาจ้างใหม่
+                </button>
+              </div>
+            </div>
+          } @else {
+            <div class="fw-donut-body">
+              <div class="fw-donut-ring" [style.background]="getLeaveDonutBackground(emp)">
+                <div class="fw-donut-hole">
+                  <strong class="fw-donut-val tabular-nums">{{ getTotalRemainingLeaveDays(emp) }}</strong>
+                  <span class="fw-donut-unit">วันคงเหลือ</span>
+                </div>
+              </div>
+
+              <div class="fw-donut-meta">
+                <span class="fw-showcase-eyebrow">สรุปโควตาวันลาทั้งหมด</span>
+                <ul class="fw-donut-legend">
+                  <li>
+                    <span class="fw-legend-dot fw-dot-remain"></span>
+                    <span>คงเหลือ</span>
+                    <strong class="tabular-nums">{{ getTotalRemainingLeaveDays(emp) }} วัน</strong>
+                  </li>
+                  <li>
+                    <span class="fw-legend-dot fw-dot-pending"></span>
+                    <span>รออนุมัติ</span>
+                    <strong class="tabular-nums">{{ getTotalPendingLeaveDays(emp) }} วัน</strong>
+                  </li>
+                  <li>
+                    <span class="fw-legend-dot fw-dot-used"></span>
+                    <span>ใช้ไปแล้ว</span>
+                    <strong class="tabular-nums">{{ getTotalUsedLeaveDays(emp) }} วัน</strong>
+                  </li>
+                </ul>
+                <button
+                  type="button"
+                  class="fw-cta-ghost focus-ring"
+                  (click)="activeTab.set('LEAVES')"
+                >
+                  ดูแยกประเภทวันลา →
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
       </section>
 
-      <nav class="tab-strip" aria-label="หมวดข้อมูลพนักงาน 360">
-        <button type="button" class="tab-btn focus-ring" [class.is-active]="activeTab() === 'PROFILE'" (click)="activeTab.set('PROFILE')">
-          ข้อมูลพื้นฐาน
+      <div class="fw-tabs-row">
+        <nav class="fw-tabs" aria-label="หมวดข้อมูลพนักงาน 360">
+          <button type="button" class="fw-tab focus-ring" [class.is-active]="activeTab() === 'PROFILE'" (click)="activeTab.set('PROFILE')">
+            ข้อมูลพื้นฐาน
+          </button>
+          <button type="button" class="fw-tab focus-ring" [class.is-active]="activeTab() === 'CONTRACTS'" (click)="activeTab.set('CONTRACTS')">
+            สัญญาจ้าง
+          </button>
+          <button type="button" class="fw-tab focus-ring" [class.is-active]="activeTab() === 'REPORTING'" (click)="activeTab.set('REPORTING')">
+            สายบังคับบัญชา
+          </button>
+          <button type="button" class="fw-tab focus-ring" [class.is-active]="activeTab() === 'LEAVES'" (click)="activeTab.set('LEAVES')">
+            โควตาวันลา
+          </button>
+        </nav>
+
+        <button
+          *appHasPermission="'employee.update'"
+          type="button"
+          class="fw-cta-solid focus-ring"
+          (click)="openContractDrawer()"
+        >
+          + Add
         </button>
-        <button type="button" class="tab-btn focus-ring" [class.is-active]="activeTab() === 'CONTRACTS'" (click)="activeTab.set('CONTRACTS')">
-          สัญญาจ้าง ({{ emp.contracts.length }})
-        </button>
-        <button type="button" class="tab-btn focus-ring" [class.is-active]="activeTab() === 'REPORTING'" (click)="activeTab.set('REPORTING')">
-          สายบังคับบัญชา ({{ emp.reportingLines.length }})
-        </button>
-        <button type="button" class="tab-btn focus-ring" [class.is-active]="activeTab() === 'LEAVES'" (click)="activeTab.set('LEAVES')">
-          โควตาวันลา ({{ emp.leaveBalances.length }})
-        </button>
-      </nav>
+      </div>
 
       @if (activeTab() === 'PROFILE') {
         <div class="overview-columns">
@@ -264,6 +378,27 @@
           <span class="tabular-nums">{{ formatDate(row.effectiveFrom) }}</span>
         </ng-template>
       } @else {
+        @if (emp.leaveBalances.length > 0) {
+          <div class="fw-leave-donut-grid">
+            @for (bal of emp.leaveBalances; track bal.leaveTypeId) {
+              <div class="fw-leave-donut-item">
+                <div class="fw-donut-ring fw-donut-sm" [style.background]="getSingleLeaveDonutBackground(bal)">
+                  <div class="fw-donut-hole">
+                    <strong class="fw-donut-val tabular-nums">{{ bal.remainingDays }}</strong>
+                    <span class="fw-donut-unit">วัน</span>
+                  </div>
+                </div>
+                <div class="fw-leave-donut-info">
+                  <strong class="fw-leave-donut-name">{{ bal.leaveTypeName }}</strong>
+                  <span class="fw-leave-donut-sub tabular-nums">
+                    สิทธิ์ {{ bal.entitledDays + bal.carriedOverDays }} · ใช้ {{ bal.usedDays }} · รอ {{ bal.pendingDays }}
+                  </span>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
         <app-data-table
           title="สรุปโควตาวันลาประจำปี"
           [columns]="leaveColumns"

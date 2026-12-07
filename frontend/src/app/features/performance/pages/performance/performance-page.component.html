@@ -21,20 +21,23 @@
   }
 
   @if (!isLoading() && !errorMessage()) {
-    <app-performance-analytics-band [goals]="goals()" [reviews]="reviews()" [cycles]="cycles()" />
+    <app-performance-analytics-band section="kpis" [goals]="goals()" [reviews]="reviews()" [cycles]="cycles()" />
   }
 
-  <div class="tab-bar" role="tablist" aria-label="หมวดหมู่ประเมินผลงาน">
-    <button type="button" role="tab" class="tab-btn focus-ring" [class.is-active]="activeTab() === 'goals'" (click)="selectTab('goals')">
-      เป้าหมาย KPI / OKR ({{ goals().length }})
+  <nav class="ux-tabs has-divider" role="tablist" aria-label="หมวดหมู่ประเมินผลงาน">
+    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'goals'" (click)="selectTab('goals')">
+      เป้าหมาย KPI / OKR <span class="ux-tab-count tabular-nums">({{ goals().length }})</span>
     </button>
-    <button type="button" role="tab" class="tab-btn focus-ring" [class.is-active]="activeTab() === 'reviews'" (click)="selectTab('reviews')">
-      แบบประเมินผลงาน ({{ reviews().length }})
+    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'analytics'" (click)="selectTab('analytics')">
+      กราฟและอันดับ
     </button>
-    <button type="button" role="tab" class="tab-btn focus-ring" [class.is-active]="activeTab() === 'cycles'" (click)="selectTab('cycles')">
-      รอบการประเมิน ({{ cycles().length }})
+    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'reviews'" (click)="selectTab('reviews')">
+      แบบประเมินผลงาน <span class="ux-tab-count tabular-nums">({{ reviews().length }})</span>
     </button>
-  </div>
+    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'cycles'" (click)="selectTab('cycles')">
+      รอบการประเมิน <span class="ux-tab-count tabular-nums">({{ cycles().length }})</span>
+    </button>
+  </nav>
 
   <app-state-container
     [isLoading]="isLoading()"
@@ -64,6 +67,8 @@
         (pageChange)="page.set($event)"
         (pageSizeChange)="pageSize.set($event); page.set(1)"
       />
+    } @else if (activeTab() === 'analytics') {
+      <app-performance-analytics-band section="charts" [goals]="goals()" [reviews]="reviews()" [cycles]="cycles()" />
     } @else if (activeTab() === 'reviews') {
       <app-data-table
         title="รายการแบบประเมินผลงาน"
@@ -102,7 +107,14 @@
       />
     }
 
-    <ng-template #pctCell let-row><span class="tabular-nums">{{ formatPercent(row.achievementPercent) }}</span></ng-template>
+    <ng-template #pctCell let-row>
+      <div class="pct-inline">
+        <div class="ux-progress-track">
+          <div class="ux-progress-fill" [style.width.%]="clampPercent(row.achievementPercent)"></div>
+        </div>
+        <span class="tabular-nums">{{ formatPercent(row.achievementPercent) }}</span>
+      </div>
+    </ng-template>
     <ng-template #weightCell let-row><span class="tabular-nums">{{ formatPercent(row.weightPercent) }}</span></ng-template>
     <ng-template #scoreCell let-row><span class="tabular-nums">{{ row.overallScore ?? '-' }}</span></ng-template>
     <ng-template #startCell let-row><span class="tabular-nums">{{ formatDate(row.periodStart) }}</span></ng-template>

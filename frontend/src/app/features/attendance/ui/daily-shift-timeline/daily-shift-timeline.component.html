@@ -1,0 +1,175 @@
+<section class="daily-shell" aria-label="ตารางเวลากะเข้างานรายวัน 24 ชั่วโมง">
+  <div class="daily-toolbar">
+    <div class="daily-search-wrap">
+      <input
+        type="search"
+        class="daily-control daily-search focus-ring"
+        placeholder="ค้นหารหัสหรือชื่อแผนก..."
+        [value]="searchQuery()"
+        (input)="searchQuery.set($any($event.target).value)"
+      />
+    </div>
+
+    <div class="daily-nav-group">
+      <button type="button" class="btn-secondary focus-ring" (click)="expandAll()">ขยายทั้งหมด</button>
+      <button type="button" class="btn-secondary focus-ring" (click)="collapseAll()">ยุบทั้งหมด</button>
+
+      <input
+        type="date"
+        class="daily-control focus-ring tabular-nums"
+        aria-label="เลือกวันที่"
+        [value]="selectedDate()"
+        (change)="dateChange.emit($any($event.target).value)"
+      />
+
+      <div class="nav-btn-strip" role="group" aria-label="เลื่อนวัน">
+        <button type="button" class="nav-step-btn focus-ring" (click)="stepDate(-1)">← เมื่อวาน</button>
+        <button type="button" class="nav-step-btn focus-ring" (click)="goToday()">วันนี้</button>
+        <button type="button" class="nav-step-btn focus-ring" (click)="stepDate(1)">พรุ่งนี้ →</button>
+      </div>
+    </div>
+  </div>
+
+  @if (rows().length === 0) {
+    <div class="daily-empty">ไม่พบแผนกที่ตรงกับคำค้นหา</div>
+  } @else {
+    <div class="daily-scroll">
+      <div class="daily-grid">
+        <div class="daily-header-row">
+          <div class="dept-col-head">แผนก / กะงาน</div>
+          <div class="hours-head-track">
+            @for (h of hours; track h) {
+              <div class="hour-head-cell tabular-nums">{{ formatHourLabel(h) }}</div>
+            }
+          </div>
+        </div>
+
+        @for (row of rows(); track row.department.id) {
+          <div class="daily-dept-row">
+            <div class="dept-cell" [style.paddingLeft.px]="12 + row.depth * 18">
+              @if (row.hasChildren) {
+                <button
+                  type="button"
+                  class="tree-toggle-btn focus-ring"
+                  [attr.aria-expanded]="isExpanded(row.department.id)"
+                  (click)="toggleExpand(row.department.id)"
+                >
+                  {{ isExpanded(row.department.id) ? '▼' : '▶' }}
+                </button>
+              } @else {
+                <span class="tree-spacer"></span>
+              }
+
+              <div class="dept-info">
+                <span class="dept-name">{{ row.department.name }}</span>
+                <span class="dept-meta tabular-nums">
+                  {{ row.department.code }} · สมาชิก {{ row.headcount }} · ลงกะ {{ row.totalAssignedCount }}
+                </span>
+              </div>
+
+              @if (canManageRosters()) {
+                <button
+                  type="button"
+                  class="dept-assign-btn focus-ring"
+                  (click)="assignDepartmentShift.emit(row.department)"
+                >
+                  + จัดกะ
+                </button>
+              }
+            </div>
+
+            <div class="hours-track">
+              @for (h of hours; track h) {
+                <div class="hour-bg-cell"></div>
+              }
+
+              @if (isViewingToday()) {
+                <div
+                  class="now-line"
+                  [style.left.%]="currentTimeLeftPercent()"
+                  [attr.title]="'เวลาปัจจุบัน ' + currentTimeLabel()"
+                >
+                  <span class="now-pill tabular-nums">{{ currentTimeLabel() }}</span>
+                </div>
+              }
+
+              @for (bar of row.shiftBars; track bar.shift.id) {
+                @for (seg of bar.segments; track seg.leftPercent) {
+                  <button
+                    type="button"
+                    class="hour-shift-bar focus-ring"
+                    [class.is-overnight]="bar.shift.isOvernight"
+                    [class.is-flexible]="bar.shift.shiftType === 'FLEXIBLE'"
+                    [style.left.%]="seg.leftPercent"
+                    [style.width.%]="seg.widthPercent"
+                    (click)="onInspectBar(row.department.name, bar)"
+                  >
+                    <span class="bar-dot"></span>
+                    <span class="bar-label">
+                      {{ bar.shift.name }} ({{ bar.timeWindow }}) · {{ bar.members.length }} คน
+                    </span>
+                  </button>
+                }
+
+                @for (br of bar.breaks; track br.leftPercent) {
+                  <div
+                    class="break-overlay"
+                    [style.left.%]="br.leftPercent"
+                    [style.width.%]="br.widthPercent"
+                    [attr.title]="br.label"
+                  ></div>
+                }
+              }
+            </div>
+          </div>
+
+          @if (isExpanded(row.department.id) && row.shiftBars.length > 0) {
+            @for (bar of row.shiftBars; track bar.shift.id) {
+              <div class="daily-sub-row">
+                <div class="dept-cell is-sub" [style.paddingLeft.px]="34 + row.depth * 18">
+                  <div class="dept-info">
+                    <span class="sub-shift-name">{{ bar.shift.name }}</span>
+                    <span class="dept-meta tabular-nums">{{ bar.timeWindow }} · {{ bar.members.length }} คน</span>
+                  </div>
+                  <button type="button" class="sub-edit-btn focus-ring" (click)="editShift.emit(bar.shift)">
+                    ตั้งค่ากะ
+                  </button>
+                </div>
+
+                <div class="hours-track">
+                  @for (h of hours; track h) {
+                    <div class="hour-bg-cell"></div>
+                  }
+
+                  @for (seg of bar.segments; track seg.leftPercent) {
+                    <button
+                      type="button"
+                      class="hour-shift-bar focus-ring"
+                      [class.is-overnight]="bar.shift.isOvernight"
+                      [class.is-flexible]="bar.shift.shiftType === 'FLEXIBLE'"
+                      [style.left.%]="seg.leftPercent"
+                      [style.width.%]="seg.widthPercent"
+                      (click)="onInspectBar(row.department.name, bar)"
+                    >
+                      <span class="bar-dot"></span>
+                      <span class="bar-label">{{ bar.timeWindow }} · ดูรายชื่อ ({{ bar.members.length }})</span>
+                    </button>
+                  }
+
+                  @for (br of bar.breaks; track br.leftPercent) {
+                    <div
+                      class="break-overlay"
+                      [style.left.%]="br.leftPercent"
+                      [style.width.%]="br.widthPercent"
+                      [attr.title]="br.label"
+                    ></div>
+                  }
+                </div>
+              </div>
+            }
+          }
+        }
+      </div>
+    </div>
+  }
+</section>

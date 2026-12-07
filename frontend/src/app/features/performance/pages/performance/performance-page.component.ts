@@ -31,7 +31,7 @@ import {
 } from '../../models/performance.models';
 import { PerformanceAnalyticsBandComponent } from '../../ui/performance-analytics-band/performance-analytics-band.component';
 
-type PerformanceTab = 'goals' | 'reviews' | 'cycles';
+type PerformanceTab = 'goals' | 'analytics' | 'reviews' | 'cycles';
 type DrawerKind = 'goal' | 'progress' | 'reviewSubmit' | 'cycle' | null;
 
 @Component({
@@ -190,6 +190,9 @@ export class PerformancePageComponent implements OnInit {
     const tab = this.activeTab();
     if (tab === 'goals') {
       return this.goals().length;
+    }
+    if (tab === 'analytics') {
+      return this.goals().length + this.reviews().length;
     }
     if (tab === 'reviews') {
       return this.reviews().length;
@@ -435,6 +438,13 @@ export class PerformancePageComponent implements OnInit {
 
   formatPercent(value: number | null): string {
     return formatPercentValue(value);
+  }
+
+  clampPercent(value: number | null): number {
+    const n = Number(value ?? 0);
+    if (n < 0) return 0;
+    if (n > 100) return 100;
+    return Math.round(n);
   }
 
   formatDate(value: string | null): string {

@@ -35,24 +35,52 @@
   }
 
   <section class="inbox-kpi-strip" aria-label="สรุปคำขออนุมัติ">
-    <div class="inbox-kpi-card">
-      <span class="kpi-label">รออนุมัติโดยฉัน</span>
+    <article class="inbox-kpi-card">
+      <div class="mk-top">
+        <span class="mk-title-group">
+          <svg class="mk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4h16l2 10v6H2v-6L4 4Z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2 14h6l2 3h4l2-3h6" />
+          </svg>
+          <span class="kpi-label">รออนุมัติโดยฉัน</span>
+        </span>
+        <span class="mk-period">ล่าสุด</span>
+      </div>
       <strong class="kpi-val tabular-nums">{{ pendingItems().length }} รายการ</strong>
-    </div>
-    <div class="inbox-kpi-card">
-      <span class="kpi-label">พิจารณาแล้วทั้งหมด</span>
+    </article>
+
+    <article class="inbox-kpi-card">
+      <div class="mk-top">
+        <span class="mk-title-group">
+          <svg class="mk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4" />
+          </svg>
+          <span class="kpi-label">พิจารณาแล้วทั้งหมด</span>
+        </span>
+        <span class="mk-period">ประวัติ</span>
+      </div>
       <strong class="kpi-val tabular-nums">{{ historyItems().length }} รายการ</strong>
-    </div>
-    <div class="inbox-kpi-card">
-      <span class="kpi-label">สัดส่วนคำขอที่รอพิจารณา</span>
+    </article>
+
+    <article class="inbox-kpi-card">
+      <div class="mk-top">
+        <span class="mk-title-group">
+          <svg class="mk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" d="M4 19h16M7 15V9M12 15V5M17 15v-3" />
+          </svg>
+          <span class="kpi-label">สัดส่วนคำขอที่รอพิจารณา</span>
+        </span>
+        <span class="mk-period">แยกประเภท</span>
+      </div>
       <strong class="kpi-sub tabular-nums">{{ pendingTypeBreakdown() }}</strong>
-    </div>
+    </article>
   </section>
 
-  <nav class="tab-strip" aria-label="สลับรายการรออนุมัติและประวัติ">
+  <nav class="inbox-tabs" aria-label="สลับรายการรออนุมัติและประวัติ">
     <button
       type="button"
-      class="tab-btn focus-ring"
+      class="inbox-tab focus-ring"
       [class.is-active]="activeTab() === 'PENDING'"
       (click)="activeTab.set('PENDING'); page.set(1)"
     >
@@ -60,7 +88,7 @@
     </button>
     <button
       type="button"
-      class="tab-btn focus-ring"
+      class="inbox-tab focus-ring"
       [class.is-active]="activeTab() === 'HISTORY'"
       (click)="activeTab.set('HISTORY'); page.set(1)"
     >
@@ -107,7 +135,7 @@
         } @else {
           <div class="inbox-card-list">
             @for (item of pagedRows(); track item.id) {
-              <article class="inbox-card">
+              <article class="inbox-card is-clickable" (click)="openInspectDrawer(item)">
                 <div class="inbox-card-left">
                   <div class="inbox-avatar">{{ getInitials(item.requesterFullName) }}</div>
                   <div class="inbox-card-info">
@@ -128,14 +156,14 @@
                       <button
                         type="button"
                         class="btn-secondary is-danger-text focus-ring"
-                        (click)="openDecideDrawer(item, 'REJECT')"
+                        (click)="$event.stopPropagation(); openDecideDrawer(item, 'REJECT')"
                       >
                         ปฏิเสธ
                       </button>
                       <button
                         type="button"
                         class="btn-primary focus-ring"
-                        (click)="openDecideDrawer(item, 'APPROVE')"
+                        (click)="$event.stopPropagation(); openDecideDrawer(item, 'APPROVE')"
                       >
                         อนุมัติ
                       </button>
@@ -213,44 +241,118 @@
 
   <app-slide-drawer
     [isOpen]="decidingItem() !== null"
-    [title]="decidingAction() === 'APPROVE' ? 'ยืนยันการอนุมัติคำขอ' : 'ปฏิเสธคำขอ'"
+    [title]="drawerMode() === 'INSPECT' ? 'รายละเอียดคำขออนุมัติ' : (decidingAction() === 'APPROVE' ? 'ยืนยันการอนุมัติคำขอ' : 'ปฏิเสธคำขอ')"
     [subtitle]="decidingItem() ? decidingItem()!.requesterFullName + ' · ' + formatType(decidingItem()!.requestType) : null"
     (closed)="decidingItem.set(null)"
   >
     @if (decidingItem(); as target) {
-      <form class="drawer-form" [formGroup]="decideForm" (ngSubmit)="submitDecision()">
-        @if (decideError(); as errMsg) {
-          <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
+      <div class="fintech-drawer">
+        <!-- Fintech Hero Block -->
+        <section class="fintech-hero">
+          <div class="fintech-hero-top">
+            <div class="fintech-avatar" aria-hidden="true">{{ getInitials(target.requesterFullName) }}</div>
+            <div class="fintech-hero-meta">
+              <strong class="fintech-name">{{ target.requesterFullName }}</strong>
+              <span class="fintech-code font-mono tabular-nums">{{ target.requesterEmployeeCode }}</span>
+            </div>
+            <app-status-indicator [label]="getStatusLabel(target.status)" [tone]="getStatusTone(target.status)" />
+          </div>
+          <p class="fintech-summary">{{ formatPayload(target.payloadSummary) }}</p>
+        </section>
+
+        <!-- Hairline Metadata List -->
+        <dl class="fintech-kv">
+          <div class="fintech-kv-row">
+            <dt>ประเภทคำขอ</dt>
+            <dd>{{ formatType(target.requestType) }}</dd>
+          </div>
+          <div class="fintech-kv-row">
+            <dt>ขั้นตอนปัจจุบัน</dt>
+            <dd class="tabular-nums">ขั้นที่ {{ target.currentStepOrder }}</dd>
+          </div>
+          <div class="fintech-kv-row">
+            <dt>วันที่ยื่นคำขอ</dt>
+            <dd class="tabular-nums">{{ formatDateTime(target.submittedAt) }}</dd>
+          </div>
+          <div class="fintech-kv-row">
+            <dt>รหัสคำขอ</dt>
+            <dd class="font-mono tabular-nums">{{ target.id.slice(0, 8) }}</dd>
+          </div>
+        </dl>
+
+        <!-- Approval Step Timeline -->
+        <section class="fintech-timeline" aria-label="ลำดับขั้นตอนอนุมัติ">
+          <h3 class="fintech-sec-title">ไทม์ไลน์สายอนุมัติ</h3>
+          <div class="timeline-step is-done">
+            <span class="timeline-dot"></span>
+            <div class="timeline-body">
+              <strong class="timeline-label">พนักงานยื่นคำขอเข้าสู่ระบบ</strong>
+              <span class="timeline-time tabular-nums">{{ formatDateTime(target.submittedAt) }}</span>
+            </div>
+          </div>
+          <div class="timeline-step" [class.is-done]="target.status === 'APPROVED'">
+            <span class="timeline-dot"></span>
+            <div class="timeline-body">
+              <strong class="timeline-label">ขั้นที่ {{ target.currentStepOrder }} · {{ getStatusLabel(target.status) }}</strong>
+              <span class="timeline-time">{{ target.status === 'PENDING' ? 'รอการพิจารณาจากคุณ' : 'ดำเนินการแล้ว' }}</span>
+            </div>
+          </div>
+        </section>
+
+        @if (target.status === 'PENDING') {
+          <form class="drawer-form" [formGroup]="decideForm" (ngSubmit)="submitDecision()">
+            @if (decideError(); as errMsg) {
+              <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
+            }
+            <app-form-field
+              label="ความเห็น / เหตุผลประกอบการพิจารณา"
+              forId="dec-comment"
+              [required]="decidingAction() === 'REJECT'"
+              [control]="decideForm.controls.comment"
+            >
+              <textarea
+                id="dec-comment"
+                rows="3"
+                class="form-control focus-ring"
+                formControlName="comment"
+                placeholder="ระบุหมายเหตุเพิ่มเติม (บังคับเมื่อปฏิเสธ)..."
+              ></textarea>
+            </app-form-field>
+
+            @if (drawerMode() === 'INSPECT') {
+              <div class="drawer-actions">
+                <button
+                  type="button"
+                  class="btn-danger focus-ring"
+                  [disabled]="isSubmitting()"
+                  (click)="submitDecisionWithAction('REJECT')"
+                >
+                  ปฏิเสธคำขอ
+                </button>
+                <button
+                  type="button"
+                  class="btn-primary focus-ring"
+                  [disabled]="isSubmitting()"
+                  (click)="submitDecisionWithAction('APPROVE')"
+                >
+                  {{ isSubmitting() ? 'กำลังบันทึก...' : 'อนุมัติคำขอ' }}
+                </button>
+              </div>
+            } @else {
+              <div class="drawer-actions">
+                <button type="button" class="btn-secondary focus-ring" (click)="decidingItem.set(null)">ยกเลิก</button>
+                <button
+                  type="submit"
+                  [class]="decidingAction() === 'REJECT' ? 'btn-danger focus-ring' : 'btn-primary focus-ring'"
+                  [disabled]="isSubmitting()"
+                >
+                  {{ decidingAction() === 'APPROVE' ? 'ยืนยันอนุมัติ' : 'ยืนยันปฏิเสธ' }}
+                </button>
+              </div>
+            }
+          </form>
         }
-        <div class="detail-item">
-          <span class="detail-label">รายละเอียดคำขอ</span>
-          <span class="detail-value">{{ formatPayload(target.payloadSummary) }}</span>
-        </div>
-        <app-form-field
-          label="ความเห็น / เหตุผล"
-          forId="dec-comment"
-          [required]="decidingAction() === 'REJECT'"
-          [control]="decideForm.controls.comment"
-        >
-          <textarea
-            id="dec-comment"
-            rows="4"
-            class="form-control focus-ring"
-            formControlName="comment"
-            placeholder="ระบุหมายเหตุเพิ่มเติม..."
-          ></textarea>
-        </app-form-field>
-        <div class="drawer-actions">
-          <button type="button" class="btn-secondary focus-ring" (click)="decidingItem.set(null)">ยกเลิก</button>
-          <button
-            type="submit"
-            [class]="decidingAction() === 'REJECT' ? 'btn-danger focus-ring' : 'btn-primary focus-ring'"
-            [disabled]="isSubmitting()"
-          >
-            {{ decidingAction() === 'APPROVE' ? 'ยืนยันอนุมัติ' : 'ยืนยันปฏิเสธ' }}
-          </button>
-        </div>
-      </form>
+      </div>
     }
   </app-slide-drawer>
 </div>

@@ -6,6 +6,56 @@
     </div>
   </header>
 
+  <section class="surface-card audit-filter-bar" aria-label="ตัวกรองประวัติการใช้งาน">
+    <div class="filter-controls">
+      <label class="filter-field">
+        <span class="filter-label">Entity</span>
+        <input
+          type="text"
+          class="filter-input focus-ring"
+          [value]="entityFilter()"
+          (change)="entityFilter.set($any($event.target).value); onFilterChange()"
+          placeholder="เช่น Employee, Role..."
+        />
+      </label>
+      <label class="filter-field">
+        <span class="filter-label">Action</span>
+        <select
+          class="filter-input focus-ring"
+          [value]="actionFilter()"
+          (change)="actionFilter.set($any($event.target).value); onFilterChange()"
+        >
+          <option value="">ทุกการกระทำ</option>
+          <option value="INSERT">INSERT</option>
+          <option value="UPDATE">UPDATE</option>
+          <option value="DELETE">DELETE</option>
+        </select>
+      </label>
+      @if (hasActiveFilters()) {
+        <button type="button" class="btn-secondary focus-ring" (click)="clearFilters()">ล้างตัวกรอง</button>
+      }
+    </div>
+
+    <div class="ux-view-switch" role="group" aria-label="สลับมุมมองประวัติการใช้งาน">
+      <button
+        type="button"
+        class="ux-view-btn focus-ring"
+        [class.is-active]="viewMode() === 'TIMELINE'"
+        (click)="viewMode.set('TIMELINE')"
+      >
+        ไทม์ไลน์
+      </button>
+      <button
+        type="button"
+        class="ux-view-btn focus-ring"
+        [class.is-active]="viewMode() === 'TABLE'"
+        (click)="viewMode.set('TABLE')"
+      >
+        ตาราง
+      </button>
+    </div>
+  </section>
+
   <app-state-container
     [isLoading]="isLoading()"
     [isEmpty]="logs().length === 0"
@@ -16,47 +66,68 @@
     [skeletonRows]="6"
     (retry)="loadLogs()"
   >
-    <app-data-table
-      title="บันทึกการเปลี่ยนแปลงข้อมูล (Immutable Audit Trail)"
-      [columns]="columns"
-      [rows]="logs()"
-      [actions]="tableActions"
-      [clickableRows]="true"
-      [showSortDropdown]="false"
-      [page]="page()"
-      [pageSize]="pageSize()"
-      [totalCount]="totalCount()"
-      [cellTemplates]="{ occurredAt: timeCell }"
-      (pageChange)="onPageChange($event)"
-      (pageSizeChange)="onPageSizeChange($event)"
-      (rowClick)="selectedLog.set($event)"
-    >
-      <div slot-filters class="filter-controls">
-        <label class="filter-field">
-          <span class="filter-label">Entity</span>
-          <input
-            type="text"
-            class="filter-input focus-ring"
-            [value]="entityFilter()"
-            (change)="entityFilter.set($any($event.target).value); onFilterChange()"
-            placeholder="เช่น Employee, Role..."
-          />
-        </label>
-        <label class="filter-field">
-          <span class="filter-label">Action</span>
-          <select
-            class="filter-input focus-ring"
-            [value]="actionFilter()"
-            (change)="actionFilter.set($any($event.target).value); onFilterChange()"
-          >
-            <option value="">ทุกการกระทำ</option>
-            <option value="INSERT">INSERT</option>
-            <option value="UPDATE">UPDATE</option>
-            <option value="DELETE">DELETE</option>
-          </select>
-        </label>
+    @if (viewMode() === 'TIMELINE') {
+      <div class="ux-timeline" role="list" aria-label="ไทม์ไลน์การเปลี่ยนแปลงข้อมูล">
+        @for (log of logs(); track log.id) {
+          <button type="button" class="ux-timeline-row focus-ring" (click)="selectedLog.set(log)">
+            <div class="audit-row-main">
+              <div class="audit-row-head">
+                <app-status-indicator [label]="log.action" [tone]="getActionTone(log.action)" />
+                <strong class="audit-entity">{{ log.entityName }}</strong>
+                <span class="font-mono ux-inset-key">{{ log.entityId }}</span>
+              </div>
+              <div class="audit-row-meta">
+                <span class="font-mono">IP: {{ log.ipAddress || '-' }}</span>
+                <span class="font-mono">Correlation: {{ log.correlationId }}</span>
+              </div>
+            </div>
+            <div class="audit-row-right">
+              <span class="tabular-nums ux-inset-key">{{ formatDateTime(log.occurredAt) }}</span>
+              <span class="audit-diff-link">ดู Diff →</span>
+            </div>
+          </button>
+        }
       </div>
-    </app-data-table>
+
+      <div class="audit-pager">
+        <span class="ux-inset-key tabular-nums">ทั้งหมด {{ totalCount() }} รายการ</span>
+        <div class="filter-controls">
+          <button
+            type="button"
+            class="btn-secondary focus-ring"
+            [disabled]="page() <= 1"
+            (click)="onPageChange(page() - 1)"
+          >
+            ก่อนหน้า
+          </button>
+          <span class="tabular-nums ux-inset-key">หน้า {{ page() }} / {{ totalPages() }}</span>
+          <button
+            type="button"
+            class="btn-secondary focus-ring"
+            [disabled]="page() >= totalPages()"
+            (click)="onPageChange(page() + 1)"
+          >
+            ถัดไป
+          </button>
+        </div>
+      </div>
+    } @else {
+      <app-data-table
+        title="บันทึกการเปลี่ยนแปลงข้อมูล (Immutable Audit Trail)"
+        [columns]="columns"
+        [rows]="logs()"
+        [actions]="tableActions"
+        [clickableRows]="true"
+        [showSortDropdown]="false"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [totalCount]="totalCount()"
+        [cellTemplates]="{ occurredAt: timeCell }"
+        (pageChange)="onPageChange($event)"
+        (pageSizeChange)="onPageSizeChange($event)"
+        (rowClick)="selectedLog.set($event)"
+      />
+    }
 
     <ng-template #timeCell let-row><span class="tabular-nums">{{ formatDateTime(row.occurredAt) }}</span></ng-template>
   </app-state-container>
@@ -79,14 +150,24 @@
             <span class="detail-label">IP Address</span>
             <span class="detail-value font-mono">{{ log.ipAddress || '-' }}</span>
           </div>
+          <div class="detail-item">
+            <span class="detail-label">Correlation ID</span>
+            <span class="detail-value font-mono">{{ log.correlationId }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Action</span>
+            <app-status-indicator [label]="log.action" [tone]="getActionTone(log.action)" />
+          </div>
         </div>
-        <div>
-          <p class="detail-label">ค่าเดิม (Old Values)</p>
-          <pre class="mono-pre">{{ formatJsonSnapshot(log.oldValues) }}</pre>
-        </div>
-        <div>
-          <p class="detail-label">ค่าใหม่ (New Values)</p>
-          <pre class="mono-pre">{{ formatJsonSnapshot(log.newValues) }}</pre>
+        <div class="diff-grid">
+          <div>
+            <p class="detail-label">ค่าเดิม (Old Values)</p>
+            <pre class="mono-pre">{{ formatJsonSnapshot(log.oldValues) }}</pre>
+          </div>
+          <div>
+            <p class="detail-label">ค่าใหม่ (New Values)</p>
+            <pre class="mono-pre">{{ formatJsonSnapshot(log.newValues) }}</pre>
+          </div>
         </div>
       </div>
     }

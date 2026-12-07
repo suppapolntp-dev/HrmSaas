@@ -16,13 +16,16 @@ export type NavIconKey =
   | 'git-branch'
   | 'wallet'
   | 'shield'
-  | 'history';
+  | 'history'
+  | 'palette'
+  | 'heart-handshake';
 
 export interface NavItem {
   label: string;
   route: string;
   icon: NavIconKey;
   permission?: string;
+  permissions?: readonly string[];
 }
 
 export interface NavGroup {
@@ -39,6 +42,7 @@ export const SIDEBAR_NAV_GROUPS: readonly NavGroup[] = [
       { label: 'การลาของฉัน', route: '/portal/leaves', icon: 'calendar-off', permission: 'portal.leave.read' },
       { label: 'คำขอ OT ของฉัน', route: '/portal/overtime', icon: 'bolt', permission: 'portal.overtime.read' },
       { label: 'สลิปเงินเดือน', route: '/portal/payslips', icon: 'receipt', permission: 'portal.payslip.read' },
+      { label: 'ปฏิทินบริษัท', route: '/portal/calendar', icon: 'calendar-off', permission: 'portal.calendar.read' },
     ],
   },
   {
@@ -67,11 +71,18 @@ export const SIDEBAR_NAV_GROUPS: readonly NavGroup[] = [
       { label: 'งวดเงินเดือน', route: '/payroll/periods', icon: 'wallet', permission: 'payroll.period.manage' },
       { label: 'บทบาทและสิทธิ์ (RBAC)', route: '/settings/roles-permissions', icon: 'shield', permission: 'settings.rbac.manage' },
       { label: 'ประวัติการใช้งาน (Audit)', route: '/settings/audit-logs', icon: 'history', permission: 'settings.audit.read' },
+      { label: 'ตั้งค่าธีมและหน้าจอ', route: '/settings/theme', icon: 'palette' },
     ],
   },
   {
     groupLabel: 'การเติบโตและสวัสดิการ',
     items: [
+      {
+        label: 'ค่าตอบแทนและสวัสดิการ',
+        route: '/compensation',
+        icon: 'heart-handshake',
+        permissions: ['portal.welfare.read', 'compensation.manage'],
+      },
       { label: 'สรรหาบุคลากร', route: '/recruitment', icon: 'user-plus', permission: 'recruitment.read' },
       { label: 'ประเมินผลงาน (KPI/OKR)', route: '/performance', icon: 'clipboard-check', permission: 'portal.performance.read' },
       { label: 'พัฒนาทักษะ (LMS)', route: '/learning', icon: 'layers', permission: 'portal.learning.read' },

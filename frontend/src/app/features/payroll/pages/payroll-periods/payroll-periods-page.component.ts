@@ -57,6 +57,7 @@ export class PayrollPeriodsPageComponent implements OnInit {
   readonly feedbackSuccess = signal<string | null>(null);
 
   readonly searchQuery = signal('');
+  readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
   readonly page = signal(1);
   readonly pageSize = signal(this.appConfig.defaultPageSize);
 
@@ -95,6 +96,33 @@ export class PayrollPeriodsPageComponent implements OnInit {
       return this.periods();
     }
     return this.periods().filter((p) => p.periodCode.toLowerCase().includes(q));
+  });
+
+  readonly spotlightPeriod = computed(() => {
+    const list = this.periods();
+    if (list.length === 0) return null;
+    for (const item of list) {
+      if (item.status !== 'PAID' && item.status !== 'CLOSED') {
+        return item;
+      }
+    }
+    return list[0];
+  });
+
+  readonly openPeriodsCount = computed(() => {
+    let count = 0;
+    for (const p of this.periods()) {
+      if (p.status !== 'PAID' && p.status !== 'CLOSED') count += 1;
+    }
+    return count;
+  });
+
+  readonly completedPeriodsCount = computed(() => {
+    let count = 0;
+    for (const p of this.periods()) {
+      if (p.status === 'PAID' || p.status === 'CLOSED') count += 1;
+    }
+    return count;
   });
 
   ngOnInit(): void {
@@ -192,5 +220,24 @@ export class PayrollPeriodsPageComponent implements OnInit {
 
   getStatusTone(status: string) {
     return mapPayrollStatusTone(status);
+  }
+
+  getLifecycleSteps(status: string): readonly { label: string; isDone: boolean; isCurrent: boolean }[] {
+    const normalized = status.toUpperCase();
+    let currentIndex = 0;
+    if (normalized === 'CALCULATED' || normalized === 'REVIEW') {
+      currentIndex = 1;
+    } else if (normalized === 'APPROVED' || normalized === 'LOCKED') {
+      currentIndex = 2;
+    } else if (normalized === 'PAID' || normalized === 'CLOSED') {
+      currentIndex = 3;
+    }
+
+    const labels = ['เปิดงวด', 'คำนวณ', 'อนุมัติ', 'จ่ายแล้ว'];
+    return labels.map((label, idx) => ({
+      label,
+      isDone: idx < currentIndex || (currentIndex === 3 && idx === 3),
+      isCurrent: idx === currentIndex && currentIndex < 3,
+    }));
   }
 }

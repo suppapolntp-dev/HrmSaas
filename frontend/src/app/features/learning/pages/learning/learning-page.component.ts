@@ -57,6 +57,7 @@ export class LearningPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly activeTab = signal<LearningTab>('courses');
+  readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
   readonly courses = signal<LearningCourseDto[]>([]);
   readonly enrollments = signal<CourseEnrollmentDto[]>([]);
   readonly skills = signal<SkillDefinitionDto[]>([]);
@@ -76,6 +77,32 @@ export class LearningPageComponent implements OnInit {
   readonly formError = signal<string | null>(null);
 
   readonly canManage = computed(() => this.authSessionStore.hasPermission('learning.manage'));
+
+  readonly publishedCoursesCount = computed(() => {
+    let count = 0;
+    for (const c of this.courses()) {
+      if (c.status === 'PUBLISHED') count += 1;
+    }
+    return count;
+  });
+
+  readonly completedEnrollmentsCount = computed(() => {
+    let count = 0;
+    for (const e of this.enrollments()) {
+      if (e.status === 'COMPLETED') count += 1;
+    }
+    return count;
+  });
+
+  readonly avgLearningProgress = computed(() => {
+    const list = this.enrollments();
+    if (list.length === 0) return 0;
+    let sum = 0;
+    for (const e of list) {
+      sum += Number(e.progressPercent ?? 0);
+    }
+    return Math.round(sum / list.length);
+  });
 
   readonly courseForm = this.formBuilder.nonNullable.group({
     code: ['', [Validators.required, Validators.maxLength(40)]],
@@ -360,6 +387,21 @@ export class LearningPageComponent implements OnInit {
 
   formatDate(value: string | null): string {
     return formatThaiDate(value);
+  }
+
+  formatDuration(minutes: number): string {
+    if (minutes < 60) return `${minutes} นาที`;
+    const hours = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    return mins > 0 ? `${hours} ชม. ${mins} น.` : `${hours} ชม.`;
+  }
+
+  skillProgressPercent(current: number, target: number): number {
+    if (target <= 0) return 0;
+    const pct = Math.round((current / target) * 100);
+    if (pct < 0) return 0;
+    if (pct > 100) return 100;
+    return pct;
   }
 
   getStatusTone(status: string): 'success' | 'warning' | 'danger' | 'info' | 'neutral' {

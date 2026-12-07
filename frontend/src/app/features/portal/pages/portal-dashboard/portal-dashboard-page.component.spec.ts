@@ -356,9 +356,15 @@ describe('PortalDashboardPageComponent', () => {
 
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('บุคลากรทั้งหมด');
-    expect(compiled.textContent).toContain('สรุปเวลาทำงานและแผนก');
     expect(compiled.textContent).toContain('งวดเงินเดือนล่าสุด');
     expect(compiled.textContent).toContain('รายการติดตามงานและสถานะทีม');
+
+    const focusTabs = Array.from(compiled.querySelectorAll('.wp-focus-tab'));
+    const analyticsTab = focusTabs.find((btn) => btn.textContent?.includes('แนวโน้มและโครงสร้างองค์กร'));
+    expect(analyticsTab).toBeTruthy();
+    (analyticsTab as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(compiled.textContent).toContain('สรุปเวลาทำงานและแผนก');
   });
 
   it('should load employee care tab, switch employee, and handle API: OFF', () => {
@@ -456,7 +462,7 @@ describe('PortalDashboardPageComponent', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('สมชาย ใจดี');
     expect(compiled.textContent).toContain('400 วัน');
-    expect(compiled.textContent).toContain('ลาพักร้อน');
+    expect(compiled.textContent).toContain('8 วัน');
 
     // Merged attendance donut card shows attendance rate and 30-day working hours
     expect(compiled.textContent).toContain('90%');
@@ -466,6 +472,13 @@ describe('PortalDashboardPageComponent', () => {
     // Duplicate Employee 360 quick card is removed while profile card link stays
     expect(compiled.textContent).not.toContain('เปิดหน้าข้อมูล 360');
     expect(compiled.textContent).toContain('ดูโปรไฟล์พนักงาน 360');
+
+    // Switch to Payroll & Goals tab to verify salary data card
+    const careTabs = Array.from(compiled.querySelectorAll('.care-tab'));
+    const payrollGoalsTab = careTabs.find((btn) => btn.textContent?.includes('เงินเดือนและเป้าหมาย'));
+    expect(payrollGoalsTab).toBeTruthy();
+    (payrollGoalsTab as HTMLButtonElement).click();
+    fixture.detectChanges();
 
     // Salary data card masks figures by default and reveals formatted net/gross on toggle
     expect(compiled.textContent).toContain('•••••• บาท');

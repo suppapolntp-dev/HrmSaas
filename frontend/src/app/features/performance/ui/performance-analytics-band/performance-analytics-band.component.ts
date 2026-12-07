@@ -18,6 +18,7 @@ export class PerformanceAnalyticsBandComponent {
   readonly goals = input.required<EmployeeGoalDto[]>();
   readonly reviews = input.required<PerformanceReviewDto[]>();
   readonly cycles = input.required<PerformanceCycleDto[]>();
+  readonly section = input<'all' | 'kpis' | 'charts'>('all');
 
   readonly avgAchievementPercent = computed(() => {
     const list = this.goals();

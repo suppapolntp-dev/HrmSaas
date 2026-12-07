@@ -95,6 +95,14 @@ public static class DomainErrors
         public static readonly Error InvalidTaskTransition = new(
             "RECRUITMENT_INVALID_TASK_TRANSITION",
             "Invalid onboarding task status transition.");
+
+        public static readonly Error InvalidRequisitionTransition = new(
+            "RECRUITMENT_INVALID_REQUISITION_TRANSITION",
+            "Cannot transition headcount requisition from its current status.");
+
+        public static readonly Error InvalidOfferTransition = new(
+            "RECRUITMENT_INVALID_OFFER_TRANSITION",
+            "Cannot transition job offer from its current status.");
     }
 
     public static class Performance
@@ -110,6 +118,14 @@ public static class DomainErrors
         public static readonly Error InvalidReviewTransition = new(
             "PERFORMANCE_INVALID_REVIEW_TRANSITION",
             "Cannot transition performance review from its current status.");
+
+        public static readonly Error InvalidFeedbackTransition = new(
+            "PERFORMANCE_INVALID_FEEDBACK_TRANSITION",
+            "Feedback 360 request is not in pending status.");
+
+        public static readonly Error InvalidPipTransition = new(
+            "PERFORMANCE_INVALID_PIP_TRANSITION",
+            "Cannot transition performance improvement plan from its current status.");
     }
 
     public static class Learning
@@ -128,6 +144,29 @@ public static class DomainErrors
         public static readonly Error InvalidClaimTransition = new(
             "EXPENSE_INVALID_CLAIM_TRANSITION",
             "Cannot transition expense claim from its current status.");
+
+        public static readonly Error InvalidAdvanceTransition = new(
+            "EXPENSE_INVALID_ADVANCE_TRANSITION",
+            "Cannot transition cash advance from its current status.");
+    }
+
+    public static class Compensation
+    {
+        public static readonly Error InvalidWelfareClaimTransition = new(
+            "COMPENSATION_INVALID_WELFARE_TRANSITION",
+            "Cannot transition welfare claim from its current status.");
+
+        public static readonly Error WelfareAnnualLimitExceeded = new(
+            "COMPENSATION_WELFARE_LIMIT_EXCEEDED",
+            "Welfare claim exceeds remaining annual policy limit.");
+
+        public static readonly Error InvalidLoanTransition = new(
+            "COMPENSATION_INVALID_LOAN_TRANSITION",
+            "Cannot transition employee loan from its current status.");
+
+        public static readonly Error InvalidInsuranceMemberTransition = new(
+            "COMPENSATION_INVALID_INSURANCE_MEMBER_TRANSITION",
+            "Group insurance member is already terminated.");
     }
 
     public static class Assets

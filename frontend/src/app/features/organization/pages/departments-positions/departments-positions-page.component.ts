@@ -121,18 +121,18 @@ export class DepartmentsPositionsPageComponent implements OnInit {
   });
 
   readonly deptColumns: readonly DataTableColumn[] = [
-    { key: 'code', label: 'รหัสแผนก', isMono: true },
+    { key: 'code', label: 'รหัสแผนก', isMono: true, width: '160px' },
     { key: 'name', label: 'ชื่อแผนก (โครงสร้างลำดับชั้น)' },
   ];
 
   readonly posColumns: readonly DataTableColumn[] = [
-    { key: 'code', label: 'รหัสตำแหน่ง', isMono: true },
+    { key: 'code', label: 'รหัสตำแหน่ง', isMono: true, width: '160px' },
     { key: 'title', label: 'ชื่อตำแหน่งงาน' },
   ];
 
   readonly gradeColumns: readonly DataTableColumn[] = [
-    { key: 'levelOrder', label: 'ลำดับระดับ', align: 'right', isNumeric: true },
-    { key: 'code', label: 'รหัสระดับ', isMono: true },
+    { key: 'levelOrder', label: 'ลำดับระดับ', align: 'left', isMono: true, width: '120px' },
+    { key: 'code', label: 'รหัสระดับ', isMono: true, width: '140px' },
     { key: 'name', label: 'ชื่อระดับพนักงาน' },
   ];
 

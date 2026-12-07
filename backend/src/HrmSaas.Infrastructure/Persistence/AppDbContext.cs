@@ -3,6 +3,7 @@ using HrmSaas.Domain.Assets;
 using HrmSaas.Domain.Attendance;
 using HrmSaas.Domain.Audit;
 using HrmSaas.Domain.Common;
+using HrmSaas.Domain.Compensation;
 using HrmSaas.Domain.Employees;
 using HrmSaas.Domain.Engagement;
 using HrmSaas.Domain.Expenses;
@@ -73,10 +74,18 @@ public sealed class AppDbContext : DbContext, IAppDbContext
     public DbSet<JobPosting> JobPostings => Set<JobPosting>();
     public DbSet<JobApplication> JobApplications => Set<JobApplication>();
     public DbSet<OnboardingTask> OnboardingTasks => Set<OnboardingTask>();
+    public DbSet<HeadcountRequisition> HeadcountRequisitions => Set<HeadcountRequisition>();
+    public DbSet<InterviewSchedule> InterviewSchedules => Set<InterviewSchedule>();
+    public DbSet<InterviewScorecard> InterviewScorecards => Set<InterviewScorecard>();
+    public DbSet<JobOffer> JobOffers => Set<JobOffer>();
 
     public DbSet<PerformanceCycle> PerformanceCycles => Set<PerformanceCycle>();
     public DbSet<EmployeeGoal> EmployeeGoals => Set<EmployeeGoal>();
     public DbSet<PerformanceReview> PerformanceReviews => Set<PerformanceReview>();
+    public DbSet<Feedback360Request> Feedback360Requests => Set<Feedback360Request>();
+    public DbSet<Feedback360Response> Feedback360Responses => Set<Feedback360Response>();
+    public DbSet<MeritBonusMatrix> MeritBonusMatrices => Set<MeritBonusMatrix>();
+    public DbSet<PerformanceImprovementPlan> PerformanceImprovementPlans => Set<PerformanceImprovementPlan>();
 
     public DbSet<SkillDefinition> SkillDefinitions => Set<SkillDefinition>();
     public DbSet<EmployeeSkill> EmployeeSkills => Set<EmployeeSkill>();
@@ -85,6 +94,16 @@ public sealed class AppDbContext : DbContext, IAppDbContext
 
     public DbSet<ExpenseCategory> ExpenseCategories => Set<ExpenseCategory>();
     public DbSet<ExpenseClaim> ExpenseClaims => Set<ExpenseClaim>();
+    public DbSet<MileagePerDiemRate> MileagePerDiemRates => Set<MileagePerDiemRate>();
+    public DbSet<CashAdvance> CashAdvances => Set<CashAdvance>();
+    public DbSet<CashAdvanceSettlement> CashAdvanceSettlements => Set<CashAdvanceSettlement>();
+
+    public DbSet<SalaryStructure> SalaryStructures => Set<SalaryStructure>();
+    public DbSet<WelfarePolicy> WelfarePolicies => Set<WelfarePolicy>();
+    public DbSet<WelfareClaim> WelfareClaims => Set<WelfareClaim>();
+    public DbSet<GroupInsurancePolicy> GroupInsurancePolicies => Set<GroupInsurancePolicy>();
+    public DbSet<GroupInsuranceMember> GroupInsuranceMembers => Set<GroupInsuranceMember>();
+    public DbSet<EmployeeLoan> EmployeeLoans => Set<EmployeeLoan>();
 
     public DbSet<CompanyAsset> CompanyAssets => Set<CompanyAsset>();
     public DbSet<AssetAssignment> AssetAssignments => Set<AssetAssignment>();
@@ -172,10 +191,18 @@ public sealed class AppDbContext : DbContext, IAppDbContext
         ApplyTenantCompanySoftDeleteFilter<JobPosting>(modelBuilder);
         ApplyTenantCompanySoftDeleteFilter<JobApplication>(modelBuilder);
         ApplyTenantCompanySoftDeleteFilter<OnboardingTask>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<HeadcountRequisition>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<InterviewSchedule>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<InterviewScorecard>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<JobOffer>(modelBuilder);
 
         ApplyTenantCompanySoftDeleteFilter<PerformanceCycle>(modelBuilder);
         ApplyTenantCompanySoftDeleteFilter<EmployeeGoal>(modelBuilder);
         ApplyTenantCompanySoftDeleteFilter<PerformanceReview>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<Feedback360Request>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<Feedback360Response>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<MeritBonusMatrix>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<PerformanceImprovementPlan>(modelBuilder);
 
         ApplyTenantCompanySoftDeleteFilter<SkillDefinition>(modelBuilder);
         ApplyTenantCompanySoftDeleteFilter<EmployeeSkill>(modelBuilder);
@@ -184,6 +211,16 @@ public sealed class AppDbContext : DbContext, IAppDbContext
 
         ApplyTenantCompanySoftDeleteFilter<ExpenseCategory>(modelBuilder);
         ApplyTenantCompanySoftDeleteFilter<ExpenseClaim>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<MileagePerDiemRate>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<CashAdvance>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<CashAdvanceSettlement>(modelBuilder);
+
+        ApplyTenantCompanySoftDeleteFilter<SalaryStructure>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<WelfarePolicy>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<WelfareClaim>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<GroupInsurancePolicy>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<GroupInsuranceMember>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<EmployeeLoan>(modelBuilder);
 
         ApplyTenantCompanySoftDeleteFilter<CompanyAsset>(modelBuilder);
         ApplyTenantCompanySoftDeleteFilter<AssetAssignment>(modelBuilder);

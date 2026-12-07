@@ -10,33 +10,29 @@
     </a>
   </header>
 
-  <div class="balance-list">
-    @for (item of balances(); track item.id) {
-      <article class="balance-item">
-        <div class="balance-top">
-          <div class="balance-name-group">
-            <span class="balance-name">{{ item.leaveTypeName }}</span>
-            <span class="balance-code font-mono">{{ item.leaveTypeCode }}</span>
+  <div class="leave-donut-layout">
+    <div class="leave-donut-ring" [style.background]="donutGradient()" aria-hidden="true">
+      <div class="leave-donut-hole">
+        <strong class="donut-total tabular-nums">{{ totalRemainingText() }}</strong>
+        <span class="donut-unit">วันคงเหลือ</span>
+      </div>
+    </div>
+
+    <ul class="leave-legend-list">
+      @for (row of legendRows(); track row.id) {
+        <li class="leave-legend-row">
+          <div class="legend-left">
+            <span class="legend-dot" [style.background-color]="row.colorVar" aria-hidden="true"></span>
+            <span class="legend-name">{{ row.name }}</span>
           </div>
-
-          <div class="balance-remaining">
-            <span class="remaining-value tabular-nums">{{ formatDays(item.remainingDays) }}</span>
-            <span class="remaining-unit">วัน</span>
+          <div class="legend-right tabular-nums">
+            <span class="legend-val">{{ row.remainingText }} / {{ row.totalText }} วัน</span>
+            @if (row.pendingDays > 0) {
+              <span class="legend-pending">รอ {{ formatDays(row.pendingDays) }}</span>
+            }
           </div>
-        </div>
-
-        <div class="progress-track" aria-hidden="true">
-          <div class="progress-fill" [style.width.%]="getProgressWidthPercent(item)"></div>
-        </div>
-
-        <div class="balance-breakdown tabular-nums">
-          <span>สิทธิ์รวม {{ formatDays(getTotalAvailable(item)) }} วัน</span>
-          <span>ใช้แล้ว {{ formatDays(item.usedDays) }}</span>
-          @if (item.pendingDays > 0) {
-            <span class="pending-text">รออนุมัติ {{ formatDays(item.pendingDays) }}</span>
-          }
-        </div>
-      </article>
-    }
+        </li>
+      }
+    </ul>
   </div>
 </section>

@@ -5,24 +5,6 @@
       <p class="page-subtitle">ตั้งค่ากะปกติ กะข้ามคืน กะยืดหยุ่น เวลาพัก และเกณฑ์ผ่อนผันการสาย</p>
     </div>
     <div class="header-actions">
-      <div class="view-mode-switch" role="group" aria-label="สลับมุมมองรูปแบบกะงาน">
-        <button
-          type="button"
-          class="view-mode-btn focus-ring"
-          [class.is-active]="viewMode() === 'TIMELINE'"
-          (click)="viewMode.set('TIMELINE')"
-        >
-          ไทม์ไลน์ตามแผนก
-        </button>
-        <button
-          type="button"
-          class="view-mode-btn focus-ring"
-          [class.is-active]="viewMode() === 'TABLE'"
-          (click)="viewMode.set('TABLE')"
-        >
-          ตารางรูปแบบกะ
-        </button>
-      </div>
       <button type="button" class="btn-primary focus-ring" (click)="openDrawer(null)">เพิ่มรูปแบบกะ</button>
     </div>
   </header>
@@ -31,6 +13,43 @@
     <div class="feedback-banner is-success" role="status">
       <span>{{ msg }}</span>
       <button type="button" class="btn-secondary focus-ring" (click)="feedbackSuccess.set(null)">ปิด</button>
+    </div>
+  }
+
+  <nav class="ux-tabs has-divider" role="tablist" aria-label="สลับมุมมองรูปแบบกะงาน">
+    <button
+      type="button"
+      role="tab"
+      class="ux-tab focus-ring"
+      [class.is-active]="viewMode() === 'DAILY'"
+      (click)="selectViewMode('DAILY')"
+    >
+      รายวัน (24 ชม.)
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="ux-tab focus-ring"
+      [class.is-active]="viewMode() === 'TIMELINE'"
+      (click)="selectViewMode('TIMELINE')"
+    >
+      14 วัน (สัปดาห์)
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="ux-tab focus-ring"
+      [class.is-active]="viewMode() === 'TABLE'"
+      (click)="selectViewMode('TABLE')"
+    >
+      ตารางรูปแบบกะ <span class="ux-tab-count tabular-nums">({{ shifts().length }})</span>
+    </button>
+  </nav>
+
+  @if (!isLoading() && !errorMessage() && !canManageRosters() && viewMode() !== 'TABLE') {
+    <div class="ux-notice-line" role="status">
+      <span>บัญชีนี้ยังไม่มีสิทธิ์ <code>attendance.roster.manage</code> สำหรับดูหรือจัดตารางกะแผนก</span>
+      <a class="btn-secondary focus-ring" routerLink="/settings/roles-permissions">ตั้งค่าสิทธิ์ →</a>
     </div>
   }
 
@@ -44,7 +63,20 @@
     [skeletonRows]="5"
     (retry)="loadShifts()"
   >
-    @if (viewMode() === 'TIMELINE') {
+    @if (viewMode() === 'DAILY') {
+      <app-daily-shift-timeline
+        [departments]="departments()"
+        [shifts]="shifts()"
+        [rosters]="rosters()"
+        [employees]="employees()"
+        [selectedDate]="selectedDailyDate()"
+        [canManageRosters]="canManageRosters()"
+        (dateChange)="onDailyDateChange($event)"
+        (editShift)="openDrawer($event)"
+        (assignDepartmentShift)="openAssignDepartmentDrawer($event)"
+        (inspectMembers)="openMemberInspection($event)"
+      />
+    } @else if (viewMode() === 'TIMELINE') {
       <app-department-shift-timeline
         [departments]="departments()"
         [shifts]="shifts()"
@@ -183,5 +215,34 @@
         <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกตารางกะแผนก</button>
       </div>
     </form>
+  </app-slide-drawer>
+
+  <app-slide-drawer
+    [isOpen]="inspectingMembers() !== null"
+    [title]="inspectingMembers() ? inspectingMembers()!.departmentName + ' · ' + inspectingMembers()!.shift.name : 'รายชื่อผู้เข้ากะ'"
+    [subtitle]="inspectingMembers() ? 'ช่วงเวลาทำงาน ' + inspectingMembers()!.timeWindow : null"
+    (closed)="inspectingMembers.set(null)"
+  >
+    @if (inspectingMembers(); as info) {
+      <div class="drawer-form">
+        <div class="member-drawer-head">
+          <span class="tabular-nums">พนักงานในกะนี้ {{ info.members.length }} คน</span>
+          <button
+            type="button"
+            class="btn-secondary focus-ring"
+            (click)="inspectingMembers.set(null); openDrawer(info.shift)"
+          >
+            แก้ไขรูปแบบกะ
+          </button>
+        </div>
+        @for (emp of info.members; track emp.id) {
+          <div class="member-drawer-row">
+            <span class="font-mono tabular-nums">{{ emp.employeeCode }}</span>
+            <span>{{ emp.firstName }} {{ emp.lastName }}</span>
+            <span class="text-muted">{{ emp.positionTitle }}</span>
+          </div>
+        }
+      </div>
+    }
   </app-slide-drawer>
 </div>

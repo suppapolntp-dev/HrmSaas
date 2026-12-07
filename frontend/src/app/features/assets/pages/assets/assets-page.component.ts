@@ -55,6 +55,7 @@ export class AssetsPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly activeTab = signal<AssetTab>('my');
+  readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
   readonly myAssets = signal<CompanyAssetDto[]>([]);
   readonly allAssets = signal<CompanyAssetDto[]>([]);
   readonly assignments = signal<AssetAssignmentDto[]>([]);
@@ -74,6 +75,40 @@ export class AssetsPageComponent implements OnInit {
   readonly formError = signal<string | null>(null);
 
   readonly canManage = computed(() => this.authSessionStore.hasPermission('asset.manage'));
+
+  readonly assetPool = computed(() => (this.canManage() ? this.allAssets() : this.myAssets()));
+
+  readonly availableCount = computed(() => {
+    let count = 0;
+    for (const a of this.assetPool()) {
+      if (a.status === 'AVAILABLE') count += 1;
+    }
+    return count;
+  });
+
+  readonly assignedCount = computed(() => {
+    let count = 0;
+    for (const a of this.assetPool()) {
+      if (a.status === 'ASSIGNED') count += 1;
+    }
+    return count;
+  });
+
+  readonly maintenanceCount = computed(() => {
+    let count = 0;
+    for (const a of this.assetPool()) {
+      if (a.status === 'MAINTENANCE') count += 1;
+    }
+    return count;
+  });
+
+  readonly totalPurchaseValue = computed(() => {
+    let sum = 0;
+    for (const a of this.assetPool()) {
+      sum += Number(a.purchaseCost ?? 0);
+    }
+    return sum;
+  });
 
   readonly assetForm = this.formBuilder.nonNullable.group({
     assetTag: ['', [Validators.required, Validators.maxLength(40)]],
@@ -324,6 +359,14 @@ export class AssetsPageComponent implements OnInit {
 
   formatMoney(value: number | null): string {
     return formatCurrencyAmount(value);
+  }
+
+  formatCategoryLabel(category: string): string {
+    if (category === 'LAPTOP') return 'Laptop / คอมพิวเตอร์';
+    if (category === 'MONITOR') return 'จอภาพ (Monitor)';
+    if (category === 'ACCESS_CARD') return 'บัตรเข้าอาคาร';
+    if (category === 'PHONE') return 'โทรศัพท์';
+    return category;
   }
 
   getStatusTone(status: string): 'success' | 'warning' | 'danger' | 'info' | 'neutral' {

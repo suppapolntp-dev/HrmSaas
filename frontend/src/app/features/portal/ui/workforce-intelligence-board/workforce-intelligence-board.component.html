@@ -1,89 +1,110 @@
 <div class="wp-board">
-  <!-- 2-COLUMN ASYMMETRIC GRID (~74% Left / ~26% Right) -->
-  <div class="wp-main-grid">
-    <!-- LEFT PRIMARY COLUMN -->
-    <div class="wp-left-col">
-      <!-- BAND 1: 4 Equal KPI Cards -->
-      <section class="wp-kpi-row" aria-label="ตัวชี้วัดหลักระดับองค์กร">
-        <article class="surface-card wp-kpi-card">
-          <div class="kpi-head">
-            <span class="kpi-icon-box" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="9" cy="8" r="3.5"/><path stroke-linecap="round" d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path stroke-linecap="round" d="M21 20c0-2.5-1.8-4.5-4-5"/></svg>
-            </span>
-            <span class="kpi-title">บุคลากรทั้งหมด</span>
-          </div>
-          <div class="kpi-value-row">
-            <span class="kpi-value tabular-nums">{{ totalHeadcount() }}</span>
-            <span class="kpi-sub-unit">คน</span>
-          </div>
-          <div class="kpi-footer tabular-nums">
-            <span class="kpi-foot-muted">ประจำ {{ hrOverview()?.activeCount ?? 0 }} · โปร {{ hrOverview()?.probationCount ?? 0 }}</span>
-            <a routerLink="/employees" class="detail-link focus-ring">ดูรายละเอียด →</a>
-          </div>
-        </article>
+  <!-- BAND 1: 4 Executive KPI Cards -->
+  <section class="wp-kpi-row" aria-label="ตัวชี้วัดหลักระดับองค์กร">
+    <article class="surface-card wp-kpi-card">
+      <div class="kpi-head">
+        <div class="kpi-head-left">
+          <span class="kpi-icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="9" cy="8" r="3.5"/><path stroke-linecap="round" d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path stroke-linecap="round" d="M21 20c0-2.5-1.8-4.5-4-5"/></svg>
+          </span>
+          <span class="kpi-title">บุคลากรทั้งหมด</span>
+        </div>
+        <a routerLink="/employees" class="kpi-head-link focus-ring" aria-label="ดูบุคลากรทั้งหมด">›</a>
+      </div>
+      <div class="kpi-value-row">
+        <span class="kpi-value tabular-nums">{{ totalHeadcount() }}</span>
+        <span class="kpi-sub-unit">คน</span>
+      </div>
+      <div class="kpi-footer tabular-nums">
+        <span class="kpi-foot-muted">ประจำ {{ hrOverview()?.activeCount ?? 0 }} · โปร {{ hrOverview()?.probationCount ?? 0 }}</span>
+      </div>
+    </article>
 
-        <article class="surface-card wp-kpi-card">
-          <div class="kpi-head">
-            <span class="kpi-icon-box" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
-            </span>
-            <span class="kpi-title">เข้างานวันนี้</span>
-          </div>
-          <div class="kpi-value-row">
-            <span class="kpi-value tabular-nums">{{ attendanceRatePercent() }}%</span>
-            <span class="kpi-sub-unit tabular-nums">{{ attendedTodayCount() }}/{{ teamPulse()?.totalScheduledCount ?? 0 }}</span>
-          </div>
-          <div class="kpi-footer tabular-nums">
-            <span class="kpi-foot-muted">ลา {{ teamPulse()?.onLeaveCount ?? 0 }} · สาย {{ teamPulse()?.lateCount ?? 0 }}</span>
-            <a routerLink="/attendance/daily-logs" class="detail-link focus-ring">ดูรายละเอียด →</a>
-          </div>
-        </article>
+    <article class="surface-card wp-kpi-card">
+      <div class="kpi-head">
+        <div class="kpi-head-left">
+          <span class="kpi-icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+          </span>
+          <span class="kpi-title">เข้างานวันนี้</span>
+        </div>
+        <a routerLink="/attendance/daily-logs" class="kpi-head-link focus-ring" aria-label="ดูบันทึกเวลาวันนี้">›</a>
+      </div>
+      <div class="kpi-value-row">
+        <span class="kpi-value tabular-nums">{{ attendanceRatePercent() }}%</span>
+        <span class="kpi-sub-unit tabular-nums">{{ attendedTodayCount() }}/{{ teamPulse()?.totalScheduledCount ?? 0 }}</span>
+      </div>
+      <div class="kpi-footer tabular-nums">
+        <span class="kpi-foot-muted">ลา {{ teamPulse()?.onLeaveCount ?? 0 }} · สาย {{ teamPulse()?.lateCount ?? 0 }}</span>
+      </div>
+    </article>
 
-        <article class="surface-card wp-kpi-card">
-          <div class="kpi-head">
-            <span class="kpi-icon-box" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4h16l2 10v6H2v-6L4 4Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2 14h6l2 3h4l2-3h6"/></svg>
-            </span>
-            <span class="kpi-title">คำขอรออนุมัติ</span>
-          </div>
-          <div class="kpi-value-row">
-            <span class="kpi-value tabular-nums">{{ pendingApprovals().length }}</span>
-            <span class="kpi-sub-unit">รายการ</span>
-          </div>
-          <div class="kpi-footer tabular-nums">
-            <span [class.kpi-trend-warn]="totalExceptionsCount() > 0" [class.kpi-foot-muted]="totalExceptionsCount() === 0">
-              ผิดปกติ {{ totalExceptionsCount() }} รายการ
-            </span>
-            <a routerLink="/workflows/inbox" class="detail-link focus-ring">ดูรายละเอียด →</a>
-          </div>
-        </article>
+    <article class="surface-card wp-kpi-card">
+      <div class="kpi-head">
+        <div class="kpi-head-left">
+          <span class="kpi-icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4h16l2 10v6H2v-6L4 4Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2 14h6l2 3h4l2-3h6"/></svg>
+          </span>
+          <span class="kpi-title">คำขอรออนุมัติ</span>
+        </div>
+        <a routerLink="/workflows/inbox" class="kpi-head-link focus-ring" aria-label="เปิดกล่องอนุมัติ">›</a>
+      </div>
+      <div class="kpi-value-row">
+        <span class="kpi-value tabular-nums">{{ pendingApprovals().length }}</span>
+        <span class="kpi-sub-unit">รายการ</span>
+      </div>
+      <div class="kpi-footer tabular-nums">
+        <span [class.kpi-trend-warn]="totalExceptionsCount() > 0" [class.kpi-foot-muted]="totalExceptionsCount() === 0">
+          ผิดปกติ {{ totalExceptionsCount() }} รายการ
+        </span>
+      </div>
+    </article>
 
-        <article class="surface-card wp-kpi-card">
-          <div class="kpi-head">
-            <span class="kpi-icon-box" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="8" r="3.5"/><path stroke-linecap="round" d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/><path stroke-linecap="round" d="M19 8v4M17 10h4"/></svg>
-            </span>
-            <span class="kpi-title">ทดลองงาน/รับใหม่</span>
-          </div>
-          <div class="kpi-value-row">
-            <span class="kpi-value tabular-nums">{{ hrOverview()?.probationCount ?? 0 }}</span>
-            <span class="kpi-sub-unit">คน</span>
-          </div>
-          <div class="kpi-footer tabular-nums">
-            <span class="kpi-trend-up">รับใหม่ +{{ hrOverview()?.newHiresThisMonthCount ?? 0 }} เดือนนี้</span>
-            <a routerLink="/employees/onboarding" class="detail-link focus-ring">ดูรายละเอียด →</a>
-          </div>
-        </article>
-      </section>
+    <article class="surface-card wp-kpi-card">
+      <div class="kpi-head">
+        <div class="kpi-head-left">
+          <span class="kpi-icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="8" r="3.5"/><path stroke-linecap="round" d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/><path stroke-linecap="round" d="M19 8v4M17 10h4"/></svg>
+          </span>
+          <span class="kpi-title">ทดลองงาน/รับใหม่</span>
+        </div>
+        <a routerLink="/employees/onboarding" class="kpi-head-link focus-ring" aria-label="ดูรับพนักงานใหม่">›</a>
+      </div>
+      <div class="kpi-value-row">
+        <span class="kpi-value tabular-nums">{{ hrOverview()?.probationCount ?? 0 }}</span>
+        <span class="kpi-sub-unit">คน</span>
+      </div>
+      <div class="kpi-footer tabular-nums">
+        <span class="kpi-trend-up">รับใหม่ +{{ hrOverview()?.newHiresThisMonthCount ?? 0 }} เดือนนี้</span>
+      </div>
+    </article>
+  </section>
 
-      <!-- BAND 2: 2 Equal Cards 50/50 (SVG Donut + Workforce Structure Stacked Bar) -->
-      <app-workforce-charts-band
-        [teamPulse]="teamPulse()"
-        [hrOverview]="hrOverview()"
-      />
+  <!-- FOCUS SUB-TABS (Progressive Disclosure) -->
+  <nav class="wp-focus-tabs" aria-label="เลือกมุมมองข้อมูลทีมและองค์กร">
+    <button
+      type="button"
+      class="wp-focus-tab focus-ring"
+      [class.is-active]="activeSectionView() === 'OPERATIONS'"
+      (click)="setSectionView('OPERATIONS')"
+    >
+      ปฏิบัติการวันนี้
+    </button>
+    <button
+      type="button"
+      class="wp-focus-tab focus-ring"
+      [class.is-active]="activeSectionView() === 'ANALYTICS'"
+      (click)="setSectionView('ANALYTICS')"
+    >
+      แนวโน้มและโครงสร้างองค์กร
+    </button>
+  </nav>
 
-      <!-- BAND 3: Full-Width Actionable Data Table -->
-      <section class="surface-card wp-table-card" aria-label="ตารางติดตามสถานะและคำขอ">
+  @if (activeSectionView() === 'OPERATIONS') {
+    <div class="wp-main-grid">
+      <div class="wp-left-col">
+        <!-- Actionable Data Table -->
+        <section class="surface-card wp-table-card" aria-label="ตารางติดตามสถานะและคำขอ">
         <header class="card-header">
           <div class="header-text">
             <h2 class="section-title">รายการติดตามงานและสถานะทีม</h2>
@@ -263,100 +284,82 @@
           }
         }
       </section>
+      </div>
 
-      <!-- BAND 4: Full-Width 14-Day Attendance Trend SVG Chart -->
-      <app-attendance-trend-chart [trendPoints]="hrOverview()?.dailyAttendanceTrend ?? []" />
-    </div>
-
-    <!-- RIGHT SECONDARY COLUMN (~26%) -->
-    <aside class="wp-right-col" aria-label="ปฏิทินรอบเงินเดือนและรายการติดตาม">
-      <!-- RIGHT TOP: Schedule & Payroll Cutoff Card -->
-      <article class="surface-card wp-schedule-card">
-        <header class="card-header">
-          <div class="header-text">
-            <h2 class="section-title">ปฏิทินและงวดเงินเดือนล่าสุด</h2>
-            <p class="section-subtitle">{{ currentMonthLabel() }}</p>
-          </div>
-          @if (payrollReadiness()?.status; as status) {
-            <app-status-indicator
-              [label]="getPayrollStatusLabel(status)"
-              [tone]="getPayrollStatusTone(status)"
-            />
-          }
-        </header>
-
-        <div class="week-strip" aria-label="ปฏิทินสัปดาห์นี้">
-          @for (day of weekDaysStrip(); track day.dayNum + day.dayName) {
-            <div class="week-day" [class.is-today]="day.isToday">
-              <span class="week-day-name">{{ day.dayName }}</span>
-              <span class="week-day-num tabular-nums">{{ day.dayNum }}</span>
+      <aside class="wp-right-col" aria-label="ปฏิทินและรอบเงินเดือนล่าสุด">
+        <article class="surface-card wp-schedule-card">
+          <header class="card-header">
+            <div class="header-text">
+              <h2 class="section-title">ปฏิทินและงวดเงินเดือนล่าสุด</h2>
+              <p class="section-subtitle">{{ currentMonthLabel() }}</p>
             </div>
-          }
-        </div>
+            @if (payrollReadiness()?.status; as status) {
+              <app-status-indicator
+                [label]="getPayrollStatusLabel(status)"
+                [tone]="getPayrollStatusTone(status)"
+              />
+            }
+          </header>
 
-        @if (payrollReadiness(); as payroll) {
-          <div class="payroll-cutoff-box">
-            <div class="cutoff-row">
-              <span class="cutoff-period tabular-nums">{{ payroll.periodCode || 'ยังไม่มีงวดเงินเดือน' }}</span>
-              <span class="cutoff-days tabular-nums">{{ formatCutoffDays(payroll.daysUntilCutoff) }}</span>
-            </div>
-            <p class="cutoff-sub tabular-nums">
-              @if (payroll.periodId) {
-                ตัดรอบ {{ formatDate(payroll.attendanceCutoffDate) }} · จ่าย {{ formatDate(payroll.payDate) }}
-              } @else {
-                สร้างงวดใหม่เพื่อเริ่มคำนวณเงินเดือน
-              }
-            </p>
-            <div class="amount-row">
-              <span class="amount-label">จ่ายสุทธิ</span>
-              <div class="amount-actions">
-                <span class="amount-val tabular-nums">{{ formatMaskedAmount(payroll.totalNetEstimate) }}</span>
-                <button type="button" class="reveal-btn focus-ring" (click)="togglePayrollAmount()">
-                  {{ isPayrollAmountRevealed() ? 'ซ่อน' : 'แสดง' }}
-                </button>
+          <div class="week-strip" aria-label="ปฏิทินสัปดาห์นี้">
+            @for (day of weekDaysStrip(); track day.dayNum + day.dayName) {
+              <div class="week-day" [class.is-today]="day.isToday">
+                <span class="week-day-name">{{ day.dayName }}</span>
+                <span class="week-day-num tabular-nums">{{ day.dayNum }}</span>
               </div>
-            </div>
-            <a
-              [routerLink]="payroll.periodId ? ['/payroll/run', payroll.periodId] : ['/payroll/periods']"
-              class="btn-primary focus-ring priority-cta"
-            >
-              จัดการงวดเงินเดือน
-            </a>
-          </div>
-        }
-
-        @if (hrOverview(); as hr) {
-          <div class="alerts-block">
-            <span class="alerts-heading">แจ้งเตือนครบกำหนด 30 วัน</span>
-            @if (hr.lifecycleAlerts.length === 0) {
-              <p class="empty-inline-sm">ไม่มีรายการครบโปรหรือหมดสัญญาใน 30 วัน</p>
-            } @else {
-              <ul class="calendar-events">
-                @for (alert of hr.lifecycleAlerts.slice(0, 3); track alert.employeeId + '-' + alert.alertType) {
-                  <li class="calendar-event" [class.is-urgent]="alert.daysRemaining <= 7">
-                    <div class="event-top">
-                      <a [routerLink]="['/employees', alert.employeeId]" class="event-link focus-ring">
-                        {{ alert.employeeName }}
-                      </a>
-                      <span class="event-days tabular-nums">อีก {{ alert.daysRemaining }} วัน</span>
-                    </div>
-                    <span class="event-meta tabular-nums">
-                      {{ getAlertLabel(alert.alertType) }} · {{ formatDate(alert.dueDate) }}
-                    </span>
-                  </li>
-                }
-              </ul>
             }
           </div>
-        }
-      </article>
 
-      <!-- RIGHT BOTTOM: Tabbed Compact List (Planned Absences & Onboarding) -->
-      <app-hr-modular-widgets
-        [plannedAbsences]="hrOverview()?.plannedAbsences ?? []"
-        [onboardingEmployees]="hrOverview()?.onboardingEmployees ?? []"
-        [pendingApprovalsCount]="pendingApprovals().length"
-      />
-    </aside>
-  </div>
+          @if (payrollReadiness(); as payroll) {
+            <div class="payroll-cutoff-box">
+              <div class="cutoff-row">
+                <span class="cutoff-period tabular-nums">{{ payroll.periodCode || 'ยังไม่มีงวดเงินเดือน' }}</span>
+                <span class="cutoff-days tabular-nums">{{ formatCutoffDays(payroll.daysUntilCutoff) }}</span>
+              </div>
+              <p class="cutoff-sub tabular-nums">
+                @if (payroll.periodId) {
+                  ตัดรอบ {{ formatDate(payroll.attendanceCutoffDate) }} · จ่าย {{ formatDate(payroll.payDate) }}
+                } @else {
+                  สร้างงวดใหม่เพื่อเริ่มคำนวณเงินเดือน
+                }
+              </p>
+              <div class="amount-row">
+                <span class="amount-label">จ่ายสุทธิ</span>
+                <div class="amount-actions">
+                  <span class="amount-val tabular-nums">{{ formatMaskedAmount(payroll.totalNetEstimate) }}</span>
+                  <button type="button" class="reveal-btn focus-ring" (click)="togglePayrollAmount()">
+                    {{ isPayrollAmountRevealed() ? 'ซ่อน' : 'แสดง' }}
+                  </button>
+                </div>
+              </div>
+              <a
+                [routerLink]="payroll.periodId ? ['/payroll/run', payroll.periodId] : ['/payroll/periods']"
+                class="btn-primary focus-ring priority-cta"
+              >
+                จัดการงวดเงินเดือน
+              </a>
+            </div>
+          }
+        </article>
+      </aside>
+    </div>
+  } @else {
+    <div class="wp-main-grid">
+      <div class="wp-left-col">
+        <app-workforce-charts-band
+          [teamPulse]="teamPulse()"
+          [hrOverview]="hrOverview()"
+        />
+        <app-attendance-trend-chart [trendPoints]="hrOverview()?.dailyAttendanceTrend ?? []" />
+      </div>
+
+      <aside class="wp-right-col" aria-label="แผนการลาและพนักงานใหม่">
+        <app-hr-modular-widgets
+          [plannedAbsences]="hrOverview()?.plannedAbsences ?? []"
+          [onboardingEmployees]="hrOverview()?.onboardingEmployees ?? []"
+          [pendingApprovalsCount]="pendingApprovals().length"
+        />
+      </aside>
+    </div>
+  }
 </div>

@@ -1,0 +1,84 @@
+<aside class="corevue-right-col" aria-label="สรุปวันในเดือนและการแจ้งเตือน">
+  <section class="surface-card corevue-donut-card" aria-label="สรุปประเภทวันในเดือนนี้">
+    <header class="card-header">
+      <div class="header-text">
+        <h2 class="section-title">สรุปประเภทวันในเดือนนี้</h2>
+        <p class="section-subtitle">{{ monthLabel() }}</p>
+      </div>
+    </header>
+
+    <div class="cal-donut-wrap">
+      <div class="cal-donut-ring" [style.background]="donutGradient()" aria-hidden="true">
+        <div class="cal-donut-hole">
+          <strong class="cal-donut-total tabular-nums">{{ totalDays() }}</strong>
+          <span class="cal-donut-unit">วัน</span>
+        </div>
+      </div>
+
+      <ul class="cal-legend-list">
+        <li class="cal-legend-row">
+          <span class="cal-legend-left">
+            <span class="cal-dot is-work"></span>
+            <span>วันทำงาน</span>
+          </span>
+          <strong class="tabular-nums">{{ workingDays() }} วัน</strong>
+        </li>
+        <li class="cal-legend-row">
+          <span class="cal-legend-left">
+            <span class="cal-dot is-holiday"></span>
+            <span>วันหยุดราชการ</span>
+          </span>
+          <strong class="tabular-nums">{{ publicHolidays() }} วัน</strong>
+        </li>
+        <li class="cal-legend-row">
+          <span class="cal-legend-left">
+            <span class="cal-dot is-event"></span>
+            <span>กิจกรรมบริษัท</span>
+          </span>
+          <strong class="tabular-nums">{{ companyEventDays() }} วัน</strong>
+        </li>
+        <li class="cal-legend-row">
+          <span class="cal-legend-left">
+            <span class="cal-dot is-weekend"></span>
+            <span>วันหยุดประจำสัปดาห์</span>
+          </span>
+          <strong class="tabular-nums">{{ weeklyOffDays() }} วัน</strong>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="surface-card corevue-notif-card" aria-label="การแจ้งเตือนและกิจกรรมใกล้ถึง">
+    <header class="card-header">
+      <div class="header-text">
+        <h2 class="section-title">การแจ้งเตือน</h2>
+        <p class="section-subtitle">วันหยุดและกิจกรรมสำคัญใกล้ถึง</p>
+      </div>
+    </header>
+
+    @if (notifications().length === 0) {
+      <p class="context-empty">ยังไม่มีรายการแจ้งเตือนในขณะนี้</p>
+    } @else {
+      <ul class="notif-list">
+        @for (ev of notifications(); track ev.id) {
+          <li>
+            <button type="button" class="notif-item focus-ring" (click)="onSelectNotification(ev.eventDate)">
+              <span class="notif-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="4" width="18" height="17" rx="2" />
+                  <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18" />
+                </svg>
+              </span>
+              <span class="notif-meta">
+                <strong class="notif-title">{{ ev.title }}</strong>
+                <span class="notif-sub tabular-nums">
+                  {{ formatDateRange(ev.eventDate, ev.endDate) }} · {{ getTypeLabel(ev.eventType) }}
+                </span>
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</aside>

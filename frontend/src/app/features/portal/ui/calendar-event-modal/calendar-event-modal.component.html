@@ -1,0 +1,50 @@
+@if (isOpen()) {
+  <div class="cal-modal-backdrop" (click)="onBackdropClick($event)" role="dialog" aria-modal="true" [attr.aria-label]="title()">
+    <div class="cal-modal-card">
+      <header class="cal-modal-head">
+        <div>
+          <h2 class="cal-modal-title">{{ title() }}</h2>
+          @if (subtitle()) {
+            <p class="cal-modal-sub">{{ subtitle() }}</p>
+          }
+        </div>
+        <button type="button" class="cal-modal-close focus-ring" (click)="closed.emit()" aria-label="ปิดหน้าต่าง">
+          ✕
+        </button>
+      </header>
+
+      <div class="cal-modal-body">
+        <div class="mini-picker-card">
+          <div class="mini-picker-head">
+            <button type="button" class="mini-nav-btn focus-ring" (click)="prevMonth()" aria-label="เดือนก่อน">‹</button>
+            <strong class="mini-month-lbl">{{ monthLabel() }}</strong>
+            <button type="button" class="mini-nav-btn focus-ring" (click)="nextMonth()" aria-label="เดือนถัดไป">›</button>
+          </div>
+          <div class="mini-weekdays">
+            @for (wd of weekdays; track wd) {
+              <span>{{ wd }}</span>
+            }
+          </div>
+          <div class="mini-days-grid">
+            @for (cell of miniCells(); track cell.isoDate) {
+              <button
+                type="button"
+                class="mini-day-pill focus-ring tabular-nums"
+                [class.is-outside]="!cell.isCurrentMonth"
+                [class.is-today]="cell.isToday"
+                [class.is-picked]="selectedDateIso() === cell.isoDate"
+                (click)="onPickDay(cell.isoDate)"
+              >
+                {{ cell.dayNumber }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="cal-modal-form-wrap">
+          <ng-content />
+        </div>
+      </div>
+    </div>
+  </div>
+}

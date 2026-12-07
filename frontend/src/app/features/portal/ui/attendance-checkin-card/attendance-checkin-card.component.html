@@ -12,23 +12,35 @@
 
     <div class="live-clock-block">
       <span class="clock-label">เวลาปัจจุบัน</span>
-      <span class="clock-value tabular-nums">{{ currentTimeText() }}</span>
+      <div class="clock-readout">
+        <svg class="clock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
+        </svg>
+        <span class="clock-value tabular-nums">{{ currentTimeText() }}</span>
+      </div>
     </div>
   </header>
 
   <div class="shift-strip">
     <div class="shift-info">
-      <span class="shift-caption">กะงานวันนี้ ({{ dayTypeLabel() }})</span>
-      <span class="shift-name">
-        @if (attendance().shiftName) {
-          {{ attendance().shiftName }}
-          @if (attendance().shiftCode) {
-            <span class="shift-code font-mono">({{ attendance().shiftCode }})</span>
+      <svg class="shift-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="17" rx="2" />
+        <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18" />
+      </svg>
+      <div class="shift-text">
+        <span class="shift-caption">กะงานวันนี้ ({{ dayTypeLabel() }})</span>
+        <span class="shift-name">
+          @if (attendance().shiftName) {
+            {{ attendance().shiftName }}
+            @if (attendance().shiftCode) {
+              <span class="shift-code font-mono">({{ attendance().shiftCode }})</span>
+            }
+          } @else {
+            ไม่ระบุกะงานประจำวัน
           }
-        } @else {
-          ไม่ระบุกะงานประจำวัน
-        }
-      </span>
+        </span>
+      </div>
     </div>
 
     <div class="shift-hours">

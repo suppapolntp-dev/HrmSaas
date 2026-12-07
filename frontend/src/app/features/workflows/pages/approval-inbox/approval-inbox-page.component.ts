@@ -71,6 +71,7 @@ export class ApprovalInboxPageComponent implements OnInit {
 
   readonly decidingItem = signal<ApprovalRequestDto | null>(null);
   readonly decidingAction = signal<'APPROVE' | 'REJECT'>('APPROVE');
+  readonly drawerMode = signal<'INSPECT' | 'APPROVE' | 'REJECT'>('INSPECT');
   readonly isSubmitting = signal(false);
   readonly decideError = signal<string | null>(null);
 
@@ -205,11 +206,25 @@ export class ApprovalInboxPageComponent implements OnInit {
       });
   }
 
+  openInspectDrawer(item: ApprovalRequestDto): void {
+    this.decidingItem.set(item);
+    this.drawerMode.set('INSPECT');
+    this.decidingAction.set('APPROVE');
+    this.decideError.set(null);
+    this.decideForm.reset({ comment: '' });
+  }
+
   openDecideDrawer(item: ApprovalRequestDto, action: 'APPROVE' | 'REJECT'): void {
     this.decidingItem.set(item);
+    this.drawerMode.set(action);
     this.decidingAction.set(action);
     this.decideError.set(null);
     this.decideForm.reset({ comment: '' });
+  }
+
+  submitDecisionWithAction(action: 'APPROVE' | 'REJECT'): void {
+    this.decidingAction.set(action);
+    this.submitDecision();
   }
 
   submitDecision(): void {

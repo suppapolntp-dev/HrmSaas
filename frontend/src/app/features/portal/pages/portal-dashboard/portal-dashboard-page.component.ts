@@ -221,6 +221,198 @@ export class PortalDashboardPageComponent {
     return user.email;
   });
 
+  protected readonly employeeInitials = computed(() => {
+    const name = this.employeeDisplayName().trim();
+    if (name.length === 0) {
+      return 'EM';
+    }
+    const parts = name.split(/\s+/);
+    if (parts.length >= 2) {
+      return `${parts[0].charAt(0)}${parts[1].charAt(0)}`.toUpperCase();
+    }
+    return name.slice(0, 2).toUpperCase();
+  });
+
+  protected readonly totalRemainingLeaveDaysText = computed(() => {
+    if (this.leaveError() !== null) {
+      return '—';
+    }
+    const balances = this.leaveBalances();
+    if (balances.length === 0) {
+      return '0';
+    }
+    let total = 0;
+    for (const item of balances) {
+      total += item.remainingDays;
+    }
+    if (Number.isInteger(total)) {
+      return `${total}`;
+    }
+    return total.toFixed(1);
+  });
+
+  protected readonly todayCheckInKpiText = computed(() => {
+    if (this.attendanceError() !== null) {
+      return '—';
+    }
+    const today = this.attendance();
+    if (!today) {
+      return 'รอข้อมูล';
+    }
+    if (today.actualInUtc) {
+      const date = new Date(today.actualInUtc);
+      const timeStr = new Intl.DateTimeFormat('th-TH', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }).format(date);
+      if (today.actualOutUtc) {
+        return `ออกงานแล้ว (${timeStr})`;
+      }
+      return `เข้างาน ${timeStr}`;
+    }
+    return 'ยังไม่ลงเวลา';
+  });
+
+  protected readonly pendingRequestsKpiText = computed(() => {
+    if (this.canApproveWorkflows()) {
+      if (this.approvalsError() !== null) {
+        return '—';
+      }
+      return `${this.pendingApprovals().length}`;
+    }
+    if (this.mySummaryError() !== null) {
+      return '—';
+    }
+    const summary = this.mySummary();
+    if (!summary) {
+      return '0';
+    }
+    let pendingCount = 0;
+    for (const req of summary.recentRequests) {
+      if (req.status === 'PENDING') {
+        pendingCount++;
+      }
+    }
+    return `${pendingCount}`;
+  });
+
+  protected readonly latestPayslipKpiText = computed(() => {
+    if (this.mySummaryError() !== null) {
+      return '—';
+    }
+    const payslip = this.mySummary()?.latestPayslip;
+    if (!payslip) {
+      return 'ยังไม่มีงวด';
+    }
+    return payslip.periodCode;
+  });
+
+  protected readonly todayShiftSubtitle = computed(() => {
+    if (this.attendanceError() !== null) {
+      return 'โหลดข้อมูลไม่สำเร็จ';
+    }
+    const today = this.attendance();
+    if (!today) {
+      return 'กำลังตรวจสอบกะงาน';
+    }
+    if (today.shiftName && today.shiftName.trim().length > 0) {
+      return today.shiftName;
+    }
+    return today.branchName || 'กะปกติ';
+  });
+
+  protected readonly leaveTypesCountText = computed(() => {
+    if (this.leaveError() !== null) {
+      return 'โหลดข้อมูลไม่สำเร็จ';
+    }
+    const count = this.leaveBalances().length;
+    return `จาก ${count} ประเภท`;
+  });
+
+  protected readonly latestPayslipSubtitle = computed(() => {
+    if (this.mySummaryError() !== null) {
+      return 'โหลดข้อมูลไม่สำเร็จ';
+    }
+    const payslip = this.mySummary()?.latestPayslip;
+    if (!payslip) {
+      return 'รอปิดงวดบัญชี';
+    }
+    return payslip.isLocked ? 'ปิดงวดแล้ว' : 'รอตรวจสอบ';
+  });
+
+  protected readonly pendingRequestsSubtitle = computed(() => {
+    if (this.canApproveWorkflows()) {
+      if (this.approvalsError() !== null) {
+        return 'โหลดข้อมูลไม่สำเร็จ';
+      }
+      return this.pendingApprovals().length > 0 ? 'รอพิจารณา' : 'อนุมัติครบแล้ว';
+    }
+    if (this.mySummaryError() !== null) {
+      return 'โหลดข้อมูลไม่สำเร็จ';
+    }
+    return 'คำขอของคุณ';
+  });
+
+  protected readonly rosterMiniDays = computed(() => {
+    if (this.rosterError() !== null) {
+      return [];
+    }
+    const list = this.upcomingRosters();
+    const result: { dayLabel: string; isWorkday: boolean }[] = [];
+    const limit = Math.min(list.length, 7);
+    for (let i = 0; i < limit; i++) {
+      const item = list[i];
+      const date = new Date(item.workDate);
+      const dayLabel = Number.isNaN(date.getTime())
+        ? `${i + 1}`
+        : new Intl.DateTimeFormat('th-TH', { weekday: 'narrow' }).format(date);
+      result.push({
+        dayLabel,
+        isWorkday: item.dayType === 'WORKDAY',
+      });
+    }
+    return result;
+  });
+
+  protected readonly leaveMiniBars = computed(() => {
+    if (this.leaveError() !== null) {
+      return [];
+    }
+    const list = this.leaveBalances();
+    const result: { name: string; percent: number }[] = [];
+    const limit = Math.min(list.length, 6);
+    for (let i = 0; i < limit; i++) {
+      const item = list[i];
+      const total = item.carriedOverDays + item.entitledDays;
+      let percent = 0;
+      if (total > 0) {
+        percent = Math.round((item.remainingDays / total) * 100);
+      }
+      if (percent < 12 && item.remainingDays > 0) {
+        percent = 12;
+      }
+      if (percent > 100) {
+        percent = 100;
+      }
+      result.push({
+        name: item.leaveTypeName,
+        percent,
+      });
+    }
+    return result;
+  });
+
+  protected readonly pendingDotSlots = computed(() => {
+    const slots: boolean[] = [];
+    const rawCount = Number(this.pendingRequestsKpiText());
+    const count = Number.isNaN(rawCount) ? 0 : Math.min(rawCount, 5);
+    for (let i = 0; i < 5; i++) {
+      slots.push(i < count);
+    }
+    return slots;
+  });
+
   protected readonly activeBranchName = computed(() => {
     const companyId = this.authSessionStore.activeCompanyId();
     const branchId = this.authSessionStore.activeBranchId();

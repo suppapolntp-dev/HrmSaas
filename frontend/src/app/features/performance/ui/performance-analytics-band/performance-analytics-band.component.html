@@ -1,5 +1,6 @@
 <section class="perf-analytics-shell" aria-label="สรุปผลและกราฟ KPI / OKR">
-  <div class="perf-kpi-grid">
+  @if (section() === 'all' || section() === 'kpis') {
+    <div class="perf-kpi-grid">
     <article class="perf-kpi-card">
       <div class="kpi-top">
         <span class="kpi-label">ความสำเร็จ KPI เฉลี่ย</span>
@@ -34,8 +35,10 @@
       <span class="kpi-sub tabular-nums">ทั้งหมด {{ cycles().length }} รอบ</span>
     </article>
   </div>
+  }
 
-  <div class="perf-charts-grid">
+  @if (section() === 'all' || section() === 'charts') {
+    <div class="perf-charts-grid">
     <article class="perf-panel">
       <header class="panel-header">
         <h3 class="panel-title">ผลความสำเร็จเทียบเป้าหมาย (Team Performance)</h3>
@@ -136,4 +139,5 @@
       </div>
     </article>
   </div>
+  }
 </section>

@@ -117,7 +117,6 @@
 .info-banner {
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--border-subtle);
-  border-left: 3px solid var(--status-info-fg);
   border-radius: var(--radius-md);
   background-color: var(--surface-subtle);
   color: var(--text-primary);

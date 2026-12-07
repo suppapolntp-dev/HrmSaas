@@ -5,13 +5,15 @@
       <p class="section-subtitle">{{ periodLabel() }}</p>
     </div>
 
-    <button
-      type="button"
-      class="btn-primary focus-ring"
-      (click)="onRequestAdjustmentClick()"
-    >
-      ยื่นคำขอแก้ไขเวลา
-    </button>
+    @if (showAdjustmentAction()) {
+      <button
+        type="button"
+        class="btn-primary focus-ring"
+        (click)="onRequestAdjustmentClick()"
+      >
+        ยื่นคำขอแก้ไขเวลา
+      </button>
+    }
   </header>
 
   <div class="breakdown-body">

@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { permissionGuard } from '../../core/auth/permission.guard';
 import { AttendancePageComponent } from './pages/attendance/attendance-page.component';
+import { CalendarPageComponent } from './pages/calendar/calendar-page.component';
 import { LeavesPageComponent } from './pages/leaves/leaves-page.component';
 import { OvertimePageComponent } from './pages/overtime/overtime-page.component';
 import { PayslipsPageComponent } from './pages/payslips/payslips-page.component';
@@ -35,5 +36,11 @@ export const PORTAL_ROUTES: Routes = [
     canMatch: [permissionGuard('portal.payslip.read')],
     component: PayslipsPageComponent,
     data: { title: 'สลิปเงินเดือน' },
+  },
+  {
+    path: 'calendar',
+    canMatch: [permissionGuard('portal.calendar.read')],
+    component: CalendarPageComponent,
+    data: { title: 'ปฏิทินบริษัท' },
   },
 ];

@@ -22,3 +22,25 @@ export function permissionGuard(permissionKey: string): CanMatchFn {
     return router.createUrlTree(['/portal/dashboard']);
   };
 }
+
+export function anyPermissionGuard(permissionKeys: readonly string[]): CanMatchFn {
+  return async () => {
+    const authService = inject(AuthService);
+    const authSessionStore = inject(AuthSessionStore);
+    const router = inject(Router);
+
+    await authService.initializeSession();
+
+    if (!authSessionStore.isAuthenticated()) {
+      return router.createUrlTree(['/auth/login']);
+    }
+
+    for (const key of permissionKeys) {
+      if (authSessionStore.hasPermission(key)) {
+        return true;
+      }
+    }
+
+    return router.createUrlTree(['/portal/dashboard']);
+  };
+}

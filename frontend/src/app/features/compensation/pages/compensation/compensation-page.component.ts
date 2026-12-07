@@ -1,0 +1,233 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { forkJoin, of } from 'rxjs';
+import { AuthSessionStore } from '../../../../core/auth/auth-session.store';
+import { APP_CONFIG } from '../../../../core/config/app-config.token';
+import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
+import { DataTableColumn } from '../../../../shared/ui/data-table/data-table.models';
+import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
+import {
+  StatusIndicatorComponent,
+  StatusTone,
+} from '../../../../shared/ui/status-indicator/status-indicator.component';
+import { formatCurrencyAmount, formatThaiDate } from '../../../../shared/utils/format.helper';
+import { extractProblemDetailsMessage } from '../../../../shared/utils/http-error.helper';
+import { CompensationService } from '../../data-access/compensation.service';
+import {
+  EmployeeLoanDto,
+  GroupInsurancePolicyDto,
+  SalaryStructureDto,
+  WelfareClaimDto,
+  WelfarePolicyDto,
+} from '../../models/compensation.models';
+
+type CompensationTab = 'my-welfare' | 'claims-loans' | 'manage';
+type ManageSubTab = 'structures' | 'claims' | 'insurance' | 'loans';
+
+@Component({
+  selector: 'app-compensation-page',
+  standalone: true,
+  imports: [StateContainerComponent, DataTableComponent, StatusIndicatorComponent],
+  templateUrl: './compensation-page.component.html',
+  styleUrl: './compensation-page.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class CompensationPageComponent implements OnInit {
+  private readonly compensationService = inject(CompensationService);
+  private readonly authSessionStore = inject(AuthSessionStore);
+  private readonly appConfig = inject(APP_CONFIG);
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly activeTab = signal<CompensationTab>('my-welfare');
+  readonly policyViewMode = signal<'CARDS' | 'TABLE'>('CARDS');
+  readonly manageSubTab = signal<ManageSubTab>('structures');
+  readonly isLoading = signal(false);
+  readonly errorMessage = signal<string | null>(null);
+
+  readonly welfarePolicies = signal<WelfarePolicyDto[]>([]);
+  readonly myWelfareClaims = signal<WelfareClaimDto[]>([]);
+  readonly myLoans = signal<EmployeeLoanDto[]>([]);
+
+  readonly salaryStructures = signal<SalaryStructureDto[]>([]);
+  readonly allWelfareClaims = signal<WelfareClaimDto[]>([]);
+  readonly insurancePolicies = signal<GroupInsurancePolicyDto[]>([]);
+  readonly allLoans = signal<EmployeeLoanDto[]>([]);
+
+  readonly pageSize = signal(this.appConfig.defaultPageSize);
+  readonly policyPage = signal(1);
+  readonly claimPage = signal(1);
+  readonly loanPage = signal(1);
+  readonly structurePage = signal(1);
+  readonly insurancePage = signal(1);
+
+  readonly canManage = computed(() => this.authSessionStore.hasPermission('compensation.manage'));
+  readonly canViewWelfare = computed(() => this.authSessionStore.hasPermission('portal.welfare.read'));
+
+  readonly totalAnnualBenefitLimit = computed(() => {
+    let sum = 0;
+    for (const p of this.welfarePolicies()) {
+      sum += Number(p.annualLimitAmount ?? 0);
+    }
+    return sum;
+  });
+
+  readonly myClaimsTotalAmount = computed(() => {
+    let sum = 0;
+    for (const c of this.myWelfareClaims()) {
+      sum += Number(c.amount ?? 0);
+    }
+    return sum;
+  });
+
+  readonly myActiveLoansBalance = computed(() => {
+    let sum = 0;
+    for (const l of this.myLoans()) {
+      sum += Number(l.remainingBalance ?? 0);
+    }
+    return sum;
+  });
+
+  readonly pendingClaimsCount = computed(() => {
+    const pool = this.canManage() ? this.allWelfareClaims() : this.myWelfareClaims();
+    let count = 0;
+    for (const c of pool) {
+      if (c.status.toUpperCase() === 'PENDING') count += 1;
+    }
+    return count;
+  });
+
+  readonly isEmpty = computed(() => {
+    const tab = this.activeTab();
+    if (tab === 'my-welfare') {
+      return this.welfarePolicies().length === 0;
+    }
+    if (tab === 'claims-loans') {
+      return this.myWelfareClaims().length === 0 && this.myLoans().length === 0;
+    }
+    return (
+      this.salaryStructures().length === 0 &&
+      this.allWelfareClaims().length === 0 &&
+      this.insurancePolicies().length === 0 &&
+      this.allLoans().length === 0
+    );
+  });
+
+  readonly welfarePolicyColumns: DataTableColumn[] = [
+    { key: 'code', label: 'รหัส', isMono: true },
+    { key: 'name', label: 'ชื่อสวัสดิการ' },
+    { key: 'category', label: 'หมวดหมู่' },
+    { key: 'annualLimitAmount', label: 'วงเงินต่อปี', align: 'right', isNumeric: true },
+    { key: 'minTenureMonths', label: 'อายุงานขั้นต่ำ (เดือน)', align: 'right', isNumeric: true },
+  ];
+
+  readonly welfareClaimColumns: DataTableColumn[] = [
+    { key: 'policyName', label: 'สวัสดิการ' },
+    { key: 'employeeName', label: 'พนักงาน' },
+    { key: 'claimDate', label: 'วันที่เบิก' },
+    { key: 'amount', label: 'จำนวนเงิน', align: 'right', isNumeric: true },
+    { key: 'status', label: 'สถานะ' },
+  ];
+
+  readonly loanColumns: DataTableColumn[] = [
+    { key: 'employeeName', label: 'พนักงาน' },
+    { key: 'loanType', label: 'ประเภทสินเชื่อ' },
+    { key: 'principalAmount', label: 'วงเงินกู้', align: 'right', isNumeric: true },
+    { key: 'remainingBalance', label: 'ยอดคงเหลือ', align: 'right', isNumeric: true },
+    { key: 'startPeriodCode', label: 'เริ่มหักงวด', isMono: true },
+    { key: 'status', label: 'สถานะ' },
+  ];
+
+  readonly salaryStructureColumns: DataTableColumn[] = [
+    { key: 'code', label: 'รหัสโครงสร้าง', isMono: true },
+    { key: 'name', label: 'ชื่อโครงสร้าง' },
+    { key: 'jobGradeName', label: 'ระดับตำแหน่ง' },
+    { key: 'minSalary', label: 'ต่ำสุด', align: 'right', isNumeric: true },
+    { key: 'midSalary', label: 'กลาง', align: 'right', isNumeric: true },
+    { key: 'maxSalary', label: 'สูงสุด', align: 'right', isNumeric: true },
+  ];
+
+  readonly insurancePolicyColumns: DataTableColumn[] = [
+    { key: 'policyNumber', label: 'เลขที่กรมธรรม์', isMono: true },
+    { key: 'providerName', label: 'บริษัทประกัน' },
+    { key: 'planName', label: 'แผนความคุ้มครอง' },
+    { key: 'employerPremiumMonthly', label: 'เบี้ย/เดือน', align: 'right', isNumeric: true },
+    { key: 'coverageEndDate', label: 'วันสิ้นสุดคุ้มครอง' },
+  ];
+
+  ngOnInit(): void {
+    if (!this.canViewWelfare() && this.canManage()) {
+      this.activeTab.set('manage');
+    }
+    this.loadData();
+  }
+
+  selectTab(tab: CompensationTab): void {
+    this.activeTab.set(tab);
+  }
+
+  formatCurrency(value: unknown): string {
+    return formatCurrencyAmount(Number(value ?? 0));
+  }
+
+  formatDate(value: unknown): string {
+    return formatThaiDate(String(value ?? ''));
+  }
+
+  getStatusTone(status: string): StatusTone {
+    const normalized = status.toUpperCase();
+    if (normalized === 'APPROVED' || normalized === 'PAID' || normalized === 'ACTIVE' || normalized === 'SETTLED') {
+      return 'success';
+    }
+    if (normalized === 'REJECTED' || normalized === 'CANCELLED') {
+      return 'danger';
+    }
+    if (normalized === 'PENDING') {
+      return 'warning';
+    }
+    return 'neutral';
+  }
+
+  loadData(): void {
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+
+    const canManage = this.canManage();
+
+    forkJoin({
+      policies: this.compensationService.getWelfarePolicies(),
+      myClaims: this.compensationService.getMyWelfareClaims(),
+      myLoans: this.compensationService.getMyLoans(),
+      structures: canManage ? this.compensationService.getSalaryStructures() : of([]),
+      allClaims: canManage ? this.compensationService.getAllWelfareClaims() : of([]),
+      insurance: canManage ? this.compensationService.getInsurancePolicies() : of([]),
+      allLoans: canManage ? this.compensationService.getAllLoans() : of([]),
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => {
+          this.welfarePolicies.set(res.policies);
+          this.myWelfareClaims.set(res.myClaims);
+          this.myLoans.set(res.myLoans);
+          this.salaryStructures.set(res.structures);
+          this.allWelfareClaims.set(res.allClaims);
+          this.insurancePolicies.set(res.insurance);
+          this.allLoans.set(res.allLoans);
+          this.isLoading.set(false);
+        },
+        error: (err: unknown) => {
+          this.isLoading.set(false);
+          this.errorMessage.set(
+            extractProblemDetailsMessage(err, 'ไม่สามารถโหลดข้อมูลค่าตอบแทนและสวัสดิการได้'),
+          );
+        },
+      });
+  }
+}

@@ -1,0 +1,234 @@
+<section class="surface-card editor-card">
+  <div class="card-header">
+    <div class="header-text">
+      <h2 class="section-title">Gradient Editor & Color Picker</h2>
+      <p class="section-subtitle">
+        ผสมเฉดสีได้สูงสุด {{ maxStops }} เฉดพร้อมกัน (ตอนนี้ {{ stops().length }} / {{ maxStops }} เฉด)
+      </p>
+    </div>
+
+    <div class="editor-header-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="loadKhaojaiGradient()">
+        โหลดชุดสี Khaojai IT
+      </button>
+      <button type="button" class="btn-primary focus-ring" (click)="applyGradientToTheme()">
+        ใช้ Gradient นี้กับธีมระบบ
+      </button>
+    </div>
+  </div>
+
+  <!-- Live Gradient Banner + Interactive Track -->
+  <div class="gradient-stage">
+    <div class="gradient-preview-banner" [style.background]="themeService.customGradientCss()">
+      <span class="banner-caption">Preview · {{ themeService.gradientType() === 'linear' ? 'Linear ' + themeService.gradientAngle() + '°' : 'Radial' }}</span>
+    </div>
+
+    <div class="track-header">
+      <span class="control-label">แถบตำแหน่งเฉดสี (คลิกบนแถบเพื่อเพิ่มจุดสีได้สูงสุด {{ maxStops }} จุด)</span>
+      <div class="stop-actions">
+        <button
+          type="button"
+          class="btn-secondary focus-ring"
+          [disabled]="stops().length >= maxStops"
+          (click)="addStop(50)"
+        >
+          + เพิ่มเฉด ({{ stops().length }}/{{ maxStops }})
+        </button>
+        <button
+          type="button"
+          class="btn-secondary focus-ring"
+          [disabled]="stops().length <= minStops"
+          (click)="removeSelectedStop()"
+        >
+          ลบเฉดที่เลือก
+        </button>
+      </div>
+    </div>
+
+    <div
+      class="gradient-track"
+      [style.background]="trackPreviewCss()"
+      (click)="onTrackClick($event)"
+    >
+      @for (stop of stops(); track stop.id) {
+        <button
+          type="button"
+          class="stop-thumb focus-ring"
+          [class.is-active]="selectedStop()?.id === stop.id"
+          [style.left.%]="stop.position"
+          [style.background]="stop.color"
+          [attr.aria-label]="'จุดสี ' + stop.color + ' ตำแหน่ง ' + stop.position + '%'"
+          (pointerdown)="onThumbPointerDown($event, stop)"
+          (pointermove)="onThumbPointerMove($event, stop)"
+          (pointerup)="onThumbPointerUp($event)"
+        ></button>
+      }
+    </div>
+
+    <div class="stop-pills-row">
+      @for (stop of stops(); track stop.id; let idx = $index) {
+        <button
+          type="button"
+          class="stop-chip focus-ring"
+          [class.is-active]="selectedStop()?.id === stop.id"
+          (click)="selectStop(stop)"
+        >
+          <span class="stop-chip-dot" [style.background]="stop.color"></span>
+          <span class="tabular-nums">#{{ idx + 1 }} · {{ stop.position }}%</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Pixagram-style Color Picker + Gradient Controls -->
+  <div class="picker-grid">
+    <div class="picker-panel">
+      <div
+        class="sv-canvas"
+        [style.background-color]="huePureColor()"
+        (pointerdown)="onCanvasPointerDown($event)"
+        (pointermove)="onCanvasPointerMove($event)"
+        (pointerup)="onCanvasPointerUp($event)"
+      >
+        <div class="sv-white-overlay"></div>
+        <div class="sv-black-overlay"></div>
+        <div
+          class="sv-cursor"
+          [style.left.%]="hsv().s"
+          [style.top.%]="100 - hsv().v"
+        ></div>
+      </div>
+
+      <div class="hue-row">
+        <label class="control-label" for="hue-slider">Hue ({{ hsv().h }}°)</label>
+        <input
+          id="hue-slider"
+          type="range"
+          min="0"
+          max="360"
+          class="hue-slider focus-ring"
+          [value]="hsv().h"
+          (input)="onHueInput($event)"
+        />
+      </div>
+
+      <div class="quick-swatches">
+        @for (swatch of quickSwatches; track swatch.color) {
+          <button
+            type="button"
+            class="swatch-btn focus-ring"
+            [style.background]="swatch.color"
+            [title]="swatch.label + ' (' + swatch.color + ')'"
+            [attr.aria-label]="swatch.label"
+            (click)="applySwatch(swatch.color)"
+          ></button>
+        }
+      </div>
+    </div>
+
+    <div class="controls-panel">
+      @if (selectedStop(); as activeStop) {
+        <div class="field-group">
+          <label class="control-label" for="stop-hex-input">สีของจุดที่เลือก (Hex / Native Picker)</label>
+          <div class="hex-input-row">
+            <input
+              type="color"
+              class="native-color-input focus-ring"
+              [value]="activeStop.color"
+              (input)="onNativeColorPick($event)"
+              aria-label="เลือกสีจาก Color Picker ของระบบ"
+            />
+            <input
+              id="stop-hex-input"
+              type="text"
+              class="text-input tabular-nums focus-ring"
+              maxlength="7"
+              [value]="hexInput()"
+              (input)="onHexFieldInput($event)"
+              placeholder="#0284c7"
+            />
+            <span class="rgb-readout tabular-nums">{{ rgbLabel() }}</span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="label-split">
+            <label class="control-label" for="stop-pos-slider">ตำแหน่งจุดสี (Position)</label>
+            <span class="tabular-nums value-label">{{ activeStop.position }}%</span>
+          </div>
+          <input
+            id="stop-pos-slider"
+            type="range"
+            min="0"
+            max="100"
+            class="range-slider focus-ring"
+            [value]="activeStop.position"
+            (input)="onStopPositionInput($event)"
+          />
+        </div>
+      }
+
+      <div class="field-group">
+        <span class="control-label">รูปแบบ Gradient</span>
+        <div class="segmented-row">
+          <button
+            type="button"
+            class="btn-secondary focus-ring"
+            [class.is-selected-btn]="themeService.gradientType() === 'linear'"
+            (click)="setGradientType('linear')"
+          >
+            Linear
+          </button>
+          <button
+            type="button"
+            class="btn-secondary focus-ring"
+            [class.is-selected-btn]="themeService.gradientType() === 'radial'"
+            (click)="setGradientType('radial')"
+          >
+            Radial
+          </button>
+        </div>
+      </div>
+
+      @if (themeService.gradientType() === 'linear') {
+        <div class="field-group">
+          <div class="label-split">
+            <label class="control-label" for="gradient-angle-slider">องศา (Angle)</label>
+            <span class="tabular-nums value-label">{{ themeService.gradientAngle() }}°</span>
+          </div>
+          <input
+            id="gradient-angle-slider"
+            type="range"
+            min="0"
+            max="360"
+            class="range-slider focus-ring"
+            [value]="themeService.gradientAngle()"
+            (input)="onAngleInput($event)"
+          />
+          <div class="angle-presets">
+            @for (deg of anglePresets; track deg) {
+              <button
+                type="button"
+                class="btn-secondary focus-ring"
+                [class.is-selected-btn]="themeService.gradientAngle() === deg"
+                (click)="setAngle(deg)"
+              >
+                {{ deg }}°
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="field-group">
+        <div class="label-split">
+          <span class="control-label">CSS Output</span>
+          <button type="button" class="btn-secondary focus-ring" (click)="copyCss()">
+            {{ copiedNotice() ?? 'คัดลอก CSS' }}
+          </button>
+        </div>
+        <code class="css-output">{{ themeService.customGradientCss() }}</code>
+      </div>
+    </div>
+  </div>
+</section>

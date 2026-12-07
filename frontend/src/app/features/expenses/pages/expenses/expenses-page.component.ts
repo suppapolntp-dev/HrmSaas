@@ -52,6 +52,7 @@ export class ExpensesPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly activeTab = signal<ExpenseTab>('my');
+  readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
   readonly myClaims = signal<ExpenseClaimDto[]>([]);
   readonly allClaims = signal<ExpenseClaimDto[]>([]);
   readonly categories = signal<ExpenseCategoryDto[]>([]);
@@ -69,6 +70,45 @@ export class ExpensesPageComponent implements OnInit {
   readonly formError = signal<string | null>(null);
 
   readonly canManage = computed(() => this.authSessionStore.hasPermission('expense.manage'));
+
+  readonly targetClaims = computed(() => {
+    if (this.activeTab() === 'all' && this.canManage()) {
+      return this.allClaims();
+    }
+    return this.myClaims();
+  });
+
+  readonly pendingCount = computed(() => {
+    let count = 0;
+    for (const c of this.targetClaims()) {
+      if (c.status === 'PENDING') count += 1;
+    }
+    return count;
+  });
+
+  readonly pendingTotalAmount = computed(() => {
+    let sum = 0;
+    for (const c of this.targetClaims()) {
+      if (c.status === 'PENDING') sum += Number(c.amount ?? 0);
+    }
+    return sum;
+  });
+
+  readonly approvedTotalAmount = computed(() => {
+    let sum = 0;
+    for (const c of this.targetClaims()) {
+      if (c.status === 'APPROVED') sum += Number(c.amount ?? 0);
+    }
+    return sum;
+  });
+
+  readonly reimbursedTotalAmount = computed(() => {
+    let sum = 0;
+    for (const c of this.targetClaims()) {
+      if (c.status === 'REIMBURSED') sum += Number(c.amount ?? 0);
+    }
+    return sum;
+  });
 
   readonly claimForm = this.formBuilder.nonNullable.group({
     expenseCategoryId: ['', [Validators.required]],

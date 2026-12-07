@@ -1,0 +1,212 @@
+<div class="page-stack">
+  <header class="page-header">
+    <div class="page-heading">
+      <h1 class="page-title">ตั้งค่าธีมและหน้าจอ</h1>
+      <p class="page-subtitle">กำหนดโหมดสว่าง/มืด ชุดสีหลัก และความหนาแน่นของการแสดงผลบนอุปกรณ์นี้</p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="resetDefaults()">
+        รีเซ็ตค่าเริ่มต้น
+      </button>
+    </div>
+  </header>
+
+  @if (feedbackMessage(); as msg) {
+    <div class="surface-card feedback-bar" role="status">
+      <app-status-indicator tone="success" [label]="msg" />
+      <button type="button" class="btn-secondary focus-ring" (click)="feedbackMessage.set(null)">
+        ปิด
+      </button>
+    </div>
+  }
+
+  <div class="theme-layout">
+    <div class="theme-controls">
+      <nav class="ux-tabs has-divider" role="tablist" aria-label="หมวดหมู่ตั้งค่าธีม">
+        <button
+          type="button"
+          role="tab"
+          class="ux-tab focus-ring"
+          [class.is-active]="activeTab() === 'appearance'"
+          (click)="selectTab('appearance')"
+        >
+          ลักษณะและการแสดงผล
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="ux-tab focus-ring"
+          [class.is-active]="activeTab() === 'gradient'"
+          (click)="selectTab('gradient')"
+        >
+          ตัวผสมเฉดสี Gradient (6 เฉด)
+        </button>
+      </nav>
+
+      @if (activeTab() === 'appearance') {
+        <section class="surface-card section-card">
+          <div class="card-header">
+            <div class="header-text">
+              <h2 class="section-title">โหมดการแสดงผล (Color Mode)</h2>
+              <p class="section-subtitle">
+                โหมดที่ใช้งานอยู่ตอนนี้:
+                {{ themeService.theme() === 'dark' ? 'โหมดมืด (Dark)' : 'โหมดสว่าง (Light)' }}
+              </p>
+            </div>
+          </div>
+
+          <div class="option-grid">
+            @for (option of modeOptions; track option.value) {
+              <button
+                type="button"
+                class="option-card focus-ring"
+                [class.is-selected]="themeService.preference() === option.value"
+                (click)="selectPreference(option.value)"
+              >
+                <div class="option-head">
+                  <span class="option-title">{{ option.label }}</span>
+                  @if (themeService.preference() === option.value) {
+                    <app-status-indicator class="option-active-status" tone="info" label="ใช้งานอยู่" />
+                  }
+                </div>
+                <p class="option-desc">{{ option.description }}</p>
+              </button>
+            }
+          </div>
+        </section>
+
+        <section class="surface-card section-card">
+          <div class="card-header">
+            <div class="header-text">
+              <h2 class="section-title">ชุดสีหลัก (Accent Color)</h2>
+              <p class="section-subtitle">ปรับสีปุ่มหลัก กรอบโฟกัส รายการที่เลือก และกราฟข้อมูล</p>
+            </div>
+          </div>
+
+          <div class="option-grid accent-grid">
+            @for (option of accentOptions; track option.value) {
+              <button
+                type="button"
+                class="option-card focus-ring"
+                [class.is-selected]="themeService.accent() === option.value"
+                (click)="selectAccent(option.value)"
+              >
+                <div class="option-head">
+                  <span class="accent-title-row">
+                    <span
+                      class="accent-swatch"
+                      [class.swatch-orange]="option.value === 'orange'"
+                      [class.swatch-blue]="option.value === 'blue'"
+                      [class.swatch-emerald]="option.value === 'emerald'"
+                      [class.swatch-indigo]="option.value === 'indigo'"
+                      [class.swatch-khaojai]="option.value === 'khaojai'"
+                      [class.swatch-custom]="option.value === 'custom'"
+                      [style.background]="option.value === 'custom' ? themeService.customGradientCss() : null"
+                      aria-hidden="true"
+                    ></span>
+                    <span class="option-title">{{ option.label }}</span>
+                  </span>
+                  @if (themeService.accent() === option.value) {
+                    <app-status-indicator class="option-active-status" tone="info" label="ใช้งานอยู่" />
+                  }
+                </div>
+                <p class="option-desc">{{ option.description }}</p>
+              </button>
+            }
+          </div>
+        </section>
+
+        <section class="surface-card section-card">
+          <div class="card-header">
+            <div class="header-text">
+              <h2 class="section-title">ความหนาแน่นหน้าจอ (Interface Density)</h2>
+              <p class="section-subtitle">ปรับระยะห่างภายในตารางและการ์ดให้เหมาะกับขนาดหน้าจอ</p>
+            </div>
+          </div>
+
+          <div class="option-grid density-grid">
+            @for (option of densityOptions; track option.value) {
+              <button
+                type="button"
+                class="option-card focus-ring"
+                [class.is-selected]="themeService.density() === option.value"
+                (click)="selectDensity(option.value)"
+              >
+                <div class="option-head">
+                  <span class="option-title">{{ option.label }}</span>
+                  @if (themeService.density() === option.value) {
+                    <app-status-indicator class="option-active-status" tone="info" label="ใช้งานอยู่" />
+                  }
+                </div>
+                <p class="option-desc">{{ option.description }}</p>
+              </button>
+            }
+          </div>
+        </section>
+      } @else {
+        <app-gradient-editor />
+      }
+    </div>
+
+    <aside class="surface-card preview-card">
+      <div class="card-header">
+        <div class="header-text">
+          <h2 class="section-title">ตัวอย่างการแสดงผล (Live Preview)</h2>
+          <p class="section-subtitle">อัปเดตทันทีตามธีมและชุดสีที่เลือก</p>
+        </div>
+      </div>
+
+      <div class="preview-body">
+        <div class="ux-kpi-card">
+          <div class="ux-kpi-top">
+            <span class="ux-kpi-label">ตัวอย่าง Mindful Card</span>
+            <span class="ux-kpi-tag">{{ getActiveAccentLabel() }}</span>
+          </div>
+          <div class="ux-kpi-body">
+            <strong class="ux-kpi-val tabular-nums">92.4%</strong>
+            <div class="ux-progress-track">
+              <div class="ux-progress-fill" style="width: 92%"></div>
+            </div>
+            <span class="ux-kpi-sub">ความคืบหน้าเป้าหมาย KPI รายไตรมาส</span>
+          </div>
+        </div>
+
+        <div class="preview-row">
+          <span class="preview-label">ปุ่มคำสั่ง</span>
+          <div class="preview-actions">
+            <button type="button" class="btn-primary focus-ring">บันทึกข้อมูล</button>
+            <button type="button" class="btn-secondary focus-ring">ยกเลิก</button>
+          </div>
+        </div>
+
+        <div class="preview-row">
+          <span class="preview-label">สถานะมาตรฐาน</span>
+          <div class="preview-statuses">
+            <app-status-indicator tone="success" label="อนุมัติแล้ว" />
+            <app-status-indicator tone="warning" label="รออนุมัติ" />
+            <app-status-indicator tone="danger" label="ไม่อนุมัติ" />
+          </div>
+        </div>
+
+        <div class="preview-row">
+          <span class="preview-label">ตัวอย่างตารางตัวเลข</span>
+          <div class="preview-mini-table">
+            <div class="mini-table-row is-head">
+              <span>รายการ</span>
+              <span class="tabular-nums">จำนวน</span>
+            </div>
+            <div class="mini-table-row">
+              <span>พนักงานทั้งหมด</span>
+              <span class="tabular-nums">128</span>
+            </div>
+            <div class="mini-table-row is-highlighted">
+              <span>งวดเงินเดือนปัจจุบัน</span>
+              <span class="tabular-nums">3,840,500.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>

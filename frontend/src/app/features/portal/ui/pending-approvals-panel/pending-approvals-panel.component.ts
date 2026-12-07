@@ -35,6 +35,18 @@ export class PendingApprovalsPanelComponent {
     return parseApprovalPayloadSummary(payloadSummary);
   }
 
+  protected getInitials(fullName: string): string {
+    const trimmed = fullName.trim();
+    if (trimmed.length === 0) {
+      return 'EM';
+    }
+    const parts = trimmed.split(/\s+/);
+    if (parts.length >= 2) {
+      return `${parts[0].charAt(0)}${parts[1].charAt(0)}`.toUpperCase();
+    }
+    return trimmed.slice(0, 2).toUpperCase();
+  }
+
   protected onApprove(item: ApprovalRequestDto): void {
     if (this.submittingRequestId() !== null) {
       return;

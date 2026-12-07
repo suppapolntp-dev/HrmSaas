@@ -10,7 +10,9 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { forkJoin } from 'rxjs';
+import { RouterLink } from '@angular/router';
+import { forkJoin, of } from 'rxjs';
+import { AuthSessionStore } from '../../../../core/auth/auth-session.store';
 import { APP_CONFIG } from '../../../../core/config/app-config.token';
 import { ProblemDetails } from '../../../../shared/models/api-response.model';
 import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
@@ -28,6 +30,10 @@ import { DepartmentDto } from '../../../organization/models/organization.models'
 import { formatTimeOnly } from '../../../portal/models/portal-dashboard.models';
 import { AttendanceAdminService } from '../../data-access/attendance-admin.service';
 import { RosterItemDto, ShiftDefinitionDto } from '../../models/attendance.models';
+import {
+  DailyMemberInspection,
+  DailyShiftTimelineComponent,
+} from '../../ui/daily-shift-timeline/daily-shift-timeline.component';
 import { DepartmentShiftTimelineComponent } from '../../ui/department-shift-timeline/department-shift-timeline.component';
 
 @Component({
@@ -35,12 +41,14 @@ import { DepartmentShiftTimelineComponent } from '../../ui/department-shift-time
   standalone: true,
   imports: [
     ReactiveFormsModule,
+    RouterLink,
     DataTableComponent,
     StateContainerComponent,
     StatusIndicatorComponent,
     SlideDrawerComponent,
     FormFieldComponent,
     DepartmentShiftTimelineComponent,
+    DailyShiftTimelineComponent,
   ],
   templateUrl: './shift-patterns-page.component.html',
   styleUrl: './shift-patterns-page.component.css',
@@ -50,11 +58,16 @@ export class ShiftPatternsPageComponent implements OnInit {
   private readonly attendanceAdminService = inject(AttendanceAdminService);
   private readonly organizationService = inject(OrganizationService);
   private readonly employeesService = inject(EmployeesService);
+  private readonly authSessionStore = inject(AuthSessionStore);
   private readonly appConfig = inject(APP_CONFIG);
   private readonly formBuilder = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly viewMode = signal<'TIMELINE' | 'TABLE'>('TIMELINE');
+  readonly canManageRosters = computed(() => this.authSessionStore.hasPermission('attendance.roster.manage'));
+
+  readonly viewMode = signal<'DAILY' | 'TIMELINE' | 'TABLE'>('DAILY');
+  readonly selectedDailyDate = signal<string>(this.todayIso());
+  readonly inspectingMembers = signal<DailyMemberInspection | null>(null);
   readonly timelineStartDate = signal<string>(this.getCurrentMondayIso());
   readonly timelineDaysCount = 14;
 
@@ -126,18 +139,35 @@ export class ShiftPatternsPageComponent implements OnInit {
     this.loadShifts();
   }
 
+  selectViewMode(mode: 'DAILY' | 'TIMELINE' | 'TABLE'): void {
+    this.viewMode.set(mode);
+    if (mode !== 'TABLE') {
+      this.loadShifts();
+    }
+  }
+
   loadShifts(): void {
     this.isLoading.set(true);
     this.errorMessage.set(null);
 
-    const start = this.timelineStartDate();
-    const end = this.addDaysIso(start, this.timelineDaysCount - 1);
+    const start =
+      this.viewMode() === 'DAILY'
+        ? this.addDaysIso(this.selectedDailyDate(), -3)
+        : this.timelineStartDate();
+    const end =
+      this.viewMode() === 'DAILY'
+        ? this.addDaysIso(this.selectedDailyDate(), 3)
+        : this.addDaysIso(start, this.timelineDaysCount - 1);
+
+    const rosters$ = this.canManageRosters()
+      ? this.attendanceAdminService.getRosters(start, end)
+      : of([] as RosterItemDto[]);
 
     forkJoin({
       shifts: this.attendanceAdminService.getShifts(),
       departments: this.organizationService.getDepartments(),
       employees: this.employeesService.getEmployees({ page: 1, pageSize: 200 }),
-      rosters: this.attendanceAdminService.getRosters(start, end),
+      rosters: rosters$,
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -169,7 +199,21 @@ export class ShiftPatternsPageComponent implements OnInit {
     this.loadShifts();
   }
 
+  onDailyDateChange(newDate: string): void {
+    if (!newDate) return;
+    this.selectedDailyDate.set(newDate);
+    this.loadShifts();
+  }
+
+  openMemberInspection(info: DailyMemberInspection): void {
+    this.inspectingMembers.set(info);
+  }
+
   openAssignDepartmentDrawer(dept: DepartmentDto): void {
+    if (!this.canManageRosters()) {
+      this.formError.set('บัญชีนี้ยังไม่มีสิทธิ์ attendance.roster.manage สำหรับจัดตารางกะ');
+      return;
+    }
     this.assigningDepartment.set(dept);
     this.formError.set(null);
     const firstShiftId = this.shifts()[0]?.id ?? '';
@@ -338,6 +382,10 @@ export class ShiftPatternsPageComponent implements OnInit {
 
   private toTimeOnly(val: string): string {
     return val.length === 5 ? `${val}:00` : val;
+  }
+
+  private todayIso(): string {
+    return this.toIsoDate(new Date());
   }
 
   private getCurrentMondayIso(): string {

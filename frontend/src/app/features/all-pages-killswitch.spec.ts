@@ -25,6 +25,7 @@ import { ApprovalRoutesPageComponent } from './workflows/pages/approval-routes/a
 import { LeavePoliciesPageComponent } from './workflows/pages/leave-policies/leave-policies-page.component';
 import { AnalyticsPageComponent } from './analytics/pages/analytics/analytics-page.component';
 import { AssetsPageComponent } from './assets/pages/assets/assets-page.component';
+import { CompensationPageComponent } from './compensation/pages/compensation/compensation-page.component';
 import { EngagementPageComponent } from './engagement/pages/engagement/engagement-page.component';
 import { ExpensesPageComponent } from './expenses/pages/expenses/expenses-page.component';
 import { LearningPageComponent } from './learning/pages/learning/learning-page.component';
@@ -60,6 +61,7 @@ const ALL_NEW_PAGES: readonly KillSwitchTarget[] = [
   { name: 'LearningPageComponent', component: LearningPageComponent },
   { name: 'ExpensesPageComponent', component: ExpensesPageComponent },
   { name: 'AssetsPageComponent', component: AssetsPageComponent },
+  { name: 'CompensationPageComponent', component: CompensationPageComponent },
   { name: 'EngagementPageComponent', component: EngagementPageComponent },
   { name: 'AnalyticsPageComponent', component: AnalyticsPageComponent },
 ];

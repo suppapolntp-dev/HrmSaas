@@ -74,6 +74,7 @@ export class EmployeeDetailPageComponent implements OnInit {
   readonly allEmployees = signal<EmployeeListItemDto[]>([]);
 
   readonly activeTab = signal<'PROFILE' | 'CONTRACTS' | 'REPORTING' | 'LEAVES'>('PROFILE');
+  readonly showcaseTab = signal<'KPI' | 'LEAVE_DONUT'>('KPI');
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly feedbackSuccess = signal<string | null>(null);
@@ -377,6 +378,63 @@ export class EmployeeDetailPageComponent implements OnInit {
       total += item.remainingDays;
     }
     return total;
+  }
+
+  getTotalEntitledLeaveDays(emp: Employee360Dto): number {
+    let total = 0;
+    for (const item of emp.leaveBalances) {
+      total += item.entitledDays + item.carriedOverDays;
+    }
+    return total;
+  }
+
+  getTotalUsedLeaveDays(emp: Employee360Dto): number {
+    let total = 0;
+    for (const item of emp.leaveBalances) {
+      total += item.usedDays;
+    }
+    return total;
+  }
+
+  getTotalPendingLeaveDays(emp: Employee360Dto): number {
+    let total = 0;
+    for (const item of emp.leaveBalances) {
+      total += item.pendingDays;
+    }
+    return total;
+  }
+
+  getLeaveRemainingSummaryPercent(emp: Employee360Dto): number {
+    const total = this.getTotalEntitledLeaveDays(emp);
+    if (total <= 0) {
+      return 0;
+    }
+    const remaining = this.getTotalRemainingLeaveDays(emp);
+    return Math.min(100, Math.max(0, Math.round((remaining / total) * 100)));
+  }
+
+  getLeaveDonutBackground(emp: Employee360Dto): string {
+    const total = this.getTotalEntitledLeaveDays(emp);
+    if (total <= 0) {
+      return 'conic-gradient(var(--border-subtle) 0% 100%)';
+    }
+    const remaining = this.getTotalRemainingLeaveDays(emp);
+    const pending = this.getTotalPendingLeaveDays(emp);
+    const remainingPct = Math.min(100, Math.max(0, (remaining / total) * 100));
+    const pendingEndPct = Math.min(100, remainingPct + Math.max(0, (pending / total) * 100));
+
+    return `conic-gradient(var(--chart-series-1) 0% ${remainingPct}%, var(--chart-series-2) ${remainingPct}% ${pendingEndPct}%, var(--border-strong) ${pendingEndPct}% 100%)`;
+  }
+
+  getSingleLeaveDonutBackground(bal: EmployeeLeaveBalanceSummaryDto): string {
+    const total = bal.entitledDays + bal.carriedOverDays;
+    if (total <= 0) {
+      return 'conic-gradient(var(--border-subtle) 0% 100%)';
+    }
+    const remainingPct = Math.min(100, Math.max(0, (bal.remainingDays / total) * 100));
+    const pendingEndPct = Math.min(100, remainingPct + Math.max(0, (bal.pendingDays / total) * 100));
+
+    return `conic-gradient(var(--chart-series-1) 0% ${remainingPct}%, var(--chart-series-2) ${remainingPct}% ${pendingEndPct}%, var(--border-strong) ${pendingEndPct}% 100%)`;
   }
 
   getPrimaryManagerName(emp: Employee360Dto): string {

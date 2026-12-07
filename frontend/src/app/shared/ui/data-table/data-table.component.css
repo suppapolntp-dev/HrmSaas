@@ -219,11 +219,11 @@
 }
 
 .row-accent-warning {
-  border-left: 3px solid var(--status-warning-fg);
+  background-color: var(--surface-subtle);
 }
 
 .row-accent-danger {
-  border-left: 3px solid var(--status-danger-fg);
+  background-color: var(--surface-subtle);
 }
 
 .align-right {

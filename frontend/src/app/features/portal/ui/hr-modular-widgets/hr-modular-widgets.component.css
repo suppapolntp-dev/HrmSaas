@@ -84,21 +84,14 @@
   gap: var(--space-1);
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border-subtle);
-  border-left: 3px solid var(--border-strong);
   border-radius: var(--radius-md);
   background-color: var(--surface-subtle);
 }
 
-.compact-item.is-warning {
-  border-left-color: var(--status-warning-fg);
-}
-
-.compact-item.is-info {
-  border-left-color: var(--status-info-fg);
-}
-
+.compact-item.is-warning,
+.compact-item.is-info,
 .compact-item.is-success {
-  border-left-color: var(--status-success-fg);
+  border-color: var(--border-subtle);
 }
 
 .item-top {

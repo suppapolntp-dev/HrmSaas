@@ -1,5 +1,6 @@
 .shell-layout {
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
   display: flex;
   background-color: var(--surface-page);
   color: var(--text-primary);
@@ -14,6 +15,8 @@
 
 .sidebar {
   width: 256px;
+  height: 100vh;
+  overflow: hidden;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -51,15 +54,28 @@
 .brand-mark {
   width: 30px;
   height: 30px;
+  padding: 0;
+  border: 0;
   border-radius: var(--radius-md);
   background-color: var(--action-primary-bg);
   color: var(--action-primary-text);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  font-family: var(--font-sans);
   font-size: var(--text-sm);
   font-weight: var(--font-weight-semibold);
   flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.brand-mark:hover {
+  background-color: var(--action-primary-hover);
+}
+
+.brand-mark:active {
+  transform: scale(0.96);
 }
 
 .brand-text {
@@ -144,7 +160,9 @@
 
 .sidebar-nav {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: var(--space-4) var(--space-3);
   display: flex;
   flex-direction: column;
@@ -303,6 +321,9 @@
 .shell-main {
   flex: 1;
   min-width: 0;
+  height: 100vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
 }
@@ -311,7 +332,6 @@
   margin: var(--space-4) var(--space-6) 0;
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--border-subtle);
-  border-left: 3px solid var(--status-danger-fg);
   border-radius: var(--radius-md);
   background-color: var(--surface-card);
   color: var(--status-danger-fg);

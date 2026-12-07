@@ -30,6 +30,7 @@ export class AnalyticsPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly summary = signal<ExecutiveAnalyticsSummaryDto | null>(null);
+  readonly activeTab = signal<'people' | 'finance'>('people');
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
 
@@ -68,11 +69,26 @@ export class AnalyticsPageComponent implements OnInit {
       });
   }
 
+  selectTab(tab: 'people' | 'finance'): void {
+    this.activeTab.set(tab);
+  }
+
   formatMoney(value: number): string {
     return formatCurrencyAmount(value);
   }
 
   formatPercent(value: number): string {
     return formatPercentValue(value);
+  }
+
+  clampPercent(value: number): number {
+    if (value < 0) return 0;
+    if (value > 100) return 100;
+    return Math.round(value);
+  }
+
+  getAssetUtilizationPercent(assigned: number, total: number): number {
+    if (total <= 0) return 0;
+    return this.clampPercent((assigned / total) * 100);
   }
 }

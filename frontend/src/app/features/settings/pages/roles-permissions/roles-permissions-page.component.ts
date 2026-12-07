@@ -44,7 +44,9 @@ export class RolesPermissionsPageComponent implements OnInit {
   readonly draftRoleName = signal('');
   readonly draftPermissionCodes = signal<string[]>([]);
   readonly roleSearchQuery = signal('');
+  readonly permissionSearchQuery = signal('');
   readonly moduleFilter = signal('');
+  readonly expandedModules = signal<Set<string>>(new Set());
   readonly page = signal(1);
   readonly groupsPerPage = 4;
 
@@ -72,23 +74,65 @@ export class RolesPermissionsPageComponent implements OnInit {
     );
   });
 
-  readonly filteredGroups = computed<PermissionGroup[]>(() => {
+  readonly filteredTreeGroups = computed<PermissionGroup[]>(() => {
     const mod = this.moduleFilter().trim();
-    if (mod.length === 0) {
-      return this.permissionGroups();
+    const q = this.permissionSearchQuery().trim().toLowerCase();
+    const groups: PermissionGroup[] = [];
+
+    for (const grp of this.permissionGroups()) {
+      if (mod.length > 0 && grp.module !== mod) {
+        continue;
+      }
+      if (q.length === 0) {
+        groups.push(grp);
+        continue;
+      }
+      const matchedPerms: PermissionDto[] = [];
+      const moduleMatches = grp.module.toLowerCase().includes(q);
+      for (const perm of grp.permissions) {
+        if (
+          moduleMatches ||
+          perm.code.toLowerCase().includes(q) ||
+          perm.description.toLowerCase().includes(q)
+        ) {
+          matchedPerms.push(perm);
+        }
+      }
+      if (matchedPerms.length > 0) {
+        groups.push({ module: grp.module, permissions: matchedPerms });
+      }
     }
-    return this.permissionGroups().filter((g) => g.module === mod);
+    return groups;
   });
 
-  readonly totalPages = computed(() => {
-    const total = this.filteredGroups().length;
-    return total > 0 ? Math.ceil(total / this.groupsPerPage) : 1;
-  });
+  isModuleExpanded(moduleName: string): boolean {
+    if (this.permissionSearchQuery().trim().length > 0) {
+      return true;
+    }
+    return this.expandedModules().has(moduleName);
+  }
 
-  readonly pagedGroups = computed<PermissionGroup[]>(() => {
-    const start = (this.page() - 1) * this.groupsPerPage;
-    return this.filteredGroups().slice(start, start + this.groupsPerPage);
-  });
+  toggleModuleExpand(moduleName: string): void {
+    const next = new Set(this.expandedModules());
+    if (next.has(moduleName)) {
+      next.delete(moduleName);
+    } else {
+      next.add(moduleName);
+    }
+    this.expandedModules.set(next);
+  }
+
+  expandAllModules(): void {
+    const next = new Set<string>();
+    for (const grp of this.permissionGroups()) {
+      next.add(grp.module);
+    }
+    this.expandedModules.set(next);
+  }
+
+  collapseAllModules(): void {
+    this.expandedModules.set(new Set());
+  }
 
   readonly filteredPermissions = computed(() => {
     const mod = this.moduleFilter().trim();
@@ -144,6 +188,7 @@ export class RolesPermissionsPageComponent implements OnInit {
         next: (res) => {
           this.roles.set(res.roles);
           this.permissions.set(res.permissions);
+          this.expandAllModules();
           if (res.roles.length > 0) {
             const existing = res.roles.find((r) => r.id === this.selectedRoleId()) ?? res.roles[0];
             this.selectRole(existing);

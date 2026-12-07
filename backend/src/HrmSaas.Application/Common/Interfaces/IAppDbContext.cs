@@ -1,6 +1,7 @@
 using HrmSaas.Domain.Assets;
 using HrmSaas.Domain.Attendance;
 using HrmSaas.Domain.Audit;
+using HrmSaas.Domain.Compensation;
 using HrmSaas.Domain.Employees;
 using HrmSaas.Domain.Engagement;
 using HrmSaas.Domain.Expenses;
@@ -60,10 +61,18 @@ public interface IAppDbContext
     DbSet<JobPosting> JobPostings { get; }
     DbSet<JobApplication> JobApplications { get; }
     DbSet<OnboardingTask> OnboardingTasks { get; }
+    DbSet<HeadcountRequisition> HeadcountRequisitions { get; }
+    DbSet<InterviewSchedule> InterviewSchedules { get; }
+    DbSet<InterviewScorecard> InterviewScorecards { get; }
+    DbSet<JobOffer> JobOffers { get; }
 
     DbSet<PerformanceCycle> PerformanceCycles { get; }
     DbSet<EmployeeGoal> EmployeeGoals { get; }
     DbSet<PerformanceReview> PerformanceReviews { get; }
+    DbSet<Feedback360Request> Feedback360Requests { get; }
+    DbSet<Feedback360Response> Feedback360Responses { get; }
+    DbSet<MeritBonusMatrix> MeritBonusMatrices { get; }
+    DbSet<PerformanceImprovementPlan> PerformanceImprovementPlans { get; }
 
     DbSet<SkillDefinition> SkillDefinitions { get; }
     DbSet<EmployeeSkill> EmployeeSkills { get; }
@@ -72,6 +81,16 @@ public interface IAppDbContext
 
     DbSet<ExpenseCategory> ExpenseCategories { get; }
     DbSet<ExpenseClaim> ExpenseClaims { get; }
+    DbSet<MileagePerDiemRate> MileagePerDiemRates { get; }
+    DbSet<CashAdvance> CashAdvances { get; }
+    DbSet<CashAdvanceSettlement> CashAdvanceSettlements { get; }
+
+    DbSet<SalaryStructure> SalaryStructures { get; }
+    DbSet<WelfarePolicy> WelfarePolicies { get; }
+    DbSet<WelfareClaim> WelfareClaims { get; }
+    DbSet<GroupInsurancePolicy> GroupInsurancePolicies { get; }
+    DbSet<GroupInsuranceMember> GroupInsuranceMembers { get; }
+    DbSet<EmployeeLoan> EmployeeLoans { get; }
 
     DbSet<CompanyAsset> CompanyAssets { get; }
     DbSet<AssetAssignment> AssetAssignments { get; }

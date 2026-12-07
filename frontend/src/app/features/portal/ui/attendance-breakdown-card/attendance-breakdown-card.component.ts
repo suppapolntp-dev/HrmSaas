@@ -37,6 +37,7 @@ interface BreakdownBarVm {
 export class AttendanceBreakdownCardComponent {
   readonly stats = input.required<AttendanceBreakdownStats>();
   readonly periodLabel = input<string>('30 วันล่าสุด');
+  readonly showAdjustmentAction = input<boolean>(true);
   readonly requestAdjustment = output<void>();
 
   private readonly donutRadius = 56;

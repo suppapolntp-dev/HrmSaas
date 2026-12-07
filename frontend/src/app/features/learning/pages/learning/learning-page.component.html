@@ -22,16 +22,78 @@
     </div>
   }
 
-  <div class="tab-bar" role="tablist" aria-label="หมวดหมู่การเรียนรู้">
-    <button type="button" role="tab" class="tab-btn focus-ring" [class.is-active]="activeTab() === 'courses'" (click)="selectTab('courses')">
-      หลักสูตรอบรม ({{ courses().length }})
-    </button>
-    <button type="button" role="tab" class="tab-btn focus-ring" [class.is-active]="activeTab() === 'enrollments'" (click)="selectTab('enrollments')">
-      การเรียนของฉัน ({{ enrollments().length }})
-    </button>
-    <button type="button" role="tab" class="tab-btn focus-ring" [class.is-active]="activeTab() === 'skills'" (click)="selectTab('skills')">
-      ทักษะของฉัน ({{ employeeSkills().length }})
-    </button>
+  @if (!isLoading() && !errorMessage()) {
+    <section class="ux-kpi-grid-3" aria-label="สรุปการเรียนรู้และทักษะ">
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </span>
+            <span class="ux-kpi-label">หลักสูตรที่เปิดสอน</span>
+          </div>
+          <span class="ux-kpi-tag">Catalog</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ publishedCoursesCount() }}</strong>
+          <span class="ux-kpi-sub tabular-nums">จากทั้งหมด {{ courses().length }} หลักสูตร</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+            </span>
+            <span class="ux-kpi-label">ความคืบหน้าการเรียนของฉัน</span>
+          </div>
+          <span class="ux-kpi-tag">Progress</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ avgLearningProgress() }}%</strong>
+          <div class="ux-progress-track">
+            <div class="ux-progress-fill is-success" [style.width.%]="avgLearningProgress()"></div>
+          </div>
+          <span class="ux-kpi-sub tabular-nums">เรียนจบแล้ว {{ completedEnrollmentsCount() }} / {{ enrollments().length }} วิชา</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </span>
+            <span class="ux-kpi-label">ทักษะของฉัน</span>
+          </div>
+          <span class="ux-kpi-tag">Skills</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ employeeSkills().length }}</strong>
+          <span class="ux-kpi-sub tabular-nums">นิยามทักษะในระบบ {{ skills().length }} รายการ</span>
+        </div>
+      </article>
+    </section>
+  }
+
+  <div class="ux-tabs-row">
+    <nav class="ux-tabs" role="tablist" aria-label="หมวดหมู่การเรียนรู้">
+      <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'courses'" (click)="selectTab('courses')">
+        หลักสูตรอบรม <span class="ux-tab-count tabular-nums">({{ courses().length }})</span>
+      </button>
+      <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'enrollments'" (click)="selectTab('enrollments')">
+        การเรียนของฉัน <span class="ux-tab-count tabular-nums">({{ enrollments().length }})</span>
+      </button>
+      <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'skills'" (click)="selectTab('skills')">
+        ทักษะของฉัน <span class="ux-tab-count tabular-nums">({{ employeeSkills().length }})</span>
+      </button>
+    </nav>
+
+    <div class="ux-view-switch" role="group" aria-label="สลับมุมมองการเรียนรู้">
+      <button type="button" class="ux-view-btn focus-ring" [class.is-active]="viewMode() === 'CARDS'" (click)="viewMode.set('CARDS')">การ์ด</button>
+      <button type="button" class="ux-view-btn focus-ring" [class.is-active]="viewMode() === 'TABLE'" (click)="viewMode.set('TABLE')">ตาราง</button>
+    </div>
   </div>
 
   <app-state-container
@@ -44,7 +106,130 @@
     [skeletonRows]="5"
     (retry)="loadData()"
   >
-    @if (activeTab() === 'courses') {
+    @if (viewMode() === 'CARDS') {
+      <div class="ux-toolbar">
+        <input
+          type="search"
+          class="ux-search-input focus-ring"
+          placeholder="ค้นหาในหมวดหมู่นี้..."
+          [value]="searchQuery()"
+          (input)="searchQuery.set($any($event.target).value); page.set(1)"
+        />
+      </div>
+
+      @if (activeTab() === 'courses') {
+        @if (filteredCourses().length === 0) {
+          <div class="ux-empty-inline">ไม่พบหลักสูตรที่ตรงกับคำค้นหา</div>
+        } @else {
+          <div class="ux-card-grid">
+            @for (course of filteredCourses(); track course.id) {
+              <article class="ux-item-card">
+                <div class="ux-card-top">
+                  <div>
+                    <span class="ux-card-code">{{ course.code }} · {{ course.category }}</span>
+                    <h2 class="ux-card-title">{{ course.title }}</h2>
+                  </div>
+                  <app-status-indicator [label]="course.status" [tone]="getStatusTone(course.status)" />
+                </div>
+
+                <div class="ux-card-inset">
+                  <div class="ux-inset-row">
+                    <span class="ux-inset-key">ระยะเวลาเรียน</span>
+                    <span class="ux-inset-val tabular-nums">{{ formatDuration(course.durationMinutes) }}</span>
+                  </div>
+                  <div class="ux-inset-row">
+                    <span class="ux-inset-key">เกณฑ์คะแนนผ่าน</span>
+                    <span class="ux-inset-val tabular-nums">{{ course.passingScore }}%</span>
+                  </div>
+                  <div class="ux-inset-row">
+                    <span class="ux-inset-key">ประเภท</span>
+                    <span class="ux-inset-val">{{ course.isMandatory ? 'หลักสูตรบังคับ' : 'หลักสูตรเสริมทักษะ' }}</span>
+                  </div>
+                </div>
+
+                <div class="ux-card-foot">
+                  <span class="ux-inset-key">{{ course.isMandatory ? 'Mandatory' : 'Elective' }}</span>
+                  <button type="button" class="btn-secondary focus-ring" (click)="handleCourseAction(course)">
+                    ลงทะเบียนเรียน
+                  </button>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      } @else if (activeTab() === 'enrollments') {
+        @if (filteredEnrollments().length === 0) {
+          <div class="ux-empty-inline">ไม่พบรายการลงทะเบียนเรียนที่ตรงกับคำค้นหา</div>
+        } @else {
+          <div class="ux-card-grid">
+            @for (enr of filteredEnrollments(); track enr.id) {
+              <article class="ux-item-card">
+                <div class="ux-card-top">
+                  <div>
+                    <span class="ux-card-code">{{ enr.courseCode }}</span>
+                    <h2 class="ux-card-title">{{ enr.courseTitle }}</h2>
+                  </div>
+                  <app-status-indicator [label]="enr.status" [tone]="getStatusTone(enr.status)" />
+                </div>
+
+                <div class="ux-kpi-body">
+                  <div class="ux-inset-row">
+                    <span class="ux-inset-key">ความคืบหน้า</span>
+                    <strong class="ux-inset-val tabular-nums">{{ formatPercent(enr.progressPercent) }}</strong>
+                  </div>
+                  <div class="ux-progress-track">
+                    <div class="ux-progress-fill is-success" [style.width.%]="enr.progressPercent"></div>
+                  </div>
+                </div>
+
+                <div class="ux-card-inset">
+                  <div class="ux-inset-row">
+                    <span class="ux-inset-key">วันที่ลงทะเบียน</span>
+                    <span class="ux-inset-val tabular-nums">{{ formatDate(enr.enrolledAt) }}</span>
+                  </div>
+                  <div class="ux-inset-row">
+                    <span class="ux-inset-key">คะแนนประเมิน</span>
+                    <span class="ux-inset-val tabular-nums">{{ enr.assessmentScore ?? '—' }}</span>
+                  </div>
+                </div>
+
+                <div class="ux-card-foot">
+                  <span class="ux-inset-key">{{ enr.employeeName }}</span>
+                  <button type="button" class="btn-secondary focus-ring" (click)="handleEnrollmentAction(enr)">
+                    อัปเดตความคืบหน้า
+                  </button>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      } @else {
+        @if (filteredSkills().length === 0) {
+          <div class="ux-empty-inline">ไม่พบทักษะที่ตรงกับคำค้นหา</div>
+        } @else {
+          <div class="ux-card-grid">
+            @for (sk of filteredSkills(); track sk.id) {
+              <article class="ux-item-card">
+                <div class="ux-card-top">
+                  <div>
+                    <span class="ux-card-code">{{ sk.skillCode }} · {{ sk.category }}</span>
+                    <h2 class="ux-card-title">{{ sk.skillName }}</h2>
+                  </div>
+                  <span class="ux-kpi-val tabular-nums">Lv.{{ sk.proficiencyLevel }}/{{ sk.targetLevel }}</span>
+                </div>
+
+                <div class="ux-kpi-body">
+                  <div class="ux-progress-track">
+                    <div class="ux-progress-fill" [style.width.%]="skillProgressPercent(sk.proficiencyLevel, sk.targetLevel)"></div>
+                  </div>
+                  <span class="ux-inset-key tabular-nums">ระดับเป้าหมาย {{ sk.targetLevel }}</span>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      }
+    } @else if (activeTab() === 'courses') {
       <app-data-table
         title="คลังหลักสูตรอบรม"
         [searchable]="true"

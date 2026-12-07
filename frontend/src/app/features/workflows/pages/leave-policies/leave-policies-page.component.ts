@@ -55,6 +55,7 @@ export class LeavePoliciesPageComponent implements OnInit {
   readonly feedbackSuccess = signal<string | null>(null);
 
   readonly searchQuery = signal('');
+  readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
   readonly page = signal(1);
   readonly pageSize = signal(this.appConfig.defaultPageSize);
 
@@ -100,6 +101,38 @@ export class LeavePoliciesPageComponent implements OnInit {
     return this.policies().filter(
       (p) => p.leaveTypeCode.toLowerCase().includes(q) || p.leaveTypeName.toLowerCase().includes(q),
     );
+  });
+
+  readonly paidPoliciesCount = computed(() => {
+    let count = 0;
+    for (const p of this.policies()) {
+      if (p.isPaid) count += 1;
+    }
+    return count;
+  });
+
+  readonly carryOverPoliciesCount = computed(() => {
+    let count = 0;
+    for (const p of this.policies()) {
+      if (p.maxCarryOverDays > 0) count += 1;
+    }
+    return count;
+  });
+
+  readonly proratePoliciesCount = computed(() => {
+    let count = 0;
+    for (const p of this.policies()) {
+      if (p.prorateRule !== 'NONE') count += 1;
+    }
+    return count;
+  });
+
+  readonly maxAnnualQuota = computed(() => {
+    let maxVal = 0;
+    for (const p of this.policies()) {
+      if (p.annualQuotaDays > maxVal) maxVal = p.annualQuotaDays;
+    }
+    return maxVal;
   });
 
   ngOnInit(): void {
@@ -235,5 +268,19 @@ export class LeavePoliciesPageComponent implements OnInit {
     return row.maxTenureMonths !== null
       ? `${row.minTenureMonths} - ${row.maxTenureMonths}`
       : `${row.minTenureMonths}+`;
+  }
+
+  formatProrateLabel(rule: string): string {
+    if (rule === 'MONTHLY_PRORATE') return 'เฉลี่ยตามเดือน (Monthly Prorate)';
+    if (rule === 'AFTER_PROBATION') return 'หลังผ่านทดลองงาน';
+    return 'เต็มสิทธิ์ทันที (NONE)';
+  }
+
+  getJobGradeName(jobGradeId: string | null): string {
+    if (!jobGradeId) return 'ทุกระดับพนักงาน';
+    for (const grade of this.jobGrades()) {
+      if (grade.id === jobGradeId) return grade.name;
+    }
+    return 'เฉพาะระดับที่กำหนด';
   }
 }

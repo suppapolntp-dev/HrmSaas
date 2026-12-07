@@ -62,6 +62,7 @@ export class RecruitmentPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly activeTab = signal<RecruitmentTab>('postings');
+  readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
   readonly postings = signal<JobPostingDto[]>([]);
   readonly applications = signal<JobApplicationDto[]>([]);
   readonly onboardingTasks = signal<OnboardingTaskDto[]>([]);
@@ -121,6 +122,16 @@ export class RecruitmentPageComponent implements OnInit {
       if (t.status === 'COMPLETED') done += 1;
     }
     return Math.round((done / tasks.length) * 100);
+  });
+
+  readonly hiredCount = computed(() => this.stageCounts().HIRED);
+
+  readonly activeOnboardingCount = computed(() => {
+    let count = 0;
+    for (const t of this.onboardingTasks()) {
+      if (t.status !== 'COMPLETED') count += 1;
+    }
+    return count;
   });
 
   readonly stageCounts = computed(() => {
@@ -555,6 +566,13 @@ export class RecruitmentPageComponent implements OnInit {
 
   formatSalary(value: number | null): string {
     return formatCurrencyAmount(value);
+  }
+
+  getInitials(name: string): string {
+    const parts = name.trim().split(/\s+/);
+    if (parts.length === 0 || !parts[0]) return '?';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return `${parts[0].charAt(0)}${parts[1].charAt(0)}`.toUpperCase();
   }
 
   getStatusTone(status: string): 'success' | 'warning' | 'danger' | 'info' | 'neutral' {

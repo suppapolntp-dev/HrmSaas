@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   OnInit,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -12,6 +13,10 @@ import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.
 import { DataTableAction, DataTableColumn } from '../../../../shared/ui/data-table/data-table.models';
 import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
+import {
+  StatusIndicatorComponent,
+  StatusTone,
+} from '../../../../shared/ui/status-indicator/status-indicator.component';
 import { extractProblemDetailsMessage } from '../../../../shared/utils/http-error.helper';
 import { formatUtcDateTime } from '../../../portal/models/portal-dashboard.models';
 import { SettingsService } from '../../data-access/settings.service';
@@ -20,7 +25,7 @@ import { AuditLogDto } from '../../models/settings.models';
 @Component({
   selector: 'app-audit-logs-page',
   standalone: true,
-  imports: [DataTableComponent, StateContainerComponent, SlideDrawerComponent],
+  imports: [DataTableComponent, StateContainerComponent, SlideDrawerComponent, StatusIndicatorComponent],
   templateUrl: './audit-logs-page.component.html',
   styleUrl: './audit-logs-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,11 +41,18 @@ export class AuditLogsPageComponent implements OnInit {
 
   readonly entityFilter = signal('');
   readonly actionFilter = signal('');
+  readonly viewMode = signal<'TIMELINE' | 'TABLE'>('TIMELINE');
   readonly page = signal(1);
   readonly pageSize = signal(this.appConfig.defaultPageSize);
 
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
+
+  readonly hasActiveFilters = computed(
+    () => this.entityFilter().trim().length > 0 || this.actionFilter().trim().length > 0,
+  );
+
+  readonly totalPages = computed(() => Math.max(1, Math.ceil(this.totalCount() / this.pageSize())));
 
   readonly columns: readonly DataTableColumn[] = [
     { key: 'occurredAt', label: 'เวลาที่เกิดรายการ', isMono: true },
@@ -88,6 +100,21 @@ export class AuditLogsPageComponent implements OnInit {
   onFilterChange(): void {
     this.page.set(1);
     this.loadLogs();
+  }
+
+  clearFilters(): void {
+    this.entityFilter.set('');
+    this.actionFilter.set('');
+    this.page.set(1);
+    this.loadLogs();
+  }
+
+  getActionTone(action: string): StatusTone {
+    const normalized = action.toUpperCase();
+    if (normalized === 'INSERT' || normalized === 'CREATE') return 'success';
+    if (normalized === 'UPDATE') return 'info';
+    if (normalized === 'DELETE') return 'danger';
+    return 'neutral';
   }
 
   onPageChange(nextPage: number): void {

@@ -48,9 +48,36 @@
   </div>
 
   @if (selectedEmployee(); as emp) {
-    <!-- 3-Column Bento Grid (~25% | ~50% | ~25%) -->
+    <nav class="care-tabs" aria-label="หมวดข้อมูลดูแลพนักงาน">
+      <button
+        type="button"
+        class="care-tab focus-ring"
+        [class.is-active]="activeDetailTab() === 'ATTENDANCE_ACTIVITY'"
+        (click)="setDetailTab('ATTENDANCE_ACTIVITY')"
+      >
+        <svg class="care-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
+        </svg>
+        <span>การเข้างานและประวัติ</span>
+      </button>
+      <button
+        type="button"
+        class="care-tab focus-ring"
+        [class.is-active]="activeDetailTab() === 'PAYROLL_GOALS'"
+        (click)="setDetailTab('PAYROLL_GOALS')"
+      >
+        <svg class="care-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <rect x="2" y="5" width="20" height="14" rx="2" />
+          <path stroke-linecap="round" d="M16 12h6M2 9h20" />
+        </svg>
+        <span>เงินเดือนและเป้าหมาย</span>
+      </button>
+    </nav>
+
+    <!-- 2-Column Calm Workspace -->
     <div class="bento-grid">
-      <!-- LEFT COLUMN -->
+      <!-- LEFT COLUMN: Identity & Core Summary -->
       <div class="col gap-4">
         <article class="surface-card col gap-3 care-card">
           <div class="row row-center gap-3">
@@ -101,115 +128,64 @@
             <strong class="strong-txt fs-lg tabular-nums">{{ totalLeaveRemaining() }} วัน</strong>
           </article>
         </div>
-
-        <article class="surface-card col gap-3 care-card">
-          <div class="row row-start">
-            <h3 class="strong-txt fs-sm">โควตาวันลา</h3>
-            <span class="muted-xs tabular-nums">{{ leaveQuotaItems().length }} ประเภท</span>
-          </div>
-
-          @if (leaveQuotaItems().length === 0) {
-            <p class="muted-xs">ยังไม่มีข้อมูลโควตาวันลาในปีนี้</p>
-          } @else {
-            <ul class="col plain-list">
-              @for (item of leaveQuotaItems(); track item.leaveTypeName) {
-                <li>
-                  <div class="row row-between quota-top">
-                    <span class="label-xs">{{ item.leaveTypeName }}</span>
-                    <span class="muted-xs tabular-nums">
-                      เหลือ {{ item.remainingDays }} / {{ item.entitledDays }} วัน
-                    </span>
-                  </div>
-                  <div class="quota-track" aria-hidden="true">
-                    <div class="quota-fill" [style.width.%]="item.remainingPercent"></div>
-                  </div>
-                </li>
-              }
-            </ul>
-          }
-        </article>
       </div>
 
-      <!-- CENTER COLUMN -->
+      <!-- RIGHT COLUMN: Focused Tabbed Workspace -->
       <div class="col gap-4">
-        <app-attendance-donut-card
-          [attendance]="attendanceBreakdown()"
-          [employeeId]="emp.id"
-        />
+        @if (activeDetailTab() === 'ATTENDANCE_ACTIVITY') {
+          <app-attendance-donut-card
+            [attendance]="attendanceBreakdown()"
+            [employeeId]="emp.id"
+          />
 
-        <app-salary-data-card
-          [salaryHistory]="salaryHistory()"
-          [employeeId]="emp.id"
-        />
-      </div>
+          <article class="surface-card col gap-3 care-card">
+            <div class="row row-start">
+              <h3 class="strong-txt fs-sm">ประวัติล่าสุด</h3>
+              <span class="muted-xs tabular-nums">{{ recentActivities().length }} รายการ</span>
+            </div>
 
-      <!-- RIGHT COLUMN -->
-      <div class="col gap-4">
-        <article class="surface-card col gap-3 care-card">
-          <div class="row row-start">
-            <h3 class="strong-txt fs-sm">ประวัติล่าสุด / Progress</h3>
-            <span class="muted-xs tabular-nums">{{ recentActivities().length }} รายการ</span>
-          </div>
-
-          @if (recentActivities().length === 0) {
-            <p class="muted-xs">ยังไม่มีความเคลื่อนไหวล่าสุดของพนักงาน</p>
-          } @else {
-            <ul class="col plain-list">
-              @for (act of recentActivities(); track $index) {
-                <li class="col mindful-card">
-                  <div class="row row-between">
-                    <div class="row row-center">
-                      <span
-                        class="mindful-dot"
-                        [class]="'tone-' + getActivityTone(act.toneHint)"
-                        aria-hidden="true"
-                      ></span>
-                      <span class="label-xs">{{ act.title }}</span>
-                    </div>
-                    <span class="muted-xs nowrap tabular-nums">{{ act.dateText }} ›</span>
-                  </div>
-                  <div class="row row-between">
+            @if (recentActivities().length === 0) {
+              <p class="muted-xs">ยังไม่มีความเคลื่อนไหวล่าสุดของพนักงาน</p>
+            } @else {
+              <ul class="col plain-list">
+                @for (act of recentActivities(); track $index) {
+                  <li class="activity-row">
                     <div class="col stack-xs">
-                      <strong class="strong-txt fs-sm tabular-nums">
-                        {{ getActivityHeadline(act.status, act.metricText) }}
-                      </strong>
+                      <span class="label-xs">{{ act.title }} · {{ getActivityHeadline(act.status, act.metricText) }}</span>
                       <app-status-indicator
                         [label]="getActivityStatusLabel(act.status)"
                         [tone]="getActivityTone(act.toneHint)"
                       />
                     </div>
-                    <div class="mindful-bars" aria-hidden="true">
-                      @for (level of [1, 2, 3, 4, 5]; track level) {
-                        <span
-                          class="mindful-pill"
-                          [class]="getActivityPillClass(level, act.toneHint)"
-                          [style.height.px]="6 + level * 3"
-                        ></span>
-                      }
-                    </div>
+                    <span class="muted-xs nowrap tabular-nums">{{ act.dateText }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          </article>
+        } @else {
+          <app-salary-data-card
+            [salaryHistory]="salaryHistory()"
+            [employeeId]="emp.id"
+          />
+
+          <article class="surface-card col gap-3 care-card">
+            <div class="row row-start">
+              <h3 class="strong-txt fs-sm">เป้าหมาย &amp; ทดลองงาน</h3>
+            </div>
+            <ul class="col plain-list">
+              @for (m of milestones(); track m.title) {
+                <li class="row row-between">
+                  <div class="col stack-xs">
+                    <span class="label-xs">{{ m.title }}</span>
+                    <span class="muted-xs tabular-nums">{{ m.subtitle }}</span>
                   </div>
+                  <app-status-indicator [label]="m.statusLabel" [tone]="m.tone" />
                 </li>
               }
             </ul>
-          }
-        </article>
-
-        <article class="surface-card col gap-3 care-card">
-          <div class="row row-start">
-            <h3 class="strong-txt fs-sm">เป้าหมาย &amp; ทดลองงาน</h3>
-          </div>
-          <ul class="col plain-list">
-            @for (m of milestones(); track m.title) {
-              <li class="row row-between">
-                <div class="col stack-xs">
-                  <span class="label-xs">{{ m.title }}</span>
-                  <span class="muted-xs tabular-nums">{{ m.subtitle }}</span>
-                </div>
-                <app-status-indicator [label]="m.statusLabel" [tone]="m.tone" />
-              </li>
-            }
-          </ul>
-        </article>
+          </article>
+        }
       </div>
     </div>
   }

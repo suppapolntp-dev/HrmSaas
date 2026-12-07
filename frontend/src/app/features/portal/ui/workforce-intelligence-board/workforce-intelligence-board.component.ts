@@ -46,8 +46,13 @@ export class WorkforceIntelligenceBoardComponent {
   readonly pendingApprovals = input<ApprovalRequestDto[]>([]);
 
   readonly isPayrollAmountRevealed = signal<boolean>(false);
+  readonly activeSectionView = signal<'OPERATIONS' | 'ANALYTICS'>('OPERATIONS');
   readonly activeBottomTab = signal<'ATTENDANCE' | 'APPROVALS' | 'ALERTS'>('ATTENDANCE');
   readonly activeAttendanceFilter = signal<'ALL' | 'EXCEPTIONS' | 'ON_LEAVE'>('ALL');
+
+  protected setSectionView(view: 'OPERATIONS' | 'ANALYTICS'): void {
+    this.activeSectionView.set(view);
+  }
 
   protected readonly totalHeadcount = computed(() => {
     const hr = this.hrOverview();

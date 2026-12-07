@@ -30,41 +30,143 @@
     (retry)="loadData()"
   >
     @if (summary(); as s) {
-      <section class="summary-grid" aria-label="สรุปคะแนนของฉัน">
-        <article class="surface-card metric-card">
-          <span class="metric-label">คะแนนที่ได้รับสะสม</span>
-          <strong class="metric-value tabular-nums">{{ s.totalPointsReceived }}</strong>
+      <section class="ux-kpi-grid-3" aria-label="สรุปคะแนนของฉัน">
+        <article class="ux-kpi-card">
+          <div class="ux-kpi-top">
+            <div class="ux-kpi-head">
+              <span class="ux-kpi-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </span>
+              <span class="ux-kpi-label">คะแนนที่ได้รับสะสม</span>
+            </div>
+            <span class="ux-kpi-tag">Points</span>
+          </div>
+          <div class="ux-kpi-body">
+            <strong class="ux-kpi-val tabular-nums">{{ s.totalPointsReceived }}</strong>
+            <span class="ux-kpi-sub">คะแนนความสำเร็จสะสม</span>
+          </div>
         </article>
-        <article class="surface-card metric-card">
-          <span class="metric-label">คำชื่นชมที่ได้รับ</span>
-          <strong class="metric-value tabular-nums">{{ s.receivedCount }}</strong>
+
+        <article class="ux-kpi-card">
+          <div class="ux-kpi-top">
+            <div class="ux-kpi-head">
+              <span class="ux-kpi-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </span>
+              <span class="ux-kpi-label">คำชื่นชมที่ได้รับ</span>
+            </div>
+            <span class="ux-kpi-tag">Received</span>
+          </div>
+          <div class="ux-kpi-body">
+            <strong class="ux-kpi-val tabular-nums">{{ s.receivedCount }}</strong>
+            <span class="ux-kpi-sub">ครั้งจากเพื่อนร่วมงาน</span>
+          </div>
         </article>
-        <article class="surface-card metric-card">
-          <span class="metric-label">คำชื่นชมที่ส่งให้ทีม</span>
-          <strong class="metric-value tabular-nums">{{ s.sentCount }}</strong>
+
+        <article class="ux-kpi-card">
+          <div class="ux-kpi-top">
+            <div class="ux-kpi-head">
+              <span class="ux-kpi-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </span>
+              <span class="ux-kpi-label">คำชื่นชมที่ส่งให้ทีม</span>
+            </div>
+            <span class="ux-kpi-tag">Sent</span>
+          </div>
+          <div class="ux-kpi-body">
+            <strong class="ux-kpi-val tabular-nums">{{ s.sentCount }}</strong>
+            <span class="ux-kpi-sub tabular-nums">ในฟีดล่าสุด {{ feed().length }} รายการ</span>
+          </div>
         </article>
       </section>
     }
 
-    <section class="feed-list" aria-label="ฟีดคำชื่นชม">
-      @for (item of feed(); track item.id) {
-        <article class="surface-card feed-card">
-          <header class="feed-card-header">
-            <div class="feed-meta">
-              <strong>{{ item.senderName }}</strong>
-              <span class="text-muted">ส่งให้</span>
-              <strong>{{ item.recipientName }}</strong>
+    <div class="ux-two-col">
+      <section class="feed-list" aria-label="ฟีดคำชื่นชม">
+        @if (feed().length === 0) {
+          <div class="ux-empty-inline">ยังไม่มีข้อความชื่นชมในฟีด</div>
+        } @else {
+          @for (item of feed(); track item.id) {
+            <article class="surface-card feed-card">
+              <header class="feed-card-header">
+                <div class="feed-meta">
+                  <span class="ux-avatar" aria-hidden="true">{{ getInitials(item.senderName) }}</span>
+                  <div>
+                    <strong>{{ item.senderName }}</strong>
+                    <span class="text-muted"> ส่งให้ </span>
+                    <strong>{{ item.recipientName }}</strong>
+                  </div>
+                </div>
+                <app-status-indicator [label]="item.badgeName + ' (+' + item.pointsAwarded + ' คะแนน)'" tone="success" />
+              </header>
+              <p class="feed-message">{{ item.message }}</p>
+              <footer class="feed-footer">
+                <span class="text-muted">{{ item.coreValue }}</span>
+                <span class="text-muted tabular-nums">{{ formatDateTime(item.sentAt) }}</span>
+              </footer>
+            </article>
+          }
+        }
+      </section>
+
+      <aside class="eng-sidebar" aria-label="สรุปค่านิยมและอันดับคำชื่นชม">
+        <article class="ux-item-card">
+          <h2 class="ux-card-title">ค่านิยมองค์กรในฟีด</h2>
+          @if (coreValueStats().length === 0) {
+            <span class="ux-inset-key">ยังไม่มีข้อมูลค่านิยม</span>
+          } @else {
+            <div class="eng-bars">
+              @for (cv of coreValueStats(); track cv.coreValue) {
+                <div class="eng-bar-row">
+                  <div class="ux-inset-row">
+                    <span class="ux-inset-val">{{ cv.coreValue }}</span>
+                    <span class="ux-inset-key tabular-nums">{{ cv.count }} ({{ cv.percent }}%)</span>
+                  </div>
+                  <div class="ux-progress-track">
+                    <div class="ux-progress-fill" [style.width.%]="cv.percent"></div>
+                  </div>
+                </div>
+              }
             </div>
-            <app-status-indicator [label]="item.badgeName + ' (+' + item.pointsAwarded + ' คะแนน)'" tone="success" />
-          </header>
-          <p class="feed-message">{{ item.message }}</p>
-          <footer class="feed-footer">
-            <span class="text-muted">{{ item.coreValue }}</span>
-            <span class="text-muted tabular-nums">{{ formatDateTime(item.sentAt) }}</span>
-          </footer>
+          }
         </article>
-      }
-    </section>
+
+        <article class="ux-item-card">
+          <h2 class="ux-card-title">ผู้ได้รับคำชื่นชมเด่น</h2>
+          @if (topRecipients().length === 0) {
+            <span class="ux-inset-key">ยังไม่มีผู้ได้รับคำชื่นชม</span>
+          } @else {
+            <div class="ux-card-inset">
+              @for (rec of topRecipients(); track rec.name) {
+                <div class="ux-inset-row">
+                  <div class="ux-kpi-head">
+                    <span class="ux-avatar" aria-hidden="true">{{ rec.initials }}</span>
+                    <span class="ux-inset-val">{{ rec.name }}</span>
+                  </div>
+                  <span class="ux-inset-key tabular-nums">+{{ rec.points }} คะแนน</span>
+                </div>
+              }
+            </div>
+          }
+        </article>
+
+        <article class="ux-item-card">
+          <h2 class="ux-card-title">การ์ดความสำเร็จ ({{ badges().length }})</h2>
+          @if (badges().length === 0) {
+            <span class="ux-inset-key">ยังไม่มีการ์ดความสำเร็จ</span>
+          } @else {
+            <div class="ux-card-inset">
+              @for (b of badges(); track b.id) {
+                <div class="ux-inset-row">
+                  <span class="ux-inset-val">{{ b.name }}</span>
+                  <span class="ux-inset-key tabular-nums">+{{ b.pointsReward }}</span>
+                </div>
+              }
+            </div>
+          }
+        </article>
+      </aside>
+    </div>
   </app-state-container>
 
   <app-slide-drawer [isOpen]="activeDrawer() === 'send'" title="ส่งคำชื่นชมให้เพื่อนร่วมงาน" (closed)="activeDrawer.set(null)">

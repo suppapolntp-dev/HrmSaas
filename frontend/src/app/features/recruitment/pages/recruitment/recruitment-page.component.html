@@ -24,94 +24,152 @@
     </div>
   }
 
-  <section class="recruit-hero-grid" aria-label="ภาพรวมการสรรหาบุคลากร">
-    <article class="recruit-hero-card">
-      <div class="hero-card-top">
-        <span class="hero-card-label">ความคืบหน้าการคัดกรองผู้สมัคร</span>
-        <strong class="hero-card-kpi tabular-nums">{{ pipelineProgressPercent() }}%</strong>
-      </div>
-      <div class="hero-progress-track">
-        <div class="hero-progress-fill" [style.width.%]="pipelineProgressPercent()"></div>
-      </div>
-      <span class="hero-card-meta tabular-nums">ผู้สมัครทั้งหมด {{ applications().length }} คนในระบบ</span>
-    </article>
+  @if (!isLoading() && !errorMessage()) {
+    <section class="ux-kpi-grid-4" aria-label="ภาพรวมการสรรหาบุคลากร">
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            </span>
+            <span class="ux-kpi-label">ตำแหน่งที่เปิดรับ</span>
+          </div>
+          <span class="ux-kpi-tag">Open</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ openPostingsCount() }} ตำแหน่ง</strong>
+          <span class="ux-kpi-sub tabular-nums">อัตราเปิดรับรวม {{ openHeadcountTotal() }} อัตรา</span>
+        </div>
+      </article>
 
-    <article class="recruit-hero-card">
-      <div class="hero-card-top">
-        <span class="hero-card-label">ตำแหน่งงานที่เปิดรับอยู่</span>
-        <strong class="hero-card-kpi tabular-nums">{{ openPostingsCount() }} ตำแหน่ง</strong>
-      </div>
-      <span class="hero-card-meta tabular-nums">อัตราเปิดรับรวม {{ openHeadcountTotal() }} อัตรา</span>
-      @if (canManage()) {
-        <button type="button" class="btn-secondary hero-cta-btn focus-ring" (click)="openPostingDrawer()">
-          + เปิดประกาศใหม่
-        </button>
-      }
-    </article>
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
+            </span>
+            <span class="ux-kpi-label">ความคืบหน้าคัดกรอง</span>
+          </div>
+          <span class="ux-kpi-tag">Pipeline</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ pipelineProgressPercent() }}%</strong>
+          <div class="ux-progress-track">
+            <div class="ux-progress-fill" [style.width.%]="pipelineProgressPercent()"></div>
+          </div>
+          <span class="ux-kpi-sub tabular-nums">ผู้สมัครทั้งหมด {{ applications().length }} คน</span>
+        </div>
+      </article>
 
-    <article class="recruit-hero-card">
-      <div class="hero-card-top">
-        <span class="hero-card-label">ความพร้อมงาน Onboarding</span>
-        <strong class="hero-card-kpi tabular-nums">{{ onboardingCompletionPercent() }}%</strong>
-      </div>
-      <div class="hero-progress-track">
-        <div class="hero-progress-fill is-success" [style.width.%]="onboardingCompletionPercent()"></div>
-      </div>
-      <span class="hero-card-meta tabular-nums">งานเตรียมความพร้อมทั้งหมด {{ onboardingTasks().length }} รายการ</span>
-    </article>
-  </section>
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+            </span>
+            <span class="ux-kpi-label">รับเข้าทำงานแล้ว</span>
+          </div>
+          <span class="ux-kpi-tag">Hired</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ hiredCount() }} คน</strong>
+          <span class="ux-kpi-sub tabular-nums">กำลังรอเสนอจ้าง {{ stageCounts().OFFER }} คน</span>
+        </div>
+      </article>
 
-  <section class="pipeline-strip" aria-label="สรุปสถานะผู้สมัครตามขั้นตอน">
-    <div class="pipeline-step">
-      <span class="pipe-label">ยื่นสมัคร</span>
-      <strong class="pipe-count tabular-nums">{{ stageCounts().APPLIED }}</strong>
-    </div>
-    <div class="pipeline-step">
-      <span class="pipe-label">คัดกรอง</span>
-      <strong class="pipe-count tabular-nums">{{ stageCounts().SCREENING }}</strong>
-    </div>
-    <div class="pipeline-step">
-      <span class="pipe-label">สัมภาษณ์</span>
-      <strong class="pipe-count tabular-nums">{{ stageCounts().INTERVIEW }}</strong>
-    </div>
-    <div class="pipeline-step">
-      <span class="pipe-label">เสนอจ้าง</span>
-      <strong class="pipe-count tabular-nums">{{ stageCounts().OFFER }}</strong>
-    </div>
-    <div class="pipeline-step">
-      <span class="pipe-label">รับเข้าทำงาน</span>
-      <strong class="pipe-count tabular-nums">{{ stageCounts().HIRED }}</strong>
-    </div>
-  </section>
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </span>
+            <span class="ux-kpi-label">ความพร้อม Onboarding</span>
+          </div>
+          <span class="ux-kpi-tag">Tasks</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ onboardingCompletionPercent() }}%</strong>
+          <div class="ux-progress-track">
+            <div class="ux-progress-fill is-success" [style.width.%]="onboardingCompletionPercent()"></div>
+          </div>
+          <span class="ux-kpi-sub tabular-nums">คงค้าง {{ activeOnboardingCount() }} จาก {{ onboardingTasks().length }} รายการ</span>
+        </div>
+      </article>
+    </section>
 
-  <div class="tab-bar" role="tablist" aria-label="หมวดหมู่สรรหาบุคลากร">
-    <button
-      type="button"
-      role="tab"
-      class="tab-btn focus-ring"
-      [class.is-active]="activeTab() === 'postings'"
-      (click)="selectTab('postings')"
-    >
-      ตำแหน่งงานที่เปิดรับ ({{ postings().length }})
-    </button>
-    <button
-      type="button"
-      role="tab"
-      class="tab-btn focus-ring"
-      [class.is-active]="activeTab() === 'applications'"
-      (click)="selectTab('applications')"
-    >
-      ผู้สมัครงาน ({{ applications().length }})
-    </button>
-    <button
-      type="button"
-      role="tab"
-      class="tab-btn focus-ring"
-      [class.is-active]="activeTab() === 'onboarding'"
-      (click)="selectTab('onboarding')"
-    >
-      งาน Onboarding ({{ onboardingTasks().length }})
-    </button>
+    <section class="ux-funnel-bar" aria-label="สรุปสถานะผู้สมัครตามขั้นตอน">
+      <div class="ux-funnel-cell">
+        <span class="ux-inset-key">ยื่นสมัคร</span>
+        <strong class="pipe-count tabular-nums">{{ stageCounts().APPLIED }}</strong>
+      </div>
+      <div class="ux-funnel-cell">
+        <span class="ux-inset-key">คัดกรอง</span>
+        <strong class="pipe-count tabular-nums">{{ stageCounts().SCREENING }}</strong>
+      </div>
+      <div class="ux-funnel-cell">
+        <span class="ux-inset-key">สัมภาษณ์</span>
+        <strong class="pipe-count tabular-nums">{{ stageCounts().INTERVIEW }}</strong>
+      </div>
+      <div class="ux-funnel-cell">
+        <span class="ux-inset-key">เสนอจ้าง</span>
+        <strong class="pipe-count tabular-nums">{{ stageCounts().OFFER }}</strong>
+      </div>
+      <div class="ux-funnel-cell">
+        <span class="ux-inset-key">รับเข้าทำงาน</span>
+        <strong class="pipe-count tabular-nums">{{ stageCounts().HIRED }}</strong>
+      </div>
+    </section>
+  }
+
+  <div class="ux-tabs-row">
+    <nav class="ux-tabs" role="tablist" aria-label="หมวดหมู่สรรหาบุคลากร">
+      <button
+        type="button"
+        role="tab"
+        class="ux-tab focus-ring"
+        [class.is-active]="activeTab() === 'postings'"
+        (click)="selectTab('postings')"
+      >
+        ตำแหน่งงานที่เปิดรับ <span class="ux-tab-count tabular-nums">({{ postings().length }})</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="ux-tab focus-ring"
+        [class.is-active]="activeTab() === 'applications'"
+        (click)="selectTab('applications')"
+      >
+        ผู้สมัครงาน <span class="ux-tab-count tabular-nums">({{ applications().length }})</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="ux-tab focus-ring"
+        [class.is-active]="activeTab() === 'onboarding'"
+        (click)="selectTab('onboarding')"
+      >
+        งาน Onboarding <span class="ux-tab-count tabular-nums">({{ onboardingTasks().length }})</span>
+      </button>
+    </nav>
+
+    <div class="ux-view-switch" role="group" aria-label="สลับมุมมองสรรหาบุคลากร">
+      <button
+        type="button"
+        class="ux-view-btn focus-ring"
+        [class.is-active]="viewMode() === 'CARDS'"
+        (click)="viewMode.set('CARDS')"
+      >
+        การ์ด
+      </button>
+      <button
+        type="button"
+        class="ux-view-btn focus-ring"
+        [class.is-active]="viewMode() === 'TABLE'"
+        (click)="viewMode.set('TABLE')"
+      >
+        ตาราง
+      </button>
+    </div>
   </div>
 
   <app-state-container
@@ -124,7 +182,148 @@
     [skeletonRows]="5"
     (retry)="loadData()"
   >
-    @if (activeTab() === 'postings') {
+    @if (viewMode() === 'CARDS') {
+      <div class="ux-toolbar">
+        <input
+          type="search"
+          class="ux-search-input focus-ring"
+          placeholder="ค้นหาในหมวดหมู่นี้..."
+          [value]="searchQuery()"
+          (input)="searchQuery.set($any($event.target).value); page.set(1)"
+        />
+      </div>
+
+      @if (activeTab() === 'postings') {
+        @if (filteredPostings().length === 0) {
+          <div class="ux-empty-inline">ไม่พบตำแหน่งงานที่ตรงกับคำค้นหา</div>
+        } @else {
+          <div class="ux-card-grid">
+            @for (post of filteredPostings(); track post.id) {
+              <article class="ux-item-card">
+                <div class="ux-card-top">
+                  <div>
+                    <span class="ux-card-code">{{ post.code }}</span>
+                    <h2 class="ux-card-title">{{ post.title }}</h2>
+                  </div>
+                  <app-status-indicator [label]="post.status" [tone]="getStatusTone(post.status)" />
+                </div>
+
+                <div class="ux-card-inset">
+                  <div class="ux-inset-row">
+                    <span class="ux-inset-key">แผนก</span>
+                    <span class="ux-inset-val">{{ post.departmentName }}</span>
+                  </div>
+                  <div class="ux-inset-row">
+                    <span class="ux-inset-key">สาขา</span>
+                    <span class="ux-inset-val">{{ post.branchName }}</span>
+                  </div>
+                  <div class="ux-inset-row">
+                    <span class="ux-inset-key">จำนวนอัตรา</span>
+                    <span class="ux-inset-val tabular-nums">{{ post.headcount }} อัตรา</span>
+                  </div>
+                </div>
+
+                <div class="ux-card-foot">
+                  <span class="ux-inset-key">{{ post.employmentType }}</span>
+                  @if (canManage() && post.status === 'DRAFT') {
+                    <button type="button" class="btn-secondary focus-ring" (click)="handlePostingAction('publish', post)">
+                      เผยแพร่
+                    </button>
+                  } @else if (canManage() && post.status === 'PUBLISHED') {
+                    <button type="button" class="btn-secondary focus-ring" (click)="handlePostingAction('close', post)">
+                      ปิดรับ
+                    </button>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+        }
+      } @else if (activeTab() === 'applications') {
+        @if (filteredApplications().length === 0) {
+          <div class="ux-empty-inline">ไม่พบข้อมูลผู้สมัครงานที่ตรงกับคำค้นหา</div>
+        } @else {
+          <div class="ux-card-grid">
+            @for (app of filteredApplications(); track app.id) {
+              <article class="ux-item-card">
+                <div class="ux-card-top">
+                  <div class="ux-kpi-head">
+                    <span class="ux-avatar" aria-hidden="true">{{ getInitials(app.candidateFullName) }}</span>
+                    <div>
+                      <h2 class="ux-card-title">{{ app.candidateFullName }}</h2>
+                      <span class="ux-inset-key">{{ app.jobPostingTitle }}</span>
+                    </div>
+                  </div>
+                  <app-status-indicator [label]="app.stage" [tone]="getStatusTone(app.stage)" />
+                </div>
+
+                <div class="ux-card-inset">
+                  <div class="ux-inset-row">
+                    <span class="ux-inset-key">อีเมล</span>
+                    <span class="ux-inset-val">{{ app.email }}</span>
+                  </div>
+                  <div class="ux-inset-row">
+                    <span class="ux-inset-key">เงินเดือนที่คาดหวัง</span>
+                    <span class="ux-inset-val tabular-nums">{{ formatSalary(app.expectedSalary) }}</span>
+                  </div>
+                  <div class="ux-inset-row">
+                    <span class="ux-inset-key">วันที่สมัคร</span>
+                    <span class="ux-inset-val tabular-nums">{{ formatDate(app.appliedAt) }}</span>
+                  </div>
+                </div>
+
+                <div class="ux-card-foot">
+                  <span class="ux-inset-key tabular-nums">{{ app.phone }}</span>
+                  @if (canManage()) {
+                    <button type="button" class="btn-secondary focus-ring" (click)="handleApplicationAction(app)">
+                      อัปเดตขั้นตอน
+                    </button>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+        }
+      } @else {
+        @if (filteredOnboarding().length === 0) {
+          <div class="ux-empty-inline">ไม่พบรายการงาน Onboarding ที่ตรงกับคำค้นหา</div>
+        } @else {
+          <div class="ux-card-grid">
+            @for (task of filteredOnboarding(); track task.id) {
+              <article class="ux-item-card">
+                <div class="ux-card-top">
+                  <div>
+                    <span class="ux-card-code">{{ task.category }}</span>
+                    <h2 class="ux-card-title">{{ task.title }}</h2>
+                  </div>
+                  <app-status-indicator [label]="task.status" [tone]="getStatusTone(task.status)" />
+                </div>
+
+                <div class="ux-card-inset">
+                  <div class="ux-inset-row">
+                    <span class="ux-inset-key">พนักงานใหม่</span>
+                    <span class="ux-inset-val">{{ task.employeeName }}</span>
+                  </div>
+                  <div class="ux-inset-row">
+                    <span class="ux-inset-key">กำหนดเสร็จ</span>
+                    <span class="ux-inset-val tabular-nums">{{ formatDate(task.dueDate) }}</span>
+                  </div>
+                </div>
+
+                <div class="ux-card-foot">
+                  <span class="ux-inset-key">เตรียมความพร้อม</span>
+                  @if (canManage() && task.status !== 'COMPLETED') {
+                    <button type="button" class="btn-secondary focus-ring" (click)="handleOnboardingAction(task)">
+                      ทำเสร็จแล้ว
+                    </button>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+        }
+      }
+    } @else if (activeTab() === 'postings') {
       <app-data-table
         title="รายการประกาศรับสมัครงาน"
         [searchable]="true"
