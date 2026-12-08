@@ -134,34 +134,6 @@
             }
           </div>
         </section>
-
-        <section class="surface-card section-card">
-          <div class="card-header">
-            <div class="header-text">
-              <h2 class="section-title">ความหนาแน่นหน้าจอ (Interface Density)</h2>
-              <p class="section-subtitle">ปรับระยะห่างภายในตารางและการ์ดให้เหมาะกับขนาดหน้าจอ</p>
-            </div>
-          </div>
-
-          <div class="option-grid density-grid">
-            @for (option of densityOptions; track option.value) {
-              <button
-                type="button"
-                class="option-card focus-ring"
-                [class.is-selected]="themeService.density() === option.value"
-                (click)="selectDensity(option.value)"
-              >
-                <div class="option-head">
-                  <span class="option-title">{{ option.label }}</span>
-                  @if (themeService.density() === option.value) {
-                    <app-status-indicator class="option-active-status" tone="info" label="ใช้งานอยู่" />
-                  }
-                </div>
-                <p class="option-desc">{{ option.description }}</p>
-              </button>
-            }
-          </div>
-        </section>
       } @else if (activeTab() === 'gradient') {
         <app-gradient-editor />
       } @else {

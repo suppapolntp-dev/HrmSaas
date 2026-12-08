@@ -64,6 +64,7 @@ export class PayrollRunPageComponent implements OnInit {
   readonly isLocking = signal(false);
 
   readonly searchQuery = signal('');
+  readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
   readonly page = signal(1);
   readonly pageSize = signal(this.appConfig.defaultPageSize);
 

@@ -86,23 +86,28 @@
         @if (feed().length === 0) {
           <div class="eng-empty">ยังไม่มีข้อความชื่นชมในฟีด</div>
         } @else {
-          @for (item of feed(); track item.id) {
-            <article class="feed-item">
-              <header class="feed-card-header">
-                <div class="feed-meta">
-                  <strong>{{ item.senderName }}</strong>
-                  <span class="text-muted">→</span>
-                  <strong>{{ item.recipientName }}</strong>
+          <div class="m01-grid">
+            @for (item of feed(); track item.id) {
+              <article class="m01-card">
+                <div class="m01-body">
+                  <div class="m01-stage-top">
+                    <span class="m01-stage-code">{{ item.coreValue }}</span>
+                    <app-status-indicator [label]="item.badgeName + ' (+' + item.pointsAwarded + ' คะแนน)'" tone="success" />
+                  </div>
+                  <div class="m01-head">
+                    <h2 class="m01-title">{{ item.senderName }} → {{ item.recipientName }}</h2>
+                    <p class="m01-subtitle">{{ item.message }}</p>
+                  </div>
+                  <div class="m01-meta-list">
+                    <div class="m01-meta-row">
+                      <span class="m01-meta-key">เวลาที่ส่ง</span>
+                      <span class="m01-meta-val tabular-nums">{{ formatDateTime(item.sentAt) }}</span>
+                    </div>
+                  </div>
                 </div>
-                <app-status-indicator [label]="item.badgeName + ' (+' + item.pointsAwarded + ' คะแนน)'" tone="success" />
-              </header>
-              <p class="feed-message">{{ item.message }}</p>
-              <footer class="feed-footer">
-                <span class="text-muted">{{ item.coreValue }}</span>
-                <span class="text-muted tabular-nums">{{ formatDateTime(item.sentAt) }}</span>
-              </footer>
-            </article>
-          }
+              </article>
+            }
+          </div>
         }
       </section>
 

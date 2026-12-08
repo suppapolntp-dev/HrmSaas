@@ -76,43 +76,76 @@
         (quickDecide)="handleQuickDecide($event)"
       />
     } @else {
-      <app-data-table
-        title="ประวัติคำขอทำงานล่วงเวลาของฉัน"
-        subtitle="ตรวจสอบชั่วโมง OT ที่ยื่นขอและผลอนุมัติ"
-        [searchable]="true"
-        searchPlaceholder="ค้นหารายละเอียด OT..."
-        [searchQuery]="searchQuery()"
-        [columns]="columns"
-        [rows]="pagedRequests()"
-        [sortBy]="sortBy()"
-        [sortDirection]="sortDirection()"
-        [page]="page()"
-        [pageSize]="pageSize()"
-        [totalCount]="sortedRequests().length"
-        [cellTemplates]="{
-          submittedAt: submittedCell,
-          payloadSummary: payloadCell,
-          currentStepOrder: stepCell,
-          status: statusCell
-        }"
-        (searchChange)="searchQuery.set($event); page.set(1)"
-        (sortChange)="onSortChange($event)"
-        (pageChange)="page.set($event)"
-        (pageSizeChange)="pageSize.set($event); page.set(1)"
-      >
-        <div slot-filters class="filter-controls">
-          <div class="filter-field">
-            <span class="filter-label">สถานะ</span>
-            <app-select-dropdown
-              size="sm"
-              ariaLabel="สถานะ"
-              [options]="statusFilterOptions"
-              [value]="statusFilter()"
-              (valueChange)="statusFilter.set($event); page.set(1)"
-            />
-          </div>
+      <div class="section-toolbar-row">
+        <h2 class="section-title">ประวัติคำขอทำงานล่วงเวลาของฉัน</h2>
+        <div class="view-switch" role="group" aria-label="รูปแบบการแสดงผลคำขอ OT">
+          <button type="button" class="view-switch-btn focus-ring" [class.is-active]="myViewMode() === 'CARDS'" (click)="myViewMode.set('CARDS')">การ์ด</button>
+          <button type="button" class="view-switch-btn focus-ring" [class.is-active]="myViewMode() === 'TABLE'" (click)="myViewMode.set('TABLE')">ตาราง</button>
         </div>
-      </app-data-table>
+      </div>
+
+      @if (myViewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (req of pagedRequests(); track req.id) {
+            <article class="m01-card">
+              <div class="m01-stage">
+                <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                  <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+                  <path d="M64 32 42 64h18l-4 24 22-32H60l4-24Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code tabular-nums">ขั้นที่ {{ req.currentStepOrder }}</span>
+                  <app-status-indicator [label]="getStatusLabel(req.status)" [tone]="getStatusTone(req.status)" />
+                </div>
+                <div class="m01-head">
+                  <h3 class="m01-title">{{ formatPayload(req.payloadSummary) }}</h3>
+                  <p class="m01-subtitle tabular-nums">ยื่นเมื่อ {{ formatSubmitted(req.submittedAt) }}</p>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="ประวัติคำขอทำงานล่วงเวลาของฉัน"
+          subtitle="ตรวจสอบชั่วโมง OT ที่ยื่นขอและผลอนุมัติ"
+          [searchable]="true"
+          searchPlaceholder="ค้นหารายละเอียด OT..."
+          [searchQuery]="searchQuery()"
+          [columns]="columns"
+          [rows]="pagedRequests()"
+          [sortBy]="sortBy()"
+          [sortDirection]="sortDirection()"
+          [page]="page()"
+          [pageSize]="pageSize()"
+          [totalCount]="sortedRequests().length"
+          [cellTemplates]="{
+            submittedAt: submittedCell,
+            payloadSummary: payloadCell,
+            currentStepOrder: stepCell,
+            status: statusCell
+          }"
+          (searchChange)="searchQuery.set($event); page.set(1)"
+          (sortChange)="onSortChange($event)"
+          (pageChange)="page.set($event)"
+          (pageSizeChange)="pageSize.set($event); page.set(1)"
+        >
+          <div slot-filters class="filter-controls">
+            <div class="filter-field">
+              <span class="filter-label">สถานะ</span>
+              <app-select-dropdown
+                size="sm"
+                ariaLabel="สถานะ"
+                [options]="statusFilterOptions"
+                [value]="statusFilter()"
+                (valueChange)="statusFilter.set($event); page.set(1)"
+              />
+            </div>
+          </div>
+        </app-data-table>
+      }
 
       <ng-template #submittedCell let-row>
         <span class="tabular-nums">{{ formatSubmitted(row.submittedAt) }}</span>

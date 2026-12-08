@@ -38,22 +38,69 @@
   }
 
   @if (!isLoading() && !errorMessage() && payslips().length > 0) {
-    <section class="kpi-strip" aria-label="สรุปยอดรวมงวดเงินเดือน">
-      <article class="surface-card kpi-card">
-        <span class="kpi-label">จำนวนพนักงานในงวด</span>
-        <strong class="kpi-value tabular-nums">{{ totals().count }} คน</strong>
+    <section class="ux-kpi-grid-4" aria-label="สรุปยอดรวมงวดเงินเดือน">
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/></svg>
+            </span>
+            <span class="ux-kpi-label">จำนวนพนักงานในงวด</span>
+          </div>
+          <span class="ux-kpi-tag">Headcount</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ totals().count }} คน</strong>
+          <span class="ux-kpi-sub">พนักงานที่มีรายการคำนวณ</span>
+        </div>
       </article>
-      <article class="surface-card kpi-card">
-        <span class="kpi-label">รายได้รวมทั้งงวด</span>
-        <strong class="kpi-value tabular-nums">{{ totals().grossText }}</strong>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </span>
+            <span class="ux-kpi-label">รายได้รวมทั้งงวด</span>
+          </div>
+          <span class="ux-kpi-tag">Gross</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ totals().grossText }}</strong>
+          <span class="ux-kpi-sub">รวมเงินเดือน ค่าล่วงเวลา และเงินได้</span>
+        </div>
       </article>
-      <article class="surface-card kpi-card">
-        <span class="kpi-label">ประกันสังคม + ภาษี</span>
-        <strong class="kpi-value tabular-nums">{{ totals().ssoAndTaxText }}</strong>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <span class="ux-kpi-label">ประกันสังคม + ภาษี</span>
+          </div>
+          <span class="ux-kpi-tag">SSO & Tax</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ totals().ssoAndTaxText }}</strong>
+          <span class="ux-kpi-sub">หักนำส่งตามกฎหมาย</span>
+        </div>
       </article>
-      <article class="surface-card kpi-card">
-        <span class="kpi-label">ยอดจ่ายสุทธิรวม</span>
-        <strong class="kpi-value tabular-nums">{{ totals().netText }}</strong>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </span>
+            <span class="ux-kpi-label">ยอดจ่ายสุทธิรวม</span>
+          </div>
+          <span class="ux-kpi-tag">Net Pay</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ totals().netText }}</strong>
+          <span class="ux-kpi-sub">ยอดโอนจ่ายจริงประจำงวด</span>
+        </div>
       </article>
     </section>
   }
@@ -68,32 +115,111 @@
     [skeletonRows]="6"
     (retry)="loadRunData()"
   >
-    <app-data-table
-      title="ตารางสรุปเงินเดือนรายบุคคล"
-      [searchable]="true"
-      searchPlaceholder="ค้นหารหัสหรือชื่อพนักงาน..."
-      [searchQuery]="searchQuery()"
-      [columns]="columns"
-      [rows]="filteredPayslips()"
-      [actions]="tableActions"
-      [clickableRows]="true"
-      [showSortDropdown]="false"
-      [page]="page()"
-      [pageSize]="pageSize()"
-      [totalCount]="filteredPayslips().length"
-      [cellTemplates]="{
-        grossIncome: grossCell,
-        ssoEmployeeAmount: ssoCell,
-        withholdingTaxAmount: taxCell,
-        totalDeductions: dedCell,
-        netPay: netCell,
-        isLocked: lockCell
-      }"
-      (searchChange)="searchQuery.set($event); page.set(1)"
-      (pageChange)="page.set($event)"
-      (pageSizeChange)="pageSize.set($event); page.set(1)"
-      (rowClick)="selectedPayslip.set($event)"
-    />
+    <div class="section-toolbar-row">
+      <div class="filter-controls">
+        <input
+          type="search"
+          class="filter-input focus-ring"
+          placeholder="ค้นหารหัสหรือชื่อพนักงาน..."
+          [value]="searchQuery()"
+          (input)="searchQuery.set($any($event.target).value); page.set(1)"
+          aria-label="ค้นหารหัสหรือชื่อพนักงาน"
+        />
+      </div>
+      <div class="view-switch" role="group" aria-label="รูปแบบการแสดงผล">
+        <button
+          type="button"
+          class="view-switch-btn focus-ring"
+          [class.is-active]="viewMode() === 'CARDS'"
+          (click)="viewMode.set('CARDS')"
+        >
+          การ์ด
+        </button>
+        <button
+          type="button"
+          class="view-switch-btn focus-ring"
+          [class.is-active]="viewMode() === 'TABLE'"
+          (click)="viewMode.set('TABLE')"
+        >
+          ตาราง
+        </button>
+      </div>
+    </div>
+
+    @if (viewMode() === 'CARDS') {
+      <div class="m01-grid">
+        @for (slip of filteredPayslips(); track slip.id) {
+          <article class="m01-card">
+            <div class="m01-stage">
+              <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+                <rect x="34" y="34" width="52" height="52" rx="8" stroke="currentColor" stroke-width="4" />
+                <path d="M46 50h28M46 62h28M46 74h18" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div class="m01-body">
+              <div class="m01-stage-top">
+                <span class="m01-stage-code font-mono tabular-nums">{{ slip.employeeCode }}</span>
+                <app-status-indicator
+                  [label]="slip.isLocked ? 'ล็อกแล้ว' : 'รอตรวจสอบ'"
+                  [tone]="slip.isLocked ? 'success' : 'warning'"
+                />
+              </div>
+              <div class="m01-head">
+                <h3 class="m01-title">{{ slip.employeeName }}</h3>
+                <p class="m01-subtitle tabular-nums">รับสุทธิ {{ formatMoney(slip.netPay) }}</p>
+              </div>
+              <div class="m01-meta-list">
+                <div class="m01-meta-row">
+                  <span class="m01-meta-key">รายได้รวม</span>
+                  <span class="m01-meta-val tabular-nums">{{ formatMoney(slip.grossIncome) }}</span>
+                </div>
+                <div class="m01-meta-row">
+                  <span class="m01-meta-key">ประกันสังคม</span>
+                  <span class="m01-meta-val tabular-nums">{{ formatMoney(slip.ssoEmployeeAmount) }}</span>
+                </div>
+                <div class="m01-meta-row">
+                  <span class="m01-meta-key">ภาษี ภ.ง.ด.1</span>
+                  <span class="m01-meta-val tabular-nums">{{ formatMoney(slip.withholdingTaxAmount) }}</span>
+                </div>
+              </div>
+              <div class="m01-actions">
+                <button type="button" class="btn-secondary focus-ring m01-cta-full" (click)="selectedPayslip.set(slip)">
+                  ดูรายละเอียดรายการ →
+                </button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <app-data-table
+        title="ตารางสรุปเงินเดือนรายบุคคล"
+        [searchable]="true"
+        searchPlaceholder="ค้นหารหัสหรือชื่อพนักงาน..."
+        [searchQuery]="searchQuery()"
+        [columns]="columns"
+        [rows]="filteredPayslips()"
+        [actions]="tableActions"
+        [clickableRows]="true"
+        [showSortDropdown]="false"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [totalCount]="filteredPayslips().length"
+        [cellTemplates]="{
+          grossIncome: grossCell,
+          ssoEmployeeAmount: ssoCell,
+          withholdingTaxAmount: taxCell,
+          totalDeductions: dedCell,
+          netPay: netCell,
+          isLocked: lockCell
+        }"
+        (searchChange)="searchQuery.set($event); page.set(1)"
+        (pageChange)="page.set($event)"
+        (pageSizeChange)="pageSize.set($event); page.set(1)"
+        (rowClick)="selectedPayslip.set($event)"
+      />
+    }
 
     <ng-template #grossCell let-row><span class="tabular-nums">{{ formatMoney(row.grossIncome) }}</span></ng-template>
     <ng-template #ssoCell let-row><span class="tabular-nums">{{ formatMoney(row.ssoEmployeeAmount) }}</span></ng-template>

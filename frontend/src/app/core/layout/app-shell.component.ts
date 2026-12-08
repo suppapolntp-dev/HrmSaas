@@ -39,11 +39,33 @@ export class AppShellComponent {
 
   protected readonly isMobileNavOpen = signal(false);
   protected readonly isSidebarCollapsed = signal(false);
-  protected readonly navSearchQuery = signal('');
+  protected readonly collapsedGroupKeys = signal<Record<string, boolean>>({});
   protected readonly isSwitchingContext = signal(false);
   protected readonly isLoggingOut = signal(false);
   protected readonly contextError = signal<string | null>(null);
   protected readonly currentUrl = signal<string>(this.router.url);
+
+  protected readonly activeGroupKey = computed<string | null>(() => {
+    const rawUrl = this.currentUrl();
+    const url = rawUrl.split('?')[0];
+
+    for (const group of SIDEBAR_NAV_GROUPS) {
+      for (const item of group.items) {
+        if (url === item.route || url.startsWith(item.route + '/')) {
+          return group.groupKey;
+        }
+      }
+    }
+
+    if (url.startsWith('/employees/')) {
+      return 'org';
+    }
+    if (url.startsWith('/payroll/run/')) {
+      return 'payroll-system';
+    }
+
+    return null;
+  });
 
   protected readonly activeBreadcrumb = computed<{ groupLabel: string; pageLabel: string } | null>(() => {
     const rawUrl = this.currentUrl();
@@ -68,6 +90,11 @@ export class AppShellComponent {
   });
 
   constructor() {
+    const initialGroupKey = this.activeGroupKey();
+    if (initialGroupKey) {
+      this.ensureGroupExpanded(initialGroupKey);
+    }
+
     this.router.events
       .pipe(
         filter((event): event is NavigationEnd => event instanceof NavigationEnd),
@@ -75,13 +102,16 @@ export class AppShellComponent {
       )
       .subscribe((event) => {
         this.currentUrl.set(event.urlAfterRedirects);
+        const groupKey = this.activeGroupKey();
+        if (groupKey) {
+          this.ensureGroupExpanded(groupKey);
+        }
       });
   }
 
   protected readonly visibleNavGroups = computed<NavGroup[]>(() => {
     // Touch permissions() so computed re-evaluates whenever user permissions update.
     this.authSessionStore.permissions();
-    const query = this.navSearchQuery().trim().toLowerCase();
 
     const groups: NavGroup[] = [];
     for (const group of SIDEBAR_NAV_GROUPS) {
@@ -90,14 +120,12 @@ export class AppShellComponent {
         if (!this.hasNavItemPermission(item)) {
           continue;
         }
-        if (query.length > 0 && !item.label.toLowerCase().includes(query)) {
-          continue;
-        }
         visibleItems.push(item);
       }
 
       if (visibleItems.length > 0) {
         groups.push({
+          groupKey: group.groupKey,
           groupLabel: group.groupLabel,
           items: visibleItems,
         });
@@ -178,9 +206,27 @@ export class AppShellComponent {
     this.isSidebarCollapsed.set(!this.isSidebarCollapsed());
   }
 
-  protected onNavSearchInput(event: Event): void {
-    const target = event.target as HTMLInputElement;
-    this.navSearchQuery.set(target.value);
+  protected toggleNavGroup(groupKey: string): void {
+    const current = this.collapsedGroupKeys();
+    const nextCollapsed = current[groupKey] !== true;
+    this.collapsedGroupKeys.set({
+      ...current,
+      [groupKey]: nextCollapsed,
+    });
+  }
+
+  protected isGroupCollapsed(groupKey: string): boolean {
+    return this.collapsedGroupKeys()[groupKey] === true;
+  }
+
+  private ensureGroupExpanded(groupKey: string): void {
+    const current = this.collapsedGroupKeys();
+    if (current[groupKey] === true) {
+      this.collapsedGroupKeys.set({
+        ...current,
+        [groupKey]: false,
+      });
+    }
   }
 
   protected closeMobileNav(): void {

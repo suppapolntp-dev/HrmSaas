@@ -128,26 +128,29 @@
         @if (pagedRows().length === 0) {
           <div class="inbox-empty-filter">ไม่พบคำขอที่ตรงกับเงื่อนไขการค้นหา</div>
         } @else {
-          <div class="inbox-card-list">
+          <div class="m01-grid">
             @for (item of pagedRows(); track item.id) {
-              <article class="inbox-card is-clickable" (click)="openInspectDrawer(item)">
-                <div class="inbox-card-left">
-                  <div class="inbox-avatar">{{ getInitials(item.requesterFullName) }}</div>
-                  <div class="inbox-card-info">
-                    <div class="inbox-card-title-row">
-                      <span class="inbox-requester">{{ item.requesterFullName }}</span>
-                      <span class="inbox-emp-code tabular-nums">{{ item.requesterEmployeeCode }}</span>
-                      <span class="inbox-type-label">{{ formatType(item.requestType) }}</span>
-                    </div>
-                    <p class="inbox-summary">{{ formatPayload(item.payloadSummary) }}</p>
-                    <span class="inbox-submitted tabular-nums">ยื่นเมื่อ {{ formatDateTime(item.submittedAt) }}</span>
-                  </div>
+              <article class="m01-card is-clickable" (click)="openInspectDrawer(item)">
+                <div class="m01-stage">
+                  <div class="m01-default-avatar" aria-hidden="true">{{ getInitials(item.requesterFullName) }}</div>
                 </div>
-
-                <div class="inbox-card-right">
-                  <app-status-indicator [label]="getStatusLabel(item.status)" [tone]="getStatusTone(item.status)" />
+                <div class="m01-body">
+                  <div class="m01-stage-top">
+                    <span class="m01-stage-code font-mono tabular-nums">{{ item.requesterEmployeeCode }} · {{ formatType(item.requestType) }}</span>
+                    <app-status-indicator [label]="getStatusLabel(item.status)" [tone]="getStatusTone(item.status)" />
+                  </div>
+                  <div class="m01-head">
+                    <h2 class="m01-title">{{ item.requesterFullName }}</h2>
+                    <p class="m01-subtitle">{{ formatPayload(item.payloadSummary) }}</p>
+                  </div>
+                  <div class="m01-meta-list">
+                    <div class="m01-meta-row">
+                      <span class="m01-meta-key">ยื่นเมื่อ</span>
+                      <span class="m01-meta-val tabular-nums">{{ formatDateTime(item.submittedAt) }}</span>
+                    </div>
+                  </div>
                   @if (activeTab() === 'PENDING') {
-                    <div class="inbox-card-actions">
+                    <div class="m01-actions">
                       <button
                         type="button"
                         class="btn-secondary is-danger-text focus-ring"
@@ -157,10 +160,10 @@
                       </button>
                       <button
                         type="button"
-                        class="btn-primary focus-ring"
+                        class="btn-primary focus-ring m01-cta-full"
                         (click)="$event.stopPropagation(); openDecideDrawer(item, 'APPROVE')"
                       >
-                        อนุมัติ
+                        อนุมัติ →
                       </button>
                     </div>
                   }

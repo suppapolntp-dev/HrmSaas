@@ -92,6 +92,7 @@ export class LeavesPageComponent implements OnInit {
 
   readonly searchQuery = signal('');
   readonly statusFilter = signal('');
+  readonly requestsViewMode = signal<'CARDS' | 'TABLE'>('CARDS');
   readonly sortBy = signal<string | null>('submittedAt');
   readonly sortDirection = signal<SortDirection | null>('desc');
   readonly page = signal(1);

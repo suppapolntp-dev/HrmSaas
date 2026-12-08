@@ -24,20 +24,29 @@
     <app-performance-analytics-band section="kpis" [goals]="goals()" [reviews]="reviews()" [cycles]="cycles()" />
   }
 
-  <nav class="ux-tabs has-divider" role="tablist" aria-label="หมวดหมู่ประเมินผลงาน">
-    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'goals'" (click)="selectTab('goals')">
-      เป้าหมาย KPI / OKR <span class="ux-tab-count tabular-nums">({{ goals().length }})</span>
-    </button>
-    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'analytics'" (click)="selectTab('analytics')">
-      กราฟและอันดับ
-    </button>
-    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'reviews'" (click)="selectTab('reviews')">
-      แบบประเมินผลงาน <span class="ux-tab-count tabular-nums">({{ reviews().length }})</span>
-    </button>
-    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'cycles'" (click)="selectTab('cycles')">
-      รอบการประเมิน <span class="ux-tab-count tabular-nums">({{ cycles().length }})</span>
-    </button>
-  </nav>
+  <div class="ux-tabs-row">
+    <nav class="ux-tabs" role="tablist" aria-label="หมวดหมู่ประเมินผลงาน">
+      <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'goals'" (click)="selectTab('goals')">
+        เป้าหมาย KPI / OKR <span class="ux-tab-count tabular-nums">({{ goals().length }})</span>
+      </button>
+      <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'analytics'" (click)="selectTab('analytics')">
+        กราฟและอันดับ
+      </button>
+      <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'reviews'" (click)="selectTab('reviews')">
+        แบบประเมินผลงาน <span class="ux-tab-count tabular-nums">({{ reviews().length }})</span>
+      </button>
+      <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'cycles'" (click)="selectTab('cycles')">
+        รอบการประเมิน <span class="ux-tab-count tabular-nums">({{ cycles().length }})</span>
+      </button>
+    </nav>
+
+    @if (activeTab() !== 'analytics') {
+      <div class="ux-view-switch" role="group" aria-label="สลับมุมมองประเมินผลงาน">
+        <button type="button" class="ux-view-btn focus-ring" [class.is-active]="viewMode() === 'CARDS'" (click)="viewMode.set('CARDS')">การ์ด</button>
+        <button type="button" class="ux-view-btn focus-ring" [class.is-active]="viewMode() === 'TABLE'" (click)="viewMode.set('TABLE')">ตาราง</button>
+      </div>
+    }
+  </div>
 
   <app-state-container
     [isLoading]="isLoading()"
@@ -49,7 +58,118 @@
     [skeletonRows]="5"
     (retry)="loadData()"
   >
-    @if (activeTab() === 'goals') {
+    @if (activeTab() === 'analytics') {
+      <app-performance-analytics-band section="charts" [goals]="goals()" [reviews]="reviews()" [cycles]="cycles()" />
+    } @else if (viewMode() === 'CARDS') {
+      <div class="ux-toolbar">
+        <input
+          type="search"
+          class="ux-search-input focus-ring"
+          placeholder="ค้นหาในหมวดหมู่นี้..."
+          [value]="searchQuery()"
+          (input)="searchQuery.set($any($event.target).value); page.set(1)"
+        />
+      </div>
+
+      @if (activeTab() === 'goals') {
+        <div class="m01-grid">
+          @for (goal of filteredGoals(); track goal.id) {
+            <article class="m01-card">
+              <div class="m01-stage">
+                <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                  <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+                  <circle cx="60" cy="60" r="24" stroke="currentColor" stroke-width="4" />
+                  <circle cx="60" cy="60" r="8" stroke="currentColor" stroke-width="4" />
+                </svg>
+              </div>
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">{{ goal.frameworkType }}</span>
+                  <app-status-indicator [label]="goal.status" [tone]="getStatusTone(goal.status)" />
+                </div>
+                <div class="m01-head">
+                  <h2 class="m01-title">{{ goal.title }}</h2>
+                  <p class="m01-subtitle">{{ goal.cycleName }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">ความสำเร็จ</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatPercent(goal.achievementPercent) }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">น้ำหนัก</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatPercent(goal.weightPercent) }}</span>
+                  </div>
+                </div>
+                <div class="m01-actions">
+                  <button type="button" class="btn-secondary focus-ring m01-cta-full" (click)="handleGoalAction(goal)">
+                    อัปเดตผล →
+                  </button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else if (activeTab() === 'reviews') {
+        <div class="m01-grid">
+          @for (rev of filteredReviews(); track rev.id) {
+            <article class="m01-card">
+              <div class="m01-stage">
+                <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                  <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+                  <rect x="34" y="34" width="52" height="52" rx="8" stroke="currentColor" stroke-width="4" />
+                  <path d="M46 52h28M46 64h20" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                </svg>
+              </div>
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">{{ rev.reviewType }}</span>
+                  <app-status-indicator [label]="rev.status" [tone]="getStatusTone(rev.status)" />
+                </div>
+                <div class="m01-head">
+                  <h2 class="m01-title">{{ rev.employeeName }}</h2>
+                  <p class="m01-subtitle">{{ rev.cycleName }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">ผู้ประเมิน</span>
+                    <span class="m01-meta-val">{{ rev.reviewerName }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">คะแนนรวม</span>
+                    <span class="m01-meta-val tabular-nums">{{ rev.overallScore ?? '-' }}</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <div class="m01-grid">
+          @for (cycle of filteredCycles(); track cycle.id) {
+            <article class="m01-card">
+              <div class="m01-stage">
+                <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                  <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+                  <rect x="34" y="38" width="52" height="44" rx="6" stroke="currentColor" stroke-width="4" />
+                  <path d="M34 52h52M48 32v10M72 32v10" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                </svg>
+              </div>
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">{{ cycle.code }}</span>
+                  <app-status-indicator [label]="cycle.status" [tone]="getStatusTone(cycle.status)" />
+                </div>
+                <div class="m01-head">
+                  <h2 class="m01-title">{{ cycle.name }}</h2>
+                  <p class="m01-subtitle tabular-nums">{{ formatDate(cycle.periodStart) }} – {{ formatDate(cycle.periodEnd) }}</p>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    } @else if (activeTab() === 'goals') {
       <app-data-table
         title="รายการเป้าหมาย KPI / OKR"
         [searchable]="true"
@@ -67,8 +187,6 @@
         (pageChange)="page.set($event)"
         (pageSizeChange)="pageSize.set($event); page.set(1)"
       />
-    } @else if (activeTab() === 'analytics') {
-      <app-performance-analytics-band section="charts" [goals]="goals()" [reviews]="reviews()" [cycles]="cycles()" />
     } @else if (activeTab() === 'reviews') {
       <app-data-table
         title="รายการแบบประเมินผลงาน"

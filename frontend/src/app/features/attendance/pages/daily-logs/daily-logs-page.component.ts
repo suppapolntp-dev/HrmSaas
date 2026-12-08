@@ -70,6 +70,7 @@ export class DailyAttendanceLogsPageComponent implements OnInit {
   readonly departmentFilter = signal('');
   readonly statusFilter = signal('');
   readonly searchQuery = signal('');
+  readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
 
   readonly isFilterModalOpen = signal(false);
   readonly draftStartDate = signal(this.daysAgoIso(7));

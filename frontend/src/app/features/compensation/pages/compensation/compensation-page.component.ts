@@ -88,6 +88,8 @@ export class CompensationPageComponent implements OnInit {
 
   readonly activeTab = signal<CompensationTab>('my-welfare');
   readonly policyViewMode = signal<'CARDS' | 'TABLE'>('CARDS');
+  readonly claimsViewMode = signal<'CARDS' | 'TABLE'>('CARDS');
+  readonly manageViewMode = signal<'CARDS' | 'TABLE'>('CARDS');
   readonly manageSubTab = signal<ManageSubTab>('structures');
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);

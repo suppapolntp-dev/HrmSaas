@@ -197,42 +197,51 @@
         @if (filteredPostings().length === 0) {
           <div class="ux-empty-inline">ไม่พบตำแหน่งงานที่ตรงกับคำค้นหา</div>
         } @else {
-          <div class="ux-card-grid">
+          <div class="m01-grid">
             @for (post of filteredPostings(); track post.id) {
-              <article class="ux-item-card">
-                <div class="ux-card-top">
-                  <div>
-                    <span class="ux-card-code">{{ post.code }}</span>
-                    <h2 class="ux-card-title">{{ post.title }}</h2>
-                  </div>
-                  <app-status-indicator [label]="post.status" [tone]="getStatusTone(post.status)" />
+              <article class="m01-card">
+                <div class="m01-stage">
+                  <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                    <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+                    <rect x="30" y="42" width="60" height="44" rx="6" stroke="currentColor" stroke-width="4" />
+                    <path d="M48 42v-6a6 6 0 0 1 6-6h12a6 6 0 0 1 6 6v6" stroke="currentColor" stroke-width="4" />
+                  </svg>
                 </div>
-
-                <div class="ux-card-inset">
-                  <div class="ux-inset-row">
-                    <span class="ux-inset-key">แผนก</span>
-                    <span class="ux-inset-val">{{ post.departmentName }}</span>
+                <div class="m01-body">
+                  <div class="m01-stage-top">
+                    <span class="m01-stage-code font-mono">{{ post.code }}</span>
+                    <app-status-indicator [label]="post.status" [tone]="getStatusTone(post.status)" />
                   </div>
-                  <div class="ux-inset-row">
-                    <span class="ux-inset-key">สาขา</span>
-                    <span class="ux-inset-val">{{ post.branchName }}</span>
+                  <div class="m01-head">
+                    <h2 class="m01-title">{{ post.title }}</h2>
+                    <p class="m01-subtitle">{{ post.employmentType }}</p>
                   </div>
-                  <div class="ux-inset-row">
-                    <span class="ux-inset-key">จำนวนอัตรา</span>
-                    <span class="ux-inset-val tabular-nums">{{ post.headcount }} อัตรา</span>
+                  <div class="m01-meta-list">
+                    <div class="m01-meta-row">
+                      <span class="m01-meta-key">แผนก</span>
+                      <span class="m01-meta-val">{{ post.departmentName }}</span>
+                    </div>
+                    <div class="m01-meta-row">
+                      <span class="m01-meta-key">สาขา</span>
+                      <span class="m01-meta-val">{{ post.branchName }}</span>
+                    </div>
+                    <div class="m01-meta-row">
+                      <span class="m01-meta-key">จำนวนอัตรา</span>
+                      <span class="m01-meta-val tabular-nums">{{ post.headcount }} อัตรา</span>
+                    </div>
                   </div>
-                </div>
-
-                <div class="ux-card-foot">
-                  <span class="ux-inset-key">{{ post.employmentType }}</span>
-                  @if (canManage() && post.status === 'DRAFT') {
-                    <button type="button" class="btn-secondary focus-ring" (click)="handlePostingAction('publish', post)">
-                      เผยแพร่
-                    </button>
-                  } @else if (canManage() && post.status === 'PUBLISHED') {
-                    <button type="button" class="btn-secondary focus-ring" (click)="handlePostingAction('close', post)">
-                      ปิดรับ
-                    </button>
+                  @if (canManage() && (post.status === 'DRAFT' || post.status === 'PUBLISHED')) {
+                    <div class="m01-actions">
+                      @if (post.status === 'DRAFT') {
+                        <button type="button" class="btn-secondary focus-ring m01-cta-full" (click)="handlePostingAction('publish', post)">
+                          เผยแพร่ →
+                        </button>
+                      } @else {
+                        <button type="button" class="btn-secondary focus-ring m01-cta-full" (click)="handlePostingAction('close', post)">
+                          ปิดรับ
+                        </button>
+                      }
+                    </div>
                   }
                 </div>
               </article>
@@ -243,41 +252,41 @@
         @if (filteredApplications().length === 0) {
           <div class="ux-empty-inline">ไม่พบข้อมูลผู้สมัครงานที่ตรงกับคำค้นหา</div>
         } @else {
-          <div class="ux-card-grid">
+          <div class="m01-grid">
             @for (app of filteredApplications(); track app.id) {
-              <article class="ux-item-card">
-                <div class="ux-card-top">
-                  <div class="ux-kpi-head">
-                    <span class="ux-avatar" aria-hidden="true">{{ getInitials(app.candidateFullName) }}</span>
-                    <div>
-                      <h2 class="ux-card-title">{{ app.candidateFullName }}</h2>
-                      <span class="ux-inset-key">{{ app.jobPostingTitle }}</span>
+              <article class="m01-card">
+                <div class="m01-stage">
+                  <div class="m01-default-avatar" aria-hidden="true">{{ getInitials(app.candidateFullName) }}</div>
+                </div>
+                <div class="m01-body">
+                  <div class="m01-stage-top">
+                    <span class="m01-stage-code tabular-nums">{{ formatDate(app.appliedAt) }}</span>
+                    <app-status-indicator [label]="app.stage" [tone]="getStatusTone(app.stage)" />
+                  </div>
+                  <div class="m01-head">
+                    <h2 class="m01-title">{{ app.candidateFullName }}</h2>
+                    <p class="m01-subtitle">{{ app.jobPostingTitle }}</p>
+                  </div>
+                  <div class="m01-meta-list">
+                    <div class="m01-meta-row">
+                      <span class="m01-meta-key">อีเมล</span>
+                      <span class="m01-meta-val">{{ app.email }}</span>
+                    </div>
+                    <div class="m01-meta-row">
+                      <span class="m01-meta-key">เงินเดือนที่คาดหวัง</span>
+                      <span class="m01-meta-val tabular-nums">{{ formatSalary(app.expectedSalary) }}</span>
+                    </div>
+                    <div class="m01-meta-row">
+                      <span class="m01-meta-key">เบอร์โทร</span>
+                      <span class="m01-meta-val tabular-nums">{{ app.phone }}</span>
                     </div>
                   </div>
-                  <app-status-indicator [label]="app.stage" [tone]="getStatusTone(app.stage)" />
-                </div>
-
-                <div class="ux-card-inset">
-                  <div class="ux-inset-row">
-                    <span class="ux-inset-key">อีเมล</span>
-                    <span class="ux-inset-val">{{ app.email }}</span>
-                  </div>
-                  <div class="ux-inset-row">
-                    <span class="ux-inset-key">เงินเดือนที่คาดหวัง</span>
-                    <span class="ux-inset-val tabular-nums">{{ formatSalary(app.expectedSalary) }}</span>
-                  </div>
-                  <div class="ux-inset-row">
-                    <span class="ux-inset-key">วันที่สมัคร</span>
-                    <span class="ux-inset-val tabular-nums">{{ formatDate(app.appliedAt) }}</span>
-                  </div>
-                </div>
-
-                <div class="ux-card-foot">
-                  <span class="ux-inset-key tabular-nums">{{ app.phone }}</span>
                   @if (canManage()) {
-                    <button type="button" class="btn-secondary focus-ring" (click)="handleApplicationAction(app)">
-                      อัปเดตขั้นตอน
-                    </button>
+                    <div class="m01-actions">
+                      <button type="button" class="btn-secondary focus-ring m01-cta-full" (click)="handleApplicationAction(app)">
+                        อัปเดตขั้นตอน →
+                      </button>
+                    </div>
                   }
                 </div>
               </article>
@@ -288,34 +297,37 @@
         @if (filteredOnboarding().length === 0) {
           <div class="ux-empty-inline">ไม่พบรายการงาน Onboarding ที่ตรงกับคำค้นหา</div>
         } @else {
-          <div class="ux-card-grid">
+          <div class="m01-grid">
             @for (task of filteredOnboarding(); track task.id) {
-              <article class="ux-item-card">
-                <div class="ux-card-top">
-                  <div>
-                    <span class="ux-card-code">{{ task.category }}</span>
-                    <h2 class="ux-card-title">{{ task.title }}</h2>
-                  </div>
-                  <app-status-indicator [label]="task.status" [tone]="getStatusTone(task.status)" />
+              <article class="m01-card">
+                <div class="m01-stage">
+                  <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                    <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+                    <rect x="34" y="34" width="52" height="52" rx="8" stroke="currentColor" stroke-width="4" />
+                    <path d="m46 60 9 9 19-19" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
                 </div>
-
-                <div class="ux-card-inset">
-                  <div class="ux-inset-row">
-                    <span class="ux-inset-key">พนักงานใหม่</span>
-                    <span class="ux-inset-val">{{ task.employeeName }}</span>
+                <div class="m01-body">
+                  <div class="m01-stage-top">
+                    <span class="m01-stage-code font-mono">{{ task.category }}</span>
+                    <app-status-indicator [label]="task.status" [tone]="getStatusTone(task.status)" />
                   </div>
-                  <div class="ux-inset-row">
-                    <span class="ux-inset-key">กำหนดเสร็จ</span>
-                    <span class="ux-inset-val tabular-nums">{{ formatDate(task.dueDate) }}</span>
+                  <div class="m01-head">
+                    <h2 class="m01-title">{{ task.title }}</h2>
+                    <p class="m01-subtitle">{{ task.employeeName }}</p>
                   </div>
-                </div>
-
-                <div class="ux-card-foot">
-                  <span class="ux-inset-key">เตรียมความพร้อม</span>
+                  <div class="m01-meta-list">
+                    <div class="m01-meta-row">
+                      <span class="m01-meta-key">กำหนดเสร็จ</span>
+                      <span class="m01-meta-val tabular-nums">{{ formatDate(task.dueDate) }}</span>
+                    </div>
+                  </div>
                   @if (canManage() && task.status !== 'COMPLETED') {
-                    <button type="button" class="btn-secondary focus-ring" (click)="handleOnboardingAction(task)">
-                      ทำเสร็จแล้ว
-                    </button>
+                    <div class="m01-actions">
+                      <button type="button" class="btn-secondary focus-ring m01-cta-full" (click)="handleOnboardingAction(task)">
+                        ทำเสร็จแล้ว →
+                      </button>
+                    </div>
                   }
                 </div>
               </article>

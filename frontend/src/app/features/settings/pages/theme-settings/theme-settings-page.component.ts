@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, signal
 import {
   ThemeAccent,
   ThemeChartColors,
-  ThemeDensity,
   ThemeFontSize,
   ThemePreference,
   ThemeService,
@@ -19,12 +18,6 @@ interface ThemeModeOption {
 
 interface ThemeAccentOption {
   readonly value: ThemeAccent;
-  readonly label: string;
-  readonly description: string;
-}
-
-interface ThemeDensityOption {
-  readonly value: ThemeDensity;
   readonly label: string;
   readonly description: string;
 }
@@ -223,19 +216,6 @@ export class ThemeSettingsPageComponent implements OnDestroy {
     { value: 'lg', px: 16, label: 'ใหญ่' },
   ];
 
-  protected readonly densityOptions: readonly ThemeDensityOption[] = [
-    {
-      value: 'comfortable',
-      label: 'มาตรฐาน (Comfortable)',
-      description: 'ระยะห่างโปร่งสบายตา เหมาะกับการใช้งานทั่วไป',
-    },
-    {
-      value: 'compact',
-      label: 'กระชับ (Compact)',
-      description: 'ลดช่องไฟเพื่อให้แสดงแถวตารางและข้อมูลได้มากขึ้นในหนึ่งหน้าจอ',
-    },
-  ];
-
   protected selectPreference(preference: ThemePreference): void {
     this.themeService.setPreference(preference);
     this.feedbackMessage.set('บันทึกโหมดการแสดงผลแล้ว');
@@ -294,11 +274,6 @@ export class ThemeSettingsPageComponent implements OnDestroy {
   protected selectFontSize(size: ThemeFontSize): void {
     this.themeService.setFontSize(size);
     this.feedbackMessage.set('บันทึกขนาดตัวอักษรแล้ว');
-  }
-
-  protected selectDensity(density: ThemeDensity): void {
-    this.themeService.setDensity(density);
-    this.feedbackMessage.set('บันทึกความหนาแน่นหน้าจอแล้ว');
   }
 
   protected selectTab(tab: 'appearance' | 'gradient' | 'typography'): void {

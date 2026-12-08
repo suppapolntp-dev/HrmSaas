@@ -62,50 +62,91 @@
         </section>
       }
 
-      <!-- Row 2: Main 2-Column Layout (Left: Recent Requests Table | Right: Availability/Pipeline + Upcoming Holidays) -->
+      <!-- Row 2: Main 2-Column Layout (Left: Recent Requests Cards/Table | Right: Availability/Pipeline + Upcoming Holidays) -->
       <div class="leaves-main-grid">
         <div class="main-col">
-          <app-data-table
-            title="คำขอลาล่าสุด (Recent Leave Requests)"
-            subtitle="ติดตามสายอนุมัติและประวัติการยื่นใบลา"
-            [searchable]="true"
-            searchPlaceholder="ค้นหารายละเอียดหรือสถานะ..."
-            [searchQuery]="searchQuery()"
-            [columns]="columns"
-            [rows]="pagedRequests()"
-            [actions]="tableActions"
-            [sortBy]="sortBy()"
-            [sortDirection]="sortDirection()"
-            [collapsibleFilters]="true"
-            [activeFilterCount]="statusFilter().length > 0 ? 1 : 0"
-            [page]="page()"
-            [pageSize]="pageSize()"
-            [totalCount]="sortedRequests().length"
-            [cellTemplates]="{
-              submittedAt: submittedCell,
-              payloadSummary: payloadCell,
-              currentStepOrder: stepCell,
-              status: statusCell
-            }"
-            (searchChange)="searchQuery.set($event); page.set(1)"
-            (sortChange)="onSortChange($event)"
-            (clearFilters)="statusFilter.set(''); page.set(1)"
-            (pageChange)="page.set($event)"
-            (pageSizeChange)="pageSize.set($event); page.set(1)"
-          >
-            <div slot-filters class="filter-controls">
-              <div class="filter-field">
-                <span class="filter-label">สถานะ</span>
-                <app-select-dropdown
-                  size="sm"
-                  ariaLabel="สถานะ"
-                  [options]="statusFilterOptions"
-                  [value]="statusFilter()"
-                  (valueChange)="statusFilter.set($event); page.set(1)"
-                />
-              </div>
+          <div class="section-toolbar-row">
+            <h2 class="section-title">คำขอลาล่าสุด</h2>
+            <div class="view-switch" role="group" aria-label="รูปแบบการแสดงผลคำขอลา">
+              <button type="button" class="view-switch-btn focus-ring" [class.is-active]="requestsViewMode() === 'CARDS'" (click)="requestsViewMode.set('CARDS')">การ์ด</button>
+              <button type="button" class="view-switch-btn focus-ring" [class.is-active]="requestsViewMode() === 'TABLE'" (click)="requestsViewMode.set('TABLE')">ตาราง</button>
             </div>
-          </app-data-table>
+          </div>
+
+          @if (requestsViewMode() === 'CARDS') {
+            <div class="m01-grid">
+              @for (req of pagedRequests(); track req.id) {
+                <article class="m01-card">
+                  <div class="m01-stage">
+                    <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                      <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+                      <rect x="34" y="38" width="52" height="44" rx="6" stroke="currentColor" stroke-width="4" />
+                      <path d="M34 52h52M48 32v10M72 32v10" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                    </svg>
+                  </div>
+                  <div class="m01-body">
+                    <div class="m01-stage-top">
+                      <span class="m01-stage-code tabular-nums">ขั้นที่ {{ req.currentStepOrder }}</span>
+                      <app-status-indicator [label]="getStatusLabel(req.status)" [tone]="getStatusTone(req.status)" />
+                    </div>
+                    <div class="m01-head">
+                      <h3 class="m01-title">{{ formatPayload(req.payloadSummary) }}</h3>
+                      <p class="m01-subtitle tabular-nums">ยื่นเมื่อ {{ formatSubmitted(req.submittedAt) }}</p>
+                    </div>
+                    @if (req.status === 'PENDING') {
+                      <div class="m01-actions">
+                        <button type="button" class="btn-secondary focus-ring m01-cta-full" (click)="cancelTarget.set(req)">
+                          ยกเลิกใบลา
+                        </button>
+                      </div>
+                    }
+                  </div>
+                </article>
+              }
+            </div>
+          } @else {
+            <app-data-table
+              title="คำขอลาล่าสุด (Recent Leave Requests)"
+              subtitle="ติดตามสายอนุมัติและประวัติการยื่นใบลา"
+              [searchable]="true"
+              searchPlaceholder="ค้นหารายละเอียดหรือสถานะ..."
+              [searchQuery]="searchQuery()"
+              [columns]="columns"
+              [rows]="pagedRequests()"
+              [actions]="tableActions"
+              [sortBy]="sortBy()"
+              [sortDirection]="sortDirection()"
+              [collapsibleFilters]="true"
+              [activeFilterCount]="statusFilter().length > 0 ? 1 : 0"
+              [page]="page()"
+              [pageSize]="pageSize()"
+              [totalCount]="sortedRequests().length"
+              [cellTemplates]="{
+                submittedAt: submittedCell,
+                payloadSummary: payloadCell,
+                currentStepOrder: stepCell,
+                status: statusCell
+              }"
+              (searchChange)="searchQuery.set($event); page.set(1)"
+              (sortChange)="onSortChange($event)"
+              (clearFilters)="statusFilter.set(''); page.set(1)"
+              (pageChange)="page.set($event)"
+              (pageSizeChange)="pageSize.set($event); page.set(1)"
+            >
+              <div slot-filters class="filter-controls">
+                <div class="filter-field">
+                  <span class="filter-label">สถานะ</span>
+                  <app-select-dropdown
+                    size="sm"
+                    ariaLabel="สถานะ"
+                    [options]="statusFilterOptions"
+                    [value]="statusFilter()"
+                    (valueChange)="statusFilter.set($event); page.set(1)"
+                  />
+                </div>
+              </div>
+            </app-data-table>
+          }
         </div>
 
         <aside class="side-col" aria-label="สรุปทีมและวันหยุดถัดไป">

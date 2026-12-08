@@ -52,6 +52,7 @@ export class PayrollPeriodsPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly periods = signal<PayrollPeriodDto[]>([]);
+  readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly feedbackSuccess = signal<string | null>(null);
@@ -120,6 +121,22 @@ export class PayrollPeriodsPageComponent implements OnInit {
     let count = 0;
     for (const p of this.periods()) {
       if (p.status === 'PAID' || p.status === 'CLOSED') count += 1;
+    }
+    return count;
+  });
+
+  readonly draftPeriodsCount = computed(() => {
+    let count = 0;
+    for (const p of this.periods()) {
+      if (p.status === 'DRAFT') count += 1;
+    }
+    return count;
+  });
+
+  readonly calculatedPeriodsCount = computed(() => {
+    let count = 0;
+    for (const p of this.periods()) {
+      if (p.status === 'CALCULATED') count += 1;
     }
     return count;
   });

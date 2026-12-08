@@ -156,36 +156,41 @@
       </div>
 
       @if (policyViewMode() === 'CARDS') {
-        <div class="ux-card-grid">
+        <div class="m01-grid">
           @for (policy of welfarePolicies(); track policy.id) {
-            <article class="ux-item-card">
-              <div class="ux-card-top">
-                <div>
-                  <span class="ux-card-code">{{ policy.code }} · {{ policy.category }}</span>
-                  <h2 class="ux-card-title">{{ policy.name }}</h2>
-                </div>
-                <app-status-indicator
-                  [label]="policy.isActive ? 'เปิดใช้งาน' : 'ปิดใช้งาน'"
-                  [tone]="policy.isActive ? 'success' : 'neutral'"
-                />
+            <article class="m01-card">
+              <div class="m01-stage">
+                <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                  <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+                  <path d="M60 32 36 42v18c0 16 10.4 29.6 24 34 13.6-4.4 24-18 24-34V42L60 32Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+                  <path d="m50 60 7 7 14-14" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
               </div>
-
-              <div class="ux-card-hero-num tabular-nums">
-                {{ formatCurrency(policy.annualLimitAmount) }}<span class="ux-inset-key"> / ปี</span>
-              </div>
-
-              <div class="ux-card-inset">
-                <div class="ux-inset-row">
-                  <span class="ux-inset-key">ระดับพนักงาน</span>
-                  <span class="ux-inset-val">{{ policy.jobGradeName || 'ทุกระดับพนักงาน' }}</span>
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">{{ policy.code }} · {{ policy.category }}</span>
+                  <app-status-indicator
+                    [label]="policy.isActive ? 'เปิดใช้งาน' : 'ปิดใช้งาน'"
+                    [tone]="policy.isActive ? 'success' : 'neutral'"
+                  />
                 </div>
-                <div class="ux-inset-row">
-                  <span class="ux-inset-key">อายุงานขั้นต่ำ</span>
-                  <span class="ux-inset-val tabular-nums">{{ policy.minTenureMonths }} เดือน</span>
+                <div class="m01-head">
+                  <h2 class="m01-title">{{ policy.name }}</h2>
+                  <p class="m01-subtitle tabular-nums">วงเงิน {{ formatCurrency(policy.annualLimitAmount) }} / ปี</p>
                 </div>
-                <div class="ux-inset-row">
-                  <span class="ux-inset-key">เอกสารใบเสร็จ</span>
-                  <span class="ux-inset-val">{{ policy.requiresReceipt ? 'ต้องแนบใบเสร็จ' : 'ไม่ต้องแนบ' }}</span>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">ระดับพนักงาน</span>
+                    <span class="m01-meta-val">{{ policy.jobGradeName || 'ทุกระดับพนักงาน' }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">อายุงานขั้นต่ำ</span>
+                    <span class="m01-meta-val tabular-nums">{{ policy.minTenureMonths }} เดือน</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">เอกสารใบเสร็จ</span>
+                    <span class="m01-meta-val">{{ policy.requiresReceipt ? 'ต้องแนบใบเสร็จ' : 'ไม่ต้องแนบ' }}</span>
+                  </div>
                 </div>
               </div>
             </article>
@@ -205,31 +210,98 @@
         />
       }
     } @else if (activeTab() === 'claims-loans') {
-      <div class="section-stack">
-        <app-data-table
-          title="คำขอเบิกสวัสดิการของฉัน"
-          [rows]="myWelfareClaims()"
-          [columns]="welfareClaimColumns"
-          [showSortDropdown]="false"
-          [page]="claimPage()"
-          [pageSize]="pageSize()"
-          [totalCount]="myWelfareClaims().length"
-          [cellTemplates]="{ claimDate: dateCell, amount: moneyCell, status: statusCell }"
-          (pageChange)="claimPage.set($event)"
-        />
-
-        <app-data-table
-          title="สินเชื่อสวัสดิการของฉัน"
-          [rows]="myLoans()"
-          [columns]="loanColumns"
-          [showSortDropdown]="false"
-          [page]="loanPage()"
-          [pageSize]="pageSize()"
-          [totalCount]="myLoans().length"
-          [cellTemplates]="{ principalAmount: moneyCell, remainingBalance: moneyCell, status: statusCell }"
-          (pageChange)="loanPage.set($event)"
-        />
+      <div class="ux-toolbar">
+        <span class="ux-inset-key tabular-nums">คำขอเบิกสวัสดิการ ({{ myWelfareClaims().length }}) · สินเชื่อ ({{ myLoans().length }})</span>
+        <div class="ux-view-switch" role="group" aria-label="สลับมุมมองคำขอเบิกและสินเชื่อ">
+          <button type="button" class="ux-view-btn focus-ring" [class.is-active]="claimsViewMode() === 'CARDS'" (click)="claimsViewMode.set('CARDS')">การ์ด</button>
+          <button type="button" class="ux-view-btn focus-ring" [class.is-active]="claimsViewMode() === 'TABLE'" (click)="claimsViewMode.set('TABLE')">ตาราง</button>
+        </div>
       </div>
+
+      @if (claimsViewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (claim of myWelfareClaims(); track claim.id) {
+            <article class="m01-card">
+              <div class="m01-stage">
+                <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                  <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+                  <rect x="34" y="34" width="52" height="52" rx="8" stroke="currentColor" stroke-width="4" />
+                  <path d="M46 54h28M46 66h18" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                </svg>
+              </div>
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">CLAIM</span>
+                  <app-status-indicator [label]="claim.status" [tone]="getStatusTone(claim.status)" />
+                </div>
+                <div class="m01-head">
+                  <h2 class="m01-title">{{ claim.policyName }}</h2>
+                  <p class="m01-subtitle tabular-nums">{{ formatCurrency(claim.amount) }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">วันที่ยื่นเบิก</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatDate(claim.claimDate) }}</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          }
+          @for (loan of myLoans(); track loan.id) {
+            <article class="m01-card">
+              <div class="m01-stage">
+                <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                  <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+                  <rect x="32" y="42" width="56" height="36" rx="6" stroke="currentColor" stroke-width="4" />
+                  <path d="M32 54h56" stroke="currentColor" stroke-width="4" />
+                </svg>
+              </div>
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">{{ loan.loanType }}</span>
+                  <app-status-indicator [label]="loan.status" [tone]="getStatusTone(loan.status)" />
+                </div>
+                <div class="m01-head">
+                  <h2 class="m01-title tabular-nums">วงเงิน {{ formatCurrency(loan.principalAmount) }}</h2>
+                  <p class="m01-subtitle tabular-nums">คงเหลือ {{ formatCurrency(loan.remainingBalance) }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">จำนวนงวด</span>
+                    <span class="m01-meta-val tabular-nums">{{ loan.installmentMonths }} เดือน</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <div class="section-stack">
+          <app-data-table
+            title="คำขอเบิกสวัสดิการของฉัน"
+            [rows]="myWelfareClaims()"
+            [columns]="welfareClaimColumns"
+            [showSortDropdown]="false"
+            [page]="claimPage()"
+            [pageSize]="pageSize()"
+            [totalCount]="myWelfareClaims().length"
+            [cellTemplates]="{ claimDate: dateCell, amount: moneyCell, status: statusCell }"
+            (pageChange)="claimPage.set($event)"
+          />
+
+          <app-data-table
+            title="สินเชื่อสวัสดิการของฉัน"
+            [rows]="myLoans()"
+            [columns]="loanColumns"
+            [showSortDropdown]="false"
+            [page]="loanPage()"
+            [pageSize]="pageSize()"
+            [totalCount]="myLoans().length"
+            [cellTemplates]="{ principalAmount: moneyCell, remainingBalance: moneyCell, status: statusCell }"
+            (pageChange)="loanPage.set($event)"
+          />
+        </div>
+      }
     } @else {
       <div class="ux-toolbar">
         <div class="ux-view-switch" role="group" aria-label="เลือกหมวดจัดการค่าตอบแทน">
@@ -246,9 +318,137 @@
             สินเชื่อทั้งหมด ({{ allLoans().length }})
           </button>
         </div>
+        <div class="ux-view-switch" role="group" aria-label="สลับมุมมองจัดการค่าตอบแทน">
+          <button type="button" class="ux-view-btn focus-ring" [class.is-active]="manageViewMode() === 'CARDS'" (click)="manageViewMode.set('CARDS')">การ์ด</button>
+          <button type="button" class="ux-view-btn focus-ring" [class.is-active]="manageViewMode() === 'TABLE'" (click)="manageViewMode.set('TABLE')">ตาราง</button>
+        </div>
       </div>
 
-      @if (manageSubTab() === 'structures') {
+      @if (manageViewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @if (manageSubTab() === 'structures') {
+            @for (st of salaryStructures(); track st.id) {
+              <article class="m01-card">
+                <div class="m01-stage">
+                  <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                    <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+                    <path d="M36 78V58M60 78V42M84 78V50" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+                  </svg>
+                </div>
+                <div class="m01-body">
+                  <div class="m01-stage-top">
+                    <span class="m01-stage-code font-mono">{{ st.code }}</span>
+                    <app-status-indicator [label]="st.currency" tone="info" />
+                  </div>
+                  <div class="m01-head">
+                    <h2 class="m01-title">{{ st.name }}</h2>
+                    <p class="m01-subtitle">{{ st.jobGradeName || 'ทุกระดับ' }}</p>
+                  </div>
+                  <div class="m01-meta-list">
+                    <div class="m01-meta-row">
+                      <span class="m01-meta-key">Min / Mid</span>
+                      <span class="m01-meta-val tabular-nums">{{ formatCurrency(st.minSalary) }} / {{ formatCurrency(st.midSalary) }}</span>
+                    </div>
+                    <div class="m01-meta-row">
+                      <span class="m01-meta-key">Max</span>
+                      <span class="m01-meta-val tabular-nums">{{ formatCurrency(st.maxSalary) }}</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            }
+          } @else if (manageSubTab() === 'claims') {
+            @for (claim of allWelfareClaims(); track claim.id) {
+              <article class="m01-card">
+                <div class="m01-stage">
+                  <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                    <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+                    <rect x="34" y="34" width="52" height="52" rx="8" stroke="currentColor" stroke-width="4" />
+                  </svg>
+                </div>
+                <div class="m01-body">
+                  <div class="m01-stage-top">
+                    <span class="m01-stage-code font-mono">CLAIM</span>
+                    <app-status-indicator [label]="claim.status" [tone]="getStatusTone(claim.status)" />
+                  </div>
+                  <div class="m01-head">
+                    <h2 class="m01-title">{{ claim.employeeName }}</h2>
+                    <p class="m01-subtitle">{{ claim.policyName }}</p>
+                  </div>
+                  <div class="m01-meta-list">
+                    <div class="m01-meta-row">
+                      <span class="m01-meta-key">จำนวนเงิน</span>
+                      <span class="m01-meta-val tabular-nums">{{ formatCurrency(claim.amount) }}</span>
+                    </div>
+                    <div class="m01-meta-row">
+                      <span class="m01-meta-key">วันที่ยื่น</span>
+                      <span class="m01-meta-val tabular-nums">{{ formatDate(claim.claimDate) }}</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            }
+          } @else if (manageSubTab() === 'insurance') {
+            @for (ins of insurancePolicies(); track ins.id) {
+              <article class="m01-card">
+                <div class="m01-stage">
+                  <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                    <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+                    <path d="M60 32 36 42v18c0 16 10.4 29.6 24 34 13.6-4.4 24-18 24-34V42L60 32Z" stroke="currentColor" stroke-width="4" />
+                  </svg>
+                </div>
+                <div class="m01-body">
+                  <div class="m01-stage-top">
+                    <span class="m01-stage-code font-mono">{{ ins.policyNumber }}</span>
+                    <app-status-indicator label="คุ้มครอง" tone="success" />
+                  </div>
+                  <div class="m01-head">
+                    <h2 class="m01-title">{{ ins.planName }}</h2>
+                    <p class="m01-subtitle">{{ ins.providerName }}</p>
+                  </div>
+                  <div class="m01-meta-list">
+                    <div class="m01-meta-row">
+                      <span class="m01-meta-key">เบี้ย/เดือน</span>
+                      <span class="m01-meta-val tabular-nums">{{ formatCurrency(ins.employerPremiumMonthly) }}</span>
+                    </div>
+                    <div class="m01-meta-row">
+                      <span class="m01-meta-key">สิ้นสุดความคุ้มครอง</span>
+                      <span class="m01-meta-val tabular-nums">{{ formatDate(ins.coverageEndDate) }}</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            }
+          } @else {
+            @for (loan of allLoans(); track loan.id) {
+              <article class="m01-card">
+                <div class="m01-stage">
+                  <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                    <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+                    <rect x="32" y="42" width="56" height="36" rx="6" stroke="currentColor" stroke-width="4" />
+                  </svg>
+                </div>
+                <div class="m01-body">
+                  <div class="m01-stage-top">
+                    <span class="m01-stage-code font-mono">{{ loan.loanType }}</span>
+                    <app-status-indicator [label]="loan.status" [tone]="getStatusTone(loan.status)" />
+                  </div>
+                  <div class="m01-head">
+                    <h2 class="m01-title">{{ loan.employeeName }}</h2>
+                    <p class="m01-subtitle tabular-nums">คงเหลือ {{ formatCurrency(loan.remainingBalance) }}</p>
+                  </div>
+                  <div class="m01-meta-list">
+                    <div class="m01-meta-row">
+                      <span class="m01-meta-key">วงเงินกู้</span>
+                      <span class="m01-meta-val tabular-nums">{{ formatCurrency(loan.principalAmount) }}</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            }
+          }
+        </div>
+      } @else if (manageSubTab() === 'structures') {
         <app-data-table
           title="โครงสร้างกระบอกเงินเดือน (Salary Structures)"
           [rows]="salaryStructures()"

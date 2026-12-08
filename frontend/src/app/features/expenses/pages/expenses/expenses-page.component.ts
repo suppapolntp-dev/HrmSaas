@@ -57,6 +57,7 @@ export class ExpensesPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly activeTab = signal<ExpenseTab>('my');
+  readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
   readonly categoryOptions = computed<SelectDropdownOption[]>(() =>
     this.categories().map((c) => ({ value: c.id, label: c.name })),
   );

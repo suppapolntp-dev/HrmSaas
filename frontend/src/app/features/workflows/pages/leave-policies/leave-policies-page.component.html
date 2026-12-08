@@ -92,23 +92,90 @@
       </article>
     </section>
 
-    <app-data-table
-      title="ตารางนโยบายสิทธิ์วันลา"
-      [searchable]="true"
-      searchPlaceholder="ค้นหารหัสหรือชื่อประเภทวันลา..."
-      [searchQuery]="searchQuery()"
-      [columns]="columns"
-      [rows]="filteredPolicies()"
-      [actions]="tableActions"
-      [showSortDropdown]="false"
-      [page]="page()"
-      [pageSize]="pageSize()"
-      [totalCount]="filteredPolicies().length"
-      [cellTemplates]="{ minTenureMonths: tenureCell, isPaid: paidCell }"
-      (searchChange)="searchQuery.set($event); page.set(1)"
-      (pageChange)="page.set($event)"
-      (pageSizeChange)="pageSize.set($event); page.set(1)"
-    />
+    <div class="section-toolbar-row">
+      <h2 class="section-title">ตารางนโยบายสิทธิ์วันลา</h2>
+      <div class="view-switch" role="group" aria-label="รูปแบบการแสดงผล">
+        <button
+          type="button"
+          class="view-switch-btn focus-ring"
+          [class.is-active]="viewMode() === 'CARDS'"
+          (click)="viewMode.set('CARDS')"
+        >
+          การ์ด
+        </button>
+        <button
+          type="button"
+          class="view-switch-btn focus-ring"
+          [class.is-active]="viewMode() === 'TABLE'"
+          (click)="viewMode.set('TABLE')"
+        >
+          ตาราง
+        </button>
+      </div>
+    </div>
+
+    @if (viewMode() === 'CARDS') {
+      <div class="m01-grid">
+        @for (policy of filteredPolicies(); track policy.id) {
+          <article class="m01-card">
+            <div class="m01-stage">
+              <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+                <rect x="36" y="38" width="48" height="44" rx="6" stroke="currentColor" stroke-width="4" />
+                <path d="M46 54h28M46 66h18" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div class="m01-body">
+              <div class="m01-stage-top">
+                <span class="m01-stage-code font-mono">{{ policy.leaveTypeCode }}</span>
+                <app-status-indicator [label]="policy.isPaid ? 'จ่ายค่าจ้าง' : 'ไม่รับค่าจ้าง'" [tone]="policy.isPaid ? 'success' : 'neutral'" />
+              </div>
+              <div class="m01-head">
+                <h3 class="m01-title">{{ policy.leaveTypeName }}</h3>
+                <p class="m01-subtitle tabular-nums">อายุงาน {{ formatTenureRange(policy) }} เดือน</p>
+              </div>
+              <div class="m01-meta-list">
+                <div class="m01-meta-row">
+                  <span class="m01-meta-key">โควตา/ปี</span>
+                  <span class="m01-meta-val tabular-nums">{{ policy.annualQuotaDays }} วัน</span>
+                </div>
+                <div class="m01-meta-row">
+                  <span class="m01-meta-key">ยกยอดสูงสุด</span>
+                  <span class="m01-meta-val tabular-nums">{{ policy.maxCarryOverDays }} วัน</span>
+                </div>
+                <div class="m01-meta-row">
+                  <span class="m01-meta-key">กติกา Prorate</span>
+                  <span class="m01-meta-val font-mono">{{ policy.prorateRule }}</span>
+                </div>
+              </div>
+              <div class="m01-actions">
+                <button type="button" class="btn-secondary focus-ring m01-cta-full" (click)="openDrawer(policy)">
+                  แก้ไขนโยบาย
+                </button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <app-data-table
+        title="ตารางนโยบายสิทธิ์วันลา"
+        [searchable]="true"
+        searchPlaceholder="ค้นหารหัสหรือชื่อประเภทวันลา..."
+        [searchQuery]="searchQuery()"
+        [columns]="columns"
+        [rows]="filteredPolicies()"
+        [actions]="tableActions"
+        [showSortDropdown]="false"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [totalCount]="filteredPolicies().length"
+        [cellTemplates]="{ minTenureMonths: tenureCell, isPaid: paidCell }"
+        (searchChange)="searchQuery.set($event); page.set(1)"
+        (pageChange)="page.set($event)"
+        (pageSizeChange)="pageSize.set($event); page.set(1)"
+      />
+    }
 
     <ng-template #tenureCell let-row><span class="tabular-nums">{{ formatTenureRange(row) }}</span></ng-template>
     <ng-template #paidCell let-row>

@@ -32,6 +32,7 @@ export class AnalyticsPageComponent implements OnInit {
 
   readonly summary = signal<ExecutiveAnalyticsSummaryDto | null>(null);
   readonly activeTab = signal<'people' | 'finance'>('people');
+  readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
 

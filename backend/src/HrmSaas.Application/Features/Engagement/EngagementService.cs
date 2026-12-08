@@ -104,14 +104,14 @@ public sealed class EngagementService
         var result = new List<EmployeeRecognitionDto>(rows.Count);
         foreach (EmployeeRecognition row in rows)
         {
-            employeeNames.TryGetValue(row.SenderEmployeeId, out string? senderName);
+            bool isCurrentSender = row.SenderEmployeeId == currentEmployee.Id;
             employeeNames.TryGetValue(row.RecipientEmployeeId, out string? recipientName);
             badges.TryGetValue(row.BadgeId, out RecognitionBadge? badge);
 
             result.Add(new EmployeeRecognitionDto(
                 row.Id,
-                row.SenderEmployeeId,
-                senderName ?? string.Empty,
+                isCurrentSender ? row.SenderEmployeeId : Guid.Empty,
+                isCurrentSender ? "คุณ" : "เพื่อนร่วมงาน (ไม่ระบุชื่อ)",
                 row.RecipientEmployeeId,
                 recipientName ?? string.Empty,
                 row.BadgeId,
@@ -194,7 +194,7 @@ public sealed class EngagementService
         return new EmployeeRecognitionDto(
             recognition.Id,
             sender.Id,
-            $"{sender.FirstName} {sender.LastName}".Trim(),
+            "คุณ",
             recipient.Id,
             $"{recipient.FirstName} {recipient.LastName}".Trim(),
             badge.Id,

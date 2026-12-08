@@ -28,59 +28,154 @@
     [skeletonRows]="6"
     (retry)="loadRbac()"
   >
-    <div class="split-grid">
-      <aside class="surface-card role-list-card">
-        <div class="role-search-bar">
-          <input
-            type="search"
-            class="role-search-input focus-ring"
-            placeholder="ค้นหาบทบาท..."
-            [value]="roleSearchQuery()"
-            (input)="roleSearchQuery.set($any($event.target).value)"
-          />
+    @if (selectedRole(); as role) {
+      <div class="role-topbar" (keydown.escape)="closeRoleDropdown()">
+        <div class="role-dropdown-anchor">
           <button
             type="button"
-            class="btn-primary role-add-btn focus-ring"
-            title="สร้างบทบาทใหม่"
-            (click)="openCreateDrawer()"
+            class="btn-secondary role-dropdown-trigger focus-ring"
+            aria-label="เลือกบทบาท"
+            aria-haspopup="listbox"
+            [attr.aria-expanded]="isRoleDropdownOpen()"
+            (click)="toggleRoleDropdown()"
           >
-            +
+            <span class="role-badge-avatar" aria-hidden="true">{{ getRoleBadgeCode(role.code) }}</span>
+            <span class="role-dropdown-meta">
+              <span class="role-dropdown-name">{{ role.name }}</span>
+              <span class="role-meta font-mono tabular-nums">{{ role.code }} · {{ role.permissionCodes.length }} สิทธิ์</span>
+            </span>
+            <svg class="role-dropdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
+            </svg>
           </button>
-        </div>
 
-        <div class="role-list">
-          @for (role of filteredRoles(); track role.id) {
-            <button
-              type="button"
-              class="role-item focus-ring"
-              [class.is-active]="selectedRoleId() === role.id"
-              (click)="selectRole(role)"
-            >
-              <span class="role-name">{{ role.name }}</span>
-              <span class="role-meta tabular-nums">{{ role.code }} · {{ role.permissionCodes.length }} สิทธิ์</span>
-            </button>
+          @if (isRoleDropdownOpen()) {
+            <div class="role-dropdown-backdrop" (click)="closeRoleDropdown()" aria-hidden="true"></div>
+            <div class="surface-card role-dropdown-menu" role="listbox" aria-label="รายชื่อบทบาท">
+              <input
+                type="search"
+                class="role-search-input focus-ring"
+                placeholder="ค้นหาบทบาท..."
+                [value]="roleSearchQuery()"
+                (input)="roleSearchQuery.set($any($event.target).value)"
+              />
+              <div class="role-dropdown-list">
+                @for (item of filteredRoles(); track item.id) {
+                  <button
+                    type="button"
+                    role="option"
+                    class="role-dropdown-item focus-ring"
+                    [class.is-active]="selectedRoleId() === item.id"
+                    [attr.aria-selected]="selectedRoleId() === item.id"
+                    (click)="selectRoleFromDropdown(item)"
+                  >
+                    <span class="role-badge-avatar" aria-hidden="true">{{ getRoleBadgeCode(item.code) }}</span>
+                    <span class="role-dropdown-meta">
+                      <span class="role-name">{{ item.name }}</span>
+                      <span class="role-meta font-mono tabular-nums">{{ item.code }} · {{ item.permissionCodes.length }} สิทธิ์</span>
+                    </span>
+                  </button>
+                }
+              </div>
+            </div>
           }
         </div>
-      </aside>
+
+        <button type="button" class="btn-primary focus-ring" (click)="openCreateDrawer()">
+          + สร้างบทบาทใหม่
+        </button>
+      </div>
+    }
+
+    <div class="split-grid">
+      @if (selectedRole(); as role) {
+        <article class="m01-card" aria-label="ข้อมูลบทบาทที่เลือก">
+          <div class="m01-stage">
+            <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+              <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+              <path d="M60 28 34 38v21c0 17.5 11.1 33.4 26 39 14.9-5.6 26-21.5 26-39V38L60 28Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+            </svg>
+          </div>
+
+          <div class="m01-body">
+            <div class="m01-stage-top">
+              <span class="m01-stage-code font-mono tabular-nums">{{ role.code }}</span>
+              <span class="role-meta tabular-nums">{{ draftPermissionCodes().length }} / {{ permissions().length }} สิทธิ์</span>
+            </div>
+
+            <div class="m01-head">
+              <h2 class="m01-title">{{ role.name }}</h2>
+              <p class="m01-subtitle">บทบาทผู้ใช้งานระบบ (RBAC)</p>
+            </div>
+
+            <div class="m01-meta-list">
+              <div class="m01-meta-row">
+                <span class="m01-meta-key">รหัสบทบาท</span>
+                <span class="m01-meta-val font-mono">{{ role.code }}</span>
+              </div>
+              <div class="m01-meta-row">
+                <span class="m01-meta-key">สิทธิ์ที่เปิดใช้งาน</span>
+                <span class="m01-meta-val tabular-nums">{{ draftPermissionCodes().length }} สิทธิ์</span>
+              </div>
+            </div>
+
+            <div class="m01-actions avatar-switcher-bar" aria-label="สลับบทบาท">
+              <button
+                type="button"
+                class="avatar-nav-btn focus-ring"
+                aria-label="บทบาทก่อนหน้า"
+                [disabled]="!canSelectPrevRole()"
+                (click)="onSelectPrevRole()"
+              >
+                &lt;
+              </button>
+
+              <div class="avatar-switcher-dots" role="tablist" aria-label="เลือกบทบาทด่วน">
+                @for (r of visibleAvatarRoles(); track r.id) {
+                  <button
+                    type="button"
+                    role="tab"
+                    class="avatar-switch-btn focus-ring"
+                    [class.is-selected]="r.id === selectedRoleId()"
+                    [attr.aria-selected]="r.id === selectedRoleId()"
+                    [attr.aria-label]="r.name + ' (' + r.code + ')'"
+                    [title]="r.name + ' · ' + r.code"
+                    (click)="selectRole(r)"
+                  >
+                    {{ getRoleBadgeCode(r.code) }}
+                  </button>
+                }
+              </div>
+
+              <button
+                type="button"
+                class="avatar-nav-btn focus-ring"
+                aria-label="บทบาทถัดไป"
+                [disabled]="!canSelectNextRole()"
+                (click)="onSelectNextRole()"
+              >
+                &gt;
+              </button>
+            </div>
+          </div>
+        </article>
+      }
 
       <section class="surface-card matrix-card">
         @if (selectedRole(); as role) {
           <div class="matrix-topbar">
-            <div class="master-switch-row">
-              <button
-                type="button"
-                role="switch"
-                class="toggle-switch focus-ring"
-                [class.is-on]="allFilteredEnabled()"
-                [attr.aria-checked]="allFilteredEnabled()"
-                (click)="toggleAllFilteredPermissions()"
-              >
-                <span class="toggle-knob"></span>
-              </button>
+            <label class="master-switch-row">
+              <input
+                type="checkbox"
+                class="tree-checkbox focus-ring"
+                [checked]="allFilteredEnabled()"
+                [indeterminate]="someFilteredEnabled()"
+                (change)="toggleAllFilteredPermissions()"
+              />
               <span class="master-switch-label">
                 เปิด/ปิดสิทธิ์ทั้งหมด ({{ role.name }} · {{ draftPermissionCodes().length }}/{{ permissions().length }})
               </span>
-            </div>
+            </label>
 
             <div class="matrix-topbar-actions">
               <input
@@ -104,62 +199,56 @@
             </div>
           </div>
 
-          <ul class="tree-list" role="tree" aria-label="โครงสร้างสิทธิ์ตามโมดูล">
+          <ul class="tree-explorer" role="tree" aria-label="โครงสร้างสิทธิ์ตามโมดูล">
             @for (grp of filteredTreeGroups(); track grp.module) {
               <li class="tree-branch" role="treeitem" [attr.aria-expanded]="isModuleExpanded(grp.module)">
-                <div class="tree-module-row">
+                <div class="tree-node-row">
                   <button
                     type="button"
-                    class="tree-expand-btn focus-ring"
+                    class="tree-chevron-btn focus-ring"
                     (click)="toggleModuleExpand(grp.module)"
                     [attr.aria-label]="isModuleExpanded(grp.module) ? 'ยุบ ' + grp.module : 'กาง ' + grp.module"
                   >
-                    <span class="tree-chevron">{{ isModuleExpanded(grp.module) ? '▾' : '▸' }}</span>
+                    {{ isModuleExpanded(grp.module) ? '▾' : '▸' }}
+                  </button>
+
+                  <input
+                    type="checkbox"
+                    class="tree-checkbox focus-ring"
+                    [checked]="isGroupAllEnabled(grp)"
+                    [indeterminate]="isGroupPartiallyEnabled(grp)"
+                    [attr.aria-label]="'เปิดปิดทั้งหมวด ' + grp.module"
+                    (change)="toggleGroupPermissions(grp)"
+                  />
+
+                  <button
+                    type="button"
+                    class="tree-node-trigger focus-ring"
+                    (click)="toggleModuleExpand(grp.module)"
+                  >
+                    <svg class="tree-folder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
+                    </svg>
                     <span class="module-heading">{{ grp.module }}</span>
                     <span class="module-count tabular-nums">
                       ({{ getGroupEnabledCount(grp) }} / {{ grp.permissions.length }})
                     </span>
                   </button>
-
-                  <div class="perm-switch-wrap">
-                    <span class="switch-state-text">ทั้งหมวด</span>
-                    <button
-                      type="button"
-                      role="switch"
-                      class="toggle-switch focus-ring"
-                      [class.is-on]="isGroupAllEnabled(grp)"
-                      [attr.aria-checked]="isGroupAllEnabled(grp)"
-                      [attr.aria-label]="'เปิดปิดทั้งหมวด ' + grp.module"
-                      (click)="toggleGroupPermissions(grp)"
-                    >
-                      <span class="toggle-knob"></span>
-                    </button>
-                  </div>
                 </div>
 
                 @if (isModuleExpanded(grp.module)) {
                   <ul class="tree-children" role="group">
                     @for (perm of grp.permissions; track perm.id) {
-                      <li class="tree-perm-row" [class.is-enabled]="hasDraftPermission(perm.code)" role="treeitem">
-                        <div class="tree-perm-info">
-                          <strong class="perm-title">{{ perm.description }}</strong>
-                          <code class="perm-code font-mono">{{ perm.code }}</code>
-                        </div>
-
-                        <div class="perm-switch-wrap">
-                          <span class="switch-state-text">{{ hasDraftPermission(perm.code) ? 'On' : 'Off' }}</span>
-                          <button
-                            type="button"
-                            role="switch"
-                            class="toggle-switch focus-ring"
-                            [class.is-on]="hasDraftPermission(perm.code)"
-                            [attr.aria-checked]="hasDraftPermission(perm.code)"
-                            [attr.aria-label]="perm.description"
-                            (click)="toggleDraftPermission(perm.code)"
-                          >
-                            <span class="toggle-knob"></span>
-                          </button>
-                        </div>
+                      <li class="tree-leaf-row" [title]="perm.code" role="treeitem">
+                        <label class="tree-leaf-label">
+                          <input
+                            type="checkbox"
+                            class="tree-checkbox focus-ring"
+                            [checked]="hasDraftPermission(perm.code)"
+                            (change)="toggleDraftPermission(perm.code)"
+                          />
+                          <span class="perm-title" [title]="perm.code">{{ perm.description }}</span>
+                        </label>
                       </li>
                     }
                   </ul>

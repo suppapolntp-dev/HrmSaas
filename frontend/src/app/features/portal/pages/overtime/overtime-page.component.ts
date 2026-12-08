@@ -71,6 +71,7 @@ export class OvertimePageComponent implements OnInit {
   );
 
   readonly activeTab = signal<OvertimePageTab>('MY_REQUESTS');
+  readonly myViewMode = signal<'CARDS' | 'TABLE'>('CARDS');
 
   readonly requests = signal<ApprovalRequestDto[]>([]);
   readonly pendingOtRequests = signal<ApprovalRequestDto[]>([]);

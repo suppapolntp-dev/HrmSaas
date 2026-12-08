@@ -70,8 +70,8 @@
 
         @for (row of rows(); track row.department.id) {
           <div class="daily-dept-row">
-            <div class="dept-cell" [style.paddingLeft.px]="12 + row.depth * 14">
-              @if (row.hasChildren) {
+            <div class="dept-cell" [style.paddingLeft.px]="10 + row.depth * 14">
+              @if (row.hasChildren || row.shiftBars.length > 0) {
                 <button
                   type="button"
                   class="tree-toggle-btn focus-ring"
@@ -86,20 +86,21 @@
                     height="13"
                     fill="none"
                     stroke="currentColor"
-                    stroke-width="1.6"
+                    stroke-width="1.75"
                     aria-hidden="true"
                   >
                     <path stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6" />
                   </svg>
                 </button>
               } @else {
-                <span class="dept-avatar" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
-                    <circle cx="12" cy="8.5" r="3.2" />
-                    <path d="M6 19c.7-3.1 3-4.8 6-4.8s5.3 1.7 6 4.8Z" />
-                  </svg>
-                </span>
+                <span class="tree-leaf-spacer" aria-hidden="true"></span>
               }
+
+              <span class="dept-folder-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
+                </svg>
+              </span>
 
               <div class="dept-info">
                 <span class="dept-name">{{ row.department.name }}</span>
@@ -174,7 +175,8 @@
           @if (isExpanded(row.department.id) && row.shiftBars.length > 0) {
             @for (bar of row.shiftBars; track bar.shift.id) {
               <div class="daily-sub-row">
-                <div class="dept-cell is-sub" [style.paddingLeft.px]="30 + row.depth * 14">
+                <div class="dept-cell is-sub" [style.paddingLeft.px]="34 + row.depth * 14">
+                  <span class="tree-branch-tick" aria-hidden="true"></span>
                   <div class="dept-info">
                     <span class="sub-shift-name">{{ bar.shift.name }}</span>
                     <span class="dept-meta tabular-nums">{{ bar.timeWindow }} · {{ bar.members.length }} คน</span>

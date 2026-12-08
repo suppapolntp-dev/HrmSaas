@@ -117,6 +117,7 @@ describe('All 18 New Pages — API: OFF Kill-Switch Verification', () => {
 
     const balReq = httpMock.expectOne('/api/v1/leaves/my-balances');
     const reqReq = httpMock.expectOne('/api/v1/leaves/my-requests');
+    const rosterReq = httpMock.expectOne('/api/v1/rosters/my-upcoming?days=14');
 
     balReq.flush([
       {
@@ -133,11 +134,12 @@ describe('All 18 New Pages — API: OFF Kill-Switch Verification', () => {
       },
     ]);
     reqReq.flush([]);
+    rosterReq.flush([]);
 
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('ลาพักร้อน');
-    expect(compiled.textContent).toContain('คงเหลือ 7 วัน');
+    expect(compiled.textContent).toContain('/ 10 วันคงเหลือ');
   });
 
   it('AuditLogsPageComponent loads paged audit entries when API is ON', () => {

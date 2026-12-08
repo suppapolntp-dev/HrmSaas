@@ -54,6 +54,7 @@ export class LeavePoliciesPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly policies = signal<LeavePolicyItemDto[]>([]);
+  readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
   readonly jobGrades = signal<JobGradeDto[]>([]);
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);

@@ -63,6 +63,7 @@ export class PerformancePageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly activeTab = signal<PerformanceTab>('goals');
+  readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
   readonly cycles = signal<PerformanceCycleDto[]>([]);
   readonly goals = signal<EmployeeGoalDto[]>([]);
   readonly reviews = signal<PerformanceReviewDto[]>([]);

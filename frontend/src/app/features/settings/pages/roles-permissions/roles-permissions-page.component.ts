@@ -60,6 +60,36 @@ export class RolesPermissionsPageComponent implements OnInit {
   readonly isCreateDrawerOpen = signal(false);
   readonly isCreating = signal(false);
   readonly createError = signal<string | null>(null);
+  readonly isRoleDropdownOpen = signal(false);
+
+  readonly selectedRoleIndex = computed(() => {
+    const id = this.selectedRoleId();
+    const list = this.roles();
+    if (!id || list.length === 0) {
+      return -1;
+    }
+    return list.findIndex((r) => r.id === id);
+  });
+
+  readonly canSelectPrevRole = computed(() => this.selectedRoleIndex() > 0);
+  readonly canSelectNextRole = computed(() => {
+    const idx = this.selectedRoleIndex();
+    const list = this.roles();
+    return idx >= 0 && idx < list.length - 1;
+  });
+
+  readonly visibleAvatarRoles = computed(() => {
+    const list = this.roles();
+    if (list.length <= 5) {
+      return list;
+    }
+    const idx = Math.max(0, this.selectedRoleIndex());
+    let start = Math.max(0, idx - 2);
+    if (start + 5 > list.length) {
+      start = list.length - 5;
+    }
+    return list.slice(start, start + 5);
+  });
 
   readonly createRoleForm = this.formBuilder.nonNullable.group({
     code: ['', [Validators.required, Validators.maxLength(50)]],
@@ -149,6 +179,40 @@ export class RolesPermissionsPageComponent implements OnInit {
     this.expandAllModules();
   }
 
+  toggleRoleDropdown(): void {
+    this.isRoleDropdownOpen.update((open) => !open);
+  }
+
+  closeRoleDropdown(): void {
+    this.isRoleDropdownOpen.set(false);
+  }
+
+  selectRoleFromDropdown(role: RoleDto): void {
+    this.closeRoleDropdown();
+    this.selectRole(role);
+  }
+
+  onSelectPrevRole(): void {
+    const idx = this.selectedRoleIndex();
+    const list = this.roles();
+    if (idx > 0 && list[idx - 1]) {
+      this.selectRole(list[idx - 1]);
+    }
+  }
+
+  onSelectNextRole(): void {
+    const idx = this.selectedRoleIndex();
+    const list = this.roles();
+    if (idx >= 0 && idx < list.length - 1 && list[idx + 1]) {
+      this.selectRole(list[idx + 1]);
+    }
+  }
+
+  getRoleBadgeCode(code: string): string {
+    const clean = code.trim().toUpperCase();
+    return clean.length > 0 ? clean.slice(0, 2) : 'RL';
+  }
+
   readonly filteredPermissions = computed(() => {
     const mod = this.moduleFilter().trim();
     if (mod.length === 0) {
@@ -164,6 +228,21 @@ export class RolesPermissionsPageComponent implements OnInit {
     }
     const draft = this.draftPermissionCodes();
     return list.every((p) => draft.includes(p.code));
+  });
+
+  readonly someFilteredEnabled = computed(() => {
+    const list = this.filteredPermissions();
+    if (list.length === 0) {
+      return false;
+    }
+    const draft = this.draftPermissionCodes();
+    let count = 0;
+    for (const p of list) {
+      if (draft.includes(p.code)) {
+        count += 1;
+      }
+    }
+    return count > 0 && count < list.length;
   });
 
   readonly selectedRole = computed(() => {
@@ -203,7 +282,7 @@ export class RolesPermissionsPageComponent implements OnInit {
         next: (res) => {
           this.roles.set(res.roles);
           this.permissions.set(res.permissions);
-          this.expandAllModules();
+          this.collapseAllModules();
           if (res.roles.length > 0) {
             const existing = res.roles.find((r) => r.id === this.selectedRoleId()) ?? res.roles[0];
             this.selectRole(existing);
@@ -271,6 +350,11 @@ export class RolesPermissionsPageComponent implements OnInit {
 
   isGroupAllEnabled(group: PermissionGroup): boolean {
     return group.permissions.length > 0 && this.getGroupEnabledCount(group) === group.permissions.length;
+  }
+
+  isGroupPartiallyEnabled(group: PermissionGroup): boolean {
+    const count = this.getGroupEnabledCount(group);
+    return count > 0 && count < group.permissions.length;
   }
 
   toggleGroupPermissions(group: PermissionGroup): void {

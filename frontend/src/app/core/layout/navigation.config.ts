@@ -30,12 +30,14 @@ export interface NavItem {
 }
 
 export interface NavGroup {
+  groupKey: string;
   groupLabel: string;
   items: readonly NavItem[];
 }
 
 export const SIDEBAR_NAV_GROUPS: readonly NavGroup[] = [
   {
+    groupKey: 'ess',
     groupLabel: 'พื้นที่พนักงาน (ESS)',
     items: [
       { label: 'แดชบอร์ด', route: '/portal/dashboard', icon: 'dashboard', keywords: ['dashboard', 'home', 'หน้าหลัก'] },
@@ -47,6 +49,7 @@ export const SIDEBAR_NAV_GROUPS: readonly NavGroup[] = [
     ],
   },
   {
+    groupKey: 'org',
     groupLabel: 'องค์กรและพนักงาน',
     items: [
       { label: 'บริษัทและสาขา', route: '/org/companies-branches', icon: 'building', permission: 'org.branch.manage', keywords: ['company', 'branch', 'map', 'สาขา', 'แผนที่'] },
@@ -56,6 +59,7 @@ export const SIDEBAR_NAV_GROUPS: readonly NavGroup[] = [
     ],
   },
   {
+    groupKey: 'attendance-workflows',
     groupLabel: 'เวลาและสายอนุมัติ',
     items: [
       { label: 'กล่องอนุมัติคำขอ', route: '/workflows/inbox', icon: 'inbox', permission: 'workflow.approve', keywords: ['approval', 'inbox', 'อนุมัติ'] },
@@ -66,14 +70,17 @@ export const SIDEBAR_NAV_GROUPS: readonly NavGroup[] = [
     ],
   },
   {
+    groupKey: 'payroll-system',
     groupLabel: 'เงินเดือนและระบบ',
     items: [
       { label: 'งวดเงินเดือน', route: '/payroll/periods', icon: 'wallet', permissions: ['payroll.period.manage', 'payroll.calculate'], keywords: ['payroll', 'period', 'งวดเงินเดือน'] },
       { label: 'บทบาทและสิทธิ์ (RBAC)', route: '/settings/roles-permissions', icon: 'shield', permission: 'settings.rbac.manage', keywords: ['rbac', 'role', 'permission', 'สิทธิ์'] },
       { label: 'ประวัติการใช้งาน (Audit)', route: '/settings/audit-logs', icon: 'history', permission: 'settings.audit.read', keywords: ['audit', 'log', 'ประวัติ'] },
+      { label: 'ธีมและสีระบบ', route: '/settings/theme', icon: 'palette', keywords: ['theme', 'color', 'dark', 'ธีม', 'สี'] },
     ],
   },
   {
+    groupKey: 'growth-welfare',
     groupLabel: 'การเติบโตและสวัสดิการ',
     items: [
       {

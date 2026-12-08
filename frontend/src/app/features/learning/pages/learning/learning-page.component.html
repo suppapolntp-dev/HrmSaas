@@ -90,26 +90,24 @@
       </button>
     </nav>
 
-    @if (activeTab() === 'courses') {
-      <div class="view-switch" role="group" aria-label="รูปแบบการแสดงผล">
-        <button
-          type="button"
-          class="view-switch-btn focus-ring"
-          [class.is-active]="viewMode() === 'CARDS'"
-          (click)="viewMode.set('CARDS')"
-        >
-          การ์ด
-        </button>
-        <button
-          type="button"
-          class="view-switch-btn focus-ring"
-          [class.is-active]="viewMode() === 'TABLE'"
-          (click)="viewMode.set('TABLE')"
-        >
-          ตาราง
-        </button>
-      </div>
-    }
+    <div class="view-switch" role="group" aria-label="รูปแบบการแสดงผล">
+      <button
+        type="button"
+        class="view-switch-btn focus-ring"
+        [class.is-active]="viewMode() === 'CARDS'"
+        (click)="viewMode.set('CARDS')"
+      >
+        การ์ด
+      </button>
+      <button
+        type="button"
+        class="view-switch-btn focus-ring"
+        [class.is-active]="viewMode() === 'TABLE'"
+        (click)="viewMode.set('TABLE')"
+      >
+        ตาราง
+      </button>
+    </div>
   </div>
 
   <app-state-container
@@ -181,39 +179,121 @@
         />
       }
     } @else if (activeTab() === 'enrollments') {
-      <app-data-table
-        title="รายการลงทะเบียนเรียนของฉัน"
-        [searchable]="true"
-        searchPlaceholder="ค้นหารหัสหรือชื่อหลักสูตร..."
-        [searchQuery]="searchQuery()"
-        [columns]="enrollmentColumns"
-        [rows]="filteredEnrollments()"
-        [actions]="enrollmentActions"
-        [showSortDropdown]="false"
-        [page]="page()"
-        [pageSize]="pageSize()"
-        [totalCount]="filteredEnrollments().length"
-        [cellTemplates]="{ progressPercent: pctCell, enrolledAt: dateCell, status: statusCell }"
-        (searchChange)="searchQuery.set($event); page.set(1)"
-        (pageChange)="page.set($event)"
-        (pageSizeChange)="pageSize.set($event); page.set(1)"
-      />
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (row of filteredEnrollments(); track row.id) {
+            <article class="m01-card">
+              <div class="m01-stage">
+                <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                  <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+                  <circle cx="60" cy="60" r="24" stroke="currentColor" stroke-width="4" />
+                  <path d="m52 60 6 6 12-12" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono tabular-nums">{{ row.courseCode }}</span>
+                  <app-status-indicator [label]="row.status" [tone]="getStatusTone(row.status)" />
+                </div>
+                <div class="m01-head">
+                  <h2 class="m01-title">{{ row.courseTitle }}</h2>
+                  <p class="m01-subtitle tabular-nums">ความคืบหน้า {{ formatPercent(row.progressPercent) }}</p>
+                </div>
+                <div class="ux-progress-track">
+                  <div class="ux-progress-fill is-success" [style.width.%]="row.progressPercent"></div>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">คะแนนประเมิน</span>
+                    <span class="m01-meta-val tabular-nums">{{ row.assessmentScore ?? '—' }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">วันที่ลงทะเบียน</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatDate(row.enrolledAt) }}</span>
+                  </div>
+                </div>
+                <div class="m01-actions">
+                  <button type="button" class="btn-secondary focus-ring m01-cta-full" (click)="handleEnrollmentAction(row)">
+                    อัปเดตความคืบหน้า
+                  </button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="รายการลงทะเบียนเรียนของฉัน"
+          [searchable]="true"
+          searchPlaceholder="ค้นหารหัสหรือชื่อหลักสูตร..."
+          [searchQuery]="searchQuery()"
+          [columns]="enrollmentColumns"
+          [rows]="filteredEnrollments()"
+          [actions]="enrollmentActions"
+          [showSortDropdown]="false"
+          [page]="page()"
+          [pageSize]="pageSize()"
+          [totalCount]="filteredEnrollments().length"
+          [cellTemplates]="{ progressPercent: pctCell, enrolledAt: dateCell, status: statusCell }"
+          (searchChange)="searchQuery.set($event); page.set(1)"
+          (pageChange)="page.set($event)"
+          (pageSizeChange)="pageSize.set($event); page.set(1)"
+        />
+      }
     } @else {
-      <app-data-table
-        title="ทักษะและระดับความสามารถ"
-        [searchable]="true"
-        searchPlaceholder="ค้นหารหัสหรือชื่อทักษะ..."
-        [searchQuery]="searchQuery()"
-        [columns]="skillColumns"
-        [rows]="filteredSkills()"
-        [showSortDropdown]="false"
-        [page]="page()"
-        [pageSize]="pageSize()"
-        [totalCount]="filteredSkills().length"
-        (searchChange)="searchQuery.set($event); page.set(1)"
-        (pageChange)="page.set($event)"
-        (pageSizeChange)="pageSize.set($event); page.set(1)"
-      />
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (skill of filteredSkills(); track skill.id) {
+            <article class="m01-card">
+              <div class="m01-stage">
+                <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                  <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+                  <polygon points="60 30 68 49 89 51 73 65 78 86 60 75 42 86 47 65 31 51 52 49" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono tabular-nums">{{ skill.skillCode }}</span>
+                  <app-status-indicator
+                    [label]="skill.proficiencyLevel >= skill.targetLevel ? 'ผ่านเป้าหมาย' : 'กำลังพัฒนา'"
+                    [tone]="skill.proficiencyLevel >= skill.targetLevel ? 'success' : 'info'"
+                  />
+                </div>
+                <div class="m01-head">
+                  <h2 class="m01-title">{{ skill.skillName }}</h2>
+                  <p class="m01-subtitle">{{ skill.category }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">ระดับปัจจุบัน</span>
+                    <span class="m01-meta-val tabular-nums">ระดับ {{ skill.proficiencyLevel }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">ระดับเป้าหมาย</span>
+                    <span class="m01-meta-val tabular-nums">ระดับ {{ skill.targetLevel }}</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="ทักษะและระดับความสามารถ"
+          [searchable]="true"
+          searchPlaceholder="ค้นหารหัสหรือชื่อทักษะ..."
+          [searchQuery]="searchQuery()"
+          [columns]="skillColumns"
+          [rows]="filteredSkills()"
+          [showSortDropdown]="false"
+          [page]="page()"
+          [pageSize]="pageSize()"
+          [totalCount]="filteredSkills().length"
+          (searchChange)="searchQuery.set($event); page.set(1)"
+          (pageChange)="page.set($event)"
+          (pageSizeChange)="pageSize.set($event); page.set(1)"
+        />
+      }
     }
 
     <ng-template #pctCell let-row><span class="tabular-nums">{{ formatPercent(row.progressPercent) }}</span></ng-template>

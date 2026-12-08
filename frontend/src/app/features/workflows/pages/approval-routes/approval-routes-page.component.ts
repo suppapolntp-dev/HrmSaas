@@ -65,6 +65,7 @@ export class ApprovalRoutesPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly routes = signal<WorkflowDefinitionDto[]>([]);
+  readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
   readonly departments = signal<DepartmentDto[]>([]);
   readonly roles = signal<RoleDto[]>([]);
   readonly employees = signal<EmployeeListItemDto[]>([]);
