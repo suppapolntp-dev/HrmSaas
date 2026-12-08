@@ -298,6 +298,8 @@
       [rowAccentFn]="rowAccentFn"
       [sortBy]="sortBy()"
       [sortDirection]="sortDirection()"
+      [collapsibleFilters]="true"
+      [activeFilterCount]="statusFilter().length > 0 ? 1 : 0"
       [page]="page()"
       [pageSize]="pageSize()"
       [totalCount]="sortedRecords().length"
@@ -312,6 +314,7 @@
       }"
       (searchChange)="onSearchChange($event)"
       (sortChange)="onSortChange($event)"
+      (clearFilters)="resetFilters()"
       (pageChange)="onPageChange($event)"
       (pageSizeChange)="onPageSizeChange($event)"
     >
@@ -334,29 +337,24 @@
             (change)="onEndDateChange($event)"
           />
         </label>
-        <label class="filter-field">
+        <div class="filter-field">
           <span class="filter-label">สถานะ</span>
-          <select
-            class="filter-input focus-ring"
+          <app-select-dropdown
+            size="sm"
+            ariaLabel="สถานะ"
+            [options]="[
+              { value: '', label: 'ทุกสถานะ' },
+              { value: 'PRESENT', label: 'ปกติ' },
+              { value: 'LATE', label: 'มาสาย' },
+              { value: 'EARLY_OUT', label: 'ออกก่อน' },
+              { value: 'MISSING_PUNCH', label: 'ลืมลงเวลา' },
+              { value: 'ABSENT', label: 'ขาดงาน' },
+              { value: 'ON_LEAVE', label: 'วันลา' }
+            ]"
             [value]="statusFilter()"
-            (change)="onStatusFilterChange($event)"
-          >
-            <option value="">ทุกสถานะ</option>
-            <option value="PRESENT">ปกติ</option>
-            <option value="LATE">มาสาย</option>
-            <option value="EARLY_OUT">ออกก่อน</option>
-            <option value="MISSING_PUNCH">ลืมลงเวลา</option>
-            <option value="ABSENT">ขาดงาน</option>
-            <option value="ON_LEAVE">วันลา</option>
-          </select>
-        </label>
-        <button
-          type="button"
-          class="btn-secondary focus-ring"
-          (click)="resetFilters()"
-        >
-          ล้างตัวกรอง
-        </button>
+            (valueChange)="statusFilter.set($event); page.set(1)"
+          />
+        </div>
       </div>
     </app-data-table>
 

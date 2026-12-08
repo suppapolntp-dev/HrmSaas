@@ -116,18 +116,13 @@
             [value]="searchQuery()"
             (input)="searchQuery.set($any($event.target).value); page.set(1)"
           />
-          <select
-            class="inbox-control focus-ring"
-            aria-label="กรองประเภทคำขอ"
+          <app-select-dropdown
+            size="sm"
+            ariaLabel="กรองประเภทคำขอ"
+            [options]="requestTypeOptions"
             [value]="requestTypeFilter()"
-            (change)="requestTypeFilter.set($any($event.target).value); page.set(1)"
-          >
-            <option value="">ทุกประเภทคำขอ</option>
-            <option value="LEAVE">คำขอลา</option>
-            <option value="OVERTIME">คำขอ OT</option>
-            <option value="TIME_ADJUSTMENT">ขอแก้ไขเวลา</option>
-            <option value="EXPENSE">เบิกค่าใช้จ่าย</option>
-          </select>
+            (valueChange)="requestTypeFilter.set($event); page.set(1)"
+          />
         </div>
 
         @if (pagedRows().length === 0) {
@@ -213,20 +208,16 @@
         (pageSizeChange)="pageSize.set($event); page.set(1)"
       >
         <div slot-filters class="filter-controls">
-          <label class="filter-field">
+          <div class="filter-field">
             <span class="filter-label">ประเภทคำขอ</span>
-            <select
-              class="filter-input focus-ring"
+            <app-select-dropdown
+              size="sm"
+              ariaLabel="ประเภทคำขอ"
+              [options]="requestTypeOptions"
               [value]="requestTypeFilter()"
-              (change)="requestTypeFilter.set($any($event.target).value); page.set(1)"
-            >
-              <option value="">ทุกประเภท</option>
-              <option value="LEAVE">ขอลา</option>
-              <option value="OVERTIME">ขอทำ OT</option>
-              <option value="TIME_ADJUSTMENT">ขอแก้ไขเวลา</option>
-              <option value="EXPENSE">เบิกค่าใช้จ่าย</option>
-            </select>
-          </label>
+              (valueChange)="requestTypeFilter.set($event); page.set(1)"
+            />
+          </div>
         </div>
       </app-data-table>
 

@@ -15,6 +15,10 @@ import { APP_CONFIG } from '../../../../core/config/app-config.token';
 import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
 import { DataTableAction, DataTableColumn } from '../../../../shared/ui/data-table/data-table.models';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
+import {
+  SelectDropdownComponent,
+  SelectDropdownOption,
+} from '../../../../shared/ui/select-dropdown/select-dropdown.component';
 import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
@@ -44,6 +48,7 @@ import {
     StatusIndicatorComponent,
     SlideDrawerComponent,
     FormFieldComponent,
+    SelectDropdownComponent,
   ],
   templateUrl: './approval-routes-page.component.html',
   styleUrl: './approval-routes-page.component.css',
@@ -70,6 +75,38 @@ export class ApprovalRoutesPageComponent implements OnInit {
 
   readonly searchQuery = signal('');
   readonly page = signal(1);
+
+  readonly requestTypeOptions: readonly SelectDropdownOption[] = [
+    { value: 'LEAVE', label: 'คำขอลา (LEAVE)' },
+    { value: 'OVERTIME', label: 'คำขอทำ OT (OVERTIME)' },
+    { value: 'TIME_ADJUSTMENT', label: 'คำขอแก้ไขเวลา (TIME_ADJUSTMENT)' },
+  ];
+
+  readonly approverStrategyOptions: readonly SelectDropdownOption[] = [
+    { value: 'DIRECT_MANAGER', label: 'หัวหน้างานสายตรง (DIRECT_MANAGER)' },
+    { value: 'SECONDARY_MANAGER', label: 'ผู้บังคับบัญชาระดับรอง (SECONDARY_MANAGER)' },
+    { value: 'HR_ROLE', label: 'ฝ่ายบุคคล (HR_ROLE)' },
+    { value: 'SPECIFIC_ROLE', label: 'ระบุตามบทบาท (SPECIFIC_ROLE)' },
+    { value: 'SPECIFIC_EMPLOYEE', label: 'ระบุพนักงานเฉพาะคน (SPECIFIC_EMPLOYEE)' },
+  ];
+
+  readonly departmentOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'ทุกแผนก (ค่ากลางบริษัท)' },
+    ...this.departments().map((d) => ({ value: d.id, label: d.name })),
+  ]);
+
+  readonly roleOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'เลือกบทบาท...' },
+    ...this.roles().map((r) => ({ value: r.id, label: r.name })),
+  ]);
+
+  readonly employeeOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'เลือกพนักงานผู้อนุมัติ...' },
+    ...this.employees().map((e) => ({
+      value: e.id,
+      label: `${e.employeeCode} · ${e.firstName} ${e.lastName}`,
+    })),
+  ]);
   readonly pageSize = signal(this.appConfig.defaultPageSize);
 
   readonly isDrawerOpen = signal(false);
@@ -247,6 +284,28 @@ export class ApprovalRoutesPageComponent implements OnInit {
     const value = (event.target as HTMLSelectElement).value;
     this.draftSteps.update((steps) =>
       steps.map((s, idx) => (idx === index ? { ...s, specificRoleId: value || null } : s)),
+    );
+  }
+
+  updateStepStrategyValue(index: number, value: string): void {
+    this.draftSteps.update((steps) =>
+      steps.map((s, idx) =>
+        idx === index
+          ? { ...s, approverStrategy: value, specificRoleId: null, specificEmployeeId: null }
+          : s,
+      ),
+    );
+  }
+
+  updateStepRoleValue(index: number, value: string): void {
+    this.draftSteps.update((steps) =>
+      steps.map((s, idx) => (idx === index ? { ...s, specificRoleId: value || null } : s)),
+    );
+  }
+
+  updateStepEmployeeValue(index: number, value: string): void {
+    this.draftSteps.update((steps) =>
+      steps.map((s, idx) => (idx === index ? { ...s, specificEmployeeId: value || null } : s)),
     );
   }
 

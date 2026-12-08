@@ -101,15 +101,16 @@
         (pageSizeChange)="pageSize.set($event); page.set(1)"
       >
         <div slot-filters class="filter-controls">
-          <label class="filter-field">
+          <div class="filter-field">
             <span class="filter-label">สถานะ</span>
-            <select class="filter-input focus-ring" [value]="statusFilter()" (change)="onStatusChange($event)">
-              <option value="">ทุกสถานะ</option>
-              <option value="PENDING">รออนุมัติ</option>
-              <option value="APPROVED">อนุมัติแล้ว</option>
-              <option value="REJECTED">ปฏิเสธ</option>
-            </select>
-          </label>
+            <app-select-dropdown
+              size="sm"
+              ariaLabel="สถานะ"
+              [options]="statusFilterOptions"
+              [value]="statusFilter()"
+              (valueChange)="statusFilter.set($event); page.set(1)"
+            />
+          </div>
         </div>
       </app-data-table>
 

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal, untracked } from '@angular/core';
+import { SelectDropdownComponent, SelectDropdownOption } from '../../../../shared/ui/select-dropdown/select-dropdown.component';
 
 export interface CalendarModalRange {
   startDate: string;
@@ -52,6 +53,7 @@ function parseIso(iso: string): Date | null {
 @Component({
   selector: 'app-calendar-event-modal',
   standalone: true,
+  imports: [SelectDropdownComponent],
   templateUrl: './calendar-event-modal.component.html',
   styleUrl: './calendar-event-modal.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -89,6 +91,15 @@ export class CalendarEventModalComponent {
     }
     return list;
   });
+
+  readonly monthDropdownOptions: readonly SelectDropdownOption[] = THAI_MONTHS.map((label, idx) => ({
+    value: idx + 1,
+    label,
+  }));
+
+  readonly yearDropdownOptions = computed<SelectDropdownOption[]>(() =>
+    this.yearOptions().map((y) => ({ value: y, label: String(y + 543) })),
+  );
 
   readonly activeRange = computed(() => {
     const startVal = this.selectedStart() || this.todayIso;
@@ -222,15 +233,17 @@ export class CalendarEventModalComponent {
     }
   }
 
-  onMonthChange(event: Event): void {
-    const m = Number((event.target as HTMLSelectElement).value);
+  onMonthChange(val: string | Event): void {
+    const raw = typeof val === 'string' ? val : (val.target as HTMLSelectElement).value;
+    const m = Number(raw);
     if (!Number.isNaN(m)) {
       this.pickerMonth.set(m);
     }
   }
 
-  onYearChange(event: Event): void {
-    const y = Number((event.target as HTMLSelectElement).value);
+  onYearChange(val: string | Event): void {
+    const raw = typeof val === 'string' ? val : (val.target as HTMLSelectElement).value;
+    const y = Number(raw);
     if (!Number.isNaN(y)) {
       this.pickerYear.set(y);
     }

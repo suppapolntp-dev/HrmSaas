@@ -184,9 +184,16 @@
       [isLoggingOut]="isLoggingOut()"
       [breadcrumbGroup]="activeBreadcrumb()?.groupLabel ?? null"
       [breadcrumbPage]="activeBreadcrumb()?.pageLabel ?? null"
+      [searchableItems]="searchableNavItems()"
+      [userName]="displayUserName()"
+      [userEmail]="authSessionStore.user()?.email ?? ''"
+      [userEmployeeCode]="authSessionStore.user()?.employeeCode ?? null"
+      [userInitials]="userInitials()"
+      [profileRoute]="profileRoute()"
       (mobileNavToggle)="toggleMobileNav()"
       (apiToggle)="onToggleApi()"
       (themeToggle)="onToggleTheme()"
+      (navigateRoute)="onNavigateRoute($event)"
       (logout)="onLogout()"
     />
 

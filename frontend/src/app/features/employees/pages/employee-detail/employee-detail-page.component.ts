@@ -4,6 +4,7 @@ import {
   Component,
   DestroyRef,
   OnInit,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -16,6 +17,10 @@ import { ProblemDetails } from '../../../../shared/models/api-response.model';
 import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
 import { DataTableColumn } from '../../../../shared/ui/data-table/data-table.models';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
+import {
+  SelectDropdownComponent,
+  SelectDropdownOption,
+} from '../../../../shared/ui/select-dropdown/select-dropdown.component';
 import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
@@ -54,6 +59,7 @@ import {
     StatusIndicatorComponent,
     SlideDrawerComponent,
     FormFieldComponent,
+    SelectDropdownComponent,
   ],
   templateUrl: './employee-detail-page.component.html',
   styleUrl: './employee-detail-page.component.css',
@@ -72,6 +78,56 @@ export class EmployeeDetailPageComponent implements OnInit {
   readonly positions = signal<PositionDto[]>([]);
   readonly jobGrades = signal<JobGradeDto[]>([]);
   readonly allEmployees = signal<EmployeeListItemDto[]>([]);
+
+  readonly employmentStatusOptions: readonly SelectDropdownOption[] = [
+    { value: 'ACTIVE', label: 'ปฏิบัติงาน' },
+    { value: 'PROBATION', label: 'ทดลองงาน' },
+    { value: 'SUSPENDED', label: 'พักงาน' },
+    { value: 'RESIGNED', label: 'ลาออก' },
+    { value: 'TERMINATED', label: 'พ้นสภาพ' },
+  ];
+
+  readonly contractTypeOptions: readonly SelectDropdownOption[] = [
+    { value: 'PERMANENT', label: 'พนักงานประจำ' },
+    { value: 'PROBATION', label: 'ทดลองงาน' },
+    { value: 'CONTRACT', label: 'สัญญาจ้างชั่วคราว' },
+  ];
+
+  readonly paymentCycleOptions: readonly SelectDropdownOption[] = [
+    { value: 'MONTHLY', label: 'รายเดือน' },
+    { value: 'BIWEEKLY', label: 'รายปักษ์' },
+  ];
+
+  readonly lineTypeOptions: readonly SelectDropdownOption[] = [
+    { value: 'DIRECT', label: 'สายตรง (Direct)' },
+    { value: 'SECONDARY', label: 'สายรอง (Secondary)' },
+  ];
+
+  readonly branchOptions = computed<SelectDropdownOption[]>(() =>
+    this.branches().map((b) => ({ value: b.id, label: b.name })),
+  );
+
+  readonly departmentOptions = computed<SelectDropdownOption[]>(() =>
+    this.departments().map((d) => ({ value: d.id, label: d.name })),
+  );
+
+  readonly positionOptions = computed<SelectDropdownOption[]>(() =>
+    this.positions().map((p) => ({ value: p.id, label: p.title })),
+  );
+
+  readonly jobGradeOptions = computed<SelectDropdownOption[]>(() =>
+    this.jobGrades().map((g) => ({ value: g.id, label: g.name })),
+  );
+
+  readonly managerOptions = computed<SelectDropdownOption[]>(() => {
+    const currentId = this.employee()?.id;
+    return this.allEmployees()
+      .filter((item) => item.id !== currentId)
+      .map((item) => ({
+        value: item.id,
+        label: `${item.employeeCode} · ${item.firstName} ${item.lastName}`,
+      }));
+  });
 
   readonly activeTab = signal<'PROFILE' | 'CONTRACTS' | 'REPORTING' | 'LEAVES'>('PROFILE');
   readonly showcaseTab = signal<'LEAVE' | 'CONTRACT' | 'TEAM'>('LEAVE');

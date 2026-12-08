@@ -1,4 +1,10 @@
-﻿.requests-card {
+﻿:host {
+  display: block;
+  height: 100%;
+  flex: 1;
+}
+
+.requests-card {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);

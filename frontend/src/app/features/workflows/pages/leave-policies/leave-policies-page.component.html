@@ -134,10 +134,7 @@
         </app-form-field>
       </div>
       <app-form-field label="ระดับพนักงาน (เว้นว่าง = ใช้ทุกระดับ)" forId="lp-grade" [control]="policyForm.controls.jobGradeId">
-        <select id="lp-grade" class="form-control focus-ring" formControlName="jobGradeId">
-          <option value="">ทุกระดับพนักงาน</option>
-          @for (g of jobGrades(); track g.id) { <option [value]="g.id">{{ g.name }}</option> }
-        </select>
+        <app-select-dropdown inputId="lp-grade" ariaLabel="ระดับพนักงาน" [options]="jobGradeOptions()" formControlName="jobGradeId" />
       </app-form-field>
       <div class="form-grid-2">
         <app-form-field label="อายุงานขั้นต่ำ (เดือน)" forId="lp-min" [required]="true" [control]="policyForm.controls.minTenureMonths">
@@ -156,11 +153,7 @@
         </app-form-field>
       </div>
       <app-form-field label="กติกา Prorate พนักงานใหม่" forId="lp-pro" [required]="true" [control]="policyForm.controls.prorateRule">
-        <select id="lp-pro" class="form-control focus-ring" formControlName="prorateRule">
-          <option value="NONE">NONE (ได้เต็มสิทธิ์ทันที)</option>
-          <option value="MONTHLY_PRORATE">MONTHLY_PRORATE (เฉลี่ยตามเดือนทำงาน)</option>
-          <option value="AFTER_PROBATION">AFTER_PROBATION (ได้หลังผ่านทดลองงาน)</option>
-        </select>
+        <app-select-dropdown inputId="lp-pro" ariaLabel="กติกา Prorate" [options]="prorateRuleOptions" formControlName="prorateRule" />
       </app-form-field>
       @if (!editingPolicy()) {
         <label class="checkbox-row"><input type="checkbox" formControlName="isPaid" /><span>ได้รับค่าจ้างตามปกติ</span></label>

@@ -59,16 +59,6 @@
       type="button"
       role="tab"
       class="tab-btn focus-ring"
-      [class.is-active]="viewMode() === 'YEAR'"
-      [attr.aria-selected]="viewMode() === 'YEAR'"
-      (click)="setViewMode('YEAR')"
-    >
-      ปี
-    </button>
-    <button
-      type="button"
-      role="tab"
-      class="tab-btn focus-ring"
       [class.is-active]="viewMode() === 'LIST'"
       [attr.aria-selected]="viewMode() === 'LIST'"
       (click)="setViewMode('LIST')"
@@ -165,7 +155,7 @@
                 class="day-cell focus-ring"
                 [class.is-today]="cell.isToday"
                 [class.is-selected]="selectedDayIso() === cell.isoDate"
-                (click)="selectDay(cell.isoDate)"
+                (click)="onDayCellClick(cell)"
               >
                 <span class="day-number tabular-nums">{{ cell.dayNumber }}</span>
                 <div class="day-events">
@@ -190,15 +180,6 @@
           (selectDate)="selectDay($event)"
         />
       </div>
-    } @else if (viewMode() === 'YEAR') {
-      <section class="year-grid" aria-label="มุมมองรายปี">
-        @for (m of yearMonthSummaries(); track m.month) {
-          <button type="button" class="surface-card year-month-card focus-ring" (click)="openMonthFromYear(m.month)">
-            <strong class="year-month-name">{{ m.label }}</strong>
-            <span class="year-month-meta tabular-nums">ทั้งหมด {{ m.eventCount }} รายการ · วันหยุด {{ m.holidayCount }}</span>
-          </button>
-        }
-      </section>
     } @else if (viewMode() === 'MONTH') {
       <div class="month-layout">
         <!-- LEFT: Corevue Company Calendar + Inline Day Context Box -->
@@ -232,7 +213,7 @@
                 [class.is-outside]="!cell.isCurrentMonth"
                 [class.is-today]="cell.isToday"
                 [class.is-selected]="selectedDayIso() === cell.isoDate"
-                (click)="selectDay(cell.isoDate)"
+                (click)="onDayCellClick(cell)"
               >
                 <span class="day-number tabular-nums">{{ cell.dayNumber }}</span>
                 <div class="day-events">
@@ -246,60 +227,6 @@
                   }
                 </div>
               </button>
-            }
-          </div>
-
-          <!-- Inline Day Context Box -->
-          <div class="day-context-box" aria-label="รายละเอียดวันที่เลือก">
-            <div class="context-head">
-              <div>
-                <h3 class="detail-title tabular-nums">
-                  {{ formatDateRange(selectedDayIso(), selectedDayIso()) }} · {{ selectedDayStatusLabel() }}
-                </h3>
-                <p class="detail-date">คลิกเลือกวันบนปฏิทินเพื่อดูรายการหรือเพิ่มนัดหมาย</p>
-              </div>
-              @if (canManageCalendar()) {
-                <button
-                  type="button"
-                  class="btn-secondary focus-ring"
-                  (click)="openCreateDrawer(selectedDayIso())"
-                >
-                  + เพิ่มนัดหมาย / กิจกรรมในวันนี้
-                </button>
-              } @else {
-                <span class="context-soon">ฟีเจอร์นัดหมายส่วนตัวเร็วๆ นี้</span>
-              }
-            </div>
-
-            @if (selectedDayEvents().length === 0) {
-              <p class="context-empty">ไม่มีวันหยุดหรือกิจกรรมพิเศษในวันนี้</p>
-            } @else {
-              <ul class="detail-list">
-                @for (ev of selectedDayEvents(); track ev.id) {
-                  <li class="detail-item">
-                    <div class="detail-item-top">
-                      <app-status-indicator
-                        [label]="getTypeLabel(ev.eventType)"
-                        [tone]="getTypeTone(ev.eventType)"
-                      />
-                      <span class="detail-code tabular-nums">{{ ev.code }}</span>
-                    </div>
-                    <div class="detail-item-title">{{ ev.title }}</div>
-                    <div class="detail-item-meta">
-                      <span>{{ formatDateRange(ev.eventDate, ev.endDate) }}</span>
-                      <span>· {{ ev.branchName ?? 'ทุกสาขา' }}</span>
-                      <span>· {{ ev.isWorkingDay ? 'วันทำงานปกติ' : 'วันหยุด' }}</span>
-                    </div>
-                    @if (canManageCalendar()) {
-                      <div class="detail-item-actions">
-                        <button type="button" class="btn-secondary focus-ring" (click)="openEditDrawer(ev)">
-                          แก้ไข
-                        </button>
-                      </div>
-                    }
-                  </li>
-                }
-              </ul>
             }
           </div>
         </section>
@@ -342,7 +269,16 @@
         (sortChange)="onSortChange($event)"
         (pageChange)="page.set($event)"
         (pageSizeChange)="pageSize.set($event); page.set(1)"
-      />
+      >
+        <div slot-filters class="filter-controls">
+          <button type="button" class="btn-secondary focus-ring" (click)="openFilterModal()">
+            ตัวกรอง@if (activeFilterCount() > 0) { ({{ activeFilterCount() }}) }
+          </button>
+          @if (activeFilterCount() > 0) {
+            <button type="button" class="btn-secondary focus-ring" (click)="resetFilters()">ล้างตัวกรอง</button>
+          }
+        </div>
+      </app-data-table>
 
       <ng-template #dateCell let-row>
         <span class="tabular-nums">{{ formatDateRange(row.eventDate, row.endDate) }}</span>
@@ -418,20 +354,11 @@
 
       <div class="form-grid-2">
         <app-form-field label="ประเภท" forId="cal-type" [required]="true" [control]="eventForm.controls.eventType">
-          <select id="cal-type" class="form-control focus-ring" formControlName="eventType">
-            @for (opt of eventTypeOptions; track opt.value) {
-              <option [value]="opt.value">{{ opt.label }}</option>
-            }
-          </select>
+          <app-select-dropdown inputId="cal-type" ariaLabel="ประเภท" [options]="eventTypeDropdownOptions" formControlName="eventType" />
         </app-form-field>
 
         <app-form-field label="สาขาที่เกี่ยวข้อง" forId="cal-branch" [control]="eventForm.controls.branchId">
-          <select id="cal-branch" class="form-control focus-ring" formControlName="branchId">
-            <option value="">ทุกสาขา (ทั้งบริษัท)</option>
-            @for (branch of activeCompanyBranches(); track branch.branchId) {
-              <option [value]="branch.branchId">{{ branch.name }}</option>
-            }
-          </select>
+          <app-select-dropdown inputId="cal-branch" ariaLabel="สาขาที่เกี่ยวข้อง" [options]="branchDropdownOptions()" formControlName="branchId" />
         </app-form-field>
       </div>
 
@@ -469,5 +396,55 @@
         </div>
       </div>
     </form>
+  </app-calendar-event-modal>
+
+  <app-calendar-event-modal
+    [isOpen]="isFilterModalOpen()"
+    title="ตัวกรองปฏิทินบริษัท"
+    subtitle="กรองรายการตามประเภทกิจกรรม สาขา หรือเดือนที่ต้องการ"
+    [selectedDateIso]="selectedDayIso()"
+    [selectedEndDateIso]="selectedDayIso()"
+    (closed)="isFilterModalOpen.set(false)"
+    (datePicked)="selectedDayIso.set($event)"
+  >
+    <div class="drawer-form">
+      <app-form-field label="ประเภทกิจกรรม / วันหยุด" forId="cal-filter-type">
+        <app-select-dropdown
+          inputId="cal-filter-type"
+          ariaLabel="ประเภทกิจกรรม"
+          [options]="filterTypeOptions"
+          [value]="draftFilterType()"
+          (valueChange)="draftFilterType.set($event)"
+        />
+      </app-form-field>
+
+      <app-form-field label="สาขา" forId="cal-filter-branch">
+        <app-select-dropdown
+          inputId="cal-filter-branch"
+          ariaLabel="สาขา"
+          [options]="branchDropdownOptions()"
+          [value]="draftFilterBranch()"
+          (valueChange)="draftFilterBranch.set($event)"
+        />
+      </app-form-field>
+
+      <app-form-field label="เดือน" forId="cal-filter-month">
+        <app-select-dropdown
+          inputId="cal-filter-month"
+          ariaLabel="เดือน"
+          [options]="filterMonthOptions"
+          [value]="draftFilterMonth()"
+          (valueChange)="draftFilterMonth.set($event)"
+        />
+      </app-form-field>
+
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="resetFilters()">ล้างตัวกรอง</button>
+        <div class="drawer-actions-right">
+          <button type="button" class="btn-secondary focus-ring" (click)="isFilterModalOpen.set(false)">ปิด</button>
+          <button type="button" class="btn-primary focus-ring" (click)="applyFilters()">ใช้ตัวกรอง</button>
+        </div>
+      </div>
+    </div>
   </app-calendar-event-modal>
 </div>

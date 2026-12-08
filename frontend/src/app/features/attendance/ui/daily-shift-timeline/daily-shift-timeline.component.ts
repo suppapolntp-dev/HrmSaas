@@ -22,6 +22,7 @@ export interface DailyShiftBarModel {
   segments: ShiftSegment[];
   breaks: BreakOverlay[];
   members: EmployeeListItemDto[];
+  isDefaultPattern: boolean;
 }
 
 export interface DailyDepartmentRow {
@@ -56,6 +57,15 @@ export class DailyShiftTimelineComponent {
   readonly employees = input.required<EmployeeListItemDto[]>();
   readonly selectedDate = input.required<string>();
   readonly canManageRosters = input<boolean>(true);
+  readonly isFilterOpen = signal(false);
+
+  toggleFilterMenu(): void {
+    this.isFilterOpen.update((open) => !open);
+  }
+
+  closeFilterMenu(): void {
+    this.isFilterOpen.set(false);
+  }
 
   readonly dateChange = output<string>();
   readonly editShift = output<ShiftDefinitionDto>();
@@ -160,8 +170,10 @@ export class DailyShiftTimelineComponent {
           const shift = shiftMap.get(shiftId);
           if (!shift) continue;
           totalAssigned += members.length;
-          shiftBars.push(this.buildShiftBar(shift, members));
+          shiftBars.push(this.buildShiftBar(shift, members, false));
         }
+      } else if (this.shifts().length > 0) {
+        shiftBars.push(this.buildShiftBar(this.shifts()[0], [], true));
       }
 
       if (matchesQuery || children.length > 0) {
@@ -238,16 +250,28 @@ export class DailyShiftTimelineComponent {
     return this.isViewingToday() && hour === new Date().getHours();
   }
 
-  onInspectBar(deptName: string, bar: DailyShiftBarModel): void {
+  onInspectBar(dept: DepartmentDto, bar: DailyShiftBarModel): void {
+    if (bar.isDefaultPattern) {
+      if (this.canManageRosters()) {
+        this.assignDepartmentShift.emit(dept);
+      } else {
+        this.editShift.emit(bar.shift);
+      }
+      return;
+    }
     this.inspectMembers.emit({
-      departmentName: deptName,
+      departmentName: dept.name,
       shift: bar.shift,
       timeWindow: bar.timeWindow,
       members: bar.members,
     });
   }
 
-  private buildShiftBar(shift: ShiftDefinitionDto, members: EmployeeListItemDto[]): DailyShiftBarModel {
+  private buildShiftBar(
+    shift: ShiftDefinitionDto,
+    members: EmployeeListItemDto[],
+    isDefaultPattern: boolean,
+  ): DailyShiftBarModel {
     const startMin = this.toMinutes(shift.startTime);
     const endMin = this.toMinutes(shift.endTime);
     const segments: ShiftSegment[] = [];
@@ -292,6 +316,7 @@ export class DailyShiftTimelineComponent {
       segments,
       breaks,
       members,
+      isDefaultPattern,
     };
   }
 

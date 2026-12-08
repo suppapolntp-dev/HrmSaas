@@ -5,11 +5,52 @@ export type ThemePreference = 'light' | 'dark' | 'system';
 export type ThemeAccent = 'blue' | 'graphite' | 'orange' | 'emerald' | 'indigo' | 'khaojai' | 'custom';
 export type ThemeDensity = 'comfortable' | 'compact';
 export type GradientType = 'linear' | 'radial';
+export type ThemeFontSize = 'xs' | 'sm' | 'md' | 'lg';
+
+export interface ThemeTextColors {
+  readonly textPrimary: string | null;
+  readonly textSecondary: string | null;
+  readonly textMuted: string | null;
+  readonly textBrand: string | null;
+  readonly statusSuccess: string | null;
+  readonly statusWarning: string | null;
+  readonly statusDanger: string | null;
+  readonly statusInfo: string | null;
+  readonly statusNeutral: string | null;
+}
+
+export interface ThemeChartColors {
+  readonly series1: string | null;
+  readonly series2: string | null;
+  readonly series3: string | null;
+  readonly series4: string | null;
+  readonly series5: string | null;
+}
+
+interface ThemeSnapshot {
+  readonly preference: ThemePreference;
+  readonly accent: ThemeAccent;
+  readonly density: ThemeDensity;
+  readonly gradientType: GradientType;
+  readonly gradientAngle: number;
+  readonly gradientStops: readonly GradientStop[];
+  readonly textColors: ThemeTextColors;
+  readonly chartColors: ThemeChartColors;
+  readonly fontSize: ThemeFontSize;
+}
 
 export interface GradientStop {
   readonly id: string;
   readonly color: string;
   readonly position: number;
+}
+
+export interface SavedGradientPreset {
+  readonly id: string;
+  readonly name: string;
+  readonly type: GradientType;
+  readonly angle: number;
+  readonly stops: readonly GradientStop[];
 }
 
 export const MIN_GRADIENT_STOPS = 2;
@@ -21,6 +62,30 @@ const THEME_DENSITY_STORAGE_KEY = 'hrm_theme_density';
 const GRADIENT_TYPE_STORAGE_KEY = 'hrm_theme_gradient_type';
 const GRADIENT_ANGLE_STORAGE_KEY = 'hrm_theme_gradient_angle';
 const GRADIENT_STOPS_STORAGE_KEY = 'hrm_theme_gradient_stops';
+const SAVED_GRADIENTS_STORAGE_KEY = 'hrm_theme_saved_gradients';
+const TEXT_COLORS_STORAGE_KEY = 'hrm_theme_text_colors';
+const CHART_COLORS_STORAGE_KEY = 'hrm_theme_chart_colors';
+const FONT_SIZE_STORAGE_KEY = 'hrm_theme_font_size';
+
+const DEFAULT_TEXT_COLORS: ThemeTextColors = {
+  textPrimary: null,
+  textSecondary: null,
+  textMuted: null,
+  textBrand: null,
+  statusSuccess: null,
+  statusWarning: null,
+  statusDanger: null,
+  statusInfo: null,
+  statusNeutral: null,
+};
+
+const DEFAULT_CHART_COLORS: ThemeChartColors = {
+  series1: null,
+  series2: null,
+  series3: null,
+  series4: null,
+  series5: null,
+};
 
 export const KHAOJAI_IT_GRADIENT_STOPS: readonly GradientStop[] = [
   { id: 'kj-1', color: '#0369a1', position: 0 },
@@ -41,6 +106,13 @@ export class ThemeService {
   readonly gradientType = signal<GradientType>(this.readInitialGradientType());
   readonly gradientAngle = signal<number>(this.readInitialGradientAngle());
   readonly gradientStops = signal<readonly GradientStop[]>(this.readInitialGradientStops());
+  readonly savedGradients = signal<readonly SavedGradientPreset[]>(this.readInitialSavedGradients());
+  readonly textColors = signal<ThemeTextColors>(this.readInitialTextColors());
+  readonly chartColors = signal<ThemeChartColors>(this.readInitialChartColors());
+  readonly fontSize = signal<ThemeFontSize>(this.readInitialFontSize());
+  readonly hasPendingChanges = signal<boolean>(false);
+
+  private committedSnapshot: ThemeSnapshot = this.captureSnapshot();
 
   private readonly systemPrefersDark = signal<boolean>(this.readSystemDarkMode());
 
@@ -69,6 +141,9 @@ export class ThemeService {
       const currentDensity = this.density();
       const gradientCss = this.customGradientCss();
       const stops = this.gradientStops();
+      const currentTextColors = this.textColors();
+      const currentChartColors = this.chartColors();
+      const currentFontSize = this.fontSize();
 
       if (typeof document === 'undefined') {
         return;
@@ -112,30 +187,54 @@ export class ThemeService {
       } else {
         root.removeAttribute('data-density');
       }
+
+      this.applyCssVarOrRemove(root, '--text-primary', currentTextColors.textPrimary);
+      this.applyCssVarOrRemove(root, '--text-secondary', currentTextColors.textSecondary);
+      this.applyCssVarOrRemove(root, '--text-muted', currentTextColors.textMuted);
+      this.applyCssVarOrRemove(root, '--text-brand', currentTextColors.textBrand ?? (currentAccent === 'custom' ? (this.sortStops(stops)[0]?.color ?? null) : null));
+      this.applyCssVarOrRemove(root, '--status-success-fg', currentTextColors.statusSuccess);
+      this.applyCssVarOrRemove(root, '--status-warning-fg', currentTextColors.statusWarning);
+      this.applyCssVarOrRemove(root, '--status-danger-fg', currentTextColors.statusDanger);
+      this.applyCssVarOrRemove(root, '--status-info-fg', currentTextColors.statusInfo);
+      this.applyCssVarOrRemove(root, '--status-neutral-fg', currentTextColors.statusNeutral);
+
+      this.applyCssVarOrRemove(root, '--chart-series-1', currentChartColors.series1 ?? (currentAccent === 'custom' ? (this.sortStops(stops)[0]?.color ?? null) : null));
+      this.applyCssVarOrRemove(root, '--chart-series-2', currentChartColors.series2);
+      this.applyCssVarOrRemove(root, '--chart-series-3', currentChartColors.series3);
+      this.applyCssVarOrRemove(root, '--chart-series-4', currentChartColors.series4);
+      this.applyCssVarOrRemove(root, '--chart-series-5', currentChartColors.series5);
+
+      if (currentFontSize === 'xs') {
+        root.style.fontSize = '13px';
+      } else if (currentFontSize === 'sm') {
+        root.style.fontSize = '14px';
+      } else if (currentFontSize === 'lg') {
+        root.style.fontSize = '16px';
+      } else {
+        root.style.removeProperty('font-size');
+      }
     });
   }
 
   toggleTheme(): void {
     const nextTheme: ThemeMode = this.theme() === 'dark' ? 'light' : 'dark';
-    this.setTheme(nextTheme);
+    this.setPreference(nextTheme);
+    this.confirmThemeChanges();
   }
 
   setTheme(mode: ThemeMode): void {
     this.setPreference(mode);
+    this.confirmThemeChanges();
   }
 
   setPreference(preference: ThemePreference): void {
     this.preference.set(preference);
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(THEME_STORAGE_KEY, preference);
-    }
+    this.hasPendingChanges.set(true);
   }
 
   setAccent(accent: ThemeAccent): void {
     this.accent.set(accent);
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(THEME_ACCENT_STORAGE_KEY, accent);
-    }
+    this.hasPendingChanges.set(true);
     if (accent === 'khaojai') {
       this.setGradientConfig('linear', 135, KHAOJAI_IT_GRADIENT_STOPS);
     }
@@ -143,9 +242,7 @@ export class ThemeService {
 
   setDensity(density: ThemeDensity): void {
     this.density.set(density);
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(THEME_DENSITY_STORAGE_KEY, density);
-    }
+    this.hasPendingChanges.set(true);
   }
 
   setGradientConfig(
@@ -163,23 +260,111 @@ export class ThemeService {
     this.gradientType.set(type);
     this.gradientAngle.set(clampedAngle);
     this.gradientStops.set(normalizedStops);
-
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(GRADIENT_TYPE_STORAGE_KEY, type);
-      localStorage.setItem(GRADIENT_ANGLE_STORAGE_KEY, String(clampedAngle));
-      localStorage.setItem(GRADIENT_STOPS_STORAGE_KEY, JSON.stringify(normalizedStops));
-    }
+    this.hasPendingChanges.set(true);
   }
 
   applyCustomGradient(): void {
     this.setAccent('custom');
   }
 
+  saveCurrentGradient(name: string): SavedGradientPreset {
+    const trimmed = name.trim() || `ชุดสีที่ ${this.savedGradients().length + 1}`;
+    const preset: SavedGradientPreset = {
+      id: `grad-${Date.now()}`,
+      name: trimmed,
+      type: this.gradientType(),
+      angle: this.gradientAngle(),
+      stops: this.gradientStops().map((s) => ({ ...s })),
+    };
+    const next = [preset, ...this.savedGradients()];
+    this.savedGradients.set(next);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(SAVED_GRADIENTS_STORAGE_KEY, JSON.stringify(next));
+    }
+    return preset;
+  }
+
+  applySavedGradient(preset: SavedGradientPreset): void {
+    this.setGradientConfig(preset.type, preset.angle, preset.stops);
+    this.setAccent('custom');
+  }
+
+  deleteSavedGradient(id: string): void {
+    const next = this.savedGradients().filter((item) => item.id !== id);
+    this.savedGradients.set(next);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(SAVED_GRADIENTS_STORAGE_KEY, JSON.stringify(next));
+    }
+  }
+
+  setTextColor(key: keyof ThemeTextColors, hex: string | null): void {
+    const normalized = hex ? this.normalizeHex(hex) : null;
+    const next: ThemeTextColors = { ...this.textColors(), [key]: normalized };
+    this.textColors.set(next);
+    this.hasPendingChanges.set(true);
+  }
+
+  resetTextColors(): void {
+    this.textColors.set({ ...DEFAULT_TEXT_COLORS });
+    this.hasPendingChanges.set(true);
+  }
+
+  setChartColor(key: keyof ThemeChartColors, hex: string | null): void {
+    const normalized = hex ? this.normalizeHex(hex) : null;
+    const next: ThemeChartColors = { ...this.chartColors(), [key]: normalized };
+    this.chartColors.set(next);
+    this.hasPendingChanges.set(true);
+  }
+
+  resetChartColors(): void {
+    this.chartColors.set({ ...DEFAULT_CHART_COLORS });
+    this.hasPendingChanges.set(true);
+  }
+
+  setFontSize(size: ThemeFontSize): void {
+    this.fontSize.set(size);
+    this.hasPendingChanges.set(true);
+  }
+
+  confirmThemeChanges(): void {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(THEME_STORAGE_KEY, this.preference());
+      localStorage.setItem(THEME_ACCENT_STORAGE_KEY, this.accent());
+      localStorage.setItem(THEME_DENSITY_STORAGE_KEY, this.density());
+      localStorage.setItem(GRADIENT_TYPE_STORAGE_KEY, this.gradientType());
+      localStorage.setItem(GRADIENT_ANGLE_STORAGE_KEY, String(this.gradientAngle()));
+      localStorage.setItem(GRADIENT_STOPS_STORAGE_KEY, JSON.stringify(this.gradientStops()));
+      localStorage.setItem(TEXT_COLORS_STORAGE_KEY, JSON.stringify(this.textColors()));
+      localStorage.setItem(CHART_COLORS_STORAGE_KEY, JSON.stringify(this.chartColors()));
+      localStorage.setItem(FONT_SIZE_STORAGE_KEY, this.fontSize());
+    }
+    this.committedSnapshot = this.captureSnapshot();
+    this.hasPendingChanges.set(false);
+  }
+
+  revertUncommittedChanges(): void {
+    const snap = this.committedSnapshot;
+    this.preference.set(snap.preference);
+    this.accent.set(snap.accent);
+    this.density.set(snap.density);
+    this.gradientType.set(snap.gradientType);
+    this.gradientAngle.set(snap.gradientAngle);
+    this.gradientStops.set(snap.gradientStops.map((s) => ({ ...s })));
+    this.textColors.set({ ...snap.textColors });
+    this.chartColors.set({ ...snap.chartColors });
+    this.fontSize.set(snap.fontSize);
+    this.hasPendingChanges.set(false);
+  }
+
   resetToDefaults(): void {
     this.setPreference('system');
-    this.setAccent('blue');
+    this.setAccent('graphite');
     this.setDensity('comfortable');
+    this.resetTextColors();
+    this.resetChartColors();
+    this.setFontSize('md');
     this.setGradientConfig('linear', 135, DEFAULT_GRADIENT_STOPS);
+    this.confirmThemeChanges();
   }
 
   buildGradientCss(
@@ -235,7 +420,102 @@ export class ThemeService {
         return saved;
       }
     }
-    return 'blue';
+    return 'graphite';
+  }
+
+  private readInitialSavedGradients(): SavedGradientPreset[] {
+    if (typeof localStorage !== 'undefined') {
+      try {
+        const raw = localStorage.getItem(SAVED_GRADIENTS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as SavedGradientPreset[];
+          if (Array.isArray(parsed)) {
+            return parsed;
+          }
+        }
+      } catch {
+        // ignore invalid storage payload
+      }
+    }
+    return [];
+  }
+
+  private applyCssVarOrRemove(root: HTMLElement, varName: string, value: string | null): void {
+    if (value) {
+      root.style.setProperty(varName, value);
+    } else {
+      root.style.removeProperty(varName);
+    }
+  }
+
+  private readInitialTextColors(): ThemeTextColors {
+    if (typeof localStorage !== 'undefined') {
+      try {
+        const raw = localStorage.getItem(TEXT_COLORS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as Partial<ThemeTextColors>;
+          return {
+            textPrimary: parsed.textPrimary ?? null,
+            textSecondary: parsed.textSecondary ?? null,
+            textMuted: parsed.textMuted ?? null,
+            textBrand: parsed.textBrand ?? null,
+            statusSuccess: parsed.statusSuccess ?? null,
+            statusWarning: parsed.statusWarning ?? null,
+            statusDanger: parsed.statusDanger ?? null,
+            statusInfo: parsed.statusInfo ?? null,
+            statusNeutral: parsed.statusNeutral ?? null,
+          };
+        }
+      } catch {
+        // ignore invalid storage payload
+      }
+    }
+    return { ...DEFAULT_TEXT_COLORS };
+  }
+
+  private readInitialChartColors(): ThemeChartColors {
+    if (typeof localStorage !== 'undefined') {
+      try {
+        const raw = localStorage.getItem(CHART_COLORS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as Partial<ThemeChartColors>;
+          return {
+            series1: parsed.series1 ?? null,
+            series2: parsed.series2 ?? null,
+            series3: parsed.series3 ?? null,
+            series4: parsed.series4 ?? null,
+            series5: parsed.series5 ?? null,
+          };
+        }
+      } catch {
+        // ignore invalid storage payload
+      }
+    }
+    return { ...DEFAULT_CHART_COLORS };
+  }
+
+  private captureSnapshot(): ThemeSnapshot {
+    return {
+      preference: this.preference(),
+      accent: this.accent(),
+      density: this.density(),
+      gradientType: this.gradientType(),
+      gradientAngle: this.gradientAngle(),
+      gradientStops: this.gradientStops().map((s) => ({ ...s })),
+      textColors: { ...this.textColors() },
+      chartColors: { ...this.chartColors() },
+      fontSize: this.fontSize(),
+    };
+  }
+
+  private readInitialFontSize(): ThemeFontSize {
+    if (typeof localStorage !== 'undefined') {
+      const saved = localStorage.getItem(FONT_SIZE_STORAGE_KEY);
+      if (saved === 'xs' || saved === 'sm' || saved === 'md' || saved === 'lg') {
+        return saved;
+      }
+    }
+    return 'md';
   }
 
   private readInitialDensity(): ThemeDensity {

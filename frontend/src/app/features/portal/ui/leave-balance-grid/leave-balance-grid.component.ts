@@ -1,6 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MyLeaveBalanceDto } from '../../models/portal-dashboard.models';
+
+export interface DashboardMiniKpiCard {
+  id: string;
+  title: string;
+  period: string;
+  value: string;
+  subtitle: string;
+  route: string;
+  iconType: 'ATTENDANCE' | 'LEAVE' | 'PAYSLIP' | 'APPROVAL';
+}
 
 interface LeaveDonutRow {
   id: string;
@@ -28,7 +38,45 @@ const LEAVE_DONUT_COLORS = [
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LeaveBalanceGridComponent {
+  private readonly destroyRef = inject(DestroyRef);
+
   readonly balances = input.required<readonly MyLeaveBalanceDto[]>();
+  readonly kpiCards = input<readonly DashboardMiniKpiCard[]>([]);
+
+  readonly activeTab = signal<'KPI_SUMMARY' | 'LEAVE_DONUT'>('KPI_SUMMARY');
+  readonly isAutoRotatePaused = signal<boolean>(false);
+  readonly cycleProgress = signal<number>(0);
+
+  protected readonly hasKpiTabs = computed(() => this.kpiCards().length > 0);
+  protected readonly ringDashOffset = computed(() => 62.83 - (62.83 * this.cycleProgress()) / 100);
+
+  constructor() {
+    const rotateTimer = setInterval(() => {
+      if (this.isAutoRotatePaused() || !this.hasKpiTabs()) {
+        return;
+      }
+      const next = this.cycleProgress() + 1.25;
+      if (next >= 100) {
+        this.cycleProgress.set(0);
+        this.activeTab.update((tab) => (tab === 'KPI_SUMMARY' ? 'LEAVE_DONUT' : 'KPI_SUMMARY'));
+      } else {
+        this.cycleProgress.set(next);
+      }
+    }, 100);
+
+    this.destroyRef.onDestroy(() => {
+      clearInterval(rotateTimer);
+    });
+  }
+
+  protected setActiveTab(tab: 'KPI_SUMMARY' | 'LEAVE_DONUT'): void {
+    this.activeTab.set(tab);
+    this.cycleProgress.set(0);
+  }
+
+  protected toggleAutoRotate(): void {
+    this.isAutoRotatePaused.update((paused) => !paused);
+  }
 
   protected readonly totalRemainingText = computed(() => {
     let total = 0;

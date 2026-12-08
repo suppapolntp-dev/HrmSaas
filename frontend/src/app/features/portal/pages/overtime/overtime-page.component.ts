@@ -18,6 +18,10 @@ import { ProblemDetails } from '../../../../shared/models/api-response.model';
 import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
 import { DataTableColumn, DataTableSortEvent } from '../../../../shared/ui/data-table/data-table.models';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
+import {
+  SelectDropdownComponent,
+  SelectDropdownOption,
+} from '../../../../shared/ui/select-dropdown/select-dropdown.component';
 import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
@@ -48,6 +52,7 @@ export type OvertimePageTab = 'APPROVE' | 'MY_REQUESTS';
     StatusIndicatorComponent,
     SlideDrawerComponent,
     FormFieldComponent,
+    SelectDropdownComponent,
     OvertimeApprovalBoardComponent,
   ],
   templateUrl: './overtime-page.component.html',
@@ -75,6 +80,12 @@ export class OvertimePageComponent implements OnInit {
 
   readonly searchQuery = signal('');
   readonly statusFilter = signal('');
+  readonly statusFilterOptions: readonly SelectDropdownOption[] = [
+    { value: '', label: 'ทุกสถานะ' },
+    { value: 'PENDING', label: 'รออนุมัติ' },
+    { value: 'APPROVED', label: 'อนุมัติแล้ว' },
+    { value: 'REJECTED', label: 'ปฏิเสธ' },
+  ];
   readonly sortBy = signal<string | null>('submittedAt');
   readonly sortDirection = signal<SortDirection | null>('desc');
   readonly page = signal(1);

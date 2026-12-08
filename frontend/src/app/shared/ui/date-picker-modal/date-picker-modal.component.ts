@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal, untracked } from '@angular/core';
+import { SelectDropdownComponent, SelectDropdownOption } from '../select-dropdown/select-dropdown.component';
 
 export interface DatePickerPreset {
   id: string;
@@ -66,6 +67,7 @@ function parseIsoDate(iso: string): Date | null {
 @Component({
   selector: 'app-date-picker-modal',
   standalone: true,
+  imports: [SelectDropdownComponent],
   templateUrl: './date-picker-modal.component.html',
   styleUrl: './date-picker-modal.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -104,6 +106,15 @@ export class DatePickerModalComponent {
     }
     return years;
   });
+
+  readonly monthDropdownOptions: readonly SelectDropdownOption[] = THAI_MONTHS.map((label, idx) => ({
+    value: idx,
+    label,
+  }));
+
+  readonly yearDropdownOptions = computed<SelectDropdownOption[]>(() =>
+    this.yearOptions().map((y) => ({ value: y, label: String(y + 543) })),
+  );
 
   readonly activeRange = computed(() => {
     const pick = this.pickingStart();
@@ -222,17 +233,19 @@ export class DatePickerModalComponent {
     }
   }
 
-  onMonthSelect(event: Event): void {
-    const val = Number((event.target as HTMLSelectElement).value);
-    if (!Number.isNaN(val)) {
-      this.viewMonth.set(val);
+  onMonthSelect(val: string | Event): void {
+    const raw = typeof val === 'string' ? val : (val.target as HTMLSelectElement).value;
+    const parsed = Number(raw);
+    if (!Number.isNaN(parsed)) {
+      this.viewMonth.set(parsed);
     }
   }
 
-  onYearSelect(event: Event): void {
-    const val = Number((event.target as HTMLSelectElement).value);
-    if (!Number.isNaN(val)) {
-      this.viewYear.set(val);
+  onYearSelect(val: string | Event): void {
+    const raw = typeof val === 'string' ? val : (val.target as HTMLSelectElement).value;
+    const parsed = Number(raw);
+    if (!Number.isNaN(parsed)) {
+      this.viewYear.set(parsed);
     }
   }
 

@@ -71,6 +71,26 @@
   background: color-mix(in srgb, var(--status-warning-fg) 20%, var(--surface-card));
   border-color: color-mix(in srgb, var(--status-warning-fg) 42%, transparent);
 }
+.is-events-cell { border-style: dashed; }
+.is-event-avatar { color: var(--text-brand); }
+.event-bar {
+  align-self: center; z-index: 2; margin: 0 2px; height: 34px; padding: 0 10px;
+  display: flex; align-items: center; gap: 6px; overflow: hidden;
+  background: color-mix(in srgb, var(--status-info-fg) 18%, var(--surface-card));
+  border: 1px solid color-mix(in srgb, var(--status-info-fg) 42%, transparent);
+  border-radius: var(--radius-lg); color: var(--text-primary); font-size: 11px;
+}
+.event-bar.is-holiday {
+  background: color-mix(in srgb, var(--status-danger-fg) 18%, var(--surface-card));
+  border-color: color-mix(in srgb, var(--status-danger-fg) 42%, transparent);
+}
+.event-bar.is-payroll {
+  background: color-mix(in srgb, var(--status-success-fg) 18%, var(--surface-card));
+  border-color: color-mix(in srgb, var(--status-success-fg) 42%, transparent);
+}
+.shift-bar-dot { width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--status-info-fg); flex-shrink: 0; }
+.event-bar.is-holiday .shift-bar-dot { background: var(--status-danger-fg); }
+.event-bar.is-payroll .shift-bar-dot { background: var(--status-success-fg); }
 .shift-bar:hover { filter: brightness(1.06); }
 .shift-bar-icon {
   width: 22px; height: 22px; border-radius: var(--radius-sm); flex-shrink: 0;

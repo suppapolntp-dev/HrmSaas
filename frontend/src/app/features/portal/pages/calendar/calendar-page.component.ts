@@ -18,6 +18,10 @@ import { ProblemDetails } from '../../../../shared/models/api-response.model';
 import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
 import { DataTableColumn, DataTableSortEvent } from '../../../../shared/ui/data-table/data-table.models';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
+import {
+  SelectDropdownComponent,
+  SelectDropdownOption,
+} from '../../../../shared/ui/select-dropdown/select-dropdown.component';
 import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
@@ -37,7 +41,7 @@ import {
   mapCalendarEventTypeTone,
 } from '../../models/portal-calendar.models';
 
-export type CalendarViewMode = 'DAY' | 'WEEK' | 'MONTH' | 'YEAR' | 'LIST';
+export type CalendarViewMode = 'DAY' | 'WEEK' | 'MONTH' | 'LIST';
 
 export interface CalendarDayCell {
   isoDate: string;
@@ -72,6 +76,7 @@ const THAI_MONTHS: readonly string[] = [
     StateContainerComponent,
     StatusIndicatorComponent,
     FormFieldComponent,
+    SelectDropdownComponent,
     CalendarInsightsPanelComponent,
     CalendarEventModalComponent,
   ],
@@ -106,13 +111,47 @@ export class CalendarPageComponent implements OnInit {
     return [];
   });
 
+  readonly eventTypeDropdownOptions: readonly SelectDropdownOption[] = CALENDAR_EVENT_TYPE_OPTIONS.map((o) => ({
+    value: o.value,
+    label: o.label,
+  }));
+
+  readonly branchDropdownOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'ทุกสาขา (ทั้งบริษัท)' },
+    ...this.activeCompanyBranches().map((b) => ({ value: b.branchId, label: b.name })),
+  ]);
+
   readonly viewMode = signal<CalendarViewMode>('MONTH');
   readonly selectedYear = signal<number>(this.currentYear);
   readonly selectedMonth = signal<number>(this.currentMonth);
   readonly selectedBranchId = signal<string>('');
   readonly selectedEventType = signal<string>('');
+  readonly selectedFilterMonth = signal<string>('');
   readonly searchQuery = signal<string>('');
   readonly filterTime = signal<string>('');
+
+  readonly isFilterModalOpen = signal<boolean>(false);
+  readonly draftFilterType = signal<string>('');
+  readonly draftFilterBranch = signal<string>('');
+  readonly draftFilterMonth = signal<string>('');
+
+  readonly filterTypeOptions: readonly SelectDropdownOption[] = [
+    { value: '', label: 'ทุกประเภท' },
+    ...CALENDAR_EVENT_TYPE_OPTIONS.map((o) => ({ value: o.value, label: o.label })),
+  ];
+
+  readonly filterMonthOptions: readonly SelectDropdownOption[] = [
+    { value: '', label: 'ทุกเดือน (ทั้งปี)' },
+    ...THAI_MONTHS.map((label, index) => ({ value: String(index + 1), label })),
+  ];
+
+  readonly activeFilterCount = computed(() => {
+    let count = 0;
+    if (this.selectedEventType().length > 0) count += 1;
+    if (this.selectedBranchId().length > 0) count += 1;
+    if (this.selectedFilterMonth().length > 0) count += 1;
+    return count;
+  });
 
   readonly events = signal<CompanyCalendarEventDto[]>([]);
   readonly isLoading = signal<boolean>(false);
@@ -459,7 +498,8 @@ export class CalendarPageComponent implements OnInit {
 
     const branchId = this.selectedBranchId();
     const eventType = this.selectedEventType();
-    const monthFilter = this.viewMode() === 'MONTH' ? this.selectedMonth() : null;
+    const listMonth = this.selectedFilterMonth().length > 0 ? Number(this.selectedFilterMonth()) : null;
+    const monthFilter = this.viewMode() === 'MONTH' ? this.selectedMonth() : listMonth;
 
     this.calendarService
       .getEvents({
@@ -545,6 +585,34 @@ export class CalendarPageComponent implements OnInit {
     this.loadEvents();
   }
 
+  openFilterModal(): void {
+    this.draftFilterType.set(this.selectedEventType());
+    this.draftFilterBranch.set(this.selectedBranchId());
+    this.draftFilterMonth.set(this.selectedFilterMonth());
+    this.isFilterModalOpen.set(true);
+  }
+
+  applyFilters(): void {
+    this.selectedEventType.set(this.draftFilterType());
+    this.selectedBranchId.set(this.draftFilterBranch());
+    this.selectedFilterMonth.set(this.draftFilterMonth());
+    this.isFilterModalOpen.set(false);
+    this.page.set(1);
+    this.loadEvents();
+  }
+
+  resetFilters(): void {
+    this.selectedEventType.set('');
+    this.selectedBranchId.set('');
+    this.selectedFilterMonth.set('');
+    this.draftFilterType.set('');
+    this.draftFilterBranch.set('');
+    this.draftFilterMonth.set('');
+    this.isFilterModalOpen.set(false);
+    this.page.set(1);
+    this.loadEvents();
+  }
+
   onEventTypeChange(event: Event): void {
     this.selectedEventType.set((event.target as HTMLSelectElement).value);
     this.page.set(1);
@@ -563,6 +631,18 @@ export class CalendarPageComponent implements OnInit {
 
   selectDay(isoDate: string): void {
     this.selectedDayIso.set(isoDate);
+  }
+
+  onDayCellClick(cell: CalendarDayCell): void {
+    this.selectedDayIso.set(cell.isoDate);
+    if (!this.canManageCalendar()) {
+      return;
+    }
+    if (cell.events.length > 0) {
+      this.openEditDrawer(cell.events[0]);
+      return;
+    }
+    this.openCreateDrawer(cell.isoDate);
   }
 
   onFilterDateChange(event: Event): void {
@@ -588,11 +668,6 @@ export class CalendarPageComponent implements OnInit {
 
   onFilterTimeChange(event: Event): void {
     this.filterTime.set((event.target as HTMLInputElement).value);
-  }
-
-  openMonthFromYear(month: number): void {
-    this.selectedMonth.set(month);
-    this.viewMode.set('MONTH');
   }
 
   onModalDatePicked(isoDate: string): void {

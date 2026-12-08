@@ -20,6 +20,57 @@
     }
   </div>
 
+  <div class="topbar-center">
+    <div class="global-search-box" role="combobox" [attr.aria-expanded]="isSearchOpen()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="global-search-icon" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path stroke-linecap="round" d="m20 20-3.5-3.5" />
+      </svg>
+
+      @if (autocompleteHint(); as hint) {
+        <span class="search-ghost-hint" aria-hidden="true">{{ hint }}</span>
+      }
+
+      <input
+        #globalSearchInput
+        type="search"
+        class="global-search-input focus-ring"
+        placeholder="ค้นหาหน้าหรือฟีเจอร์ตามสิทธิ์..."
+        aria-label="ค้นหาหน้าหรือฟีเจอร์ตามสิทธิ์"
+        [value]="searchQuery()"
+        (focus)="onSearchFocus()"
+        (input)="onSearchInput($event)"
+        (keydown)="onSearchKeydown($event)"
+      />
+
+      @if (searchQuery().length > 0) {
+        <button type="button" class="search-clear-pill" aria-label="ล้างคำค้นหา" (click)="clearSearch()">×</button>
+      }
+
+      @if (isSearchOpen()) {
+        <div class="search-dropdown-panel" role="listbox" aria-label="ผลลัพธ์การค้นหาตามสิทธิ์">
+          @if (filteredSearchItems().length === 0) {
+            <div class="search-empty-state">ไม่พบหน้าที่ตรงกับคำค้นหา หรือบทบาทนี้ไม่มีสิทธิ์เข้าถึง</div>
+          } @else {
+            @for (item of filteredSearchItems(); track item.route; let idx = $index) {
+              <button
+                type="button"
+                role="option"
+                class="search-result-item focus-ring"
+                [class.is-active]="idx === activeSearchIndex()"
+                [attr.aria-selected]="idx === activeSearchIndex()"
+                (click)="selectSearchItem(item)"
+              >
+                <span class="search-result-label">{{ item.label }}</span>
+                <span class="search-result-group">{{ item.groupLabel }}</span>
+              </button>
+            }
+          }
+        </div>
+      }
+    </div>
+  </div>
+
   <div class="topbar-right">
     @if (enableApiToggle()) {
       <button
@@ -56,13 +107,49 @@
       <span class="theme-label">{{ theme() === 'dark' ? 'สว่าง' : 'มืด' }}</span>
     </button>
 
-    <button
-      type="button"
-      class="btn-ghost focus-ring"
-      [disabled]="isLoggingOut()"
-      (click)="logout.emit()"
-    >
-      {{ isLoggingOut() ? 'กำลังออก...' : 'ออกจากระบบ' }}
-    </button>
+    <div class="user-combo-wrap">
+      <button
+        type="button"
+        class="user-combo-trigger focus-ring"
+        [attr.aria-expanded]="isProfileMenuOpen()"
+        aria-haspopup="menu"
+        (click)="toggleProfileMenu()"
+      >
+        <span class="user-combo-avatar" aria-hidden="true">{{ userInitials() }}</span>
+        <span class="user-combo-name">{{ userName() || 'บัญชีผู้ใช้' }}</span>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+
+      @if (isProfileMenuOpen()) {
+        <div class="user-combo-menu" role="menu" aria-label="เมนูบัญชีผู้ใช้">
+          <button type="button" role="menuitem" class="combo-profile-card focus-ring" (click)="onSelectProfile()">
+            <span class="combo-profile-avatar" aria-hidden="true">{{ userInitials() }}</span>
+            <div class="combo-profile-meta">
+              <strong class="combo-profile-name">{{ userName() || 'ผู้ใช้งาน' }}</strong>
+              <span class="combo-profile-sub">{{ userEmployeeCode() || userEmail() || 'ดูโปรไฟล์' }}</span>
+              <span class="combo-profile-link">จัดการโปรไฟล์ของฉัน ›</span>
+            </div>
+          </button>
+
+          <div class="combo-divider"></div>
+
+          <button type="button" role="menuitem" class="combo-menu-item focus-ring" (click)="onSelectSettings()">
+            <span>ตั้งค่าธีมและหน้าจอ</span>
+          </button>
+
+          <button
+            type="button"
+            role="menuitem"
+            class="combo-menu-item is-danger focus-ring"
+            [disabled]="isLoggingOut()"
+            (click)="onSelectLogout()"
+          >
+            <span>{{ isLoggingOut() ? 'กำลังออกจากระบบ...' : 'ออกจากระบบ' }}</span>
+          </button>
+        </div>
+      }
+    </div>
   </div>
 </header>

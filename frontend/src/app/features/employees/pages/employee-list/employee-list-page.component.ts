@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   OnInit,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -17,6 +18,10 @@ import {
   DataTableColumn,
   DataTableSortEvent,
 } from '../../../../shared/ui/data-table/data-table.models';
+import {
+  SelectDropdownComponent,
+  SelectDropdownOption,
+} from '../../../../shared/ui/select-dropdown/select-dropdown.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
 import { extractProblemDetailsMessage } from '../../../../shared/utils/http-error.helper';
@@ -41,6 +46,7 @@ import { EmployeeDirectoryCardsComponent } from '../../ui/employee-directory-car
     DataTableComponent,
     StateContainerComponent,
     StatusIndicatorComponent,
+    SelectDropdownComponent,
     EmployeeDirectoryCardsComponent,
   ],
   templateUrl: './employee-list-page.component.html',
@@ -67,6 +73,25 @@ export class EmployeeListPageComponent implements OnInit {
   readonly departmentFilter = signal('');
   readonly statusFilter = signal('');
   readonly searchQuery = signal('');
+
+  readonly statusOptions: readonly SelectDropdownOption[] = [
+    { value: '', label: 'ทุกสถานะ' },
+    { value: 'ACTIVE', label: 'ปฏิบัติงาน' },
+    { value: 'PROBATION', label: 'ทดลองงาน' },
+    { value: 'SUSPENDED', label: 'พักงาน' },
+    { value: 'RESIGNED', label: 'ลาออก' },
+    { value: 'TERMINATED', label: 'พ้นสภาพ' },
+  ];
+
+  readonly branchOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'ทุกสาขา' },
+    ...this.branches().map((b) => ({ value: b.id, label: b.name })),
+  ]);
+
+  readonly departmentOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'ทุกแผนก' },
+    ...this.departments().map((d) => ({ value: d.id, label: d.name })),
+  ]);
   readonly sortBy = signal<string | null>('employeeCode');
   readonly sortDirection = signal<SortDirection | null>('asc');
   readonly page = signal(1);

@@ -17,20 +17,12 @@
   border-radius: var(--radius-lg); overflow: hidden; background: var(--surface-subtle);
 }
 .leaflet-host { width: 100%; height: 480px; z-index: 1; }
-.floating-branch-strip {
-  position: absolute; left: var(--space-3); right: var(--space-3); bottom: var(--space-3); z-index: 400;
-  display: flex; gap: var(--space-2); overflow-x: auto; padding-bottom: 2px;
+.floating-branch-dropdown {
+  position: absolute; top: var(--space-3); left: var(--space-3); z-index: 500;
+  min-width: 280px; max-width: calc(100% - var(--space-6));
+  background: var(--surface-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-md);
 }
-.floating-branch-card {
-  flex: 0 0 210px; display: flex; flex-direction: column; gap: 2px; text-align: left;
-  padding: var(--space-3); background: var(--surface-card); border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); cursor: pointer;
-}
-.floating-branch-card:hover { background: var(--surface-hover); }
-.floating-branch-card.is-active { border-color: var(--border-focus); background: var(--surface-selected); }
-.floating-card-code, .inspector-code { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-muted); }
-.floating-card-name { font-size: var(--text-sm); font-weight: var(--font-weight-semibold); color: var(--text-primary); }
-.floating-card-radius { font-size: var(--text-xs); color: var(--text-brand); }
+.inspector-code { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-muted); }
 .branch-inspector {
   background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
   padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-4);
@@ -59,6 +51,9 @@
 }
 :host ::ng-deep .branch-map-pin.is-selected {
   width: 20px; height: 20px; background: var(--action-primary-bg); box-shadow: 0 0 0 6px var(--surface-selected);
+}
+:host-context([data-theme='dark']) ::ng-deep .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%);
 }
 @media (max-width: 960px) {
   .map-workspace { grid-template-columns: 1fr; }

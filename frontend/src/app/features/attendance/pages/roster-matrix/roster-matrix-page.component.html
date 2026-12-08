@@ -39,28 +39,14 @@
           (change)="endDate.set($any($event.target).value); loadRosters()"
         />
       </label>
-      <label class="filter-field">
+      <div class="filter-field">
         <span class="filter-label">สาขา</span>
-        <select
-          class="filter-input focus-ring"
-          [value]="branchFilter()"
-          (change)="branchFilter.set($any($event.target).value); loadRosters()"
-        >
-          <option value="">ทุกสาขา</option>
-          @for (b of branches(); track b.id) { <option [value]="b.id">{{ b.name }}</option> }
-        </select>
-      </label>
-      <label class="filter-field">
+        <app-select-dropdown size="sm" ariaLabel="สาขา" [options]="branchOptions()" [value]="branchFilter()" (valueChange)="branchFilter.set($event); loadRosters()" />
+      </div>
+      <div class="filter-field">
         <span class="filter-label">แผนก</span>
-        <select
-          class="filter-input focus-ring"
-          [value]="departmentFilter()"
-          (change)="departmentFilter.set($any($event.target).value); loadRosters()"
-        >
-          <option value="">ทุกแผนก</option>
-          @for (d of departments(); track d.id) { <option [value]="d.id">{{ d.name }}</option> }
-        </select>
-      </label>
+        <app-select-dropdown size="sm" ariaLabel="แผนก" [options]="departmentOptions()" [value]="departmentFilter()" (valueChange)="departmentFilter.set($event); loadRosters()" />
+      </div>
     </div>
   </div>
 
@@ -144,19 +130,11 @@
         </app-form-field>
       </div>
       <app-form-field label="ประเภทวัน" forId="rm-daytype" [required]="true" [control]="bulkForm.controls.dayType">
-        <select id="rm-daytype" class="form-control focus-ring" formControlName="dayType">
-          <option value="WORKDAY">วันทำงาน (WORKDAY)</option>
-          <option value="DAY_OFF">วันหยุดประจำสัปดาห์ (DAY_OFF)</option>
-          <option value="PUBLIC_HOLIDAY">วันหยุดนักขัตฤกษ์ (PUBLIC_HOLIDAY)</option>
-        </select>
+        <app-select-dropdown inputId="rm-daytype" ariaLabel="ประเภทวัน" [options]="dayTypeOptions" formControlName="dayType" />
       </app-form-field>
       @if (bulkForm.controls.dayType.value === 'WORKDAY') {
         <app-form-field label="กะงาน" forId="rm-shift" [control]="bulkForm.controls.shiftDefinitionId">
-          <select id="rm-shift" class="form-control focus-ring" formControlName="shiftDefinitionId">
-            @for (s of shifts(); track s.id) {
-              <option [value]="s.id">{{ s.code }} · {{ s.name }}</option>
-            }
-          </select>
+          <app-select-dropdown inputId="rm-shift" ariaLabel="กะงาน" [options]="shiftOptions()" formControlName="shiftDefinitionId" />
         </app-form-field>
       }
       <div class="drawer-actions">

@@ -9,6 +9,14 @@
       <button type="button" class="btn-secondary focus-ring" (click)="resetDefaults()">
         รีเซ็ตค่าเริ่มต้น
       </button>
+      <button
+        type="button"
+        class="btn-primary focus-ring"
+        [disabled]="!themeService.hasPendingChanges()"
+        (click)="confirmChanges()"
+      >
+        ยืนยันการใช้งาน
+      </button>
     </div>
   </header>
 
@@ -41,6 +49,15 @@
           (click)="selectTab('gradient')"
         >
           ตัวผสมเฉดสี Gradient (6 เฉด)
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="ux-tab focus-ring"
+          [class.is-active]="activeTab() === 'typography'"
+          (click)="selectTab('typography')"
+        >
+          ฟอนต์และขนาดอักษร
         </button>
       </nav>
 
@@ -145,8 +162,115 @@
             }
           </div>
         </section>
-      } @else {
+      } @else if (activeTab() === 'gradient') {
         <app-gradient-editor />
+      } @else {
+        <section class="surface-card section-card">
+          <div class="card-header">
+            <div class="header-text">
+              <h2 class="section-title">ตั้งค่าสีฟอนต์และสีสถานะ</h2>
+              <p class="section-subtitle">ปรับสีตัวอักษรหลักและสีสถานะมาตรฐาน (อนุมัติแล้ว / รออนุมัติ / ไม่อนุมัติ)</p>
+            </div>
+            <button type="button" class="btn-secondary focus-ring" (click)="resetTextColors()">
+              รีเซ็ตสีเริ่มต้น
+            </button>
+          </div>
+
+          <div class="option-grid accent-grid">
+            @for (field of textColorFields; track field.key) {
+              <div
+                class="color-picker-card focus-ring"
+                [class.is-selected]="selectedTextUsageKey() === field.key"
+                (click)="selectTextUsage(field.key)"
+              >
+                <div class="color-picker-meta">
+                  <span class="option-title">{{ field.label }}</span>
+                  <span class="color-hex font-mono tabular-nums">
+                    {{ getTextColorValue(field.key, field.fallbackHex) }}
+                  </span>
+                </div>
+                <input
+                  type="color"
+                  class="color-input-swatch focus-ring"
+                  [attr.aria-label]="field.label"
+                  [value]="getTextColorValue(field.key, field.fallbackHex)"
+                  (click)="$event.stopPropagation()"
+                  (input)="onTextColorChange(field.key, $event)"
+                />
+              </div>
+            }
+          </div>
+
+          <div class="usage-inspector" aria-live="polite">
+            <span class="usage-title">หน้าที่ใช้งาน "{{ selectedTextUsage().label }}":</span>
+            <span class="usage-pages">{{ selectedTextUsage().usedInPages.join(' · ') }}</span>
+          </div>
+        </section>
+
+        <section class="surface-card section-card">
+          <div class="card-header">
+            <div class="header-text">
+              <h2 class="section-title">ตั้งค่าสีกราฟ (Chart Dashboard Colors)</h2>
+              <p class="section-subtitle">ปรับชุดสีกราฟแท่ง, Donut และกราฟเส้นในแดชบอร์ดต่างๆ</p>
+            </div>
+            <button type="button" class="btn-secondary focus-ring" (click)="resetChartColors()">
+              รีเซ็ตสีกราฟ
+            </button>
+          </div>
+
+          <div class="option-grid accent-grid">
+            @for (field of chartColorFields; track field.key) {
+              <div
+                class="color-picker-card focus-ring"
+                [class.is-selected]="selectedChartUsageKey() === field.key"
+                (click)="selectChartUsage(field.key)"
+              >
+                <div class="color-picker-meta">
+                  <span class="option-title">{{ field.label }}</span>
+                  <span class="color-hex font-mono tabular-nums">
+                    {{ getChartColorValue(field.key, field.fallbackHex) }}
+                  </span>
+                </div>
+                <input
+                  type="color"
+                  class="color-input-swatch focus-ring"
+                  [attr.aria-label]="field.label"
+                  [value]="getChartColorValue(field.key, field.fallbackHex)"
+                  (click)="$event.stopPropagation()"
+                  (input)="onChartColorChange(field.key, $event)"
+                />
+              </div>
+            }
+          </div>
+
+          <div class="usage-inspector" aria-live="polite">
+            <span class="usage-title">หน้าที่ใช้งาน "{{ selectedChartUsage().label }}":</span>
+            <span class="usage-pages">{{ selectedChartUsage().usedInPages.join(' · ') }}</span>
+          </div>
+        </section>
+
+        <section class="surface-card section-card">
+          <div class="card-header">
+            <div class="header-text">
+              <h2 class="section-title">ขนาดตัวอักษรพื้นฐาน (Base Font Size)</h2>
+              <p class="section-subtitle">แสดงตัวอย่างตัวอักษร tT ตามขนาดจริงของแต่ละระดับ</p>
+            </div>
+          </div>
+
+          <div class="font-size-cards-grid">
+            @for (sizeOpt of fontSizeOptions; track sizeOpt.value) {
+              <button
+                type="button"
+                class="font-size-card focus-ring"
+                [class.is-selected]="themeService.fontSize() === sizeOpt.value"
+                (click)="selectFontSize(sizeOpt.value)"
+              >
+                <span class="tt-specimen" [style.fontSize.px]="sizeOpt.px">tT</span>
+                <span class="tt-size-meta tabular-nums">{{ sizeOpt.px }}px · {{ sizeOpt.label }}</span>
+              </button>
+            }
+          </div>
+        </section>
       }
     </div>
 

@@ -14,6 +14,14 @@
 .dir-heading { margin: 0; font-family: var(--font-display); font-size: var(--text-base); font-weight: var(--font-weight-semibold); letter-spacing: -0.01em; color: var(--text-primary); }
 .dir-count { font-size: var(--text-xs); color: var(--text-muted); }
 .dir-filters { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.dir-filter-anchor { position: relative; display: inline-flex; align-items: center; gap: var(--space-2); }
+.dir-filter-btn { display: inline-flex; align-items: center; gap: 6px; }
+.dir-filter-backdrop { position: fixed; inset: 0; z-index: 30; }
+.dir-filter-popover {
+  position: absolute; top: calc(100% + var(--space-2)); right: 0; z-index: 40;
+  min-width: 240px; padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2);
+  box-shadow: var(--shadow-md);
+}
 .dir-control {
   height: 36px; padding: 0 var(--space-3); border: 1px solid var(--border-strong);
   border-radius: var(--radius-full); background: var(--surface-card); color: var(--text-primary); font-size: var(--text-xs);

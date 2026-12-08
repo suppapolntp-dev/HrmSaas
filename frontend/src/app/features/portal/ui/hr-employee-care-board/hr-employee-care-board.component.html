@@ -1,54 +1,7 @@
 <section class="col gap-4" aria-label="บอร์ดดูแลพนักงานรายบุคคล">
-  <!-- Top Bar: Employee Selector Strip + New Hire CTA -->
-  <div class="surface-card row row-between gap-3 selector-bar">
-    <div class="row row-center strip-wrap">
-      <button
-        type="button"
-        class="nav-arrow-btn focus-ring"
-        aria-label="พนักงานคนก่อนหน้า"
-        [disabled]="!canSelectPrev()"
-        (click)="onSelectPrev()"
-      >
-        &lt;
-      </button>
-
-      <div class="row row-center selector-chips" role="tablist" aria-label="เลือกพนักงาน">
-        @for (emp of employees(); track emp.id) {
-          <button
-            type="button"
-            role="tab"
-            class="employee-chip focus-ring"
-            [class.is-selected]="emp.id === activeEmployeeId()"
-            [attr.aria-selected]="emp.id === activeEmployeeId()"
-            (click)="onSelectEmployee(emp.id)"
-          >
-            <span class="avatar chip-avatar" aria-hidden="true">{{ getInitials(emp.fullName) }}</span>
-            <span class="col chip-meta">
-              <span class="label-xs">{{ emp.fullName }}</span>
-              <span class="chip-code font-mono tabular-nums">{{ emp.employeeCode }}</span>
-            </span>
-          </button>
-        }
-      </div>
-
-      <button
-        type="button"
-        class="nav-arrow-btn focus-ring"
-        aria-label="พนักงานคนถัดไป"
-        [disabled]="!canSelectNext()"
-        (click)="onSelectNext()"
-      >
-        &gt;
-      </button>
-    </div>
-
-    <a routerLink="/employees/onboarding" class="btn-primary focus-ring link-btn">
-      + รับพนักงานใหม่
-    </a>
-  </div>
-
   @if (selectedEmployee(); as emp) {
-    <nav class="care-tabs" aria-label="หมวดข้อมูลดูแลพนักงาน">
+    <div class="care-topbar">
+      <nav class="care-tabs" aria-label="หมวดข้อมูลดูแลพนักงาน">
       <button
         type="button"
         class="care-tab focus-ring"
@@ -73,7 +26,72 @@
         </svg>
         <span>เงินเดือนและเป้าหมาย</span>
       </button>
-    </nav>
+      </nav>
+
+      <div class="care-topbar-actions" (keydown.escape)="closeEmployeeDropdown()">
+        <div class="emp-dropdown-anchor">
+          <button
+            type="button"
+            class="btn-secondary emp-dropdown-trigger focus-ring"
+            aria-label="เลือกพนักงาน"
+            aria-haspopup="listbox"
+            [attr.aria-expanded]="isEmployeeDropdownOpen()"
+            (click)="toggleEmployeeDropdown()"
+          >
+            <span class="avatar chip-avatar" aria-hidden="true">{{ getInitials(emp.fullName) }}</span>
+            <span class="col chip-meta">
+              <span class="label-xs dropdown-trigger-name">{{ emp.fullName }}</span>
+              <span class="chip-code font-mono tabular-nums">{{ emp.employeeCode }}</span>
+            </span>
+            <svg class="dropdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+
+          @if (isEmployeeDropdownOpen()) {
+            <div class="emp-dropdown-backdrop" (click)="closeEmployeeDropdown()" aria-hidden="true"></div>
+            <div class="surface-card emp-dropdown-menu" role="listbox" aria-label="รายชื่อพนักงาน">
+              <input
+                type="search"
+                class="form-control rail-search"
+                placeholder="ค้นหาชื่อหรือรหัส..."
+                aria-label="ค้นหารายชื่อพนักงาน"
+                [value]="employeeSearchQuery()"
+                (input)="onSearchEmployees($event)"
+              />
+              <div class="emp-dropdown-list">
+                @for (item of filteredEmployees(); track item.id) {
+                  <button
+                    type="button"
+                    role="option"
+                    class="emp-dropdown-item focus-ring"
+                    [class.is-selected]="item.id === activeEmployeeId()"
+                    [attr.aria-selected]="item.id === activeEmployeeId()"
+                    (click)="selectEmployeeFromDropdown(item.id)"
+                  >
+                    <span class="avatar chip-avatar" aria-hidden="true">{{ getInitials(item.fullName) }}</span>
+                    <span class="col chip-meta">
+                      <span class="label-xs">{{ item.fullName }}</span>
+                      <span class="chip-code font-mono tabular-nums">
+                        {{ item.employeeCode }} · {{ item.positionName || '—' }}
+                      </span>
+                    </span>
+                  </button>
+                } @empty {
+                  <p class="muted-xs rail-empty">ไม่พบพนักงานที่ตรงกับคำค้นหา</p>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        @if (canWriteEmployees()) {
+          <a routerLink="/employees/onboarding" class="btn-primary focus-ring link-btn nowrap">
+            + รับพนักงานใหม่
+          </a>
+        }
+      </div>
+    </div>
 
     <!-- 2-Column Calm Workspace -->
     <div class="bento-grid">
@@ -97,7 +115,12 @@
               />
             </div>
             <div class="m01-head">
-              <h2 class="m01-title">{{ emp.fullName }}</h2>
+              <div class="row row-between">
+                <h2 class="m01-title">{{ emp.fullName }}</h2>
+                <a [routerLink]="['/employees', emp.id]" class="m01-profile-link focus-ring">
+                  โปรไฟล์ 360° →
+                </a>
+              </div>
               <p class="m01-subtitle">{{ emp.positionName || '—' }}</p>
             </div>
 
@@ -133,10 +156,43 @@
               </div>
             </div>
 
-            <div class="m01-actions">
-              <a [routerLink]="['/employees', emp.id]" class="btn-secondary focus-ring link-btn m01-cta-full">
-                ดูโปรไฟล์พนักงาน 360 →
-              </a>
+            <div class="m01-actions avatar-switcher-bar" aria-label="สลับพนักงาน">
+              <button
+                type="button"
+                class="avatar-nav-btn focus-ring"
+                aria-label="พนักงานคนก่อนหน้า"
+                [disabled]="!canSelectPrev()"
+                (click)="onSelectPrev()"
+              >
+                &lt;
+              </button>
+
+              <div class="avatar-switcher-dots" role="tablist" aria-label="เลือกพนักงานด่วน">
+                @for (avatarEmp of visibleAvatarEmployees(); track avatarEmp.id) {
+                  <button
+                    type="button"
+                    role="tab"
+                    class="avatar-switch-btn focus-ring"
+                    [class.is-selected]="avatarEmp.id === activeEmployeeId()"
+                    [attr.aria-selected]="avatarEmp.id === activeEmployeeId()"
+                    [attr.aria-label]="avatarEmp.fullName + ' (' + avatarEmp.employeeCode + ')'"
+                    [title]="avatarEmp.fullName + ' · ' + avatarEmp.employeeCode"
+                    (click)="onSelectEmployee(avatarEmp.id)"
+                  >
+                    {{ getInitials(avatarEmp.fullName) }}
+                  </button>
+                }
+              </div>
+
+              <button
+                type="button"
+                class="avatar-nav-btn focus-ring"
+                aria-label="พนักงานคนถัดไป"
+                [disabled]="!canSelectNext()"
+                (click)="onSelectNext()"
+              >
+                &gt;
+              </button>
             </div>
           </div>
         </article>

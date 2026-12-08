@@ -130,17 +130,10 @@
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
       <app-form-field label="รอบประเมิน" [required]="true" [control]="goalForm.controls.cycleId">
-        <select class="field-input focus-ring" formControlName="cycleId">
-          @for (c of cycles(); track c.id) {
-            <option [value]="c.id">{{ c.code }} - {{ c.name }}</option>
-          }
-        </select>
+        <app-select-dropdown ariaLabel="รอบประเมิน" [options]="cycleOptions()" formControlName="cycleId" />
       </app-form-field>
       <app-form-field label="รูปแบบ" [required]="true" [control]="goalForm.controls.frameworkType">
-        <select class="field-input focus-ring" formControlName="frameworkType">
-          <option value="KPI">KPI</option>
-          <option value="OKR">OKR</option>
-        </select>
+        <app-select-dropdown ariaLabel="รูปแบบ" [options]="frameworkTypeOptions" formControlName="frameworkType" />
       </app-form-field>
       <app-form-field label="หัวข้อเป้าหมาย" [required]="true" [control]="goalForm.controls.title">
         <input class="field-input focus-ring" formControlName="title" />
@@ -173,10 +166,7 @@
         <input type="number" class="field-input focus-ring" formControlName="currentValue" />
       </app-form-field>
       <app-form-field label="สถานะ" [required]="true" [control]="progressForm.controls.status">
-        <select class="field-input focus-ring" formControlName="status">
-          <option value="IN_PROGRESS">IN_PROGRESS</option>
-          <option value="COMPLETED">COMPLETED</option>
-        </select>
+        <app-select-dropdown ariaLabel="สถานะ" [options]="goalStatusOptions" formControlName="status" />
       </app-form-field>
       <div class="drawer-actions">
         <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>

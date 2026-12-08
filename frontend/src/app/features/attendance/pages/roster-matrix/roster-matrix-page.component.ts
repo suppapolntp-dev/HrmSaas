@@ -11,6 +11,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
+import {
+  SelectDropdownComponent,
+  SelectDropdownOption,
+} from '../../../../shared/ui/select-dropdown/select-dropdown.component';
 import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
@@ -43,6 +47,7 @@ interface MatrixEmployeeRow {
     StatusIndicatorComponent,
     SlideDrawerComponent,
     FormFieldComponent,
+    SelectDropdownComponent,
   ],
   templateUrl: './roster-matrix-page.component.html',
   styleUrl: './roster-matrix-page.component.css',
@@ -59,6 +64,26 @@ export class RosterMatrixPageComponent implements OnInit {
   readonly endDate = signal(this.addDaysIso(this.todayIso(), 6));
   readonly branchFilter = signal('');
   readonly departmentFilter = signal('');
+
+  readonly dayTypeOptions: readonly SelectDropdownOption[] = [
+    { value: 'WORKDAY', label: 'วันทำงาน (WORKDAY)' },
+    { value: 'DAY_OFF', label: 'วันหยุดประจำสัปดาห์ (DAY_OFF)' },
+    { value: 'PUBLIC_HOLIDAY', label: 'วันหยุดนักขัตฤกษ์ (PUBLIC_HOLIDAY)' },
+  ];
+
+  readonly branchOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'ทุกสาขา' },
+    ...this.branches().map((b) => ({ value: b.id, label: b.name })),
+  ]);
+
+  readonly departmentOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'ทุกแผนก' },
+    ...this.departments().map((d) => ({ value: d.id, label: d.name })),
+  ]);
+
+  readonly shiftOptions = computed<SelectDropdownOption[]>(() =>
+    this.shifts().map((s) => ({ value: s.id, label: `${s.code} · ${s.name}` })),
+  );
 
   readonly rosters = signal<RosterItemDto[]>([]);
   readonly shifts = signal<ShiftDefinitionDto[]>([]);

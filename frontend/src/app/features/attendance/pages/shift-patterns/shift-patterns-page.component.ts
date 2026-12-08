@@ -10,13 +10,17 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { forkJoin, of } from 'rxjs';
+import { catchError, forkJoin, of } from 'rxjs';
 import { AuthSessionStore } from '../../../../core/auth/auth-session.store';
 import { APP_CONFIG } from '../../../../core/config/app-config.token';
 import { ProblemDetails } from '../../../../shared/models/api-response.model';
 import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
 import { DataTableAction, DataTableColumn } from '../../../../shared/ui/data-table/data-table.models';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
+import {
+  SelectDropdownComponent,
+  SelectDropdownOption,
+} from '../../../../shared/ui/select-dropdown/select-dropdown.component';
 import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
@@ -26,6 +30,8 @@ import { EmployeesService } from '../../../employees/data-access/employees.servi
 import { EmployeeListItemDto } from '../../../employees/models/employee.models';
 import { OrganizationService } from '../../../organization/data-access/organization.service';
 import { DepartmentDto } from '../../../organization/models/organization.models';
+import { PortalCalendarService } from '../../../portal/data-access/portal-calendar.service';
+import { CompanyCalendarEventDto } from '../../../portal/models/portal-calendar.models';
 import { formatTimeOnly } from '../../../portal/models/portal-dashboard.models';
 import { AttendanceAdminService } from '../../data-access/attendance-admin.service';
 import { RosterItemDto, ShiftDefinitionDto } from '../../models/attendance.models';
@@ -45,6 +51,7 @@ import { DepartmentShiftTimelineComponent } from '../../ui/department-shift-time
     StatusIndicatorComponent,
     SlideDrawerComponent,
     FormFieldComponent,
+    SelectDropdownComponent,
     DepartmentShiftTimelineComponent,
     DailyShiftTimelineComponent,
   ],
@@ -56,6 +63,7 @@ export class ShiftPatternsPageComponent implements OnInit {
   private readonly attendanceAdminService = inject(AttendanceAdminService);
   private readonly organizationService = inject(OrganizationService);
   private readonly employeesService = inject(EmployeesService);
+  private readonly portalCalendarService = inject(PortalCalendarService);
   private readonly authSessionStore = inject(AuthSessionStore);
   private readonly appConfig = inject(APP_CONFIG);
   private readonly formBuilder = inject(FormBuilder);
@@ -73,7 +81,21 @@ export class ShiftPatternsPageComponent implements OnInit {
   readonly departments = signal<DepartmentDto[]>([]);
   readonly employees = signal<EmployeeListItemDto[]>([]);
   readonly rosters = signal<RosterItemDto[]>([]);
+  readonly calendarEvents = signal<CompanyCalendarEventDto[]>([]);
   readonly isLoading = signal(false);
+
+  readonly shiftTypeOptions: readonly SelectDropdownOption[] = [
+    { value: 'NORMAL', label: 'NORMAL (กะปกติ)' },
+    { value: 'OVERNIGHT', label: 'OVERNIGHT (กะข้ามคืน)' },
+    { value: 'FLEXIBLE', label: 'FLEXIBLE (กะยืดหยุ่น)' },
+  ];
+
+  readonly shiftOptions = computed<SelectDropdownOption[]>(() =>
+    this.shifts().map((s) => ({
+      value: s.id,
+      label: `${s.code} · ${s.name} (${this.formatWindow(s.startTime, s.endTime)})`,
+    })),
+  );
   readonly errorMessage = signal<string | null>(null);
   readonly feedbackSuccess = signal<string | null>(null);
 
@@ -166,6 +188,9 @@ export class ShiftPatternsPageComponent implements OnInit {
       departments: this.organizationService.getDepartments(),
       employees: this.employeesService.getEmployees({ page: 1, pageSize: 200 }),
       rosters: rosters$,
+      calendarEvents: this.portalCalendarService
+        .getEvents()
+        .pipe(catchError(() => of([] as CompanyCalendarEventDto[]))),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -174,6 +199,7 @@ export class ShiftPatternsPageComponent implements OnInit {
           this.departments.set(res.departments);
           this.employees.set(res.employees.items);
           this.rosters.set(res.rosters);
+          this.calendarEvents.set(res.calendarEvents);
           this.isLoading.set(false);
         },
         error: (err: unknown) => {

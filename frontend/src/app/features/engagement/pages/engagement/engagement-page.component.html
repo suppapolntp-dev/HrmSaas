@@ -169,19 +169,10 @@
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
       <app-form-field label="ผู้รับคำชื่นชม" [required]="true" [control]="sendForm.controls.recipientEmployeeId">
-        <select class="field-input focus-ring" formControlName="recipientEmployeeId">
-          <option value="">เลือกพนักงาน</option>
-          @for (emp of employees(); track emp.id) {
-            <option [value]="emp.id">{{ emp.employeeCode }} - {{ emp.firstName }} {{ emp.lastName }}</option>
-          }
-        </select>
+        <app-select-dropdown ariaLabel="ผู้รับคำชื่นชม" [options]="recipientOptions()" formControlName="recipientEmployeeId" />
       </app-form-field>
       <app-form-field label="การ์ดความสำเร็จ" [required]="true" [control]="sendForm.controls.badgeId">
-        <select class="field-input focus-ring" formControlName="badgeId">
-          @for (b of badges(); track b.id) {
-            <option [value]="b.id">{{ b.name }} (+{{ b.pointsReward }} คะแนน)</option>
-          }
-        </select>
+        <app-select-dropdown ariaLabel="การ์ดความสำเร็จ" [options]="badgeOptions()" formControlName="badgeId" />
       </app-form-field>
       <app-form-field label="ข้อความชื่นชม" [required]="true" [control]="sendForm.controls.message">
         <textarea rows="3" class="field-input focus-ring" formControlName="message"></textarea>

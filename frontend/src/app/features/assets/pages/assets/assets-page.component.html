@@ -100,6 +100,27 @@
         </button>
       }
     </nav>
+
+    @if (activeTab() !== 'assignments') {
+      <div class="view-switch" role="group" aria-label="รูปแบบการแสดงผล">
+        <button
+          type="button"
+          class="view-switch-btn focus-ring"
+          [class.is-active]="viewMode() === 'CARDS'"
+          (click)="viewMode.set('CARDS')"
+        >
+          การ์ด
+        </button>
+        <button
+          type="button"
+          class="view-switch-btn focus-ring"
+          [class.is-active]="viewMode() === 'TABLE'"
+          (click)="viewMode.set('TABLE')"
+        >
+          ตาราง
+        </button>
+      </div>
+    }
   </div>
 
   <app-state-container
@@ -113,40 +134,125 @@
     (retry)="loadData()"
   >
     @if (activeTab() === 'my') {
-      <app-data-table
-        title="อุปกรณ์ที่ฉันถือครอง"
-        [searchable]="true"
-        searchPlaceholder="ค้นหารหัสหรือชื่ออุปกรณ์..."
-        [searchQuery]="searchQuery()"
-        [columns]="assetColumns"
-        [rows]="filteredMyAssets()"
-        [showSortDropdown]="false"
-        [page]="page()"
-        [pageSize]="pageSize()"
-        [totalCount]="filteredMyAssets().length"
-        [cellTemplates]="{ status: statusCell }"
-        (searchChange)="searchQuery.set($event); page.set(1)"
-        (pageChange)="page.set($event)"
-        (pageSizeChange)="pageSize.set($event); page.set(1)"
-      />
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (asset of filteredMyAssets(); track asset.id) {
+            <article class="m01-card">
+              <div class="m01-stage">
+                <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                  <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+                  <rect x="34" y="40" width="52" height="34" rx="6" stroke="currentColor" stroke-width="4" />
+                  <path d="M46 82h28" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                </svg>
+              </div>
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono tabular-nums">{{ asset.assetTag }}</span>
+                  <app-status-indicator [label]="asset.status" [tone]="getStatusTone(asset.status)" />
+                </div>
+                <div class="m01-head">
+                  <h2 class="m01-title">{{ asset.name }}</h2>
+                  <p class="m01-subtitle">{{ asset.category }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">Serial Number</span>
+                    <span class="m01-meta-val font-mono tabular-nums">{{ asset.serialNumber || '—' }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">ผู้ถือครอง</span>
+                    <span class="m01-meta-val">{{ asset.currentHolderName || '—' }}</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="อุปกรณ์ที่ฉันถือครอง"
+          [searchable]="true"
+          searchPlaceholder="ค้นหารหัสหรือชื่ออุปกรณ์..."
+          [searchQuery]="searchQuery()"
+          [columns]="assetColumns"
+          [rows]="filteredMyAssets()"
+          [showSortDropdown]="false"
+          [page]="page()"
+          [pageSize]="pageSize()"
+          [totalCount]="filteredMyAssets().length"
+          [cellTemplates]="{ status: statusCell }"
+          (searchChange)="searchQuery.set($event); page.set(1)"
+          (pageChange)="page.set($event)"
+          (pageSizeChange)="pageSize.set($event); page.set(1)"
+        />
+      }
     } @else if (activeTab() === 'inventory') {
-      <app-data-table
-        title="ทะเบียนทรัพย์สินทั้งหมด"
-        [searchable]="true"
-        searchPlaceholder="ค้นหารหัส ชื่ออุปกรณ์ หรือผู้ถือครอง..."
-        [searchQuery]="searchQuery()"
-        [columns]="assetColumns"
-        [rows]="filteredAllAssets()"
-        [actions]="inventoryActions"
-        [showSortDropdown]="false"
-        [page]="page()"
-        [pageSize]="pageSize()"
-        [totalCount]="filteredAllAssets().length"
-        [cellTemplates]="{ status: statusCell }"
-        (searchChange)="searchQuery.set($event); page.set(1)"
-        (pageChange)="page.set($event)"
-        (pageSizeChange)="pageSize.set($event); page.set(1)"
-      />
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (asset of filteredAllAssets(); track asset.id) {
+            <article class="m01-card">
+              <div class="m01-stage">
+                <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                  <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+                  <rect x="34" y="40" width="52" height="34" rx="6" stroke="currentColor" stroke-width="4" />
+                  <path d="M46 82h28" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                </svg>
+              </div>
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono tabular-nums">{{ asset.assetTag }}</span>
+                  <app-status-indicator [label]="asset.status" [tone]="getStatusTone(asset.status)" />
+                </div>
+                <div class="m01-head">
+                  <h2 class="m01-title">{{ asset.name }}</h2>
+                  <p class="m01-subtitle">{{ asset.category }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">Serial Number</span>
+                    <span class="m01-meta-val font-mono tabular-nums">{{ asset.serialNumber || '—' }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">ผู้ถือครองปัจจุบัน</span>
+                    <span class="m01-meta-val">{{ asset.currentHolderName || '—' }}</span>
+                  </div>
+                </div>
+                @if (asset.status === 'AVAILABLE' || asset.status === 'ASSIGNED') {
+                  <div class="m01-actions">
+                    @if (asset.status === 'AVAILABLE') {
+                      <button type="button" class="btn-secondary focus-ring m01-cta-full" (click)="handleInventoryAction('assign', asset)">
+                        มอบหมายอุปกรณ์
+                      </button>
+                    } @else {
+                      <button type="button" class="btn-secondary focus-ring m01-cta-full" (click)="handleInventoryAction('return', asset)">
+                        บันทึกรับคืน
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="ทะเบียนทรัพย์สินทั้งหมด"
+          [searchable]="true"
+          searchPlaceholder="ค้นหารหัส ชื่ออุปกรณ์ หรือผู้ถือครอง..."
+          [searchQuery]="searchQuery()"
+          [columns]="assetColumns"
+          [rows]="filteredAllAssets()"
+          [actions]="inventoryActions"
+          [showSortDropdown]="false"
+          [page]="page()"
+          [pageSize]="pageSize()"
+          [totalCount]="filteredAllAssets().length"
+          [cellTemplates]="{ status: statusCell }"
+          (searchChange)="searchQuery.set($event); page.set(1)"
+          (pageChange)="page.set($event)"
+          (pageSizeChange)="pageSize.set($event); page.set(1)"
+        />
+      }
     } @else {
       <app-data-table
         title="ประวัติการเบิก-คืนทรัพย์สิน"
@@ -180,12 +286,7 @@
         <input class="field-input focus-ring" formControlName="name" />
       </app-form-field>
       <app-form-field label="หมวดหมู่" [required]="true" [control]="assetForm.controls.category">
-        <select class="field-input focus-ring" formControlName="category">
-          <option value="LAPTOP">LAPTOP</option>
-          <option value="MONITOR">MONITOR</option>
-          <option value="ACCESS_CARD">ACCESS_CARD</option>
-          <option value="PHONE">PHONE</option>
-        </select>
+        <app-select-dropdown ariaLabel="หมวดหมู่" [options]="assetCategoryOptions" formControlName="category" />
       </app-form-field>
       <app-form-field label="Serial Number" [control]="assetForm.controls.serialNumber">
         <input class="field-input focus-ring" formControlName="serialNumber" />
@@ -203,12 +304,7 @@
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
       <app-form-field label="พนักงานผู้เบิก" [required]="true" [control]="assignForm.controls.employeeId">
-        <select class="field-input focus-ring" formControlName="employeeId">
-          <option value="">เลือกพนักงาน</option>
-          @for (emp of employees(); track emp.id) {
-            <option [value]="emp.id">{{ emp.employeeCode }} - {{ emp.firstName }} {{ emp.lastName }}</option>
-          }
-        </select>
+        <app-select-dropdown ariaLabel="พนักงานผู้เบิก" [options]="employeeOptions()" formControlName="employeeId" />
       </app-form-field>
       <app-form-field label="สภาพอุปกรณ์" [required]="true" [control]="assignForm.controls.conditionOnAssign">
         <input class="field-input focus-ring" formControlName="conditionOnAssign" />

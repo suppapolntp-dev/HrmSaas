@@ -16,6 +16,10 @@ import { ProblemDetails } from '../../../../shared/models/api-response.model';
 import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
 import { DataTableAction, DataTableColumn } from '../../../../shared/ui/data-table/data-table.models';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
+import {
+  SelectDropdownComponent,
+  SelectDropdownOption,
+} from '../../../../shared/ui/select-dropdown/select-dropdown.component';
 import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
@@ -36,6 +40,7 @@ import { LeavePolicyItemDto } from '../../models/workflow.models';
     StatusIndicatorComponent,
     SlideDrawerComponent,
     FormFieldComponent,
+    SelectDropdownComponent,
   ],
   templateUrl: './leave-policies-page.component.html',
   styleUrl: './leave-policies-page.component.css',
@@ -56,6 +61,17 @@ export class LeavePoliciesPageComponent implements OnInit {
 
   readonly searchQuery = signal('');
   readonly page = signal(1);
+
+  readonly prorateRuleOptions: readonly SelectDropdownOption[] = [
+    { value: 'NONE', label: 'NONE (ได้เต็มสิทธิ์ทันที)' },
+    { value: 'MONTHLY_PRORATE', label: 'MONTHLY_PRORATE (เฉลี่ยตามเดือนทำงาน)' },
+    { value: 'AFTER_PROBATION', label: 'AFTER_PROBATION (ได้หลังผ่านทดลองงาน)' },
+  ];
+
+  readonly jobGradeOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'ทุกระดับพนักงาน' },
+    ...this.jobGrades().map((g) => ({ value: g.id, label: g.name })),
+  ]);
   readonly pageSize = signal(this.appConfig.defaultPageSize);
 
   readonly isDrawerOpen = signal(false);

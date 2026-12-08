@@ -17,6 +17,10 @@ import { ProblemDetails } from '../../../../shared/models/api-response.model';
 import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
 import { DataTableAction, DataTableColumn } from '../../../../shared/ui/data-table/data-table.models';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
+import {
+  SelectDropdownComponent,
+  SelectDropdownOption,
+} from '../../../../shared/ui/select-dropdown/select-dropdown.component';
 import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
@@ -47,6 +51,7 @@ type DrawerKind = 'posting' | 'application' | 'stage' | 'onboarding' | null;
     StatusIndicatorComponent,
     SlideDrawerComponent,
     FormFieldComponent,
+    SelectDropdownComponent,
   ],
   templateUrl: './recruitment-page.component.html',
   styleUrl: './recruitment-page.component.css',
@@ -66,6 +71,48 @@ export class RecruitmentPageComponent implements OnInit {
   readonly postings = signal<JobPostingDto[]>([]);
   readonly applications = signal<JobApplicationDto[]>([]);
   readonly onboardingTasks = signal<OnboardingTaskDto[]>([]);
+
+  readonly stageOptions: readonly SelectDropdownOption[] = [
+    { value: 'APPLIED', label: 'APPLIED' },
+    { value: 'SCREENING', label: 'SCREENING' },
+    { value: 'INTERVIEW', label: 'INTERVIEW' },
+    { value: 'OFFER', label: 'OFFER' },
+    { value: 'HIRED', label: 'HIRED' },
+    { value: 'REJECTED', label: 'REJECTED' },
+  ];
+
+  readonly onboardingCategoryOptions: readonly SelectDropdownOption[] = [
+    { value: 'IT_SETUP', label: 'IT_SETUP' },
+    { value: 'HR_DOCS', label: 'HR_DOCS' },
+    { value: 'ORIENTATION', label: 'ORIENTATION' },
+  ];
+
+  readonly departmentOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'เลือกแผนก' },
+    ...this.departments().map((d) => ({ value: d.id, label: d.name })),
+  ]);
+
+  readonly positionOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'เลือกตำแหน่ง' },
+    ...this.positions().map((p) => ({ value: p.id, label: p.title })),
+  ]);
+
+  readonly branchOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'เลือกสาขา' },
+    ...this.branches().map((b) => ({ value: b.id, label: b.name })),
+  ]);
+
+  readonly jobPostingOptions = computed<SelectDropdownOption[]>(() =>
+    this.postings().map((p) => ({ value: p.id, label: `${p.code} - ${p.title}` })),
+  );
+
+  readonly employeeOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'เลือกพนักงาน' },
+    ...this.employees().map((e) => ({
+      value: e.id,
+      label: `${e.employeeCode} - ${e.firstName} ${e.lastName}`,
+    })),
+  ]);
 
   readonly departments = signal<DepartmentDto[]>([]);
   readonly positions = signal<PositionDto[]>([]);

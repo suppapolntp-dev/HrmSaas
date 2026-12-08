@@ -59,26 +59,56 @@
   </div>
 
   <!-- 2. FILTER BAR (Custom Filters Slot + Sort By Dropdown) -->
-  <div class="table-filter-bar" [class.has-sort]="showSortDropdown() && sortableColumns().length > 0">
-    <div class="filter-slot-group">
-      <ng-content select="[slot-filters]" />
+  <div class="table-filter-bar" [class.has-sort]="showSortDropdown() && sortableColumns().length > 0" [class.has-collapsible]="collapsibleFilters()">
+    <div class="filter-popover-anchor" (keydown.escape)="closeFilterPopover()">
+      @if (collapsibleFilters()) {
+        <div class="filter-trigger-row">
+          <button
+            type="button"
+            class="btn-secondary filter-trigger-btn focus-ring"
+            [attr.aria-expanded]="isFilterPopoverOpen()"
+            (click)="toggleFilterPopover()"
+          >
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h18l-7 8v5l-4 2v-7L3 5Z" />
+            </svg>
+            <span>ตัวกรอง@if (activeFilterCount() > 0) { ({{ activeFilterCount() }}) }</span>
+          </button>
+
+          @if (activeFilterCount() > 0) {
+            <button type="button" class="btn-secondary focus-ring" (click)="onClearFilters()">
+              ล้างตัวกรอง
+            </button>
+          }
+        </div>
+
+        @if (isFilterPopoverOpen()) {
+          <div class="filter-popover-backdrop" (click)="closeFilterPopover()" aria-hidden="true"></div>
+        }
+      }
+
+      <div
+        class="filter-slot-group"
+        [class.is-popover]="collapsibleFilters()"
+        [class.is-open]="!collapsibleFilters() || isFilterPopoverOpen()"
+      >
+        <ng-content select="[slot-filters]" />
+      </div>
     </div>
 
     @if (showSortDropdown() && sortableColumns().length > 0) {
       <div class="sort-dropdown-group">
-        <label class="sort-dropdown-label" for="table-sort-select">เรียงตาม:</label>
-        <select
-          id="table-sort-select"
-          class="sort-select focus-ring"
+        <span class="sort-dropdown-label">เรียงตาม:</span>
+        <app-select-dropdown
+          class="sort-select-wrap"
+          inputId="table-sort-select"
+          size="sm"
+          align="right"
+          ariaLabel="เรียงตาม"
+          [options]="sortDropdownOptions()"
           [value]="currentSortDropdownValue()"
-          (change)="onSortDropdownChange($event)"
-        >
-          <option value="">ค่าเริ่มต้น (Default)</option>
-          @for (col of sortableColumns(); track col.key) {
-            <option [value]="col.key + ':asc'">{{ col.label }} (น้อย → มาก / A → Z)</option>
-            <option [value]="col.key + ':desc'">{{ col.label }} (มาก → น้อย / Z → A)</option>
-          }
-        </select>
+          (valueChange)="onSortValueChange($event)"
+        />
       </div>
     }
   </div>
@@ -213,18 +243,17 @@
           }
         </span>
 
-        <label class="page-size-label">
+        <div class="page-size-label">
           <span>ต่อหน้า</span>
-          <select
-            class="page-size-select focus-ring tabular-nums"
+          <app-select-dropdown
+            class="page-size-dropdown"
+            size="sm"
+            ariaLabel="จำนวนรายการต่อหน้า"
+            [options]="pageSizeDropdownOptions()"
             [value]="pageSize()"
-            (change)="onPageSizeSelect($event)"
-          >
-            @for (size of pageSizeOptions; track size) {
-              <option [value]="size">{{ size }}</option>
-            }
-          </select>
-        </label>
+            (valueChange)="onPageSizeValueChange($event)"
+          />
+        </div>
       </div>
 
       <div class="page-buttons">

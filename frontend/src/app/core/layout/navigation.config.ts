@@ -26,6 +26,7 @@ export interface NavItem {
   icon: NavIconKey;
   permission?: string;
   permissions?: readonly string[];
+  keywords?: readonly string[];
 }
 
 export interface NavGroup {
@@ -37,40 +38,39 @@ export const SIDEBAR_NAV_GROUPS: readonly NavGroup[] = [
   {
     groupLabel: 'พื้นที่พนักงาน (ESS)',
     items: [
-      { label: 'แดชบอร์ด', route: '/portal/dashboard', icon: 'dashboard' },
-      { label: 'เวลาทำงานของฉัน', route: '/portal/attendance', icon: 'clock', permission: 'portal.attendance.read' },
-      { label: 'การลาของฉัน', route: '/portal/leaves', icon: 'calendar-off', permission: 'portal.leave.read' },
-      { label: 'คำขอ OT ของฉัน', route: '/portal/overtime', icon: 'bolt', permission: 'portal.overtime.read' },
-      { label: 'สลิปเงินเดือน', route: '/portal/payslips', icon: 'receipt', permission: 'portal.payslip.read' },
-      { label: 'ปฏิทินบริษัท', route: '/portal/calendar', icon: 'calendar-off', permission: 'portal.calendar.read' },
+      { label: 'แดชบอร์ด', route: '/portal/dashboard', icon: 'dashboard', keywords: ['dashboard', 'home', 'หน้าหลัก'] },
+      { label: 'เวลาทำงานของฉัน', route: '/portal/attendance', icon: 'clock', permission: 'portal.attendance.read', keywords: ['attendance', 'clock', 'ลงเวลา', 'เข้างาน'] },
+      { label: 'การลาของฉัน', route: '/portal/leaves', icon: 'calendar-off', permission: 'portal.leave.read', keywords: ['leave', 'vacation', 'ลาพักร้อน', 'ลางาน'] },
+      { label: 'คำขอ OT ของฉัน', route: '/portal/overtime', icon: 'bolt', permission: 'portal.overtime.read', keywords: ['ot', 'overtime', 'ล่วงเวลา'] },
+      { label: 'สลิปเงินเดือน', route: '/portal/payslips', icon: 'receipt', permission: 'portal.payslip.read', keywords: ['payslip', 'salary', 'เงินเดือน', 'สลิป'] },
+      { label: 'ปฏิทินบริษัท', route: '/portal/calendar', icon: 'calendar-off', permission: 'portal.calendar.read', keywords: ['calendar', 'holiday', 'วันหยุด', 'กิจกรรม'] },
     ],
   },
   {
     groupLabel: 'องค์กรและพนักงาน',
     items: [
-      { label: 'บริษัทและสาขา', route: '/org/companies-branches', icon: 'building', permission: 'org.branch.manage' },
-      { label: 'แผนกและตำแหน่ง', route: '/org/departments-positions', icon: 'sitemap', permission: 'org.structure.manage' },
-      { label: 'รายชื่อพนักงาน', route: '/employees/list', icon: 'users', permission: 'employee.read' },
-      { label: 'รับพนักงานใหม่', route: '/employees/onboarding', icon: 'user-plus', permission: 'employee.create' },
+      { label: 'บริษัทและสาขา', route: '/org/companies-branches', icon: 'building', permission: 'org.branch.manage', keywords: ['company', 'branch', 'map', 'สาขา', 'แผนที่'] },
+      { label: 'แผนกและตำแหน่ง', route: '/org/departments-positions', icon: 'sitemap', permission: 'org.structure.manage', keywords: ['department', 'position', 'org', 'แผนก', 'ตำแหน่ง'] },
+      { label: 'รายชื่อพนักงาน', route: '/employees/list', icon: 'users', permission: 'employee.read', keywords: ['employee', 'staff', 'directory', 'พนักงาน'] },
+      { label: 'รับพนักงานใหม่', route: '/employees/onboarding', icon: 'user-plus', permission: 'employee.create', keywords: ['onboarding', 'hire', 'รับพนักงาน'] },
     ],
   },
   {
     groupLabel: 'เวลาและสายอนุมัติ',
     items: [
-      { label: 'กล่องอนุมัติคำขอ', route: '/workflows/inbox', icon: 'inbox', permission: 'workflow.approve' },
-      { label: 'บันทึกเวลาประจำวัน', route: '/attendance/daily-logs', icon: 'clipboard-check', permission: 'attendance.log.read' },
-      { label: 'ตารางกะและรูปแบบกะงาน', route: '/attendance/shift-patterns', icon: 'layers', permissions: ['attendance.shift.manage', 'attendance.roster.manage'] },
-      { label: 'นโยบายวันลา', route: '/workflows/leave-policies', icon: 'file-text', permission: 'workflow.policy.manage' },
-      { label: 'ตั้งค่าสายอนุมัติ', route: '/workflows/approval-routes', icon: 'git-branch', permission: 'workflow.route.manage' },
+      { label: 'กล่องอนุมัติคำขอ', route: '/workflows/inbox', icon: 'inbox', permission: 'workflow.approve', keywords: ['approval', 'inbox', 'อนุมัติ'] },
+      { label: 'บันทึกเวลาประจำวัน', route: '/attendance/daily-logs', icon: 'clipboard-check', permission: 'attendance.log.read', keywords: ['daily', 'log', 'บันทึกเวลา'] },
+      { label: 'ตารางกะและรูปแบบกะงาน', route: '/attendance/shift-patterns', icon: 'layers', permissions: ['attendance.shift.manage', 'attendance.roster.manage'], keywords: ['shift', 'roster', 'กะงาน', 'ตารางกะ'] },
+      { label: 'นโยบายวันลา', route: '/workflows/leave-policies', icon: 'file-text', permission: 'workflow.policy.manage', keywords: ['policy', 'leave', 'นโยบายวันลา'] },
+      { label: 'ตั้งค่าสายอนุมัติ', route: '/workflows/approval-routes', icon: 'git-branch', permission: 'workflow.route.manage', keywords: ['route', 'workflow', 'สายอนุมัติ'] },
     ],
   },
   {
     groupLabel: 'เงินเดือนและระบบ',
     items: [
-      { label: 'งวดเงินเดือน', route: '/payroll/periods', icon: 'wallet', permission: 'payroll.period.manage' },
-      { label: 'บทบาทและสิทธิ์ (RBAC)', route: '/settings/roles-permissions', icon: 'shield', permission: 'settings.rbac.manage' },
-      { label: 'ประวัติการใช้งาน (Audit)', route: '/settings/audit-logs', icon: 'history', permission: 'settings.audit.read' },
-      { label: 'ตั้งค่าธีมและหน้าจอ', route: '/settings/theme', icon: 'palette' },
+      { label: 'งวดเงินเดือน', route: '/payroll/periods', icon: 'wallet', permissions: ['payroll.period.manage', 'payroll.calculate'], keywords: ['payroll', 'period', 'งวดเงินเดือน'] },
+      { label: 'บทบาทและสิทธิ์ (RBAC)', route: '/settings/roles-permissions', icon: 'shield', permission: 'settings.rbac.manage', keywords: ['rbac', 'role', 'permission', 'สิทธิ์'] },
+      { label: 'ประวัติการใช้งาน (Audit)', route: '/settings/audit-logs', icon: 'history', permission: 'settings.audit.read', keywords: ['audit', 'log', 'ประวัติ'] },
     ],
   },
   {
@@ -81,14 +81,15 @@ export const SIDEBAR_NAV_GROUPS: readonly NavGroup[] = [
         route: '/compensation',
         icon: 'heart-handshake',
         permissions: ['portal.welfare.read', 'compensation.manage'],
+        keywords: ['compensation', 'welfare', 'loan', 'สวัสดิการ', 'ค่าตอบแทน'],
       },
-      { label: 'สรรหาบุคลากร', route: '/recruitment', icon: 'user-plus', permission: 'recruitment.read' },
-      { label: 'ประเมินผลงาน (KPI/OKR)', route: '/performance', icon: 'clipboard-check', permission: 'portal.performance.read' },
-      { label: 'พัฒนาทักษะ (LMS)', route: '/learning', icon: 'layers', permission: 'portal.learning.read' },
-      { label: 'เบิกค่าใช้จ่าย', route: '/expenses', icon: 'receipt', permission: 'portal.expense.read' },
-      { label: 'ทรัพย์สินบริษัท', route: '/assets', icon: 'grid', permission: 'portal.asset.read' },
-      { label: 'ชื่นชมพนักงาน', route: '/engagement', icon: 'bolt', permission: 'portal.engagement.read' },
-      { label: 'วิเคราะห์ผู้บริหาร', route: '/analytics', icon: 'dashboard', permission: 'analytics.executive.read' },
+      { label: 'สรรหาบุคลากร', route: '/recruitment', icon: 'user-plus', permissions: ['recruitment.read', 'recruitment.manage'], keywords: ['recruitment', 'job', 'candidate', 'สรรหา'] },
+      { label: 'ประเมินผลงาน (KPI/OKR)', route: '/performance', icon: 'clipboard-check', permissions: ['portal.performance.read', 'performance.manage'], keywords: ['kpi', 'okr', 'performance', 'ประเมิน'] },
+      { label: 'พัฒนาทักษะ (LMS)', route: '/learning', icon: 'layers', permissions: ['portal.learning.read', 'learning.manage'], keywords: ['lms', 'learning', 'course', 'อบรม'] },
+      { label: 'เบิกค่าใช้จ่าย', route: '/expenses', icon: 'receipt', permissions: ['portal.expense.read', 'expense.manage'], keywords: ['expense', 'claim', 'เบิกค่าใช้จ่าย'] },
+      { label: 'ทรัพย์สินบริษัท', route: '/assets', icon: 'grid', permissions: ['portal.asset.read', 'asset.manage'], keywords: ['asset', 'equipment', 'ทรัพย์สิน'] },
+      { label: 'ชื่นชมพนักงาน', route: '/engagement', icon: 'bolt', permissions: ['portal.engagement.read', 'engagement.manage'], keywords: ['engagement', 'kudos', 'ชื่นชม'] },
+      { label: 'วิเคราะห์ผู้บริหาร', route: '/analytics', icon: 'dashboard', permission: 'analytics.executive.read', keywords: ['analytics', 'executive', 'report', 'วิเคราะห์'] },
     ],
   },
 ];

@@ -6,9 +6,21 @@
     </div>
 
     <div class="header-actions">
+      @if (canManage()) {
+        <button type="button" class="btn-primary focus-ring" (click)="openPolicyDrawer()">
+          + เพิ่มสวัสดิการ
+        </button>
+      }
       <button type="button" class="btn-secondary focus-ring" (click)="loadData()">รีเฟรช</button>
     </div>
   </header>
+
+  @if (policySuccessMessage(); as msg) {
+    <div class="feedback-banner" role="status">
+      <app-status-indicator [label]="msg" tone="success" />
+      <button type="button" class="btn-secondary focus-ring" (click)="policySuccessMessage.set(null)">ปิด</button>
+    </div>
+  }
 
   @if (!isLoading() && !errorMessage()) {
     <section class="ux-kpi-grid-4" aria-label="สรุปค่าตอบแทนและสวัสดิการ">
@@ -300,3 +312,87 @@
     <app-status-indicator [label]="'' + (value ?? '')" [tone]="getStatusTone('' + (value ?? ''))" />
   </ng-template>
 </section>
+
+<app-slide-drawer
+  [isOpen]="isPolicyDrawerOpen()"
+  title="เพิ่มนโยบายสวัสดิการใหม่"
+  subtitle="กำหนดชื่อ ประเภท และวงเงินสิทธิประโยชน์ประจำปี"
+  (closed)="closePolicyDrawer()"
+>
+  <form [formGroup]="policyForm" (ngSubmit)="submitPolicyForm()" class="policy-form">
+    @if (policyFormError(); as err) {
+      <div class="error-banner" role="alert">
+        <span>{{ err }}</span>
+      </div>
+    }
+
+    <app-form-field label="รหัสสวัสดิการ" forId="policy-code" [required]="true">
+      <input
+        id="policy-code"
+        type="text"
+        class="form-control"
+        placeholder="เช่น WEL-OPD-01"
+        formControlName="code"
+      />
+    </app-form-field>
+
+    <app-form-field label="ชื่อสวัสดิการ" forId="policy-name" [required]="true">
+      <input
+        id="policy-name"
+        type="text"
+        class="form-control"
+        placeholder="เช่น ค่ารักษาพยาบาลผู้ป่วยนอก"
+        formControlName="name"
+      />
+    </app-form-field>
+
+    <app-form-field label="ประเภทสวัสดิการ" forId="policy-category" [required]="true">
+      <app-select-dropdown
+        inputId="policy-category"
+        [options]="benefitCategoryOptions"
+        [value]="policyForm.controls.category.value"
+        (valueChange)="policyForm.controls.category.setValue($event)"
+      />
+    </app-form-field>
+
+    <app-form-field label="วงเงินต่อปี (บาท)" forId="policy-limit" [required]="true">
+      <input
+        id="policy-limit"
+        type="number"
+        min="0"
+        step="100"
+        class="form-control tabular-nums"
+        formControlName="annualLimitAmount"
+      />
+    </app-form-field>
+
+    <app-form-field label="อายุงานขั้นต่ำ (เดือน)" forId="policy-tenure" [required]="true">
+      <input
+        id="policy-tenure"
+        type="number"
+        min="0"
+        class="form-control tabular-nums"
+        formControlName="minTenureMonths"
+      />
+    </app-form-field>
+
+    <label class="checkbox-row">
+      <input type="checkbox" formControlName="requiresReceipt" />
+      <span>ต้องแนบใบเสร็จรับเงินเมื่อยื่นเบิก</span>
+    </label>
+
+    <label class="checkbox-row">
+      <input type="checkbox" formControlName="isActive" />
+      <span>เปิดใช้งานนโยบายนี้ทันที</span>
+    </label>
+
+    <div class="drawer-footer">
+      <button type="button" class="btn-secondary focus-ring" (click)="closePolicyDrawer()">
+        ยกเลิก
+      </button>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSavingPolicy()">
+        {{ isSavingPolicy() ? 'กำลังบันทึก...' : 'บันทึกสวัสดิการ' }}
+      </button>
+    </div>
+  </form>
+</app-slide-drawer>

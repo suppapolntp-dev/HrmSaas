@@ -37,6 +37,49 @@
           </div>
         </div>
 
+        @if (timelineEvents().length > 0) {
+          <div class="timeline-dept-row is-events-row">
+            <div class="dept-cell is-events-cell">
+              <span class="dept-avatar is-event-avatar" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="4" width="18" height="17" rx="2" />
+                  <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18" />
+                </svg>
+              </span>
+              <div class="dept-cell-main">
+                <span class="dept-name">กิจกรรม / โปรเจกต์บริษัท</span>
+                <span class="dept-hc tabular-nums">{{ timelineEvents().length }} รายการในช่วงนี้</span>
+              </div>
+            </div>
+
+            <div class="days-track" [style.gridTemplateColumns]="'repeat(' + daysCount() + ', minmax(54px, 1fr))'">
+              @for (col of dayColumns(); track col.isoDate; let idx = $index) {
+                <div
+                  class="day-bg-cell"
+                  [class.is-weekend]="col.isWeekend"
+                  [class.is-today]="col.isToday"
+                  [style.gridColumn]="idx + 1"
+                  [style.gridRow]="'1 / span ' + eventTrackCount()"
+                ></div>
+              }
+
+              @for (ev of timelineEvents(); track ev.id) {
+                <div
+                  class="event-bar"
+                  [class.is-holiday]="ev.eventType === 'PUBLIC_HOLIDAY' || ev.eventType === 'COMPANY_HOLIDAY'"
+                  [class.is-payroll]="ev.eventType === 'PAYROLL_CUTOFF'"
+                  [style.gridColumn]="ev.startCol + ' / span ' + ev.spanCols"
+                  [style.gridRow]="ev.trackRow"
+                  [title]="ev.title + ' (' + ev.code + ')'"
+                >
+                  <span class="shift-bar-dot"></span>
+                  <span class="shift-bar-title">{{ ev.title }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
         @for (row of rows(); track row.department.id) {
           <div class="timeline-dept-row">
             <div class="dept-cell">
@@ -72,24 +115,26 @@
               }
 
               @for (bar of row.bars; track bar.startCol + '-' + bar.shiftId) {
-                <button
-                  type="button"
-                  class="shift-bar focus-ring"
-                  [class.is-overnight]="bar.shiftType === 'OVERNIGHT'"
-                  [class.is-flexible]="bar.shiftType === 'FLEXIBLE'"
-                  [style.gridColumn]="bar.startCol + ' / span ' + bar.spanCols"
-                  [style.gridRow]="1"
-                  (click)="onBarClick(bar.shiftId)"
-                >
-                  <span class="shift-bar-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8">
-                      <circle cx="12" cy="12" r="9" />
-                      <path stroke-linecap="round" d="M12 7v5l3 2" />
-                    </svg>
-                  </span>
-                  <span class="shift-bar-title">{{ bar.shiftName }}</span>
-                  <span class="shift-bar-time tabular-nums">{{ bar.timeWindow }} ({{ bar.employeeCount }})</span>
-                </button>
+                  <button
+                    type="button"
+                    class="shift-bar focus-ring"
+                    [class.is-overnight]="bar.shiftType === 'OVERNIGHT'"
+                    [class.is-flexible]="bar.shiftType === 'FLEXIBLE'"
+                    [style.gridColumn]="bar.startCol + ' / span ' + bar.spanCols"
+                    [style.gridRow]="1"
+                    (click)="onBarClick(bar.shiftId)"
+                  >
+                    <span class="shift-bar-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="12" cy="12" r="9" />
+                        <path stroke-linecap="round" d="M12 7v5l3 2" />
+                      </svg>
+                    </span>
+                    <span class="shift-bar-title">{{ bar.shiftName }}</span>
+                    <span class="shift-bar-time tabular-nums">
+                      {{ bar.timeWindow }} ({{ bar.employeeCount }})
+                    </span>
+                  </button>
               }
             </div>
           </div>

@@ -9,26 +9,21 @@
         (input)="onSearchInput($event)"
       />
 
-      <select
-        class="toolbar-select focus-ring"
-        aria-label="กรองสถานะคำขอ OT"
+      <app-select-dropdown
+        size="sm"
+        ariaLabel="กรองสถานะคำขอ OT"
+        [options]="scopeOptions()"
         [value]="scopeFilter()"
-        (change)="onScopeChange($event)"
-      >
-        <option value="PENDING">รออนุมัติ ({{ pendingRequests().length }})</option>
-        <option value="HISTORY">ประวัติการพิจารณา ({{ historyRequests().length }})</option>
-        <option value="ALL">ทั้งหมด</option>
-      </select>
+        (valueChange)="onScopeValueChange($event)"
+      />
 
-      <select
-        class="toolbar-select focus-ring"
-        aria-label="เรียงลำดับคำขอ"
+      <app-select-dropdown
+        size="sm"
+        ariaLabel="เรียงลำดับคำขอ"
+        [options]="sortOptions"
         [value]="sortOrder()"
-        (change)="onSortChange($event)"
-      >
-        <option value="newest">ล่าสุดก่อน</option>
-        <option value="oldest">เก่าสุดก่อน</option>
-      </select>
+        (valueChange)="onSortValueChange($event)"
+      />
     </div>
 
     <div class="view-switcher" role="group" aria-label="รูปแบบการแสดงผล">

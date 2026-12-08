@@ -1,0 +1,82 @@
+<div class="sd-root" [class.is-sm]="size() === 'sm'" [class.is-open]="isOpen()">
+  <button
+    type="button"
+    [attr.id]="inputId() || null"
+    class="sd-trigger focus-ring"
+    [class.is-placeholder]="!selectedOption()"
+    [class.is-invalid]="invalid()"
+    [disabled]="isDisabled()"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-label]="ariaLabel() || placeholder()"
+    aria-haspopup="listbox"
+    (click)="toggleMenu()"
+    (keydown)="onTriggerKeydown($event)"
+  >
+    <span class="sd-value">{{ displayLabel() }}</span>
+    <svg
+      class="sd-chevron"
+      [class.is-open]="isOpen()"
+      viewBox="0 0 24 24"
+      width="14"
+      height="14"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      aria-hidden="true"
+    >
+      <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
+    </svg>
+  </button>
+
+  @if (isOpen()) {
+    <div
+      class="sd-menu"
+      [class.is-align-right]="align() === 'right'"
+      role="listbox"
+      [attr.aria-label]="ariaLabel() || placeholder()"
+    >
+      @if (searchable()) {
+        <div class="sd-search-wrap">
+          <input
+            type="search"
+            class="sd-search-input focus-ring"
+            placeholder="ค้นหา..."
+            [value]="searchQuery()"
+            (input)="onSearchInput($event)"
+          />
+        </div>
+      }
+
+      <div class="sd-options-scroll">
+        @if (filteredOptions().length === 0) {
+          <div class="sd-empty">ไม่พบตัวเลือก</div>
+        } @else {
+          @for (opt of filteredOptions(); track opt.value; let i = $index) {
+            <button
+              type="button"
+              role="option"
+              class="sd-option focus-ring"
+              [class.is-selected]="isSelected(opt)"
+              [class.is-focused]="focusedIndex() === i"
+              [disabled]="opt.disabled === true"
+              [attr.aria-selected]="isSelected(opt)"
+              (click)="selectOption(opt)"
+            >
+              <span class="sd-option-text">
+                <span class="sd-option-label">{{ opt.label }}</span>
+                @if (opt.description) {
+                  <span class="sd-option-desc">{{ opt.description }}</span>
+                }
+              </span>
+              @if (isSelected(opt)) {
+                <svg class="sd-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              }
+            </button>
+          }
+        }
+      </div>
+    </div>
+  }
+</div>

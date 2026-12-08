@@ -1,5 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import {
+  SelectDropdownComponent,
+  SelectDropdownOption,
+} from '../../../../shared/ui/select-dropdown/select-dropdown.component';
+import {
   StatusIndicatorComponent,
   StatusTone,
 } from '../../../../shared/ui/status-indicator/status-indicator.component';
@@ -26,7 +30,7 @@ export interface EmployeeCardViewModel {
 @Component({
   selector: 'app-employee-growth-cards',
   standalone: true,
-  imports: [StatusIndicatorComponent],
+  imports: [StatusIndicatorComponent, SelectDropdownComponent],
   templateUrl: './employee-growth-cards.component.html',
   styleUrl: './employee-growth-cards.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -40,6 +44,11 @@ export class EmployeeGrowthCardsComponent {
   readonly searchChange = output<string>();
   readonly departmentFilterChange = output<string>();
   readonly openEmployee = output<string>();
+
+  readonly departmentOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: `ทุกแผนก (${this.departments().length})` },
+    ...this.departments().map((d) => ({ value: d.id, label: `${d.code} · ${d.name}` })),
+  ]);
 
   readonly cards = computed(() => {
     const q = this.searchQuery().trim().toLowerCase();

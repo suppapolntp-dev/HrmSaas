@@ -90,11 +90,8 @@
                 [value]="permissionSearchQuery()"
                 (input)="permissionSearchQuery.set($any($event.target).value)"
               />
-              <button type="button" class="btn-secondary focus-ring" (click)="expandAllModules()">
-                กางทั้งหมด
-              </button>
-              <button type="button" class="btn-secondary focus-ring" (click)="collapseAllModules()">
-                ยุบทั้งหมด
+              <button type="button" class="btn-secondary focus-ring" (click)="toggleAllModulesExpand()">
+                {{ areAllModulesExpanded() ? 'ยุบทั้งหมด' : 'กางทั้งหมด' }}
               </button>
               <button
                 type="button"

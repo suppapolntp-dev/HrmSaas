@@ -17,6 +17,10 @@ import { ProblemDetails } from '../../../../shared/models/api-response.model';
 import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
 import { DataTableAction, DataTableColumn } from '../../../../shared/ui/data-table/data-table.models';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
+import {
+  SelectDropdownComponent,
+  SelectDropdownOption,
+} from '../../../../shared/ui/select-dropdown/select-dropdown.component';
 import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
@@ -44,6 +48,7 @@ type DrawerKind = 'goal' | 'progress' | 'reviewSubmit' | 'cycle' | null;
     StatusIndicatorComponent,
     SlideDrawerComponent,
     FormFieldComponent,
+    SelectDropdownComponent,
     PerformanceAnalyticsBandComponent,
   ],
   templateUrl: './performance-page.component.html',
@@ -61,6 +66,20 @@ export class PerformancePageComponent implements OnInit {
   readonly cycles = signal<PerformanceCycleDto[]>([]);
   readonly goals = signal<EmployeeGoalDto[]>([]);
   readonly reviews = signal<PerformanceReviewDto[]>([]);
+
+  readonly frameworkTypeOptions: readonly SelectDropdownOption[] = [
+    { value: 'KPI', label: 'KPI' },
+    { value: 'OKR', label: 'OKR' },
+  ];
+
+  readonly goalStatusOptions: readonly SelectDropdownOption[] = [
+    { value: 'IN_PROGRESS', label: 'IN_PROGRESS' },
+    { value: 'COMPLETED', label: 'COMPLETED' },
+  ];
+
+  readonly cycleOptions = computed<SelectDropdownOption[]>(() =>
+    this.cycles().map((c) => ({ value: c.id, label: `${c.code} - ${c.name}` })),
+  );
 
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);

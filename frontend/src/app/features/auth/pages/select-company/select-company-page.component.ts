@@ -13,12 +13,16 @@ import { AuthSessionStore } from '../../../../core/auth/auth-session.store';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { extractProblemDetails } from '../../../../core/http/http-error.helper';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
+import {
+  SelectDropdownComponent,
+  SelectDropdownOption,
+} from '../../../../shared/ui/select-dropdown/select-dropdown.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 
 @Component({
   selector: 'app-select-company-page',
   standalone: true,
-  imports: [FormFieldComponent, StateContainerComponent],
+  imports: [FormFieldComponent, StateContainerComponent, SelectDropdownComponent],
   templateUrl: './select-company-page.component.html',
   styleUrl: './select-company-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,6 +50,17 @@ export class SelectCompanyPageComponent {
     }
     return [];
   });
+
+  protected readonly branchDropdownOptions = computed<SelectDropdownOption[]>(() =>
+    this.branchesForSelectedCompany().map((b) => ({
+      value: b.branchId,
+      label: `${b.code} — ${b.name}`,
+    })),
+  );
+
+  protected onBranchValueChange(branchId: string): void {
+    this.selectedBranchId.set(branchId.length > 0 ? branchId : null);
+  }
 
   protected onSelectCompany(companyId: string): void {
     this.selectedCompanyId.set(companyId);

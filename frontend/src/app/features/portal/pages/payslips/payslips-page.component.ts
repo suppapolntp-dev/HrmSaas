@@ -12,6 +12,10 @@ import { RouterLink } from '@angular/router';
 import { AuthSessionStore } from '../../../../core/auth/auth-session.store';
 import { APP_CONFIG } from '../../../../core/config/app-config.token';
 import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
+import {
+  SelectDropdownComponent,
+  SelectDropdownOption,
+} from '../../../../shared/ui/select-dropdown/select-dropdown.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
 import { extractProblemDetailsMessage } from '../../../../shared/utils/http-error.helper';
@@ -28,6 +32,7 @@ import { PayslipDto } from '../../models/portal-ess.models';
     StateContainerComponent,
     StatusIndicatorComponent,
     SlideDrawerComponent,
+    SelectDropdownComponent,
   ],
   templateUrl: './payslips-page.component.html',
   styleUrl: './payslips-page.component.css',
@@ -46,6 +51,12 @@ export class PayslipsPageComponent implements OnInit {
 
   readonly searchQuery = signal('');
   readonly sortOption = signal<string>('periodCode:desc');
+  readonly sortOptions: readonly SelectDropdownOption[] = [
+    { value: 'periodCode:desc', label: 'เรียง: งวดล่าสุด' },
+    { value: 'periodCode:asc', label: 'เรียง: งวดเก่าสุด' },
+    { value: 'netPay:desc', label: 'เรียง: เงินสุทธิมาก-น้อย' },
+    { value: 'grossIncome:desc', label: 'เรียง: รายได้รวมมาก-น้อย' },
+  ];
   readonly sortBy = signal<string | null>('periodCode');
   readonly sortDirection = signal<SortDirection | null>('desc');
   readonly page = signal(1);
@@ -163,6 +174,16 @@ export class PayslipsPageComponent implements OnInit {
     }
     return '';
   });
+
+  onSortValueChange(val: string): void {
+    this.sortOption.set(val);
+    const parts = val.split(':');
+    if (parts.length === 2) {
+      this.sortBy.set(parts[0]);
+      this.sortDirection.set(parts[1] === 'asc' ? 'asc' : 'desc');
+    }
+    this.page.set(1);
+  }
 
   ngOnInit(): void {
     this.loadPayslips();

@@ -75,6 +75,7 @@
         [shifts]="shifts()"
         [rosters]="rosters()"
         [employees]="employees()"
+        [calendarEvents]="calendarEvents()"
         [startDate]="timelineStartDate()"
         [daysCount]="timelineDaysCount"
         (previousWindow)="shiftTimelineWindow(-7)"
@@ -128,11 +129,7 @@
           <input id="sh-code" type="text" class="form-control focus-ring" formControlName="code" />
         </app-form-field>
         <app-form-field label="ประเภทกะ" forId="sh-type" [required]="true" [control]="shiftForm.controls.shiftType">
-          <select id="sh-type" class="form-control focus-ring" formControlName="shiftType">
-            <option value="NORMAL">NORMAL (กะปกติ)</option>
-            <option value="OVERNIGHT">OVERNIGHT (กะข้ามคืน)</option>
-            <option value="FLEXIBLE">FLEXIBLE (กะยืดหยุ่น)</option>
-          </select>
+          <app-select-dropdown inputId="sh-type" ariaLabel="ประเภทกะ" [options]="shiftTypeOptions" formControlName="shiftType" />
         </app-form-field>
       </div>
       <app-form-field label="ชื่อกะงาน" forId="sh-name" [required]="true" [control]="shiftForm.controls.name">
@@ -189,11 +186,7 @@
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
       <app-form-field label="เลือกรูปแบบกะ" forId="assign-shift" [required]="true" [control]="assignForm.controls.shiftDefinitionId">
-        <select id="assign-shift" class="form-control focus-ring" formControlName="shiftDefinitionId">
-          @for (s of shifts(); track s.id) {
-            <option [value]="s.id">{{ s.code }} · {{ s.name }} ({{ formatWindow(s.startTime, s.endTime) }})</option>
-          }
-        </select>
+        <app-select-dropdown inputId="assign-shift" ariaLabel="เลือกรูปแบบกะ" [options]="shiftOptions()" formControlName="shiftDefinitionId" />
       </app-form-field>
       <div class="form-grid-2">
         <app-form-field label="ตั้งแต่วันที่" forId="assign-start" [required]="true" [control]="assignForm.controls.startDate">

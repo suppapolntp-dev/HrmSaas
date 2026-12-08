@@ -18,6 +18,10 @@ import {
   DataTableSortEvent,
 } from '../../../../shared/ui/data-table/data-table.models';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
+import {
+  SelectDropdownComponent,
+  SelectDropdownOption,
+} from '../../../../shared/ui/select-dropdown/select-dropdown.component';
 import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
@@ -43,6 +47,7 @@ import { WorkflowsService } from '../../data-access/workflows.service';
     StatusIndicatorComponent,
     SlideDrawerComponent,
     FormFieldComponent,
+    SelectDropdownComponent,
   ],
   templateUrl: './approval-inbox-page.component.html',
   styleUrl: './approval-inbox-page.component.css',
@@ -56,6 +61,14 @@ export class ApprovalInboxPageComponent implements OnInit {
 
   readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
   readonly activeTab = signal<'PENDING' | 'HISTORY'>('PENDING');
+
+  readonly requestTypeOptions: readonly SelectDropdownOption[] = [
+    { value: '', label: 'ทุกประเภทคำขอ' },
+    { value: 'LEAVE', label: 'คำขอลา' },
+    { value: 'OVERTIME', label: 'คำขอ OT' },
+    { value: 'TIME_ADJUSTMENT', label: 'ขอแก้ไขเวลา' },
+    { value: 'EXPENSE', label: 'เบิกค่าใช้จ่าย' },
+  ];
   readonly pendingItems = signal<ApprovalRequestDto[]>([]);
   readonly historyItems = signal<ApprovalRequestDto[]>([]);
   readonly isLoading = signal(false);

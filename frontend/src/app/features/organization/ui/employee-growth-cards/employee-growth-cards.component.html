@@ -11,17 +11,13 @@
     </div>
 
     <div class="emp-filter-wrap">
-      <select
-        class="emp-control focus-ring"
-        aria-label="กรองตามแผนก"
+      <app-select-dropdown
+        size="sm"
+        ariaLabel="กรองตามแผนก"
+        [options]="departmentOptions()"
         [value]="selectedDepartmentId()"
-        (change)="departmentFilterChange.emit($any($event.target).value)"
-      >
-        <option value="">ทุกแผนก ({{ departments().length }})</option>
-        @for (dept of departments(); track dept.id) {
-          <option [value]="dept.id">{{ dept.code }} · {{ dept.name }}</option>
-        }
-      </select>
+        (valueChange)="departmentFilterChange.emit($event)"
+      />
     </div>
   </div>
 

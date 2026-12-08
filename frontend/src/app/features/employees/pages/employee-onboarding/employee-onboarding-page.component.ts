@@ -4,6 +4,7 @@ import {
   Component,
   DestroyRef,
   OnInit,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -18,6 +19,10 @@ import {
   DatePickerPreset,
   DateSelectionRange,
 } from '../../../../shared/ui/date-picker-modal/date-picker-modal.component';
+import {
+  SelectDropdownComponent,
+  SelectDropdownOption,
+} from '../../../../shared/ui/select-dropdown/select-dropdown.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { applyProblemDetailsErrors } from '../../../../shared/utils/form-error.helper';
 import { formatCurrencyAmount } from '../../../../shared/utils/format.helper';
@@ -40,6 +45,7 @@ import { EmployeesService } from '../../data-access/employees.service';
     StateContainerComponent,
     FormFieldComponent,
     DatePickerModalComponent,
+    SelectDropdownComponent,
   ],
   templateUrl: './employee-onboarding-page.component.html',
   styleUrl: './employee-onboarding-page.component.css',
@@ -70,6 +76,51 @@ export class EmployeeOnboardingPageComponent implements OnInit {
     { id: 'prob119', label: '119 วัน (กฎหมาย)', mode: 'range', startOffsetDays: 0, endOffsetDays: 119 },
   ];
 
+  readonly statusOptions: readonly SelectDropdownOption[] = [
+    { value: 'PROBATION', label: 'ทดลองงาน' },
+    { value: 'ACTIVE', label: 'ปฏิบัติงาน (งานประจำ)' },
+  ];
+
+  readonly ssoProviders = [
+    { id: 'google', label: 'Google Workspace' },
+    { id: 'microsoft', label: 'Microsoft 365' },
+    { id: 'line', label: 'LINE' },
+    { id: 'facebook', label: 'Facebook' },
+  ] as const;
+  readonly linkedProviders = signal<string[]>([]);
+  readonly employmentStatusValue = signal<string>('PROBATION');
+  readonly contractTypeValue = signal<string>('PROBATION');
+  readonly showProbationEndDate = computed(
+    () => this.employmentStatusValue() === 'PROBATION' || this.contractTypeValue() === 'CONTRACT',
+  );
+
+  readonly contractTypeOptions: readonly SelectDropdownOption[] = [
+    { value: 'PROBATION', label: 'ทดลองงาน' },
+    { value: 'PERMANENT', label: 'พนักงานประจำ' },
+    { value: 'CONTRACT', label: 'สัญญาจ้าง' },
+  ];
+
+  readonly paymentCycleOptions: readonly SelectDropdownOption[] = [
+    { value: 'MONTHLY', label: 'รายเดือน' },
+    { value: 'BIWEEKLY', label: 'รายปักษ์' },
+  ];
+
+  readonly branchOptions = computed<SelectDropdownOption[]>(() =>
+    this.branches().map((b) => ({ value: b.id, label: b.name })),
+  );
+
+  readonly departmentOptions = computed<SelectDropdownOption[]>(() =>
+    this.departments().map((d) => ({ value: d.id, label: d.name })),
+  );
+
+  readonly positionOptions = computed<SelectDropdownOption[]>(() =>
+    this.positions().map((p) => ({ value: p.id, label: p.title })),
+  );
+
+  readonly jobGradeOptions = computed<SelectDropdownOption[]>(() =>
+    this.jobGrades().map((g) => ({ value: g.id, label: g.name })),
+  );
+
   readonly onboardingForm = this.formBuilder.nonNullable.group({
     employeeCode: ['', [Validators.required, Validators.maxLength(50)]],
     firstName: ['', [Validators.required, Validators.maxLength(100)]],
@@ -89,7 +140,39 @@ export class EmployeeOnboardingPageComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.onboardingForm.controls.employmentStatus.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((status) => {
+        this.employmentStatusValue.set(status);
+        if (status === 'ACTIVE' && this.onboardingForm.controls.contractType.value === 'PROBATION') {
+          this.onboardingForm.controls.contractType.setValue('PERMANENT');
+        }
+        if (!this.showProbationEndDate()) {
+          this.onboardingForm.controls.probationEndDate.setValue('');
+        }
+      });
+    this.onboardingForm.controls.contractType.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((contractType) => {
+        this.contractTypeValue.set(contractType);
+        if (!this.showProbationEndDate()) {
+          this.onboardingForm.controls.probationEndDate.setValue('');
+        }
+      });
     this.loadLookups();
+  }
+
+  toggleProvider(id: string): void {
+    const current = this.linkedProviders();
+    if (current.includes(id)) {
+      this.linkedProviders.set(current.filter((p) => p !== id));
+    } else {
+      this.linkedProviders.set([...current, id]);
+    }
+  }
+
+  isProviderLinked(id: string): boolean {
+    return this.linkedProviders().includes(id);
   }
 
   loadLookups(): void {
@@ -254,7 +337,10 @@ export class EmployeeOnboardingPageComponent implements OnInit {
         positionId: raw.positionId,
         jobGradeId: raw.jobGradeId,
         hireDate: raw.hireDate,
-        probationEndDate: raw.probationEndDate.trim().length > 0 ? raw.probationEndDate : null,
+        probationEndDate:
+          this.showProbationEndDate() && raw.probationEndDate.trim().length > 0
+            ? raw.probationEndDate
+            : null,
         employmentStatus: raw.employmentStatus,
         contractType: raw.contractType,
         baseSalary: Number(raw.baseSalary),

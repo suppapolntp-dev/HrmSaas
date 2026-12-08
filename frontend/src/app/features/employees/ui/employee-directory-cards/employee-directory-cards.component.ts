@@ -1,4 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import {
+  SelectDropdownComponent,
+  SelectDropdownOption,
+} from '../../../../shared/ui/select-dropdown/select-dropdown.component';
 import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
 import { BranchDto, DepartmentDto } from '../../../organization/models/organization.models';
 import { formatDateOnlyThai } from '../../../portal/models/portal-dashboard.models';
@@ -11,7 +15,7 @@ import {
 @Component({
   selector: 'app-employee-directory-cards',
   standalone: true,
-  imports: [StatusIndicatorComponent],
+  imports: [StatusIndicatorComponent, SelectDropdownComponent],
   templateUrl: './employee-directory-cards.component.html',
   styleUrl: './employee-directory-cards.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,8 +39,52 @@ export class EmployeeDirectoryCardsComponent {
   readonly pageChange = output<number>();
   readonly selectEmployee = output<EmployeeListItemDto>();
 
+  readonly isFilterOpen = signal(false);
+
+  protected readonly activeFilterCount = computed(() => {
+    let count = 0;
+    if (this.branchFilter().length > 0) count += 1;
+    if (this.departmentFilter().length > 0) count += 1;
+    if (this.statusFilter().length > 0) count += 1;
+    return count;
+  });
+
+  protected toggleFilterMenu(): void {
+    this.isFilterOpen.update((open) => !open);
+  }
+
+  protected closeFilterMenu(): void {
+    this.isFilterOpen.set(false);
+  }
+
+  protected resetCardFilters(): void {
+    this.branchChange.emit('');
+    this.departmentChange.emit('');
+    this.statusChange.emit('');
+    this.closeFilterMenu();
+  }
+
   readonly isAutocompleteOpen = signal(false);
   readonly highlightedIndex = signal(-1);
+
+  readonly statusOptions: readonly SelectDropdownOption[] = [
+    { value: '', label: 'ทุกสถานะ' },
+    { value: 'ACTIVE', label: 'ปฏิบัติงาน' },
+    { value: 'PROBATION', label: 'ทดลองงาน' },
+    { value: 'SUSPENDED', label: 'พักงาน' },
+    { value: 'RESIGNED', label: 'ลาออก' },
+    { value: 'TERMINATED', label: 'พ้นสภาพ' },
+  ];
+
+  readonly branchOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'ทุกสาขา' },
+    ...this.branches().map((b) => ({ value: b.id, label: b.name })),
+  ]);
+
+  readonly departmentOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'ทุกแผนก' },
+    ...this.departments().map((d) => ({ value: d.id, label: d.name })),
+  ]);
 
   readonly autocompleteSuggestions = computed<EmployeeListItemDto[]>(() => {
     const query = this.searchQuery().trim().toLowerCase();

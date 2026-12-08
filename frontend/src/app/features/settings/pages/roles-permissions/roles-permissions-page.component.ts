@@ -11,6 +11,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin } from 'rxjs';
+import { AuthService } from '../../../../core/auth/auth.service';
 import { ProblemDetails } from '../../../../shared/models/api-response.model';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
 import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
@@ -34,6 +35,7 @@ interface PermissionGroup {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RolesPermissionsPageComponent implements OnInit {
+  private readonly authService = inject(AuthService);
   private readonly settingsService = inject(SettingsService);
   private readonly formBuilder = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
@@ -132,6 +134,19 @@ export class RolesPermissionsPageComponent implements OnInit {
 
   collapseAllModules(): void {
     this.expandedModules.set(new Set());
+  }
+
+  readonly areAllModulesExpanded = computed(() => {
+    const groups = this.permissionGroups();
+    return groups.length > 0 && this.expandedModules().size >= groups.length;
+  });
+
+  toggleAllModulesExpand(): void {
+    if (this.areAllModulesExpanded()) {
+      this.collapseAllModules();
+      return;
+    }
+    this.expandAllModules();
   }
 
   readonly filteredPermissions = computed(() => {
@@ -294,6 +309,7 @@ export class RolesPermissionsPageComponent implements OnInit {
           this.roles.update((list) => list.map((r) => (r.id === updated.id ? updated : r)));
           this.selectRole(updated);
           this.feedbackSuccess.set(`บันทึกสิทธิ์ของบทบาท ${updated.name} เรียบร้อยแล้ว`);
+          this.authService.refreshMe().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ error: () => {} });
         },
         error: (err: unknown) => {
           this.isSavingRole.set(false);

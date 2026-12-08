@@ -75,6 +75,8 @@
         [clickableRows]="true"
         [sortBy]="sortBy()"
         [sortDirection]="sortDirection()"
+        [collapsibleFilters]="true"
+        [activeFilterCount]="(branchFilter() ? 1 : 0) + (departmentFilter() ? 1 : 0) + (statusFilter() ? 1 : 0)"
         [page]="page()"
         [pageSize]="pageSize()"
         [totalCount]="totalCount()"
@@ -85,40 +87,24 @@
         }"
         (searchChange)="onSearchChange($event)"
         (sortChange)="onSortChange($event)"
+        (clearFilters)="branchFilter.set(''); departmentFilter.set(''); statusFilter.set(''); page.set(1); loadEmployees()"
         (pageChange)="onPageChange($event)"
         (pageSizeChange)="onPageSizeChange($event)"
         (rowClick)="openDetail($event)"
       >
         <div slot-filters class="filter-controls">
-          <label class="filter-field">
+          <div class="filter-field">
             <span class="filter-label">สาขา</span>
-            <select class="filter-input focus-ring" [value]="branchFilter()" (change)="onBranchChange($event)">
-              <option value="">ทุกสาขา</option>
-              @for (b of branches(); track b.id) {
-                <option [value]="b.id">{{ b.name }}</option>
-              }
-            </select>
-          </label>
-          <label class="filter-field">
+            <app-select-dropdown size="sm" ariaLabel="สาขา" [options]="branchOptions()" [value]="branchFilter()" (valueChange)="branchFilter.set($event); page.set(1); loadEmployees()" />
+          </div>
+          <div class="filter-field">
             <span class="filter-label">แผนก</span>
-            <select class="filter-input focus-ring" [value]="departmentFilter()" (change)="onDepartmentChange($event)">
-              <option value="">ทุกแผนก</option>
-              @for (d of departments(); track d.id) {
-                <option [value]="d.id">{{ d.name }}</option>
-              }
-            </select>
-          </label>
-          <label class="filter-field">
+            <app-select-dropdown size="sm" ariaLabel="แผนก" [options]="departmentOptions()" [value]="departmentFilter()" (valueChange)="departmentFilter.set($event); page.set(1); loadEmployees()" />
+          </div>
+          <div class="filter-field">
             <span class="filter-label">สถานะ</span>
-            <select class="filter-input focus-ring" [value]="statusFilter()" (change)="onStatusChange($event)">
-              <option value="">ทุกสถานะ</option>
-              <option value="ACTIVE">ปฏิบัติงาน</option>
-              <option value="PROBATION">ทดลองงาน</option>
-              <option value="SUSPENDED">พักงาน</option>
-              <option value="RESIGNED">ลาออก</option>
-              <option value="TERMINATED">พ้นสภาพ</option>
-            </select>
-          </label>
+            <app-select-dropdown size="sm" ariaLabel="สถานะ" [options]="statusOptions" [value]="statusFilter()" (valueChange)="statusFilter.set($event); page.set(1); loadEmployees()" />
+          </div>
         </div>
       </app-data-table>
 

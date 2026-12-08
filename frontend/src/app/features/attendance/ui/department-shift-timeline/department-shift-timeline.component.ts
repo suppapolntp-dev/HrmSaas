@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { EmployeeListItemDto } from '../../../employees/models/employee.models';
 import { DepartmentDto } from '../../../organization/models/organization.models';
+import { CompanyCalendarEventDto } from '../../../portal/models/portal-calendar.models';
 import { formatTimeOnly } from '../../../portal/models/portal-dashboard.models';
 import { RosterItemDto, ShiftDefinitionDto } from '../../models/attendance.models';
 
@@ -23,6 +24,16 @@ interface DepartmentShiftBar {
   employeeCount: number;
 }
 
+interface TimelineEventBar {
+  id: string;
+  title: string;
+  eventType: string;
+  code: string;
+  startCol: number;
+  spanCols: number;
+  trackRow: number;
+}
+
 interface DepartmentTimelineRow {
   department: DepartmentDto;
   headcount: number;
@@ -43,6 +54,7 @@ export class DepartmentShiftTimelineComponent {
   readonly shifts = input.required<ShiftDefinitionDto[]>();
   readonly rosters = input.required<RosterItemDto[]>();
   readonly employees = input.required<EmployeeListItemDto[]>();
+  readonly calendarEvents = input<CompanyCalendarEventDto[]>([]);
   readonly startDate = input.required<string>();
   readonly daysCount = input<number>(14);
 
@@ -153,6 +165,62 @@ export class DepartmentShiftTimelineComponent {
     }
     return result;
   });
+
+  readonly timelineEvents = computed<TimelineEventBar[]>(() => {
+    const cols = this.dayColumns();
+    if (cols.length === 0) {
+      return [];
+    }
+    const windowStart = cols[0].isoDate;
+    const windowEnd = cols[cols.length - 1].isoDate;
+    const list: TimelineEventBar[] = [];
+    const trackEndCols: number[] = [];
+
+    for (const ev of this.calendarEvents()) {
+      const evStart = ev.eventDate.slice(0, 10);
+      const evEnd = (ev.endDate || ev.eventDate).slice(0, 10);
+      if (evEnd < windowStart || evStart > windowEnd) {
+        continue;
+      }
+      const clampedStart = evStart < windowStart ? windowStart : evStart;
+      const clampedEnd = evEnd > windowEnd ? windowEnd : evEnd;
+      const startIdx = cols.findIndex((c) => c.isoDate === clampedStart);
+      const endIdx = cols.findIndex((c) => c.isoDate === clampedEnd);
+      if (startIdx >= 0 && endIdx >= startIdx) {
+        const startCol = startIdx + 1;
+        const spanCols = endIdx - startIdx + 1;
+        const endCol = startCol + spanCols - 1;
+        let trackRow = 1;
+        let placed = false;
+        for (let r = 0; r < trackEndCols.length; r++) {
+          if (trackEndCols[r] < startCol) {
+            trackEndCols[r] = endCol;
+            trackRow = r + 1;
+            placed = true;
+            break;
+          }
+        }
+        if (!placed) {
+          trackEndCols.push(endCol);
+          trackRow = trackEndCols.length;
+        }
+        list.push({
+          id: ev.id,
+          title: ev.title,
+          eventType: ev.eventType,
+          code: ev.code,
+          startCol,
+          spanCols,
+          trackRow,
+        });
+      }
+    }
+    return list;
+  });
+
+  readonly eventTrackCount = computed(() =>
+    Math.max(1, ...this.timelineEvents().map((e) => e.trackRow)),
+  );
 
   onBarClick(shiftId: string): void {
     const shift = this.shifts().find((s) => s.id === shiftId);

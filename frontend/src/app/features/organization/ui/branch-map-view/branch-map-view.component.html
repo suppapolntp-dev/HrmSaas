@@ -17,20 +17,14 @@
       <div #mapContainer class="leaflet-host" aria-label="แผนที่สาขา"></div>
 
       @if (filteredBranches().length > 0) {
-        <div class="floating-branch-strip" role="list" aria-label="รายการสาขาบนแผนที่">
-          @for (branch of filteredBranches(); track branch.id) {
-            <button
-              type="button"
-              role="listitem"
-              class="floating-branch-card focus-ring"
-              [class.is-active]="branch.id === selectedBranchId()"
-              (click)="selectBranch(branch)"
-            >
-              <span class="floating-card-code tabular-nums">{{ branch.code }}</span>
-              <span class="floating-card-name">{{ branch.name }}</span>
-              <span class="floating-card-radius tabular-nums">รัศมี {{ branch.geofenceRadiusMeters }} ม.</span>
-            </button>
-          }
+        <div class="floating-branch-dropdown" aria-label="รายการสาขาบนแผนที่">
+          <app-select-dropdown
+            size="sm"
+            ariaLabel="รายการสาขาบนแผนที่"
+            [options]="branchDropdownOptions()"
+            [value]="selectedBranchId() ?? ''"
+            (valueChange)="onSelectBranchById($event)"
+          />
         </div>
       }
     </div>

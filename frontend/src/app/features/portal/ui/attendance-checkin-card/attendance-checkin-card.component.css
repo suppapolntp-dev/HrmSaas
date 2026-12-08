@@ -1,4 +1,10 @@
-﻿.checkin-card {
+﻿:host {
+  display: block;
+  height: 100%;
+  flex: 1;
+}
+
+.checkin-card {
   display: flex;
   flex-direction: column;
   justify-content: space-between;

@@ -46,17 +46,14 @@
               />
             </div>
 
-            <select
-              class="sort-select focus-ring"
-              aria-label="เรียงลำดับงวดเงินเดือน"
+            <app-select-dropdown
+              size="sm"
+              align="right"
+              ariaLabel="เรียงลำดับงวดเงินเดือน"
+              [options]="sortOptions"
               [value]="sortOption()"
-              (change)="onSortOptionChange($event)"
-            >
-              <option value="periodCode:desc">เรียง: งวดล่าสุด</option>
-              <option value="periodCode:asc">เรียง: งวดเก่าสุด</option>
-              <option value="netPay:desc">เรียง: เงินสุทธิมาก-น้อย</option>
-              <option value="grossIncome:desc">เรียง: รายได้รวมมาก-น้อย</option>
-            </select>
+              (valueChange)="onSortValueChange($event)"
+            />
           </div>
 
           @if (pagedPayslips().length === 0) {
@@ -174,6 +171,57 @@
                   </tbody>
                 </table>
               </div>
+            </article>
+
+            <article class="surface-card slip-summary-card">
+              <div class="slip-card-head">
+                <h3 class="slip-card-title">สรุปการหักและยอดสุทธิงวด {{ slip.periodCode }}</h3>
+                <span class="periods-count tabular-nums">{{ slip.items.length }} รายการ</span>
+              </div>
+              <div class="slip-summary-grid">
+                <div class="summary-metric">
+                  <span class="metric-label">รายได้รวม</span>
+                  <strong class="metric-value tabular-nums">฿{{ formatMoney(slip.grossIncome) }}</strong>
+                </div>
+                <div class="summary-metric">
+                  <span class="metric-label">ประกันสังคม (SSO)</span>
+                  <strong class="metric-value tabular-nums">฿{{ formatMoney(slip.ssoEmployeeAmount) }}</strong>
+                </div>
+                <div class="summary-metric">
+                  <span class="metric-label">ภาษีหัก ณ ที่จ่าย</span>
+                  <strong class="metric-value tabular-nums">฿{{ formatMoney(slip.withholdingTaxAmount) }}</strong>
+                </div>
+              </div>
+              <div class="slip-summary-foot">
+                <span>รายการหักรวม <strong class="tabular-nums">฿{{ formatMoney(slip.totalDeductions) }}</strong></span>
+                <span>รับสุทธิ <strong class="tabular-nums">฿{{ formatMoney(slip.netPay) }}</strong></span>
+              </div>
+            </article>
+
+            <article class="surface-card slip-trend-card">
+              <div class="slip-card-head">
+                <h3 class="slip-card-title">เปรียบเทียบงวดเงินเดือนล่าสุด</h3>
+                <span class="periods-count tabular-nums">{{ sortedPayslips().length }} งวด</span>
+              </div>
+              <div class="trend-list">
+                @for (item of sortedPayslips().slice(0, 6); track item.id) {
+                  <button
+                    type="button"
+                    class="trend-row-btn focus-ring"
+                    [class.is-active]="item.id === slip.id"
+                    (click)="selectPeriodCard(item)"
+                  >
+                    <span class="font-mono tabular-nums trend-code">{{ item.periodCode }}</span>
+                    <div class="period-bar-track trend-track" aria-hidden="true">
+                      <div class="period-bar-fill" [style.width.%]="getNetRatio(item)"></div>
+                    </div>
+                    <span class="tabular-nums trend-amount">฿{{ formatMoney(item.netPay) }}</span>
+                  </button>
+                }
+              </div>
+              @if (payslips().length <= 1) {
+                <p class="trend-hint">กราฟเปรียบเทียบรายงวดจะเพิ่มขึ้นอัตโนมัติเมื่อฝ่ายบุคคลปิดงวดเงินเดือนถัดไป</p>
+              }
             </article>
           }
         </main>

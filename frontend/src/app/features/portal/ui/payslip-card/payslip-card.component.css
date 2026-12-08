@@ -1,4 +1,10 @@
-﻿.payslip-card {
+﻿:host {
+  display: block;
+  height: 100%;
+  flex: 1;
+}
+
+.payslip-card {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);

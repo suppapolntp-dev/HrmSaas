@@ -408,28 +408,13 @@
         <input class="field-input focus-ring" formControlName="title" />
       </app-form-field>
       <app-form-field label="แผนก" [required]="true" [control]="postingForm.controls.departmentId">
-        <select class="field-input focus-ring" formControlName="departmentId">
-          <option value="">เลือกแผนก</option>
-          @for (dept of departments(); track dept.id) {
-            <option [value]="dept.id">{{ dept.name }}</option>
-          }
-        </select>
+        <app-select-dropdown ariaLabel="แผนก" [options]="departmentOptions()" formControlName="departmentId" />
       </app-form-field>
       <app-form-field label="ตำแหน่ง" [required]="true" [control]="postingForm.controls.positionId">
-        <select class="field-input focus-ring" formControlName="positionId">
-          <option value="">เลือกตำแหน่ง</option>
-          @for (pos of positions(); track pos.id) {
-            <option [value]="pos.id">{{ pos.title }}</option>
-          }
-        </select>
+        <app-select-dropdown ariaLabel="ตำแหน่ง" [options]="positionOptions()" formControlName="positionId" />
       </app-form-field>
       <app-form-field label="สาขา" [required]="true" [control]="postingForm.controls.branchId">
-        <select class="field-input focus-ring" formControlName="branchId">
-          <option value="">เลือกสาขา</option>
-          @for (branch of branches(); track branch.id) {
-            <option [value]="branch.id">{{ branch.name }}</option>
-          }
-        </select>
+        <app-select-dropdown ariaLabel="สาขา" [options]="branchOptions()" formControlName="branchId" />
       </app-form-field>
       <app-form-field label="จำนวนอัตรา" [required]="true" [control]="postingForm.controls.headcount">
         <input type="number" class="field-input focus-ring" formControlName="headcount" />
@@ -450,11 +435,7 @@
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
       <app-form-field label="ตำแหน่งที่สมัคร" [required]="true" [control]="applicationForm.controls.jobPostingId">
-        <select class="field-input focus-ring" formControlName="jobPostingId">
-          @for (post of postings(); track post.id) {
-            <option [value]="post.id">{{ post.code }} - {{ post.title }}</option>
-          }
-        </select>
+        <app-select-dropdown ariaLabel="ตำแหน่งที่สมัคร" [options]="jobPostingOptions()" formControlName="jobPostingId" />
       </app-form-field>
       <app-form-field label="ชื่อ-นามสกุลผู้สมัคร" [required]="true" [control]="applicationForm.controls.candidateFullName">
         <input class="field-input focus-ring" formControlName="candidateFullName" />
@@ -481,14 +462,7 @@
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
       <app-form-field label="ขั้นตอน" [required]="true" [control]="stageForm.controls.stage">
-        <select class="field-input focus-ring" formControlName="stage">
-          <option value="APPLIED">APPLIED</option>
-          <option value="SCREENING">SCREENING</option>
-          <option value="INTERVIEW">INTERVIEW</option>
-          <option value="OFFER">OFFER</option>
-          <option value="HIRED">HIRED</option>
-          <option value="REJECTED">REJECTED</option>
-        </select>
+        <app-select-dropdown ariaLabel="ขั้นตอน" [options]="stageOptions" formControlName="stage" />
       </app-form-field>
       <app-form-field label="คะแนนประเมิน" [control]="stageForm.controls.evaluationScore">
         <input type="number" class="field-input focus-ring" formControlName="evaluationScore" />
@@ -509,22 +483,13 @@
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
       <app-form-field label="พนักงาน" [required]="true" [control]="onboardingForm.controls.employeeId">
-        <select class="field-input focus-ring" formControlName="employeeId">
-          <option value="">เลือกพนักงาน</option>
-          @for (emp of employees(); track emp.id) {
-            <option [value]="emp.id">{{ emp.employeeCode }} - {{ emp.firstName }} {{ emp.lastName }}</option>
-          }
-        </select>
+        <app-select-dropdown ariaLabel="พนักงาน" [options]="employeeOptions()" formControlName="employeeId" />
       </app-form-field>
       <app-form-field label="ชื่องาน" [required]="true" [control]="onboardingForm.controls.title">
         <input class="field-input focus-ring" formControlName="title" />
       </app-form-field>
       <app-form-field label="หมวดหมู่" [required]="true" [control]="onboardingForm.controls.category">
-        <select class="field-input focus-ring" formControlName="category">
-          <option value="IT_SETUP">IT_SETUP</option>
-          <option value="HR_DOCS">HR_DOCS</option>
-          <option value="ORIENTATION">ORIENTATION</option>
-        </select>
+        <app-select-dropdown ariaLabel="หมวดหมู่" [options]="onboardingCategoryOptions" formControlName="category" />
       </app-form-field>
       <app-form-field label="กำหนดเสร็จ" [required]="true" [control]="onboardingForm.controls.dueDate">
         <input type="date" class="field-input focus-ring" formControlName="dueDate" />

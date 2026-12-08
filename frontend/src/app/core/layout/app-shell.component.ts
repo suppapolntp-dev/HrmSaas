@@ -17,7 +17,7 @@ import { ApiToggleService } from '../http/api-toggle.service';
 import { extractProblemDetails } from '../http/http-error.helper';
 import { ThemeService } from '../theme/theme.service';
 import { NavGroup, NavItem, SIDEBAR_NAV_GROUPS } from './navigation.config';
-import { TopNavbarComponent } from './top-navbar.component';
+import { TopNavbarComponent, TopNavbarSearchItem } from './top-navbar.component';
 
 @Component({
   selector: 'app-shell',
@@ -107,6 +107,30 @@ export class AppShellComponent {
     return groups;
   });
 
+  protected readonly searchableNavItems = computed<TopNavbarSearchItem[]>(() => {
+    this.authSessionStore.permissions();
+    const items: TopNavbarSearchItem[] = [];
+    for (const group of SIDEBAR_NAV_GROUPS) {
+      for (const item of group.items) {
+        if (!this.hasNavItemPermission(item)) {
+          continue;
+        }
+        items.push({
+          label: item.label,
+          groupLabel: group.groupLabel,
+          route: item.route,
+          keywords: item.keywords ?? [],
+        });
+      }
+    }
+    return items;
+  });
+
+  protected readonly profileRoute = computed<string>(() => {
+    const empId = this.authSessionStore.user()?.employeeId;
+    return empId ? `/employees/${empId}` : '/portal/dashboard';
+  });
+
   protected readonly availableBranches = computed<AccessibleBranchDto[]>(() => {
     const activeCompanyId = this.authSessionStore.activeCompanyId();
     const companies = this.authSessionStore.companies();
@@ -169,6 +193,10 @@ export class AppShellComponent {
 
   protected onToggleApi(): void {
     this.apiToggleService.toggleApi();
+  }
+
+  protected onNavigateRoute(route: string): void {
+    void this.router.navigateByUrl(route);
   }
 
   protected onCompanyChange(nextCompanyId: string): void {

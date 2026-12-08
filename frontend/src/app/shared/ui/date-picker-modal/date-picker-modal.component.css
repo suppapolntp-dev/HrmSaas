@@ -61,6 +61,10 @@
   color: var(--text-primary);
 }
 
+.dm-select-wrap {
+  min-width: 96px;
+}
+
 .dm-select {
   height: 32px;
   line-height: normal;

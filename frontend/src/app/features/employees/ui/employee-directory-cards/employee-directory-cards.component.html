@@ -44,41 +44,34 @@
           </ul>
         }
       </div>
-      <select
-        class="dir-control focus-ring"
-        aria-label="กรองตามสาขา"
-        [value]="branchFilter()"
-        (change)="branchChange.emit($any($event.target).value)"
-      >
-        <option value="">ทุกสาขา</option>
-        @for (b of branches(); track b.id) {
-          <option [value]="b.id">{{ b.name }}</option>
+      <div class="dir-filter-anchor" (keydown.escape)="closeFilterMenu()">
+        <button
+          type="button"
+          class="btn-secondary dir-filter-btn focus-ring"
+          [attr.aria-expanded]="isFilterOpen()"
+          (click)="toggleFilterMenu()"
+        >
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h18l-7 8v5l-4 2v-7L3 5Z" />
+          </svg>
+          <span>ตัวกรอง@if (activeFilterCount() > 0) { ({{ activeFilterCount() }}) }</span>
+        </button>
+
+        @if (activeFilterCount() > 0) {
+          <button type="button" class="btn-secondary focus-ring" (click)="resetCardFilters()">
+            ล้างตัวกรอง
+          </button>
         }
-      </select>
-      <select
-        class="dir-control focus-ring"
-        aria-label="กรองตามแผนก"
-        [value]="departmentFilter()"
-        (change)="departmentChange.emit($any($event.target).value)"
-      >
-        <option value="">ทุกแผนก</option>
-        @for (d of departments(); track d.id) {
-          <option [value]="d.id">{{ d.name }}</option>
+
+        @if (isFilterOpen()) {
+          <div class="dir-filter-backdrop" (click)="closeFilterMenu()" aria-hidden="true"></div>
+          <div class="surface-card dir-filter-popover" role="region" aria-label="ตัวกรองทำเนียบพนักงาน">
+            <app-select-dropdown size="sm" ariaLabel="กรองตามสาขา" [options]="branchOptions()" [value]="branchFilter()" (valueChange)="branchChange.emit($event)" />
+            <app-select-dropdown size="sm" ariaLabel="กรองตามแผนก" [options]="departmentOptions()" [value]="departmentFilter()" (valueChange)="departmentChange.emit($event)" />
+            <app-select-dropdown size="sm" ariaLabel="กรองตามสถานะ" [options]="statusOptions" [value]="statusFilter()" (valueChange)="statusChange.emit($event)" />
+          </div>
         }
-      </select>
-      <select
-        class="dir-control focus-ring"
-        aria-label="กรองตามสถานะ"
-        [value]="statusFilter()"
-        (change)="statusChange.emit($any($event.target).value)"
-      >
-        <option value="">ทุกสถานะ</option>
-        <option value="ACTIVE">ปฏิบัติงาน</option>
-        <option value="PROBATION">ทดลองงาน</option>
-        <option value="SUSPENDED">พักงาน</option>
-        <option value="RESIGNED">ลาออก</option>
-        <option value="TERMINATED">พ้นสภาพ</option>
-      </select>
+      </div>
     </div>
   </div>
 

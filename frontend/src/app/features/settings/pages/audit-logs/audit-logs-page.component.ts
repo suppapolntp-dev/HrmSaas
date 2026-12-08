@@ -12,6 +12,10 @@ import { APP_CONFIG } from '../../../../core/config/app-config.token';
 import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
 import { DataTableAction, DataTableColumn } from '../../../../shared/ui/data-table/data-table.models';
 import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
+import {
+  SelectDropdownComponent,
+  SelectDropdownOption,
+} from '../../../../shared/ui/select-dropdown/select-dropdown.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import {
   StatusIndicatorComponent,
@@ -25,7 +29,7 @@ import { AuditLogDto } from '../../models/settings.models';
 @Component({
   selector: 'app-audit-logs-page',
   standalone: true,
-  imports: [DataTableComponent, StateContainerComponent, SlideDrawerComponent, StatusIndicatorComponent],
+  imports: [DataTableComponent, StateContainerComponent, SlideDrawerComponent, StatusIndicatorComponent, SelectDropdownComponent],
   templateUrl: './audit-logs-page.component.html',
   styleUrl: './audit-logs-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,6 +45,12 @@ export class AuditLogsPageComponent implements OnInit {
 
   readonly entityFilter = signal('');
   readonly actionFilter = signal('');
+  readonly actionOptions: readonly SelectDropdownOption[] = [
+    { value: '', label: 'ทุกการกระทำ' },
+    { value: 'INSERT', label: 'INSERT' },
+    { value: 'UPDATE', label: 'UPDATE' },
+    { value: 'DELETE', label: 'DELETE' },
+  ];
   readonly viewMode = signal<'TIMELINE' | 'TABLE'>('TIMELINE');
   readonly page = signal(1);
   readonly pageSize = signal(this.appConfig.defaultPageSize);

@@ -6,6 +6,11 @@ import { ThemeSettingsPageComponent } from './pages/theme-settings/theme-setting
 
 export const SETTINGS_ROUTES: Routes = [
   {
+    path: '',
+    component: ThemeSettingsPageComponent,
+    data: { title: 'ตั้งค่าธีมและหน้าจอ' },
+  },
+  {
     path: 'roles-permissions',
     canMatch: [permissionGuard('settings.rbac.manage')],
     component: RolesPermissionsPageComponent,

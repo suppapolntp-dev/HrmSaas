@@ -18,19 +18,16 @@
           placeholder="เช่น Employee, Role..."
         />
       </label>
-      <label class="filter-field">
+      <div class="filter-field">
         <span class="filter-label">Action</span>
-        <select
-          class="filter-input focus-ring"
+        <app-select-dropdown
+          size="sm"
+          ariaLabel="Action"
+          [options]="actionOptions"
           [value]="actionFilter()"
-          (change)="actionFilter.set($any($event.target).value); onFilterChange()"
-        >
-          <option value="">ทุกการกระทำ</option>
-          <option value="INSERT">INSERT</option>
-          <option value="UPDATE">UPDATE</option>
-          <option value="DELETE">DELETE</option>
-        </select>
-      </label>
+          (valueChange)="actionFilter.set($event); onFilterChange()"
+        />
+      </div>
       @if (hasActiveFilters()) {
         <button type="button" class="btn-secondary focus-ring" (click)="clearFilters()">ล้างตัวกรอง</button>
       }

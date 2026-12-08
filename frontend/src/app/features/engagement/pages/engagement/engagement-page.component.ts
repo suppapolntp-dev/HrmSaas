@@ -14,6 +14,10 @@ import { forkJoin } from 'rxjs';
 import { AuthSessionStore } from '../../../../core/auth/auth-session.store';
 import { ProblemDetails } from '../../../../shared/models/api-response.model';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
+import {
+  SelectDropdownComponent,
+  SelectDropdownOption,
+} from '../../../../shared/ui/select-dropdown/select-dropdown.component';
 import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
@@ -40,6 +44,7 @@ type DrawerKind = 'send' | 'badge' | null;
     StatusIndicatorComponent,
     SlideDrawerComponent,
     FormFieldComponent,
+    SelectDropdownComponent,
   ],
   templateUrl: './engagement-page.component.html',
   styleUrl: './engagement-page.component.css',
@@ -56,6 +61,21 @@ export class EngagementPageComponent implements OnInit {
   readonly feed = signal<EmployeeRecognitionDto[]>([]);
   readonly badges = signal<RecognitionBadgeDto[]>([]);
   readonly employees = signal<EmployeeListItemDto[]>([]);
+
+  readonly recipientOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'เลือกพนักงาน' },
+    ...this.employees().map((emp) => ({
+      value: emp.id,
+      label: `${emp.employeeCode} - ${emp.firstName} ${emp.lastName}`,
+    })),
+  ]);
+
+  readonly badgeOptions = computed<SelectDropdownOption[]>(() =>
+    this.badges().map((b) => ({
+      value: b.id,
+      label: `${b.name} (+${b.pointsReward} คะแนน)`,
+    })),
+  );
 
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);

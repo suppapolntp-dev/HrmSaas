@@ -76,6 +76,8 @@
             [actions]="tableActions"
             [sortBy]="sortBy()"
             [sortDirection]="sortDirection()"
+            [collapsibleFilters]="true"
+            [activeFilterCount]="statusFilter().length > 0 ? 1 : 0"
             [page]="page()"
             [pageSize]="pageSize()"
             [totalCount]="sortedRequests().length"
@@ -87,20 +89,21 @@
             }"
             (searchChange)="searchQuery.set($event); page.set(1)"
             (sortChange)="onSortChange($event)"
+            (clearFilters)="statusFilter.set(''); page.set(1)"
             (pageChange)="page.set($event)"
             (pageSizeChange)="pageSize.set($event); page.set(1)"
           >
             <div slot-filters class="filter-controls">
-              <label class="filter-field">
+              <div class="filter-field">
                 <span class="filter-label">สถานะ</span>
-                <select class="filter-input focus-ring" [value]="statusFilter()" (change)="onStatusChange($event)">
-                  <option value="">ทุกสถานะ</option>
-                  <option value="PENDING">รออนุมัติ</option>
-                  <option value="APPROVED">อนุมัติแล้ว</option>
-                  <option value="REJECTED">ปฏิเสธ</option>
-                  <option value="CANCELLED">ยกเลิกแล้ว</option>
-                </select>
-              </label>
+                <app-select-dropdown
+                  size="sm"
+                  ariaLabel="สถานะ"
+                  [options]="statusFilterOptions"
+                  [value]="statusFilter()"
+                  (valueChange)="statusFilter.set($event); page.set(1)"
+                />
+              </div>
             </div>
           </app-data-table>
         </div>
@@ -248,14 +251,13 @@
         [required]="true"
         [control]="leaveForm.controls.leaveTypeId"
       >
-        <select id="leave-type" class="form-control focus-ring" formControlName="leaveTypeId">
-          <option value="" disabled>เลือกประเภทการลา</option>
-          @for (bal of balances(); track bal.id) {
-            <option [value]="bal.leaveTypeId">
-              {{ bal.leaveTypeName }} (คงเหลือ {{ bal.remainingDays }} วัน)
-            </option>
-          }
-        </select>
+        <app-select-dropdown
+          inputId="leave-type"
+          ariaLabel="ประเภทการลา"
+          placeholder="เลือกประเภทการลา"
+          [options]="leaveTypeOptions()"
+          formControlName="leaveTypeId"
+        />
       </app-form-field>
 
       <div class="form-grid-2">

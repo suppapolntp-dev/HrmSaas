@@ -144,6 +144,15 @@ describe('PortalDashboardPageComponent', () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('ลงเวลาเข้างาน (Check-in)');
+    expect(compiled.textContent).toContain('วันลาคงเหลือรวม');
+    expect(compiled.textContent).toContain('7 วัน');
+
+    const leaveDonutTab = Array.from(compiled.querySelectorAll('app-leave-balance-grid [role="tab"]'))
+      .find((el) => el.textContent?.includes('โควตาวันลาคงเหลือ')) as HTMLButtonElement | undefined;
+    expect(leaveDonutTab).toBeTruthy();
+    leaveDonutTab?.click();
+    fixture.detectChanges();
+
     expect(compiled.textContent).toContain('ลาพักร้อนประจำปี');
     expect(compiled.textContent).toContain('กะเช้าปกติ');
     expect(compiled.textContent).toContain('สลิปเงินเดือนล่าสุด');
@@ -471,7 +480,7 @@ describe('PortalDashboardPageComponent', () => {
 
     // Duplicate Employee 360 quick card is removed while profile card link stays
     expect(compiled.textContent).not.toContain('เปิดหน้าข้อมูล 360');
-    expect(compiled.textContent).toContain('ดูโปรไฟล์พนักงาน 360');
+    expect(compiled.textContent).toContain('โปรไฟล์ 360°');
 
     // Switch to Payroll & Goals tab to verify salary data card
     const careTabs = Array.from(compiled.querySelectorAll('.care-tab'));
@@ -494,7 +503,7 @@ describe('PortalDashboardPageComponent', () => {
     expect(compiled.textContent).toContain('51,200.00');
     expect(compiled.textContent).toContain('55,000.00');
 
-    const chips = compiled.querySelectorAll('.employee-chip');
+    const chips = compiled.querySelectorAll('.avatar-switch-btn');
     expect(chips.length).toBe(2);
     (chips[1] as HTMLButtonElement).click();
     fixture.detectChanges();

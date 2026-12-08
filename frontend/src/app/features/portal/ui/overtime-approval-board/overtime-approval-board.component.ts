@@ -1,4 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import {
+  SelectDropdownComponent,
+  SelectDropdownOption,
+} from '../../../../shared/ui/select-dropdown/select-dropdown.component';
 import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
 import {
   ApprovalRequestDto,
@@ -20,7 +24,7 @@ export interface ParsedOtDetails {
 @Component({
   selector: 'app-overtime-approval-board',
   standalone: true,
-  imports: [StatusIndicatorComponent],
+  imports: [StatusIndicatorComponent, SelectDropdownComponent],
   templateUrl: './overtime-approval-board.component.html',
   styleUrl: './overtime-approval-board.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,6 +40,17 @@ export class OvertimeApprovalBoardComponent {
   readonly scopeFilter = signal<'PENDING' | 'HISTORY' | 'ALL'>('PENDING');
   readonly sortOrder = signal<'newest' | 'oldest'>('newest');
   readonly viewMode = signal<'GRID' | 'LIST'>('GRID');
+
+  readonly scopeOptions = computed<SelectDropdownOption[]>(() => [
+    { value: 'PENDING', label: `รออนุมัติ (${this.pendingRequests().length})` },
+    { value: 'HISTORY', label: `ประวัติการพิจารณา (${this.historyRequests().length})` },
+    { value: 'ALL', label: 'ทั้งหมด' },
+  ]);
+
+  readonly sortOptions: readonly SelectDropdownOption[] = [
+    { value: 'newest', label: 'ล่าสุดก่อน' },
+    { value: 'oldest', label: 'เก่าสุดก่อน' },
+  ];
 
   readonly combinedRequests = computed(() => {
     const scope = this.scopeFilter();
@@ -94,6 +109,18 @@ export class OvertimeApprovalBoardComponent {
   onSearchInput(event: Event): void {
     const inputEl = event.target as HTMLInputElement;
     this.searchQuery.set(inputEl.value);
+  }
+
+  onScopeValueChange(val: string): void {
+    if (val === 'HISTORY' || val === 'ALL') {
+      this.scopeFilter.set(val);
+    } else {
+      this.scopeFilter.set('PENDING');
+    }
+  }
+
+  onSortValueChange(val: string): void {
+    this.sortOrder.set(val === 'oldest' ? 'oldest' : 'newest');
   }
 
   onScopeChange(event: Event): void {

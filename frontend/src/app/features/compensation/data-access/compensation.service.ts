@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { APP_CONFIG } from '../../../core/config/app-config.token';
 import {
+  CreateWelfarePolicyRequest,
   EmployeeLoanDto,
   GroupInsurancePolicyDto,
   RequestEmployeeLoanRequest,
@@ -22,6 +23,13 @@ export class CompensationService {
     return this.http.get<WelfarePolicyDto[]>(
       `${this.appConfig.apiBaseUrl}/compensation/welfare-policies`,
       { params },
+    );
+  }
+
+  createWelfarePolicy(request: CreateWelfarePolicyRequest): Observable<WelfarePolicyDto> {
+    return this.http.post<WelfarePolicyDto>(
+      `${this.appConfig.apiBaseUrl}/compensation/welfare-policies`,
+      request,
     );
   }
 

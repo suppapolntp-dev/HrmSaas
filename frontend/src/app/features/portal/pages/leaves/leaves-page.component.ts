@@ -23,6 +23,10 @@ import {
   DataTableSortEvent,
 } from '../../../../shared/ui/data-table/data-table.models';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
+import {
+  SelectDropdownComponent,
+  SelectDropdownOption,
+} from '../../../../shared/ui/select-dropdown/select-dropdown.component';
 import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
@@ -64,6 +68,7 @@ export interface LeaveBalanceCardVm {
     SlideDrawerComponent,
     ConfirmDialogComponent,
     FormFieldComponent,
+    SelectDropdownComponent,
   ],
   templateUrl: './leaves-page.component.html',
   styleUrl: './leaves-page.component.css',
@@ -99,6 +104,21 @@ export class LeavesPageComponent implements OnInit {
 
   readonly cancelTarget = signal<ApprovalRequestDto | null>(null);
   readonly isCancelling = signal(false);
+
+  readonly statusFilterOptions: readonly SelectDropdownOption[] = [
+    { value: '', label: 'ทุกสถานะ' },
+    { value: 'PENDING', label: 'รออนุมัติ' },
+    { value: 'APPROVED', label: 'อนุมัติแล้ว' },
+    { value: 'REJECTED', label: 'ปฏิเสธ' },
+    { value: 'CANCELLED', label: 'ยกเลิกแล้ว' },
+  ];
+
+  readonly leaveTypeOptions = computed<SelectDropdownOption[]>(() =>
+    this.balances().map((bal) => ({
+      value: bal.leaveTypeId,
+      label: `${bal.leaveTypeName} (คงเหลือ ${bal.remainingDays} วัน)`,
+    })),
+  );
 
   readonly leaveForm = this.formBuilder.nonNullable.group({
     leaveTypeId: ['', [Validators.required]],

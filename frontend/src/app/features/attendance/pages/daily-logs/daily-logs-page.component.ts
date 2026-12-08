@@ -18,10 +18,18 @@ import {
 } from '../../../../shared/ui/data-table/data-table.models';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
+import {
+  SelectDropdownComponent,
+  SelectDropdownOption,
+} from '../../../../shared/ui/select-dropdown/select-dropdown.component';
 import { extractProblemDetailsMessage } from '../../../../shared/utils/http-error.helper';
 import { SortDirection } from '../../../../shared/utils/pagination.helper';
 import { OrganizationService } from '../../../organization/data-access/organization.service';
 import { BranchDto, DepartmentDto } from '../../../organization/models/organization.models';
+import {
+  CalendarEventModalComponent,
+  CalendarModalRange,
+} from '../../../portal/ui/calendar-event-modal/calendar-event-modal.component';
 import {
   AttendanceDailySummaryDto,
   formatDateOnlyThai,
@@ -35,7 +43,13 @@ import { AttendanceAdminService } from '../../data-access/attendance-admin.servi
 @Component({
   selector: 'app-daily-logs-page',
   standalone: true,
-  imports: [DataTableComponent, StateContainerComponent, StatusIndicatorComponent],
+  imports: [
+    DataTableComponent,
+    StateContainerComponent,
+    StatusIndicatorComponent,
+    CalendarEventModalComponent,
+    SelectDropdownComponent,
+  ],
   templateUrl: './daily-logs-page.component.html',
   styleUrl: './daily-logs-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -56,6 +70,44 @@ export class DailyAttendanceLogsPageComponent implements OnInit {
   readonly departmentFilter = signal('');
   readonly statusFilter = signal('');
   readonly searchQuery = signal('');
+
+  readonly isFilterModalOpen = signal(false);
+  readonly draftStartDate = signal(this.daysAgoIso(7));
+  readonly draftEndDate = signal(this.daysAgoIso(0));
+  readonly draftBranchFilter = signal('');
+  readonly draftDepartmentFilter = signal('');
+  readonly draftStatusFilter = signal('');
+
+  readonly statusOptions: readonly SelectDropdownOption[] = [
+    { value: '', label: 'ทุกสถานะ' },
+    { value: 'PRESENT', label: 'ปกติ' },
+    { value: 'LATE', label: 'มาสาย' },
+    { value: 'EARLY_OUT', label: 'ออกก่อน' },
+    { value: 'MISSING_PUNCH', label: 'ลืมลงเวลา' },
+    { value: 'ABSENT', label: 'ขาดงาน' },
+  ];
+
+  readonly branchOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'ทุกสาขา' },
+    ...this.branches().map((b) => ({ value: b.id, label: b.name })),
+  ]);
+
+  readonly departmentOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'ทุกแผนก' },
+    ...this.departments().map((d) => ({ value: d.id, label: d.name })),
+  ]);
+
+  readonly activeFilterCount = computed(() => {
+    let count = 0;
+    if (this.branchFilter()) count++;
+    if (this.departmentFilter()) count++;
+    if (this.statusFilter()) count++;
+    return count;
+  });
+
+  readonly dateRangeBadgeLabel = computed(
+    () => `${this.formatDate(this.startDate())} – ${this.formatDate(this.endDate())}`,
+  );
 
   readonly sortBy = signal<string | null>('workDate');
   readonly sortDirection = signal<SortDirection | null>('desc');
@@ -208,6 +260,47 @@ export class DailyAttendanceLogsPageComponent implements OnInit {
           this.isLoading.set(false);
         },
       });
+  }
+
+  openFilterModal(): void {
+    this.draftStartDate.set(this.startDate());
+    this.draftEndDate.set(this.endDate());
+    this.draftBranchFilter.set(this.branchFilter());
+    this.draftDepartmentFilter.set(this.departmentFilter());
+    this.draftStatusFilter.set(this.statusFilter());
+    this.isFilterModalOpen.set(true);
+  }
+
+  onDraftRangePicked(range: CalendarModalRange): void {
+    this.draftStartDate.set(range.startDate);
+    this.draftEndDate.set(range.endDate);
+  }
+
+  resetModalFilters(): void {
+    const start = this.daysAgoIso(7);
+    const end = this.daysAgoIso(0);
+    this.draftStartDate.set(start);
+    this.draftEndDate.set(end);
+    this.draftBranchFilter.set('');
+    this.draftDepartmentFilter.set('');
+    this.draftStatusFilter.set('');
+    this.startDate.set(start);
+    this.endDate.set(end);
+    this.branchFilter.set('');
+    this.departmentFilter.set('');
+    this.statusFilter.set('');
+    this.isFilterModalOpen.set(false);
+    this.loadLogs();
+  }
+
+  applyModalFilters(): void {
+    this.startDate.set(this.draftStartDate());
+    this.endDate.set(this.draftEndDate());
+    this.branchFilter.set(this.draftBranchFilter());
+    this.departmentFilter.set(this.draftDepartmentFilter());
+    this.statusFilter.set(this.draftStatusFilter());
+    this.isFilterModalOpen.set(false);
+    this.loadLogs();
   }
 
   onSortChange(event: DataTableSortEvent): void {

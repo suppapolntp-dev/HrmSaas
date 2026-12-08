@@ -12,6 +12,7 @@ import {
   KHAOJAI_IT_GRADIENT_STOPS,
   MAX_GRADIENT_STOPS,
   MIN_GRADIENT_STOPS,
+  SavedGradientPreset,
   ThemeService,
 } from '../../../../core/theme/theme.service';
 
@@ -45,6 +46,7 @@ export class GradientEditorComponent {
   protected readonly isDraggingCanvas = signal<boolean>(false);
   protected readonly draggingTrackStopId = signal<string | null>(null);
   protected readonly copiedNotice = signal<string | null>(null);
+  protected readonly presetNameInput = signal<string>('');
 
   protected readonly quickSwatches: readonly SwatchPreset[] = [
     { label: 'Khaojai Deep', color: '#0369a1' },
@@ -57,7 +59,7 @@ export class GradientEditorComponent {
     { label: 'Slate Dark', color: '#0f172a' },
   ];
 
-  protected readonly anglePresets: readonly number[] = [45, 90, 135, 180];
+  protected readonly anglePresets: readonly number[] = [0, 45, 90, 135, 180];
 
   protected readonly stops = computed(() => this.themeService.gradientStops());
 
@@ -365,6 +367,20 @@ export class GradientEditorComponent {
   private syncPickerFromHex(hex: string): void {
     this.hexInput.set(hex);
     this.hsv.set(this.hexToHsv(hex));
+  }
+
+  protected saveCurrentPreset(): void {
+    this.themeService.saveCurrentGradient(this.presetNameInput());
+    this.presetNameInput.set('');
+  }
+
+  protected applySavedPreset(preset: SavedGradientPreset): void {
+    this.themeService.applySavedGradient(preset);
+  }
+
+  protected deleteSavedPreset(id: string, event: Event): void {
+    event.stopPropagation();
+    this.themeService.deleteSavedGradient(id);
   }
 
   private hexToRgb(hex: string): { r: number; g: number; b: number } {

@@ -25,17 +25,23 @@
                 </svg>
               </button>
 
-              <select class="mini-select focus-ring" aria-label="เลือกเดือน" [value]="pickerMonth()" (change)="onMonthChange($event)">
-                @for (m of months; track m; let idx = $index) {
-                  <option [value]="idx + 1" [selected]="pickerMonth() === idx + 1">{{ m }}</option>
-                }
-              </select>
+              <app-select-dropdown
+                class="mini-select-wrap"
+                size="sm"
+                ariaLabel="เลือกเดือน"
+                [options]="monthDropdownOptions"
+                [value]="pickerMonth()"
+                (valueChange)="onMonthChange($event)"
+              />
 
-              <select class="mini-select focus-ring tabular-nums" aria-label="เลือกปี" [value]="pickerYear()" (change)="onYearChange($event)">
-                @for (y of yearOptions(); track y) {
-                  <option [value]="y" [selected]="pickerYear() === y">{{ y + 543 }}</option>
-                }
-              </select>
+              <app-select-dropdown
+                class="mini-select-wrap"
+                size="sm"
+                ariaLabel="เลือกปี"
+                [options]="yearDropdownOptions()"
+                [value]="pickerYear()"
+                (valueChange)="onYearChange($event)"
+              />
 
               <button type="button" class="mini-nav-btn focus-ring" (click)="nextMonth()" aria-label="เดือนถัดไป">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">

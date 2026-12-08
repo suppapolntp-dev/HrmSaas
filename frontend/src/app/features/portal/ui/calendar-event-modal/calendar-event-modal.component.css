@@ -121,6 +121,11 @@
   color: var(--text-primary);
 }
 
+.mini-select-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
 .mini-select {
   height: 32px;
   line-height: normal;

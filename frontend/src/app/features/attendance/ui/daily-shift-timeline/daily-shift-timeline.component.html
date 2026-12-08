@@ -10,23 +10,45 @@
       />
     </div>
 
-    <div class="daily-nav-group">
-      <button type="button" class="daily-pill-btn focus-ring" (click)="expandAll()">ขยายทั้งหมด</button>
-      <button type="button" class="daily-pill-btn focus-ring" (click)="collapseAll()">ยุบทั้งหมด</button>
+    <div class="daily-filter-anchor" (keydown.escape)="closeFilterMenu()">
+      <button
+        type="button"
+        class="daily-pill-btn focus-ring"
+        [attr.aria-expanded]="isFilterOpen()"
+        (click)="toggleFilterMenu()"
+      >
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h18l-7 8v5l-4 2v-7L3 5Z" />
+        </svg>
+        <span>ตัวกรอง ({{ selectedDate() }})</span>
+      </button>
 
-      <input
-        type="date"
-        class="daily-control focus-ring tabular-nums"
-        aria-label="เลือกวันที่"
-        [value]="selectedDate()"
-        (change)="dateChange.emit($any($event.target).value)"
-      />
+      @if (isFilterOpen()) {
+        <div class="daily-filter-backdrop" (click)="closeFilterMenu()" aria-hidden="true"></div>
+        <div class="daily-filter-popover" role="region" aria-label="ตัวกรองตารางกะรายวัน">
+          <div class="daily-filter-row">
+            <span class="daily-filter-lbl">วันที่</span>
+            <input
+              type="date"
+              class="daily-control focus-ring tabular-nums"
+              aria-label="เลือกวันที่"
+              [value]="selectedDate()"
+              (change)="dateChange.emit($any($event.target).value)"
+            />
+          </div>
 
-      <div class="nav-btn-strip" role="group" aria-label="เลื่อนวัน">
-        <button type="button" class="nav-step-btn focus-ring" (click)="stepDate(-1)">เมื่อวาน</button>
-        <button type="button" class="nav-step-btn focus-ring" (click)="goToday()">วันนี้</button>
-        <button type="button" class="nav-step-btn focus-ring" (click)="stepDate(1)">พรุ่งนี้</button>
-      </div>
+          <div class="nav-btn-strip" role="group" aria-label="เลื่อนวัน">
+            <button type="button" class="nav-step-btn focus-ring" (click)="stepDate(-1)">เมื่อวาน</button>
+            <button type="button" class="nav-step-btn focus-ring" (click)="goToday()">วันนี้</button>
+            <button type="button" class="nav-step-btn focus-ring" (click)="stepDate(1)">พรุ่งนี้</button>
+          </div>
+
+          <div class="daily-filter-row">
+            <button type="button" class="daily-pill-btn focus-ring" (click)="expandAll(); closeFilterMenu()">ขยายทั้งหมด</button>
+            <button type="button" class="daily-pill-btn focus-ring" (click)="collapseAll(); closeFilterMenu()">ยุบทั้งหมด</button>
+          </div>
+        </div>
+      }
     </div>
   </div>
 
@@ -114,24 +136,27 @@
 
               @for (bar of row.shiftBars; track bar.shift.id) {
                 @for (seg of bar.segments; track seg.leftPercent) {
-                  <button
-                    type="button"
-                    class="hour-shift-bar focus-ring"
-                    [class.is-overnight]="bar.shift.isOvernight"
-                    [class.is-flexible]="bar.shift.shiftType === 'FLEXIBLE'"
-                    [style.left.%]="seg.leftPercent"
-                    [style.width.%]="seg.widthPercent"
-                    (click)="onInspectBar(row.department.name, bar)"
-                  >
-                    <span class="bar-icon" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <circle cx="12" cy="12" r="9" />
-                        <path stroke-linecap="round" d="M12 7v5l3 2" />
-                      </svg>
-                    </span>
-                    <span class="bar-label">{{ bar.shift.name }} ({{ bar.timeWindow }})</span>
-                    <span class="bar-count-pill tabular-nums">{{ bar.members.length }} คน</span>
-                  </button>
+                    <button
+                      type="button"
+                      class="hour-shift-bar focus-ring"
+                      [class.is-overnight]="bar.shift.isOvernight"
+                      [class.is-flexible]="bar.shift.shiftType === 'FLEXIBLE'"
+                      [class.is-default]="bar.isDefaultPattern"
+                      [style.left.%]="seg.leftPercent"
+                      [style.width.%]="seg.widthPercent"
+                      (click)="onInspectBar(row.department, bar)"
+                    >
+                      <span class="bar-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8">
+                          <circle cx="12" cy="12" r="9" />
+                          <path stroke-linecap="round" d="M12 7v5l3 2" />
+                        </svg>
+                      </span>
+                      <span class="bar-label">{{ bar.shift.name }} ({{ bar.timeWindow }})</span>
+                      <span class="bar-count-pill tabular-nums">
+                        {{ bar.isDefaultPattern ? 'มาตรฐาน' : bar.members.length + ' คน' }}
+                      </span>
+                    </button>
                 }
 
                 @for (br of bar.breaks; track br.leftPercent) {
@@ -170,12 +195,13 @@
                       class="hour-shift-bar focus-ring"
                       [class.is-overnight]="bar.shift.isOvernight"
                       [class.is-flexible]="bar.shift.shiftType === 'FLEXIBLE'"
+                      [class.is-default]="bar.isDefaultPattern"
                       [style.left.%]="seg.leftPercent"
                       [style.width.%]="seg.widthPercent"
-                      (click)="onInspectBar(row.department.name, bar)"
+                      (click)="onInspectBar(row.department, bar)"
                     >
-                      <span class="bar-label">{{ bar.timeWindow }} · ดูรายชื่อ</span>
-                      <span class="bar-count-pill tabular-nums">{{ bar.members.length }} คน</span>
+                      <span class="bar-label">{{ bar.timeWindow }} · {{ bar.isDefaultPattern ? 'จัดกะ' : 'ดูรายชื่อ' }}</span>
+                      <span class="bar-count-pill tabular-nums">{{ bar.isDefaultPattern ? 'มาตรฐาน' : bar.members.length + ' คน' }}</span>
                     </button>
                   }
                 </div>

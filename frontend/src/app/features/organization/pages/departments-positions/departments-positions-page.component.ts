@@ -18,6 +18,10 @@ import { ConfirmDialogComponent } from '../../../../shared/ui/confirm-dialog/con
 import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
 import { DataTableAction, DataTableColumn } from '../../../../shared/ui/data-table/data-table.models';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
+import {
+  SelectDropdownComponent,
+  SelectDropdownOption,
+} from '../../../../shared/ui/select-dropdown/select-dropdown.component';
 import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { applyProblemDetailsErrors } from '../../../../shared/utils/form-error.helper';
@@ -54,6 +58,7 @@ interface FlatDepartmentRow {
     SlideDrawerComponent,
     ConfirmDialogComponent,
     FormFieldComponent,
+    SelectDropdownComponent,
     OrgChartViewComponent,
     RoleHeadcountCardsComponent,
     EmployeeGrowthCardsComponent,
@@ -80,6 +85,24 @@ export class DepartmentsPositionsPageComponent implements OnInit {
   readonly positions = signal<PositionDto[]>([]);
   readonly jobGrades = signal<JobGradeDto[]>([]);
   readonly employees = signal<EmployeeListItemDto[]>([]);
+
+  readonly parentDepartmentOptions = computed<SelectDropdownOption[]>(() => {
+    const editingId = this.editingDept()?.id;
+    return [
+      { value: '', label: 'ไม่มี (แผนกระดับบนสุด)' },
+      ...this.departments()
+        .filter((d) => d.id !== editingId)
+        .map((d) => ({ value: d.id, label: `${d.code} · ${d.name}` })),
+    ];
+  });
+
+  readonly headEmployeeOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'ยังไม่ระบุหัวหน้าแผนก' },
+    ...this.employees().map((emp) => ({
+      value: emp.id,
+      label: `${emp.employeeCode} · ${emp.firstName} ${emp.lastName}`,
+    })),
+  ]);
 
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);

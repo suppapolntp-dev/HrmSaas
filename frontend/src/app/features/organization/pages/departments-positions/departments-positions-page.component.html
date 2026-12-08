@@ -233,22 +233,10 @@
         <input id="dept-name" type="text" class="form-control focus-ring" formControlName="name" />
       </app-form-field>
       <app-form-field label="อยู่ภายใต้แผนกหลัก" forId="dept-parent" [control]="deptForm.controls.parentDepartmentId">
-        <select id="dept-parent" class="form-control focus-ring" formControlName="parentDepartmentId">
-          <option value="">ไม่มี (แผนกระดับบนสุด)</option>
-          @for (d of departments(); track d.id) {
-            @if (!editingDept() || d.id !== editingDept()!.id) {
-              <option [value]="d.id">{{ d.code }} · {{ d.name }}</option>
-            }
-          }
-        </select>
+        <app-select-dropdown inputId="dept-parent" ariaLabel="อยู่ภายใต้แผนกหลัก" [options]="parentDepartmentOptions()" formControlName="parentDepartmentId" />
       </app-form-field>
       <app-form-field label="หัวหน้าแผนก" forId="dept-head" [control]="deptForm.controls.headEmployeeId">
-        <select id="dept-head" class="form-control focus-ring" formControlName="headEmployeeId">
-          <option value="">ยังไม่ระบุหัวหน้าแผนก</option>
-          @for (emp of employees(); track emp.id) {
-            <option [value]="emp.id">{{ emp.employeeCode }} · {{ emp.firstName }} {{ emp.lastName }}</option>
-          }
-        </select>
+        <app-select-dropdown inputId="dept-head" ariaLabel="หัวหน้าแผนก" [options]="headEmployeeOptions()" formControlName="headEmployeeId" />
       </app-form-field>
       <div class="drawer-actions">
         <button type="button" class="btn-secondary focus-ring" (click)="isDeptDrawerOpen.set(false)">ยกเลิก</button>

@@ -17,6 +17,10 @@ import { ProblemDetails } from '../../../../shared/models/api-response.model';
 import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
 import { DataTableAction, DataTableColumn } from '../../../../shared/ui/data-table/data-table.models';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
+import {
+  SelectDropdownComponent,
+  SelectDropdownOption,
+} from '../../../../shared/ui/select-dropdown/select-dropdown.component';
 import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
@@ -44,6 +48,7 @@ type DrawerKind = 'course' | 'skill' | 'progress' | null;
     StatusIndicatorComponent,
     SlideDrawerComponent,
     FormFieldComponent,
+    SelectDropdownComponent,
   ],
   templateUrl: './learning-page.component.html',
   styleUrl: './learning-page.component.css',
@@ -57,6 +62,12 @@ export class LearningPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly activeTab = signal<LearningTab>('courses');
+  readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
+  readonly courseCategoryOptions: readonly SelectDropdownOption[] = [
+    { value: 'TECHNICAL', label: 'TECHNICAL' },
+    { value: 'COMPLIANCE', label: 'COMPLIANCE' },
+    { value: 'LEADERSHIP', label: 'LEADERSHIP' },
+  ];
   readonly courses = signal<LearningCourseDto[]>([]);
   readonly enrollments = signal<CourseEnrollmentDto[]>([]);
   readonly skills = signal<SkillDefinitionDto[]>([]);

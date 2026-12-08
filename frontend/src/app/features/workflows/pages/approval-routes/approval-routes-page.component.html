@@ -122,17 +122,10 @@
       </app-form-field>
       <div class="form-grid-2">
         <app-form-field label="ประเภทคำขอ" forId="wf-type" [required]="true" [control]="routeForm.controls.requestType">
-          <select id="wf-type" class="form-control focus-ring" formControlName="requestType">
-            <option value="LEAVE">คำขอลา (LEAVE)</option>
-            <option value="OVERTIME">คำขอทำ OT (OVERTIME)</option>
-            <option value="TIME_ADJUSTMENT">คำขอแก้ไขเวลา (TIME_ADJUSTMENT)</option>
-          </select>
+          <app-select-dropdown inputId="wf-type" ariaLabel="ประเภทคำขอ" [options]="requestTypeOptions" formControlName="requestType" />
         </app-form-field>
         <app-form-field label="เฉพาะแผนก (ไม่บังคับ)" forId="wf-dept" [control]="routeForm.controls.departmentId">
-          <select id="wf-dept" class="form-control focus-ring" formControlName="departmentId">
-            <option value="">ทุกแผนก (ค่ากลางบริษัท)</option>
-            @for (d of departments(); track d.id) { <option [value]="d.id">{{ d.name }}</option> }
-          </select>
+          <app-select-dropdown inputId="wf-dept" ariaLabel="เฉพาะแผนก" [options]="departmentOptions()" formControlName="departmentId" />
         </app-form-field>
       </div>
       <label class="checkbox-row">
@@ -153,24 +146,27 @@
               <button type="button" class="btn-secondary focus-ring" (click)="removeStep($index)">ลบขั้น</button>
             }
           </div>
-          <select class="form-control focus-ring" [value]="step.approverStrategy" (change)="updateStepStrategy($index, $event)">
-            <option value="DIRECT_MANAGER">หัวหน้างานสายตรง (DIRECT_MANAGER)</option>
-            <option value="SECONDARY_MANAGER">ผู้บังคับบัญชาระดับรอง (SECONDARY_MANAGER)</option>
-            <option value="HR_ROLE">ฝ่ายบุคคล (HR_ROLE)</option>
-            <option value="SPECIFIC_ROLE">ระบุตามบทบาท (SPECIFIC_ROLE)</option>
-            <option value="SPECIFIC_EMPLOYEE">ระบุพนักงานเฉพาะคน (SPECIFIC_EMPLOYEE)</option>
-          </select>
+          <app-select-dropdown
+            ariaLabel="กลยุทธ์ผู้อนุมัติ"
+            [options]="approverStrategyOptions"
+            [value]="step.approverStrategy"
+            (valueChange)="updateStepStrategyValue($index, $event)"
+          />
           @if (step.approverStrategy === 'SPECIFIC_ROLE') {
-            <select class="form-control focus-ring" [value]="step.specificRoleId ?? ''" (change)="updateStepRole($index, $event)">
-              <option value="">เลือกบทบาท...</option>
-              @for (r of roles(); track r.id) { <option [value]="r.id">{{ r.name }}</option> }
-            </select>
+            <app-select-dropdown
+              ariaLabel="ระบุบทบาท"
+              [options]="roleOptions()"
+              [value]="step.specificRoleId ?? ''"
+              (valueChange)="updateStepRoleValue($index, $event)"
+            />
           }
           @if (step.approverStrategy === 'SPECIFIC_EMPLOYEE') {
-            <select class="form-control focus-ring" [value]="step.specificEmployeeId ?? ''" (change)="updateStepEmployee($index, $event)">
-              <option value="">เลือกพนักงานผู้อนุมัติ...</option>
-              @for (e of employees(); track e.id) { <option [value]="e.id">{{ e.employeeCode }} · {{ e.firstName }} {{ e.lastName }}</option> }
-            </select>
+            <app-select-dropdown
+              ariaLabel="ระบุพนักงาน"
+              [options]="employeeOptions()"
+              [value]="step.specificEmployeeId ?? ''"
+              (valueChange)="updateStepEmployeeValue($index, $event)"
+            />
           }
         </div>
       }

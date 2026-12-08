@@ -1,9 +1,13 @@
+:host {
+  display: block;
+}
+
 .table-shell {
   background-color: var(--surface-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-sm);
-  overflow: hidden;
+  overflow: visible;
 }
 
 /* 1. Head Section */
@@ -15,6 +19,7 @@
   justify-content: space-between;
   gap: var(--space-3);
   border-bottom: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   background-color: var(--surface-card);
 }
 
@@ -129,8 +134,36 @@
 }
 
 .table-filter-bar.has-sort,
+.table-filter-bar.has-collapsible,
 .table-filter-bar:has(.filter-slot-group > *) {
   display: flex;
+}
+
+.filter-popover-anchor {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 1 1 auto;
+}
+
+.filter-trigger-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.filter-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.filter-popover-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
 }
 
 .filter-slot-group {
@@ -139,6 +172,25 @@
   align-items: center;
   gap: var(--space-2);
   flex: 1 1 auto;
+}
+
+.filter-slot-group.is-popover {
+  display: none;
+}
+
+.filter-slot-group.is-popover.is-open {
+  display: flex;
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  left: 0;
+  z-index: 40;
+  min-width: 280px;
+  max-width: min(560px, 90vw);
+  padding: var(--space-3);
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
 }
 
 .filter-slot-group:empty {
@@ -158,16 +210,8 @@
   color: var(--text-muted);
 }
 
-.sort-select {
-  height: 36px;
-  line-height: normal;
-  padding: 0 30px 0 12px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  background-color: var(--surface-card);
-  color: var(--text-primary);
-  font-size: var(--text-xs);
-  cursor: pointer;
+.sort-select-wrap {
+  min-width: 196px;
 }
 
 /* 3. Table Body */
@@ -346,6 +390,7 @@
   justify-content: space-between;
   gap: var(--space-3);
   border-top: 1px solid var(--border-subtle);
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
   background-color: var(--surface-card);
   font-size: var(--text-xs);
   color: var(--text-secondary);
@@ -364,15 +409,8 @@
   gap: var(--space-2);
 }
 
-.page-size-select {
-  height: 34px;
-  line-height: normal;
-  padding: 0 28px 0 10px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  background-color: var(--action-secondary-bg);
-  color: var(--text-primary);
-  font-size: var(--text-xs);
+.page-size-dropdown {
+  min-width: 72px;
 }
 
 .page-buttons {

@@ -12,11 +12,16 @@ import {
   viewChild,
 } from '@angular/core';
 import * as L from 'leaflet';
+import {
+  SelectDropdownComponent,
+  SelectDropdownOption,
+} from '../../../../shared/ui/select-dropdown/select-dropdown.component';
 import { BranchDto } from '../../models/organization.models';
 
 @Component({
   selector: 'app-branch-map-view',
   standalone: true,
+  imports: [SelectDropdownComponent],
   templateUrl: './branch-map-view.component.html',
   styleUrl: './branch-map-view.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -76,6 +81,20 @@ export class BranchMapViewComponent implements AfterViewInit {
     return this.filteredBranches().find((b) => b.id === id) ?? null;
   }
 
+  branchDropdownOptions(): SelectDropdownOption[] {
+    return this.filteredBranches().map((branch) => ({
+      value: branch.id,
+      label: `${branch.code} · ${branch.name} · รัศมี ${branch.geofenceRadiusMeters} ม.`,
+    }));
+  }
+
+  onSelectBranchById(branchId: string): void {
+    const found = this.filteredBranches().find((b) => b.id === branchId);
+    if (found) {
+      this.selectBranch(found);
+    }
+  }
+
   ngAfterViewInit(): void {
     const container = this.mapContainer()?.nativeElement;
     if (!container) {
@@ -95,8 +114,8 @@ export class BranchMapViewComponent implements AfterViewInit {
 
       L.control.zoom({ position: 'topright' }).addTo(this.map);
 
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
         maxZoom: 19,
       }).addTo(this.map);
 

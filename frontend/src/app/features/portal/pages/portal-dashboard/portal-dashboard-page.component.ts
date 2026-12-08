@@ -35,7 +35,7 @@ import {
 import { AttendanceCheckinCardComponent } from '../../ui/attendance-checkin-card/attendance-checkin-card.component';
 import { HrEmployeeCareBoardComponent } from '../../ui/hr-employee-care-board/hr-employee-care-board.component';
 import { PayslipCardComponent } from '../../ui/payslip-card/payslip-card.component';
-import { LeaveBalanceGridComponent } from '../../ui/leave-balance-grid/leave-balance-grid.component';
+import { LeaveBalanceGridComponent, DashboardMiniKpiCard } from '../../ui/leave-balance-grid/leave-balance-grid.component';
 import { MyRecentRequestsPanelComponent } from '../../ui/my-recent-requests-panel/my-recent-requests-panel.component';
 import { PendingApprovalsPanelComponent } from '../../ui/pending-approvals-panel/pending-approvals-panel.component';
 import { UpcomingRosterTableComponent } from '../../ui/upcoming-roster-table/upcoming-roster-table.component';
@@ -101,6 +101,9 @@ export class PortalDashboardPageComponent {
 
   // Active dashboard layer tab
   readonly activeTab = signal<'MY_WORKSPACE' | 'TEAM_ORG' | 'EMPLOYEE_CARE'>('MY_WORKSPACE');
+
+  // Header quick-actions kebab menu
+  readonly isQuickMenuOpen = signal<boolean>(false);
 
   // Section 5: My summary (recent requests + latest payslip + missing punch alert)
   readonly isMySummaryLoading = signal<boolean>(false);
@@ -450,6 +453,58 @@ export class PortalDashboardPageComponent {
     return `ต้องการปฏิเสธ${typeLabel}ของ ${target.requesterFullName} (${target.requesterEmployeeCode}) ใช่หรือไม่?`;
   });
 
+  protected readonly dailyKpiCards = computed<DashboardMiniKpiCard[]>(() => {
+    const cards: DashboardMiniKpiCard[] = [];
+
+    if (this.canReadAttendance()) {
+      cards.push({
+        id: 'attendance',
+        title: 'การลงเวลาวันนี้',
+        period: 'วันนี้ ›',
+        value: this.todayCheckInKpiText(),
+        subtitle: this.todayShiftSubtitle(),
+        route: '/portal/attendance',
+        iconType: 'ATTENDANCE',
+      });
+    }
+
+    if (this.canReadLeaves()) {
+      cards.push({
+        id: 'leave',
+        title: 'วันลาคงเหลือรวม',
+        period: 'ปีนี้ ›',
+        value: `${this.totalRemainingLeaveDaysText()} วัน`,
+        subtitle: this.leaveTypesCountText(),
+        route: '/portal/leaves',
+        iconType: 'LEAVE',
+      });
+    }
+
+    if (this.canReadPayslips()) {
+      cards.push({
+        id: 'payslip',
+        title: 'สลิปเงินเดือนล่าสุด',
+        period: 'งวดล่าสุด ›',
+        value: this.latestPayslipKpiText(),
+        subtitle: this.latestPayslipSubtitle(),
+        route: '/portal/payslips',
+        iconType: 'PAYSLIP',
+      });
+    }
+
+    cards.push({
+      id: 'approval',
+      title: this.canApproveWorkflows() ? 'คำขอรออนุมัติ' : 'คำขอที่รอดำเนินการ',
+      period: 'ล่าสุด ›',
+      value: `${this.pendingRequestsKpiText()} รายการ`,
+      subtitle: this.pendingRequestsSubtitle(),
+      route: this.canApproveWorkflows() ? '/workflows/inbox' : '/portal/leaves',
+      iconType: 'APPROVAL',
+    });
+
+    return cards;
+  });
+
   constructor() {
     const clockInterval = setInterval(() => {
       this.currentTimeText.set(this.buildClockText());
@@ -475,6 +530,19 @@ export class PortalDashboardPageComponent {
     if (tab === 'EMPLOYEE_CARE' && this.canReadEmployeeCare()) {
       this.loadEmployeeCare();
     }
+  }
+
+  protected toggleQuickMenu(): void {
+    this.isQuickMenuOpen.update((open) => !open);
+  }
+
+  protected closeQuickMenu(): void {
+    this.isQuickMenuOpen.set(false);
+  }
+
+  protected onQuickRefresh(): void {
+    this.closeQuickMenu();
+    this.loadAllSections();
   }
 
   protected onSelectCareEmployee(employeeId: string): void {

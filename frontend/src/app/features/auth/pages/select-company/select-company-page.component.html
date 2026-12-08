@@ -38,18 +38,13 @@
     @if (branchesForSelectedCompany().length > 0) {
       <div class="branch-picker">
         <app-form-field label="สาขาเริ่มต้น" forId="select-branch-input">
-          <select
-            id="select-branch-input"
-            class="form-control"
+          <app-select-dropdown
+            inputId="select-branch-input"
+            ariaLabel="สาขาเริ่มต้น"
+            [options]="branchDropdownOptions()"
             [value]="selectedBranchId() ?? ''"
-            (change)="onBranchChange($event)"
-          >
-            @for (branch of branchesForSelectedCompany(); track branch.branchId) {
-              <option [value]="branch.branchId">
-                {{ branch.code }} — {{ branch.name }}
-              </option>
-            }
-          </select>
+            (valueChange)="onBranchValueChange($event)"
+          />
         </app-form-field>
       </div>
     }

@@ -17,6 +17,10 @@ import { ProblemDetails } from '../../../../shared/models/api-response.model';
 import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
 import { DataTableAction, DataTableColumn } from '../../../../shared/ui/data-table/data-table.models';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
+import {
+  SelectDropdownComponent,
+  SelectDropdownOption,
+} from '../../../../shared/ui/select-dropdown/select-dropdown.component';
 import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
@@ -39,6 +43,7 @@ type DrawerKind = 'claim' | 'category' | null;
     StatusIndicatorComponent,
     SlideDrawerComponent,
     FormFieldComponent,
+    SelectDropdownComponent,
   ],
   templateUrl: './expenses-page.component.html',
   styleUrl: './expenses-page.component.css',
@@ -52,6 +57,9 @@ export class ExpensesPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly activeTab = signal<ExpenseTab>('my');
+  readonly categoryOptions = computed<SelectDropdownOption[]>(() =>
+    this.categories().map((c) => ({ value: c.id, label: c.name })),
+  );
   readonly myClaims = signal<ExpenseClaimDto[]>([]);
   readonly allClaims = signal<ExpenseClaimDto[]>([]);
   readonly categories = signal<ExpenseCategoryDto[]>([]);

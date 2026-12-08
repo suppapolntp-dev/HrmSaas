@@ -27,6 +27,17 @@ export interface WelfarePolicyDto {
   isActive: boolean;
 }
 
+export interface CreateWelfarePolicyRequest {
+  code: string;
+  name: string;
+  category: string;
+  annualLimitAmount: number;
+  jobGradeId: string | null;
+  minTenureMonths: number;
+  requiresReceipt: boolean;
+  isActive: boolean;
+}
+
 export interface WelfareClaimDto {
   id: string;
   employeeId: string;

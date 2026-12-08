@@ -9,17 +9,23 @@
             </svg>
           </button>
 
-          <select class="dm-select focus-ring" aria-label="เลือกเดือน" [value]="viewMonth()" (change)="onMonthSelect($event)">
-            @for (m of months; track m; let idx = $index) {
-              <option [value]="idx" [selected]="viewMonth() === idx">{{ m }}</option>
-            }
-          </select>
+          <app-select-dropdown
+            class="dm-select-wrap"
+            size="sm"
+            ariaLabel="เลือกเดือน"
+            [options]="monthDropdownOptions"
+            [value]="viewMonth()"
+            (valueChange)="onMonthSelect($event)"
+          />
 
-          <select class="dm-select focus-ring tabular-nums" aria-label="เลือกปี" [value]="viewYear()" (change)="onYearSelect($event)">
-            @for (y of yearOptions(); track y) {
-              <option [value]="y" [selected]="viewYear() === y">{{ y + 543 }}</option>
-            }
-          </select>
+          <app-select-dropdown
+            class="dm-select-wrap"
+            size="sm"
+            ariaLabel="เลือกปี"
+            [options]="yearDropdownOptions()"
+            [value]="viewYear()"
+            (valueChange)="onYearSelect($event)"
+          />
 
           <button type="button" class="dm-nav-circle focus-ring" (click)="nextMonth()" aria-label="เดือนถัดไป">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">

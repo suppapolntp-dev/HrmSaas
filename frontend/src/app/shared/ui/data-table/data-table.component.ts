@@ -13,6 +13,10 @@ import {
 import { APP_CONFIG } from '../../../core/config/app-config.token';
 import { SortDirection } from '../../utils/pagination.helper';
 import {
+  SelectDropdownComponent,
+  SelectDropdownOption,
+} from '../select-dropdown/select-dropdown.component';
+import {
   StatusIndicatorComponent,
   StatusTone,
 } from '../status-indicator/status-indicator.component';
@@ -27,7 +31,7 @@ import {
 @Component({
   selector: 'app-data-table',
   standalone: true,
-  imports: [NgTemplateOutlet, StatusIndicatorComponent],
+  imports: [NgTemplateOutlet, StatusIndicatorComponent, SelectDropdownComponent],
   templateUrl: './data-table.component.html',
   styleUrl: './data-table.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,6 +50,8 @@ export class DataTableComponent<T extends object = Record<string, unknown>> {
 
   // 2. Filter Bar & Sort Dropdown
   readonly showSortDropdown = input<boolean>(true);
+  readonly collapsibleFilters = input<boolean>(false);
+  readonly activeFilterCount = input<number>(0);
 
   // 3. Table Data, Columns & Row Actions
   readonly columns = input.required<readonly DataTableColumn[]>();
@@ -72,6 +78,22 @@ export class DataTableComponent<T extends object = Record<string, unknown>> {
   readonly pageChange = output<number>();
   readonly pageSizeChange = output<number>();
   readonly rowClick = output<T>();
+  readonly clearFilters = output<void>();
+
+  readonly isFilterPopoverOpen = signal<boolean>(false);
+
+  protected toggleFilterPopover(): void {
+    this.isFilterPopoverOpen.update((open) => !open);
+  }
+
+  protected closeFilterPopover(): void {
+    this.isFilterPopoverOpen.set(false);
+  }
+
+  protected onClearFilters(): void {
+    this.clearFilters.emit();
+    this.closeFilterPopover();
+  }
 
   protected readonly pageSizeOptions = this.appConfig.pageSizeOptions;
   protected readonly openActionRowIndex = signal<number | null>(null);
@@ -107,6 +129,19 @@ export class DataTableComponent<T extends object = Record<string, unknown>> {
     }
     return `${colKey}:${dir}`;
   });
+
+  protected readonly sortDropdownOptions = computed<SelectDropdownOption[]>(() => {
+    const list: SelectDropdownOption[] = [{ value: '', label: 'ค่าเริ่มต้น (Default)' }];
+    for (const col of this.sortableColumns()) {
+      list.push({ value: `${col.key}:asc`, label: `${col.label} (น้อย → มาก / A → Z)` });
+      list.push({ value: `${col.key}:desc`, label: `${col.label} (มาก → น้อย / Z → A)` });
+    }
+    return list;
+  });
+
+  protected readonly pageSizeDropdownOptions = computed<SelectDropdownOption[]>(() =>
+    this.pageSizeOptions.map((size) => ({ value: String(size), label: String(size) })),
+  );
 
   protected readonly totalPages = computed(() => {
     const total = this.totalCount();
@@ -209,8 +244,10 @@ export class DataTableComponent<T extends object = Record<string, unknown>> {
 
   protected onSortDropdownChange(event: Event): void {
     const selectElement = event.target as HTMLSelectElement;
-    const selectedValue = selectElement.value;
+    this.onSortValueChange(selectElement.value);
+  }
 
+  protected onSortValueChange(selectedValue: string): void {
     if (!selectedValue) {
       this.sortChange.emit({ sortBy: null, sortDirection: null });
       return;
@@ -305,7 +342,11 @@ export class DataTableComponent<T extends object = Record<string, unknown>> {
 
   protected onPageSizeSelect(event: Event): void {
     const selectElement = event.target as HTMLSelectElement;
-    const parsedSize = Number(selectElement.value);
+    this.onPageSizeValueChange(selectElement.value);
+  }
+
+  protected onPageSizeValueChange(val: string): void {
+    const parsedSize = Number(val);
     if (!Number.isFinite(parsedSize) || parsedSize <= 0) {
       return;
     }

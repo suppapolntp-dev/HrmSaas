@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AuthSessionStore } from '../../../../core/auth/auth-session.store';
 import {
   StatusIndicatorComponent,
   StatusTone,
@@ -35,17 +36,69 @@ interface CareMilestoneVm {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HrEmployeeCareBoardComponent {
+  private readonly authSessionStore = inject(AuthSessionStore);
+
   readonly dashboard = input<EmployeeCareDashboardDto | null>(null);
   readonly selectedEmployeeId = input<string | null>(null);
   readonly selectEmployee = output<string>();
 
   readonly activeDetailTab = signal<'ATTENDANCE_ACTIVITY' | 'PAYROLL_GOALS'>('ATTENDANCE_ACTIVITY');
+  readonly employeeSearchQuery = signal<string>('');
+  readonly isEmployeeDropdownOpen = signal<boolean>(false);
+
+  protected readonly canWriteEmployees = computed(() => {
+    this.authSessionStore.permissions();
+    return this.authSessionStore.hasPermission('employee.write');
+  });
 
   protected setDetailTab(tab: 'ATTENDANCE_ACTIVITY' | 'PAYROLL_GOALS'): void {
     this.activeDetailTab.set(tab);
   }
 
+  protected toggleEmployeeDropdown(): void {
+    this.isEmployeeDropdownOpen.update((open) => !open);
+  }
+
+  protected closeEmployeeDropdown(): void {
+    this.isEmployeeDropdownOpen.set(false);
+  }
+
+  protected selectEmployeeFromDropdown(employeeId: string): void {
+    this.closeEmployeeDropdown();
+    this.onSelectEmployee(employeeId);
+  }
+
+  protected onSearchEmployees(event: Event): void {
+    const inputEl = event.target as HTMLInputElement;
+    this.employeeSearchQuery.set(inputEl.value);
+  }
+
   protected readonly employees = computed(() => this.dashboard()?.employees ?? []);
+  protected readonly visibleAvatarEmployees = computed(() => {
+    const list = this.employees();
+    if (list.length <= 5) {
+      return list;
+    }
+    const idx = Math.max(0, this.activeEmployeeIndex());
+    let start = Math.max(0, idx - 2);
+    if (start + 5 > list.length) {
+      start = list.length - 5;
+    }
+    return list.slice(start, start + 5);
+  });
+
+  protected readonly filteredEmployees = computed(() => {
+    const query = this.employeeSearchQuery().trim().toLowerCase();
+    const list = this.employees();
+    if (!query) {
+      return list;
+    }
+    return list.filter(
+      (item) =>
+        item.fullName.toLowerCase().includes(query) ||
+        item.employeeCode.toLowerCase().includes(query),
+    );
+  });
   protected readonly selectedEmployee = computed(() => this.dashboard()?.selectedEmployee ?? null);
 
   protected readonly activeEmployeeId = computed(

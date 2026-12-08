@@ -17,6 +17,10 @@ import { ProblemDetails } from '../../../../shared/models/api-response.model';
 import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
 import { DataTableAction, DataTableColumn } from '../../../../shared/ui/data-table/data-table.models';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
+import {
+  SelectDropdownComponent,
+  SelectDropdownOption,
+} from '../../../../shared/ui/select-dropdown/select-dropdown.component';
 import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
@@ -41,6 +45,7 @@ type DrawerKind = 'create' | 'assign' | 'return' | null;
     StatusIndicatorComponent,
     SlideDrawerComponent,
     FormFieldComponent,
+    SelectDropdownComponent,
   ],
   templateUrl: './assets-page.component.html',
   styleUrl: './assets-page.component.css',
@@ -55,6 +60,22 @@ export class AssetsPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly activeTab = signal<AssetTab>('my');
+  readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
+
+  readonly assetCategoryOptions: readonly SelectDropdownOption[] = [
+    { value: 'LAPTOP', label: 'LAPTOP' },
+    { value: 'MONITOR', label: 'MONITOR' },
+    { value: 'ACCESS_CARD', label: 'ACCESS_CARD' },
+    { value: 'PHONE', label: 'PHONE' },
+  ];
+
+  readonly employeeOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'เลือกพนักงาน' },
+    ...this.employees().map((emp) => ({
+      value: emp.id,
+      label: `${emp.employeeCode} - ${emp.firstName} ${emp.lastName}`,
+    })),
+  ]);
   readonly myAssets = signal<CompanyAssetDto[]>([]);
   readonly allAssets = signal<CompanyAssetDto[]>([]);
   readonly assignments = signal<AssetAssignmentDto[]>([]);

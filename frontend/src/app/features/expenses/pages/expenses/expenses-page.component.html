@@ -179,11 +179,7 @@
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
       <app-form-field label="หมวดหมู่ค่าใช้จ่าย" [required]="true" [control]="claimForm.controls.expenseCategoryId">
-        <select class="field-input focus-ring" formControlName="expenseCategoryId">
-          @for (cat of categories(); track cat.id) {
-            <option [value]="cat.id">{{ cat.name }}</option>
-          }
-        </select>
+        <app-select-dropdown ariaLabel="หมวดหมู่ค่าใช้จ่าย" [options]="categoryOptions()" formControlName="expenseCategoryId" />
       </app-form-field>
       <app-form-field label="วันที่เกิดค่าใช้จ่าย" [required]="true" [control]="claimForm.controls.expenseDate">
         <input type="date" class="field-input focus-ring" formControlName="expenseDate" />

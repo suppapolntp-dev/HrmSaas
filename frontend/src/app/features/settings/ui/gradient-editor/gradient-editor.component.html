@@ -8,8 +8,8 @@
     </div>
 
     <div class="editor-header-actions">
-      <button type="button" class="btn-secondary focus-ring" (click)="loadKhaojaiGradient()">
-        โหลดชุดสี Khaojai IT
+      <button type="button" class="btn-secondary focus-ring" (click)="saveCurrentPreset()">
+        บันทึกสี
       </button>
       <button type="button" class="btn-primary focus-ring" (click)="applyGradientToTheme()">
         ใช้ Gradient นี้กับธีมระบบ
@@ -193,18 +193,9 @@
       @if (themeService.gradientType() === 'linear') {
         <div class="field-group">
           <div class="label-split">
-            <label class="control-label" for="gradient-angle-slider">องศา (Angle)</label>
+            <span class="control-label">องศา (Angle)</span>
             <span class="tabular-nums value-label">{{ themeService.gradientAngle() }}°</span>
           </div>
-          <input
-            id="gradient-angle-slider"
-            type="range"
-            min="0"
-            max="360"
-            class="range-slider focus-ring"
-            [value]="themeService.gradientAngle()"
-            (input)="onAngleInput($event)"
-          />
           <div class="angle-presets">
             @for (deg of anglePresets; track deg) {
               <button
@@ -219,16 +210,62 @@
           </div>
         </div>
       }
-
-      <div class="field-group">
-        <div class="label-split">
-          <span class="control-label">CSS Output</span>
-          <button type="button" class="btn-secondary focus-ring" (click)="copyCss()">
-            {{ copiedNotice() ?? 'คัดลอก CSS' }}
-          </button>
-        </div>
-        <code class="css-output">{{ themeService.customGradientCss() }}</code>
-      </div>
     </div>
   </div>
+</section>
+
+<section class="surface-card saved-history-card" aria-label="ประวัติสีที่บันทึกไว้">
+  <div class="card-header">
+    <div class="header-text">
+      <h3 class="section-title">ประวัติสีที่บันทึกไว้ (Saved Colors)</h3>
+      <p class="section-subtitle">คลิกที่การ์ดสีเพื่อนำกลับมาใช้งานซ้ำได้ทันที</p>
+    </div>
+
+    <div class="save-preset-row">
+      <input
+        type="text"
+        class="form-control preset-name-input"
+        placeholder="ตั้งชื่อชุดสี (ไม่บังคับ)..."
+        [value]="presetNameInput()"
+        (input)="presetNameInput.set($any($event.target).value)"
+      />
+      <button type="button" class="btn-secondary focus-ring" (click)="saveCurrentPreset()">
+        + บันทึกสีนี้
+      </button>
+    </div>
+  </div>
+
+  @if (themeService.savedGradients().length === 0) {
+    <p class="saved-empty">ยังไม่มีประวัติสีที่บันทึกไว้ กด "บันทึกสี" ด้านบนเพื่อเก็บไว้ใช้ซ้ำ</p>
+  } @else {
+    <div class="saved-history-grid">
+      @for (preset of themeService.savedGradients(); track preset.id) {
+        <div class="saved-history-item">
+          <button
+            type="button"
+            class="saved-history-apply focus-ring"
+            (click)="applySavedPreset(preset)"
+          >
+            <span
+              class="saved-history-preview"
+              [style.background]="themeService.buildGradientCss(preset.type, preset.angle, preset.stops)"
+              aria-hidden="true"
+            ></span>
+            <span class="saved-history-meta">
+              <span class="saved-preset-name">{{ preset.name }}</span>
+              <span class="saved-preset-sub tabular-nums">{{ preset.stops.length }} เฉด · {{ preset.type === 'linear' ? preset.angle + '°' : 'Radial' }}</span>
+            </span>
+          </button>
+          <button
+            type="button"
+            class="saved-preset-del focus-ring"
+            [attr.aria-label]="'ลบชุดสี ' + preset.name"
+            (click)="deleteSavedPreset(preset.id, $event)"
+          >
+            ×
+          </button>
+        </div>
+      }
+    </div>
+  }
 </section>
