@@ -8,6 +8,7 @@ import {
   ThemeTextColors,
 } from '../../../../core/theme/theme.service';
 import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
+import { ColorPickerModalComponent } from '../../ui/color-picker-modal/color-picker-modal.component';
 import { GradientEditorComponent } from '../../ui/gradient-editor/gradient-editor.component';
 
 interface ThemeModeOption {
@@ -25,7 +26,7 @@ interface ThemeAccentOption {
 @Component({
   selector: 'app-theme-settings-page',
   standalone: true,
-  imports: [StatusIndicatorComponent, GradientEditorComponent],
+  imports: [StatusIndicatorComponent, GradientEditorComponent, ColorPickerModalComponent],
   templateUrl: './theme-settings-page.component.html',
   styleUrl: './theme-settings-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,6 +38,12 @@ export class ThemeSettingsPageComponent implements OnDestroy {
   protected readonly activeTab = signal<'appearance' | 'gradient' | 'typography'>('appearance');
   protected readonly selectedTextUsageKey = signal<keyof ThemeTextColors>('textPrimary');
   protected readonly selectedChartUsageKey = signal<keyof ThemeChartColors>('series1');
+  protected readonly activeColorPickerTarget = signal<{
+    group: 'text' | 'chart';
+    key: string;
+    label: string;
+    currentHex: string;
+  } | null>(null);
 
   ngOnDestroy(): void {
     if (this.themeService.hasPendingChanges()) {
@@ -104,55 +111,55 @@ export class ThemeSettingsPageComponent implements OnDestroy {
     {
       key: 'textPrimary',
       label: 'สีข้อความหลัก (Primary Text)',
-      fallbackHex: '#18181b',
+      fallbackHex: '#26292e',
       usedInPages: ['หัวข้อหลักทุกหน้า (Page Title)', 'แดชบอร์ดพนักงาน', 'ทำเนียบพนักงาน', 'ตารางข้อมูล (DataTable)'],
     },
     {
       key: 'textSecondary',
       label: 'สีข้อความรอง (Secondary Text)',
-      fallbackHex: '#52525b',
+      fallbackHex: '#525866',
       usedInPages: ['คำอธิบายหัวข้อ (Subtitle)', 'ป้ายชื่อฟิลด์ฟอร์ม', 'รายละเอียดสลิปเงินเดือน', 'โปรไฟล์ 360°'],
     },
     {
       key: 'textMuted',
       label: 'สีข้อความรองจาง (Muted / Hint)',
-      fallbackHex: '#71717a',
+      fallbackHex: '#78808f',
       usedInPages: ['วันที่/เวลาในตาราง', 'Placeholder ช่องค้นหา', 'ข้อความ Empty State', 'Footer แบ่งหน้า'],
     },
     {
       key: 'textBrand',
       label: 'สีข้อความลิงก์ / แบรนด์ (Brand)',
-      fallbackHex: '#0071e3',
+      fallbackHex: '#4b6b94',
       usedInPages: ['ลิงก์โปรไฟล์ 360°', 'รหัสพนักงาน/สาขาที่เน้น', 'แถบไฮไลต์เมนูที่เลือก'],
     },
     {
       key: 'statusSuccess',
       label: 'สถานะ: อนุมัติแล้ว / ปกติ (Success)',
-      fallbackHex: '#15803d',
+      fallbackHex: '#2f7d5b',
       usedInPages: ['การลาของฉัน', 'เวลาทำงาน (เข้างานปกติ)', 'กล่องอนุมัติ', 'สลิปเงินเดือน (จ่ายแล้ว)'],
     },
     {
       key: 'statusWarning',
       label: 'สถานะ: รออนุมัติ / มาสาย (Warning)',
-      fallbackHex: '#b45309',
+      fallbackHex: '#b77932',
       usedInPages: ['คำขอรออนุมัติ (แดชบอร์ด/กล่องอนุมัติ)', 'เวลาทำงาน (มาสาย)', 'วันลาคงเหลือที่รออนุมัติ'],
     },
     {
       key: 'statusDanger',
       label: 'สถานะ: ไม่อนุมัติ / ขาดงาน (Danger)',
-      fallbackHex: '#dc2626',
+      fallbackHex: '#b84a4a',
       usedInPages: ['คำขอถูกปฏิเสธ', 'ลืมลงเวลา / ขาดงาน', 'วันหยุดราชการในปฏิทินบริษัท'],
     },
     {
       key: 'statusInfo',
       label: 'สถานะ: กำลังดำเนินการ (Info)',
-      fallbackHex: '#0284c7',
+      fallbackHex: '#3d7a99',
       usedInPages: ['ทรัพย์สินที่มอบหมาย (ASSIGNED)', 'หลักสูตรที่เปิดสอน', 'ปฏิทินกิจกรรมบริษัท'],
     },
     {
       key: 'statusNeutral',
       label: 'สถานะ: ทั่วไป / ร่าง (Neutral)',
-      fallbackHex: '#52525b',
+      fallbackHex: '#646b78',
       usedInPages: ['ร่างงวดเงินเดือน', 'นโยบายปิดใช้งาน', 'รายการประวัติทั่วไป'],
     },
   ];
@@ -166,31 +173,31 @@ export class ThemeSettingsPageComponent implements OnDestroy {
     {
       key: 'series1',
       label: 'กราฟชุดที่ 1 (Primary Series)',
-      fallbackHex: '#18181b',
+      fallbackHex: '#4b6b94',
       usedInPages: ['Donut วันลาคงเหลือ (ลำดับ 1)', 'กราฟมาทำงานตรงเวลา (30 วัน)', 'Workforce Intelligence & Analytics'],
     },
     {
       key: 'series2',
       label: 'กราฟชุดที่ 2 (Secondary Series)',
-      fallbackHex: '#0284c7',
+      fallbackHex: '#5c8aa6',
       usedInPages: ['Donut วันลาคงเหลือ (ลำดับ 2)', 'กราฟแท่งเงินเดือนย้อนหลัง', 'ปฏิทินวันทำงานปกติ'],
     },
     {
       key: 'series3',
       label: 'กราฟชุดที่ 3 (Success Series)',
-      fallbackHex: '#15803d',
+      fallbackHex: '#4a8b71',
       usedInPages: ['Donut วันลาคงเหลือ (ลำดับ 3)', 'สัดส่วนพนักงานประจำ', 'อัตราเข้าเรียนจบหลักสูตร'],
     },
     {
       key: 'series4',
       label: 'กราฟชุดที่ 4 (Warning Series)',
-      fallbackHex: '#b45309',
+      fallbackHex: '#c48a47',
       usedInPages: ['Donut วันลาคงเหลือ (ลำดับ 4)', 'กราฟมาสาย / OT', 'วันหยุดบริษัทใน Donut ปฏิทิน'],
     },
     {
       key: 'series5',
       label: 'กราฟชุดที่ 5 (Neutral Series)',
-      fallbackHex: '#71717a',
+      fallbackHex: '#8b95a5',
       usedInPages: ['Donut วันลาคงเหลือ (ลำดับ 5)', 'วันหยุดประจำสัปดาห์', 'หมวดหมู่สำรองใน Analytics'],
     },
   ];
@@ -210,10 +217,9 @@ export class ThemeSettingsPageComponent implements OnDestroy {
     px: number;
     label: string;
   }[] = [
-    { value: 'xs', px: 13, label: 'เล็ก' },
-    { value: 'sm', px: 14, label: 'กระชับ' },
-    { value: 'md', px: 15, label: 'มาตรฐาน' },
-    { value: 'lg', px: 16, label: 'ใหญ่' },
+    { value: 12, px: 12, label: 'เล็ก' },
+    { value: 15, px: 15, label: 'มาตรฐาน' },
+    { value: 18, px: 18, label: 'ใหญ่' },
   ];
 
   protected selectPreference(preference: ThemePreference): void {
@@ -234,11 +240,53 @@ export class ThemeSettingsPageComponent implements OnDestroy {
     this.selectedTextUsageKey.set(key);
   }
 
-  protected onTextColorChange(key: keyof ThemeTextColors, event: Event): void {
-    const val = (event.target as HTMLInputElement).value;
+  protected openTextColorPicker(key: keyof ThemeTextColors, label: string, fallbackHex: string): void {
     this.selectedTextUsageKey.set(key);
-    this.themeService.setTextColor(key, val);
-    this.feedbackMessage.set('แสดงตัวอย่างสีตัวอักษรแล้ว — กด "ยืนยันการใช้งาน" เพื่อบันทึกถาวร');
+    this.activeColorPickerTarget.set({
+      group: 'text',
+      key,
+      label,
+      currentHex: this.getTextColorValue(key, fallbackHex),
+    });
+  }
+
+  protected openChartColorPicker(key: keyof ThemeChartColors, label: string, fallbackHex: string): void {
+    this.selectedChartUsageKey.set(key);
+    this.activeColorPickerTarget.set({
+      group: 'chart',
+      key,
+      label,
+      currentHex: this.getChartColorValue(key, fallbackHex),
+    });
+  }
+
+  protected onModalColorApplied(hex: string): void {
+    const target = this.activeColorPickerTarget();
+    if (!target) {
+      return;
+    }
+    if (target.group === 'text') {
+      this.themeService.setTextColor(target.key as keyof ThemeTextColors, hex);
+      this.feedbackMessage.set('แสดงตัวอย่างสีตัวอักษรแล้ว — กด "ยืนยันการใช้งาน" เพื่อบันทึกถาวร');
+    } else {
+      this.themeService.setChartColor(target.key as keyof ThemeChartColors, hex);
+      this.feedbackMessage.set('แสดงตัวอย่างสีกราฟแล้ว — กด "ยืนยันการใช้งาน" เพื่อบันทึกถาวร');
+    }
+    this.activeColorPickerTarget.set(null);
+  }
+
+  protected closeColorPicker(): void {
+    this.activeColorPickerTarget.set(null);
+  }
+
+  protected onCustomFontSizeInput(event: Event): void {
+    const raw = Number((event.target as HTMLInputElement).value);
+    if (!Number.isFinite(raw)) {
+      return;
+    }
+    const clamped = Math.min(48, Math.max(9, Math.round(raw)));
+    this.themeService.setFontSize(clamped);
+    this.feedbackMessage.set(`ปรับขนาดตัวอักษรเป็น ${clamped}px แล้ว (กดยืนยันการใช้งานเพื่อบันทึก)`);
   }
 
   protected resetTextColors(): void {

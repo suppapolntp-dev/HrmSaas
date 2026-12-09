@@ -13,6 +13,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { forkJoin, of } from 'rxjs';
 import { AuthSessionStore } from '../../../../core/auth/auth-session.store';
 import { APP_CONFIG } from '../../../../core/config/app-config.token';
+import { LOOKUP_PAGE_SIZE } from '../../../../shared/utils/pagination.helper';
 import { ProblemDetails } from '../../../../shared/models/api-response.model';
 import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
 import { DataTableAction, DataTableColumn } from '../../../../shared/ui/data-table/data-table.models';
@@ -422,7 +423,7 @@ export class AssetsPageComponent implements OnInit {
       return;
     }
     this.employeesService
-      .getEmployees({ page: 1, pageSize: 100 })
+      .getEmployees({ page: 1, pageSize: LOOKUP_PAGE_SIZE })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => this.employees.set(res.items),

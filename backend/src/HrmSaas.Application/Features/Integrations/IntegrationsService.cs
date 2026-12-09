@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using HrmSaas.Application.Common.Exceptions;
+using HrmSaas.Application.Common.Helpers;
 using HrmSaas.Application.Common.Interfaces;
 using HrmSaas.Domain.Integrations;
 using HrmSaas.Domain.Organizations;
@@ -205,7 +206,7 @@ public sealed class IntegrationsService : IIntegrationsService
         string rawSecret = string.IsNullOrWhiteSpace(request.WebhookSecret)
             ? Guid.NewGuid().ToString("N")
             : request.WebhookSecret.Trim();
-        string secretHash = ComputeSha256Hex(rawSecret);
+        string secretHash = HashHelper.ComputeSha256Hex(rawSecret);
 
         BiometricDevice device;
         try
@@ -562,12 +563,6 @@ public sealed class IntegrationsService : IIntegrationsService
             "NET_PAY_PAYABLE" or "NET_PAY" => totalNetPay,
             _ => 0m
         };
-    }
-
-    private static string ComputeSha256Hex(string input)
-    {
-        byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(input));
-        return Convert.ToHexString(hash).ToLowerInvariant();
     }
 
     private static ValidationAppException CreateValidationException(string key, string message)

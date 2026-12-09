@@ -373,18 +373,9 @@
 
       <div class="drawer-actions">
         @if (editingEvent(); as target) {
-          @if (confirmDeleteId() === target.id) {
-            <button type="button" class="btn-danger focus-ring" [disabled]="isSubmitting()" (click)="confirmDelete(target.id)">
-              ยืนยันลบรายการนี้
-            </button>
-            <button type="button" class="btn-secondary focus-ring" [disabled]="isSubmitting()" (click)="cancelDelete()">
-              ยกเลิก
-            </button>
-          } @else {
-            <button type="button" class="btn-secondary focus-ring" [disabled]="isSubmitting()" (click)="requestDelete(target.id)">
-              ลบรายการ
-            </button>
-          }
+          <button type="button" class="btn-danger focus-ring" [disabled]="isSubmitting()" (click)="requestDelete(target.id)">
+            ลบรายการ
+          </button>
         }
         <div class="drawer-actions-right">
           <button type="button" class="btn-secondary focus-ring" [disabled]="isSubmitting()" (click)="closeDrawer()">
@@ -447,4 +438,15 @@
       </div>
     </div>
   </app-calendar-event-modal>
+
+  <app-confirm-dialog
+    [isOpen]="confirmDeleteId() !== null"
+    title="ยืนยันการลบรายการปฏิทิน"
+    message="เมื่อลบแล้ว รายการนี้จะหายจากปฏิทินบริษัททันทีและไม่สามารถกู้คืนได้"
+    confirmLabel="ยืนยันลบรายการ"
+    tone="danger"
+    [isSubmitting]="isSubmitting()"
+    (confirmed)="confirmDelete(confirmDeleteId()!)"
+    (cancelled)="cancelDelete()"
+  />
 </div>

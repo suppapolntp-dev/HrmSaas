@@ -1,9 +1,12 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { AuthSessionStore } from '../auth/auth-session.store';
+import { APP_CONFIG } from '../config/app-config.token';
+import { isApiRequest } from './api-url.helper';
 
 export const tenantContextInterceptor: HttpInterceptorFn = (req, next) => {
-  if (!req.url.startsWith('/api')) {
+  const appConfig = inject(APP_CONFIG);
+  if (!isApiRequest(req.url, appConfig.apiBaseUrl)) {
     return next(req);
   }
 

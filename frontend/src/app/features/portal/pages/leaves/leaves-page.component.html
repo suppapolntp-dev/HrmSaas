@@ -273,13 +273,14 @@
     </ng-template>
   </app-state-container>
 
-  <app-slide-drawer
+  <app-modal-dialog
     [isOpen]="isDrawerOpen()"
     title="ยื่นใบลา"
     subtitle="ระบบจะกันยอดวันลาเป็นสถานะรออนุมัติให้อัตโนมัติ"
+    size="md"
     (closed)="closeDrawer()"
   >
-    <form class="drawer-form" [formGroup]="leaveForm" (ngSubmit)="submitLeave()">
+    <form id="leave-request-form" class="drawer-form" [formGroup]="leaveForm" (ngSubmit)="submitLeave()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner" role="alert">
           <app-status-indicator [label]="errMsg" tone="danger" />
@@ -353,16 +354,16 @@
         ></textarea>
       </app-form-field>
 
-      <div class="drawer-actions">
+      <div slot-footer class="drawer-actions">
         <button type="button" class="btn-secondary focus-ring" (click)="closeDrawer()" [disabled]="isSubmitting()">
           ยกเลิก
         </button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">
+        <button type="submit" form="leave-request-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">
           @if (isSubmitting()) { กำลังส่งใบลา... } @else { ส่งใบลา }
         </button>
       </div>
     </form>
-  </app-slide-drawer>
+  </app-modal-dialog>
 
   <app-confirm-dialog
     [isOpen]="cancelTarget() !== null"

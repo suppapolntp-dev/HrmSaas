@@ -10,4 +10,5 @@ public sealed class SessionOptions
     public int AbsoluteExpirationHours { get; set; } = 12;
     public int LastAccessedUpdateThresholdSeconds { get; set; } = 120;
     public bool RequireSecureCookie { get; set; }
+    public bool AllowCrossOriginCookies { get; set; }
 }

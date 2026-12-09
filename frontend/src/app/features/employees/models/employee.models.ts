@@ -1,5 +1,3 @@
-import { StatusTone } from '../../../shared/ui/status-indicator/status-indicator.component';
-
 export interface EmployeeListQueryParams {
   page: number;
   pageSize: number;
@@ -133,35 +131,4 @@ export interface CreateContractRequest {
   paymentCycle: string;
 }
 
-export function mapEmploymentStatusLabel(status: string): string {
-  switch (status) {
-    case 'ACTIVE':
-      return 'ปฏิบัติงาน';
-    case 'PROBATION':
-      return 'ทดลองงาน';
-    case 'RESIGNED':
-      return 'ลาออก';
-    case 'TERMINATED':
-      return 'พ้นสภาพ';
-    case 'SUSPENDED':
-      return 'พักงาน';
-    default:
-      return status;
-  }
-}
-
-export function mapEmploymentStatusTone(status: string): StatusTone {
-  switch (status) {
-    case 'ACTIVE':
-      return 'success';
-    case 'PROBATION':
-      return 'info';
-    case 'SUSPENDED':
-      return 'warning';
-    case 'RESIGNED':
-    case 'TERMINATED':
-      return 'danger';
-    default:
-      return 'neutral';
-  }
-}
+export { mapEmploymentStatusLabel, mapEmploymentStatusTone } from '../../../shared/utils/status.helper';

@@ -1,0 +1,31 @@
+databases:
+  - name: hrmsaas-db
+    plan: free
+    databaseName: hrmsaas
+    user: hrmsaas
+
+services:
+  - type: web
+    name: hrmsaas-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: AUTO_MIGRATE_AND_SEED
+        value: "true"
+      - key: ConnectionStrings__DefaultConnection
+        fromDatabase:
+          name: hrmsaas-db
+          property: connectionString
+      - key: CorsOptions__AllowedOrigins
+        value: https://suppapolntp-dev.github.io
+      - key: SessionOptions__RequireSecureCookie
+        value: "true"
+      - key: SessionOptions__AllowCrossOriginCookies
+        value: "true"
+      - key: ProxyOptions__TrustAllProxies
+        value: "true"

@@ -332,3 +332,95 @@
   font-size: var(--text-xs);
   color: var(--text-secondary);
 }
+
+.color-swatch-pill {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  flex-shrink: 0;
+}
+
+.font-size-cards-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.font-size-custom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  flex-wrap: wrap;
+}
+
+.font-size-custom-label {
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+
+.font-size-custom-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.font-size-number-input {
+  width: 88px;
+}
+
+.preview-chart-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+}
+
+.preview-bars {
+  height: 68px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--space-2);
+}
+
+.preview-bar {
+  border-radius: var(--radius-xs) var(--radius-xs) 2px 2px;
+  transition: background-color var(--transition-fast);
+}
+
+.preview-chart-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+}
+
+.legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  display: inline-block;
+}
+
+.bar-s1 { background-color: var(--chart-series-1); }
+.bar-s2 { background-color: var(--chart-series-2); }
+.bar-s3 { background-color: var(--chart-series-3); }
+.bar-s4 { background-color: var(--chart-series-4); }
+.bar-s5 { background-color: var(--chart-series-5); }

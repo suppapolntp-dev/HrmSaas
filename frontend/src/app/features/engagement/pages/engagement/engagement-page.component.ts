@@ -23,6 +23,7 @@ import { StateContainerComponent } from '../../../../shared/ui/state-container/s
 import { StatusIndicatorComponent, StatusTone } from '../../../../shared/ui/status-indicator/status-indicator.component';
 import { applyProblemDetailsErrors } from '../../../../shared/utils/form-error.helper';
 import { formatThaiDate, formatThaiDateTime } from '../../../../shared/utils/format.helper';
+import { LOOKUP_PAGE_SIZE } from '../../../../shared/utils/pagination.helper';
 import { extractProblemDetailsMessage } from '../../../../shared/utils/http-error.helper';
 import { EmployeesService } from '../../../employees/data-access/employees.service';
 import { EmployeeListItemDto } from '../../../employees/models/employee.models';
@@ -589,7 +590,7 @@ export class EngagementPageComponent implements OnInit {
       return;
     }
     this.employeesService
-      .getEmployees({ page: 1, pageSize: 100 })
+      .getEmployees({ page: 1, pageSize: LOOKUP_PAGE_SIZE })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => this.employees.set(res.items),

@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using HrmSaas.Application.Common.Exceptions;
+using HrmSaas.Application.Common.Helpers;
 using HrmSaas.Application.Common.Interfaces;
 using HrmSaas.Domain.Customization;
 using Microsoft.EntityFrameworkCore;
@@ -182,7 +183,7 @@ public sealed class CustomizationService : ICustomizationService
         string rawSecret = string.IsNullOrWhiteSpace(request.Secret)
             ? Convert.ToHexString(RandomNumberGenerator.GetBytes(24))
             : request.Secret.Trim();
-        string secretHash = ComputeSha256Hex(rawSecret);
+        string secretHash = HashHelper.ComputeSha256Hex(rawSecret);
 
         TenantWebhook entity;
         try
@@ -366,12 +367,6 @@ public sealed class CustomizationService : ICustomizationService
 
         string[] parts = eventTypesCsv.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         return parts.Length > 0 ? parts[0] : "webhook.test";
-    }
-
-    private static string ComputeSha256Hex(string input)
-    {
-        byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(input));
-        return Convert.ToHexString(hash).ToLowerInvariant();
     }
 
     private static CustomFieldDefinitionDto MapCustomField(CustomFieldDefinition entity) =>

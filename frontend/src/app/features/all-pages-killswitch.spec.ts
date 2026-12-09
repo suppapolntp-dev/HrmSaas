@@ -15,9 +15,14 @@ import { CompaniesBranchesPageComponent } from './organization/pages/companies-b
 import { DepartmentsPositionsPageComponent } from './organization/pages/departments-positions/departments-positions-page.component';
 import { PayrollPeriodsPageComponent } from './payroll/pages/payroll-periods/payroll-periods-page.component';
 import { PayrollRunPageComponent } from './payroll/pages/payroll-run/payroll-run-page.component';
+import { LoginPageComponent } from './auth/pages/login/login-page.component';
+import { SelectCompanyPageComponent } from './auth/pages/select-company/select-company-page.component';
+import { AttendancePageComponent } from './portal/pages/attendance/attendance-page.component';
+import { CalendarPageComponent } from './portal/pages/calendar/calendar-page.component';
 import { LeavesPageComponent } from './portal/pages/leaves/leaves-page.component';
 import { OvertimePageComponent } from './portal/pages/overtime/overtime-page.component';
 import { PayslipsPageComponent } from './portal/pages/payslips/payslips-page.component';
+import { PortalDashboardPageComponent } from './portal/pages/portal-dashboard/portal-dashboard-page.component';
 import { AuditLogsPageComponent } from './settings/pages/audit-logs/audit-logs-page.component';
 import { RolesPermissionsPageComponent } from './settings/pages/roles-permissions/roles-permissions-page.component';
 import { ApprovalInboxPageComponent } from './workflows/pages/approval-inbox/approval-inbox-page.component';
@@ -47,6 +52,8 @@ interface KillSwitchTarget {
 }
 
 const ALL_NEW_PAGES: readonly KillSwitchTarget[] = [
+  { name: 'AttendancePageComponent', component: AttendancePageComponent },
+  { name: 'CalendarPageComponent', component: CalendarPageComponent },
   { name: 'LeavesPageComponent', component: LeavesPageComponent },
   { name: 'OvertimePageComponent', component: OvertimePageComponent },
   { name: 'PayslipsPageComponent', component: PayslipsPageComponent },
@@ -193,5 +200,49 @@ describe('All 18 New Pages — API: OFF Kill-Switch Verification', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('Employee');
     expect(compiled.textContent).toContain('UPDATE');
+  });
+
+  it('LoginPageComponent displays API: OFF error when submitting login', () => {
+    const fixture = TestBed.createComponent(LoginPageComponent);
+    fixture.detectChanges();
+
+    const instance = fixture.componentInstance as unknown as {
+      loginForm: { setValue: (v: { email: string; password: string }) => void };
+      onSubmit: () => void;
+      errorMessage: () => string | null;
+    };
+    instance.loginForm.setValue({ email: 'user@hrmsaas.local', password: 'Password123!' });
+    instance.onSubmit();
+    fixture.detectChanges();
+
+    expect(instance.errorMessage()).toContain('ระบบจำลองสถานะขาดการเชื่อมต่อ API');
+  });
+
+  it('SelectCompanyPageComponent enters clean Error State on reload when API is OFF', () => {
+    const fixture = TestBed.createComponent(SelectCompanyPageComponent);
+    fixture.detectChanges();
+
+    const instance = fixture.componentInstance as unknown as {
+      onReloadContext: () => void;
+      errorMessage: () => string | null;
+    };
+    instance.onReloadContext();
+    fixture.detectChanges();
+
+    expect(instance.errorMessage()).toContain('ระบบจำลองสถานะขาดการเชื่อมต่อ API');
+  });
+
+  it('PortalDashboardPageComponent enters clean Error State on load when API is OFF', () => {
+    const fixture = TestBed.createComponent(PortalDashboardPageComponent);
+    fixture.detectChanges();
+
+    const instance = fixture.componentInstance as unknown as {
+      loadTodayAttendance: () => void;
+      errorMessage: () => string | null;
+    };
+    instance.loadTodayAttendance();
+    fixture.detectChanges();
+
+    expect(instance.errorMessage()).toContain('ระบบจำลองสถานะขาดการเชื่อมต่อ API');
   });
 });

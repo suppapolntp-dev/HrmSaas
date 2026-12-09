@@ -1,0 +1,74 @@
+<app-modal-dialog
+  [isOpen]="isOpen()"
+  [title]="title()"
+  [subtitle]="subtitle()"
+  size="sm"
+  (closed)="closed.emit()"
+>
+  <div class="cp-body">
+    <div
+      class="cp-sv-pad"
+      [style.backgroundColor]="pureHueHex()"
+      (pointerdown)="onPadPointerDown($event)"
+      (pointermove)="onPadPointerMove($event)"
+      (pointerup)="onPadPointerUp()"
+      (pointercancel)="onPadPointerUp()"
+    >
+      <div class="cp-sv-white"></div>
+      <div class="cp-sv-black"></div>
+      <span
+        class="cp-sv-thumb"
+        [style.left.%]="sat()"
+        [style.top.%]="100 - val()"
+        [style.backgroundColor]="activeHex()"
+      ></span>
+    </div>
+
+    <div class="cp-hue-row">
+      <span class="cp-preview-dot" [style.backgroundColor]="activeHex()"></span>
+      <input
+        type="range"
+        min="0"
+        max="360"
+        class="cp-hue-slider focus-ring"
+        aria-label="แถบเลือกเฉดสี (Hue)"
+        [value]="hue()"
+        (input)="onHueInput($event)"
+      />
+    </div>
+
+    <div class="cp-hex-row">
+      <label for="cp-hex-input" class="cp-label">รหัสสี HEX</label>
+      <input
+        id="cp-hex-input"
+        type="text"
+        class="form-control font-mono focus-ring"
+        [value]="hexDraft()"
+        (input)="onHexInput($event)"
+        placeholder="#4b6b94"
+      />
+    </div>
+
+    <div class="cp-swatches">
+      @for (swatch of curatedSwatches; track swatch) {
+        <button
+          type="button"
+          class="cp-swatch-btn focus-ring"
+          [class.is-active]="activeHex() === swatch"
+          [style.backgroundColor]="swatch"
+          [attr.aria-label]="'เลือกสี ' + swatch"
+          (click)="selectSwatch(swatch)"
+        ></button>
+      }
+    </div>
+  </div>
+
+  <div slot-footer class="cp-footer">
+    <button type="button" class="btn-secondary focus-ring" (click)="closed.emit()">
+      ยกเลิก
+    </button>
+    <button type="button" class="btn-primary focus-ring" (click)="applyColor()">
+      ใช้สีนี้ ({{ activeHex() }})
+    </button>
+  </div>
+</app-modal-dialog>

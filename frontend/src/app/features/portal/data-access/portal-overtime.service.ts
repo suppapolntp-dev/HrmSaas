@@ -20,6 +20,11 @@ export class PortalOvertimeService {
     return this.http.post<ApprovalRequestDto>(url, request);
   }
 
+  cancelOvertimeRequest(requestId: string): Observable<ApprovalRequestDto> {
+    const url = `${this.appConfig.apiBaseUrl}/overtime/requests/${requestId}/cancel`;
+    return this.http.post<ApprovalRequestDto>(url, {});
+  }
+
   getPendingApprovals(): Observable<ApprovalRequestDto[]> {
     const url = `${this.appConfig.apiBaseUrl}/approvals/pending`;
     return this.http.get<ApprovalRequestDto[]>(url);

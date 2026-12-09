@@ -13,6 +13,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { APP_CONFIG } from '../../../../core/config/app-config.token';
+import { EXTENDED_LOOKUP_PAGE_SIZE } from '../../../../shared/utils/pagination.helper';
 import { ProblemDetails } from '../../../../shared/models/api-response.model';
 import { ConfirmDialogComponent } from '../../../../shared/ui/confirm-dialog/confirm-dialog.component';
 import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
@@ -237,7 +238,7 @@ export class DepartmentsPositionsPageComponent implements OnInit {
       tree: this.organizationService.getDepartmentTree(),
       positions: this.organizationService.getPositions(),
       grades: this.organizationService.getJobGrades(),
-      employees: this.employeesService.getEmployees({ page: 1, pageSize: 200 }),
+      employees: this.employeesService.getEmployees({ page: 1, pageSize: EXTENDED_LOOKUP_PAGE_SIZE }),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

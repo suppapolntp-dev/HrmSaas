@@ -2,12 +2,15 @@ import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { throwError } from 'rxjs';
 import { ProblemDetails } from '../../shared/models/api-response.model';
+import { APP_CONFIG } from '../config/app-config.token';
 import { ApiToggleService } from './api-toggle.service';
+import { isApiRequest } from './api-url.helper';
 
 export const apiToggleInterceptor: HttpInterceptorFn = (req, next) => {
   const apiToggleService = inject(ApiToggleService);
+  const appConfig = inject(APP_CONFIG);
 
-  if (!req.url.startsWith('/api')) {
+  if (!isApiRequest(req.url, appConfig.apiBaseUrl)) {
     return next(req);
   }
 

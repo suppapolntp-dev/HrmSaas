@@ -103,6 +103,13 @@
                   <h3 class="m01-title">{{ formatPayload(req.payloadSummary) }}</h3>
                   <p class="m01-subtitle tabular-nums">ยื่นเมื่อ {{ formatSubmitted(req.submittedAt) }}</p>
                 </div>
+                @if (req.status === 'PENDING') {
+                  <div class="m01-actions">
+                    <button type="button" class="btn-secondary focus-ring" (click)="openCancelConfirm(req)">
+                      ยกเลิกคำขอ
+                    </button>
+                  </div>
+                }
               </div>
             </article>
           }
@@ -116,6 +123,7 @@
           [searchQuery]="searchQuery()"
           [columns]="columns"
           [rows]="pagedRequests()"
+          [actions]="tableActions"
           [sortBy]="sortBy()"
           [sortDirection]="sortDirection()"
           [page]="page()"
@@ -245,14 +253,15 @@
     }
   </app-slide-drawer>
 
-  <!-- Request Overtime Drawer -->
-  <app-slide-drawer
+  <!-- Request Overtime Modal -->
+  <app-modal-dialog
     [isOpen]="isDrawerOpen()"
     title="ยื่นคำขอทำ OT"
     subtitle="ระบบจะตรวจสอบช่วงเวลาและส่งต่อให้หัวหน้างานอนุมัติ"
+    size="md"
     (closed)="closeDrawer()"
   >
-    <form class="drawer-form" [formGroup]="otForm" (ngSubmit)="submitOvertime()">
+    <form id="ot-request-form" class="drawer-form" [formGroup]="otForm" (ngSubmit)="submitOvertime()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner" role="alert">
           <app-status-indicator [label]="errMsg" tone="danger" />
@@ -319,14 +328,25 @@
         ></textarea>
       </app-form-field>
 
-      <div class="drawer-actions">
+      <div slot-footer class="drawer-actions">
         <button type="button" class="btn-secondary focus-ring" (click)="closeDrawer()" [disabled]="isSubmitting()">
           ยกเลิก
         </button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">
+        <button type="submit" form="ot-request-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">
           @if (isSubmitting()) { กำลังส่งคำขอ... } @else { ส่งคำขอทำ OT }
         </button>
       </div>
     </form>
-  </app-slide-drawer>
+  </app-modal-dialog>
+
+  <app-confirm-dialog
+    [isOpen]="cancelTarget() !== null"
+    title="ยืนยันการยกเลิกคำขอทำ OT"
+    message="เมื่อยกเลิกแล้ว คำขอนี้จะถูกถอดออกจากสายอนุมัติทันที"
+    confirmLabel="ยืนยันยกเลิกคำขอ"
+    tone="danger"
+    [isSubmitting]="isCancelling()"
+    (confirmed)="confirmCancelRequest()"
+    (cancelled)="cancelTarget.set(null)"
+  />
 </div>

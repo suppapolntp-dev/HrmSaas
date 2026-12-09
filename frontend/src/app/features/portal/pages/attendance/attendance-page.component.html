@@ -285,6 +285,137 @@
         }
       </article>
     } @else {
+      @if (trendChartVm(); as chart) {
+        @if (chart.points.length > 0) {
+          <section class="surface-card att-trend-card" aria-label="กราฟแนวโน้มชั่วโมงทำงานรายวัน">
+            <div class="att-trend-head">
+              <div>
+                <h2 class="section-title">แนวโน้มชั่วโมงทำงาน ({{ chart.totalDays }} วันล่าสุด)</h2>
+                <p class="section-subtitle">เฉลี่ย <strong class="tabular-nums">{{ chart.avgHoursLabel }} ชม./วัน</strong> · แกนสูงสุด {{ chart.maxHoursLabel }} ชม.</p>
+              </div>
+              <div class="att-trend-legend">
+                @if (activeTrendPointIndex() !== null && chart.points[activeTrendPointIndex()!]; as activePt) {
+                  <span class="att-active-readout tabular-nums">
+                    {{ activePt.dateLabel }} · <strong>{{ activePt.hoursLabel }} ชม.</strong>
+                    @if (activePt.lateMinutes > 0) { (สาย {{ activePt.lateMinutes }} น.) }
+                  </span>
+                }
+                <app-status-indicator label="ชั่วโมงทำงานจริง" tone="info" />
+                <app-status-indicator label="วันที่มีสาย" tone="warning" />
+              </div>
+            </div>
+            <div class="att-trend-svg-wrap">
+              <svg class="att-trend-svg" viewBox="0 0 640 156" preserveAspectRatio="none" role="img" aria-label="กราฟเส้นชั่วโมงทำงาน">
+                <defs>
+                  <linearGradient id="attAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="var(--action-primary-bg)" stop-opacity="0.22" />
+                    <stop offset="100%" stop-color="var(--action-primary-bg)" stop-opacity="0.01" />
+                  </linearGradient>
+                </defs>
+                <text x="6" y="21" class="att-y-label tabular-nums">{{ chart.maxHoursLabel }}h</text>
+                <text x="6" y="79" class="att-y-label tabular-nums">{{ chart.midHoursLabel }}h</text>
+                <text x="6" y="137" class="att-y-label tabular-nums">0h</text>
+                <line x1="36" y1="18" x2="622" y2="18" class="att-grid-line" />
+                <line x1="36" y1="76" x2="622" y2="76" class="att-grid-line" />
+                <line x1="36" y1="134" x2="622" y2="134" class="att-grid-line" />
+                @if (chart.smoothAreaPath) {
+                  <path [attr.d]="chart.smoothAreaPath" fill="url(#attAreaGrad)" />
+                }
+                @if (chart.points.length > 1) {
+                  <path [attr.d]="chart.smoothLinePath" class="att-line-stroke" />
+                }
+                @for (pt of chart.points; track pt.dateLabel + '-' + $index) {
+                  <circle
+                    [attr.cx]="pt.x"
+                    [attr.cy]="pt.y"
+                    [attr.r]="activeTrendPointIndex() === $index ? 5.5 : 3.75"
+                    [class]="pt.lateMinutes > 0 ? 'att-dot is-late' : 'att-dot'"
+                    (mouseenter)="activeTrendPointIndex.set($index)"
+                    (mouseleave)="activeTrendPointIndex.set(null)"
+                  >
+                    <title>{{ pt.dateLabel }}: {{ pt.hoursLabel }} ชม.@if (pt.lateMinutes > 0) { (สาย {{ pt.lateMinutes }} น.) }</title>
+                  </circle>
+                }
+              </svg>
+              <div class="att-trend-axis tabular-nums">
+                @for (pt of chart.points; track pt.dateLabel + '-lbl-' + $index) {
+                  <span>{{ pt.dateLabel }}</span>
+                }
+              </div>
+            </div>
+          </section>
+        }
+      }
+
+      <div class="section-toolbar-row">
+        <h2 class="section-title">บันทึกเวลาเข้า-ออกงานรายวัน</h2>
+        <div class="view-switch" role="group" aria-label="รูปแบบการแสดงผลบันทึกเวลา">
+          <button
+            type="button"
+            class="view-switch-btn focus-ring"
+            [class.is-active]="logsViewMode() === 'CARDS'"
+            (click)="logsViewMode.set('CARDS')"
+          >
+            การ์ด
+          </button>
+          <button
+            type="button"
+            class="view-switch-btn focus-ring"
+            [class.is-active]="logsViewMode() === 'TABLE'"
+            (click)="logsViewMode.set('TABLE')"
+          >
+            ตาราง
+          </button>
+        </div>
+      </div>
+
+      @if (logsViewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (row of pagedRecords(); track row.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code tabular-nums">{{ formatDate(row.workDate) }}</span>
+                  <app-status-indicator
+                    [label]="getStatusLabel(row.attendanceStatus)"
+                    [tone]="getStatusTone(row.attendanceStatus)"
+                  />
+                </div>
+                <div class="m01-head">
+                  <h3 class="m01-title">{{ row.shiftName || 'ไม่ระบุกะ' }}</h3>
+                  <p class="m01-subtitle font-mono tabular-nums">
+                    เข้า {{ formatTime(row.actualInUtc) }} · ออก {{ formatTime(row.actualOutUtc) }}
+                  </p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">ชั่วโมงทำงาน</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatDuration(row.workedMinutes) }}</span>
+                  </div>
+                  @if (row.lateMinutes > 0 || row.earlyOutMinutes > 0) {
+                    <div class="m01-meta-row">
+                      <span class="m01-meta-key">สาย / ออกก่อน</span>
+                      <span class="m01-meta-val tabular-nums text-warning">
+                        @if (row.lateMinutes > 0) { สาย {{ row.lateMinutes }} น. }
+                        @if (row.earlyOutMinutes > 0) { ออกก่อน {{ row.earlyOutMinutes }} น. }
+                      </span>
+                    </div>
+                  }
+                </div>
+                <div class="m01-actions">
+                  <button
+                    type="button"
+                    class="btn-secondary focus-ring"
+                    (click)="openAdjustmentDrawer(row)"
+                  >
+                    ขอแก้ไขเวลา
+                  </button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
       <!-- Full Daily Attendance Logs Table -->
       <app-data-table
       title="บันทึกเวลาเข้า-ออกงานรายวัน"
@@ -402,17 +533,19 @@
           [tone]="getStatusTone(row.attendanceStatus)"
         />
       </ng-template>
+      }
     }
     </div>
   </app-state-container>
 
-  <app-slide-drawer
+  <app-modal-dialog
     [isOpen]="isDrawerOpen()"
     title="ยื่นคำขอแก้ไขเวลาทำงาน"
     subtitle="คำขอจะถูกส่งเข้าสายอนุมัติของหัวหน้างานและ HR"
+    size="md"
     (closed)="closeDrawer()"
   >
-    <form class="drawer-form" [formGroup]="adjustmentForm" (ngSubmit)="submitTimeAdjustment()">
+    <form id="attendance-adj-form" class="drawer-form" [formGroup]="adjustmentForm" (ngSubmit)="submitTimeAdjustment()">
       @if (adjustmentError(); as formErr) {
         <div class="feedback-banner" role="alert">
           <app-status-indicator [label]="formErr" tone="danger" />
@@ -479,7 +612,7 @@
         ></textarea>
       </app-form-field>
 
-      <div class="drawer-actions">
+      <div slot-footer class="drawer-actions">
         <button
           type="button"
           class="btn-secondary focus-ring"
@@ -490,6 +623,7 @@
         </button>
         <button
           type="submit"
+          form="attendance-adj-form"
           class="btn-primary focus-ring"
           [disabled]="isSubmittingAdjustment()"
         >
@@ -501,5 +635,5 @@
         </button>
       </div>
     </form>
-  </app-slide-drawer>
+  </app-modal-dialog>
 </div>

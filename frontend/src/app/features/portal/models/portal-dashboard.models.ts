@@ -610,38 +610,7 @@ export function mapEmploymentTypeLabel(employmentType: string): string {
   }
 }
 
-export function mapEmploymentStatusLabel(status: string): string {
-  switch (status.toUpperCase()) {
-    case 'ACTIVE':
-      return 'พนักงานประจำ';
-    case 'PROBATION':
-      return 'ทดลองงาน';
-    case 'RESIGNED':
-      return 'ลาออก';
-    case 'TERMINATED':
-      return 'พ้นสภาพ';
-    case 'SUSPENDED':
-      return 'พักงาน';
-    default:
-      return status;
-  }
-}
-
-export function mapEmploymentStatusTone(status: string): StatusTone {
-  switch (status.toUpperCase()) {
-    case 'ACTIVE':
-      return 'success';
-    case 'PROBATION':
-      return 'warning';
-    case 'RESIGNED':
-    case 'TERMINATED':
-      return 'danger';
-    case 'SUSPENDED':
-      return 'info';
-    default:
-      return 'neutral';
-  }
-}
+export { mapEmploymentStatusLabel, mapEmploymentStatusTone } from '../../../shared/utils/status.helper';
 
 export function mapToneHint(toneHint: string): StatusTone {
   switch (toneHint.toLowerCase()) {

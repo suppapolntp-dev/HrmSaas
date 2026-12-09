@@ -150,10 +150,11 @@
 
           <div class="option-grid accent-grid">
             @for (field of textColorFields; track field.key) {
-              <div
+              <button
+                type="button"
                 class="color-picker-card focus-ring"
                 [class.is-selected]="selectedTextUsageKey() === field.key"
-                (click)="selectTextUsage(field.key)"
+                (click)="openTextColorPicker(field.key, field.label, field.fallbackHex)"
               >
                 <div class="color-picker-meta">
                   <span class="option-title">{{ field.label }}</span>
@@ -161,15 +162,12 @@
                     {{ getTextColorValue(field.key, field.fallbackHex) }}
                   </span>
                 </div>
-                <input
-                  type="color"
-                  class="color-input-swatch focus-ring"
-                  [attr.aria-label]="field.label"
-                  [value]="getTextColorValue(field.key, field.fallbackHex)"
-                  (click)="$event.stopPropagation()"
-                  (input)="onTextColorChange(field.key, $event)"
-                />
-              </div>
+                <span
+                  class="color-swatch-pill"
+                  [style.backgroundColor]="getTextColorValue(field.key, field.fallbackHex)"
+                  aria-hidden="true"
+                ></span>
+              </button>
             }
           </div>
 
@@ -192,10 +190,11 @@
 
           <div class="option-grid accent-grid">
             @for (field of chartColorFields; track field.key) {
-              <div
+              <button
+                type="button"
                 class="color-picker-card focus-ring"
                 [class.is-selected]="selectedChartUsageKey() === field.key"
-                (click)="selectChartUsage(field.key)"
+                (click)="openChartColorPicker(field.key, field.label, field.fallbackHex)"
               >
                 <div class="color-picker-meta">
                   <span class="option-title">{{ field.label }}</span>
@@ -203,15 +202,12 @@
                     {{ getChartColorValue(field.key, field.fallbackHex) }}
                   </span>
                 </div>
-                <input
-                  type="color"
-                  class="color-input-swatch focus-ring"
-                  [attr.aria-label]="field.label"
-                  [value]="getChartColorValue(field.key, field.fallbackHex)"
-                  (click)="$event.stopPropagation()"
-                  (input)="onChartColorChange(field.key, $event)"
-                />
-              </div>
+                <span
+                  class="color-swatch-pill"
+                  [style.backgroundColor]="getChartColorValue(field.key, field.fallbackHex)"
+                  aria-hidden="true"
+                ></span>
+              </button>
             }
           </div>
 
@@ -241,6 +237,25 @@
                 <span class="tt-size-meta tabular-nums">{{ sizeOpt.px }}px · {{ sizeOpt.label }}</span>
               </button>
             }
+          </div>
+
+          <div class="font-size-custom-row">
+            <label for="custom-font-size-px" class="font-size-custom-label">
+              กำหนดขนาดเอง (9 – 48 px)
+            </label>
+            <div class="font-size-custom-input-wrap">
+              <input
+                id="custom-font-size-px"
+                type="number"
+                min="9"
+                max="48"
+                step="1"
+                class="form-control font-mono tabular-nums focus-ring font-size-number-input"
+                [value]="themeService.fontSize()"
+                (change)="onCustomFontSizeInput($event)"
+              />
+              <span class="tt-size-meta">px (ปัจจุบัน {{ themeService.fontSize() }}px)</span>
+            </div>
           </div>
         </section>
       }
@@ -287,6 +302,26 @@
         </div>
 
         <div class="preview-row">
+          <span class="preview-label">ตัวอย่างกราฟ Dashboard (5 ชุดสี)</span>
+          <div class="preview-chart-box">
+            <div class="preview-bars" aria-hidden="true">
+              <div class="preview-bar bar-s1" style="height: 78%"></div>
+              <div class="preview-bar bar-s2" style="height: 62%"></div>
+              <div class="preview-bar bar-s3" style="height: 90%"></div>
+              <div class="preview-bar bar-s4" style="height: 46%"></div>
+              <div class="preview-bar bar-s5" style="height: 54%"></div>
+            </div>
+            <div class="preview-chart-legend">
+              <span class="legend-chip"><i class="legend-dot bar-s1"></i>ชุด 1</span>
+              <span class="legend-chip"><i class="legend-dot bar-s2"></i>ชุด 2</span>
+              <span class="legend-chip"><i class="legend-dot bar-s3"></i>ชุด 3</span>
+              <span class="legend-chip"><i class="legend-dot bar-s4"></i>ชุด 4</span>
+              <span class="legend-chip"><i class="legend-dot bar-s5"></i>ชุด 5</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-row">
           <span class="preview-label">ตัวอย่างตารางตัวเลข</span>
           <div class="preview-mini-table">
             <div class="mini-table-row is-head">
@@ -306,4 +341,13 @@
       </div>
     </aside>
   </div>
+
+  <app-color-picker-modal
+    [isOpen]="activeColorPickerTarget() !== null"
+    [title]="activeColorPickerTarget()?.label ?? 'เลือกสี'"
+    subtitle="เลือกเฉดสีจากตารางหรือกรอกรหัส HEX แล้วกดใช้สีนี้"
+    [initialHex]="activeColorPickerTarget()?.currentHex ?? '#4b6b94'"
+    (colorApplied)="onModalColorApplied($event)"
+    (closed)="closeColorPicker()"
+  />
 </div>

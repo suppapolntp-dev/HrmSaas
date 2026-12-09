@@ -3,6 +3,7 @@ using System.Net.Mail;
 using System.Security.Cryptography;
 using System.Text;
 using HrmSaas.Application.Common.Exceptions;
+using HrmSaas.Application.Common.Helpers;
 using HrmSaas.Application.Common.Interfaces;
 using HrmSaas.Domain.Employees;
 using HrmSaas.Domain.Identity;
@@ -95,7 +96,7 @@ public sealed class AuthService
         }
 
         string rawToken = GenerateOpaqueToken();
-        string tokenHash = ComputeSha256Hex(rawToken);
+        string tokenHash = HashHelper.ComputeSha256Hex(rawToken);
 
         SessionData session = await _sessionStore.CreateAsync(
             user.Id,
@@ -276,7 +277,7 @@ public sealed class AuthService
         _tenantContext.SetTenant(tenant.Id, user.Id);
 
         string rawToken = GenerateOpaqueToken();
-        string tokenHash = ComputeSha256Hex(rawToken);
+        string tokenHash = HashHelper.ComputeSha256Hex(rawToken);
 
         SessionData session = await _sessionStore.CreateAsync(
             user.Id,
@@ -305,7 +306,7 @@ public sealed class AuthService
             return;
         }
 
-        string tokenHash = ComputeSha256Hex(rawSessionToken);
+        string tokenHash = HashHelper.ComputeSha256Hex(rawSessionToken);
         await _sessionStore.RevokeAsync(tokenHash, cancellationToken);
     }
 
@@ -365,7 +366,7 @@ public sealed class AuthService
             validatedBranchId = fallbackBranch?.Id;
         }
 
-        string tokenHash = ComputeSha256Hex(rawSessionToken);
+        string tokenHash = HashHelper.ComputeSha256Hex(rawSessionToken);
         SessionData? updated = await _sessionStore.SwitchContextAsync(
             tokenHash,
             request.CompanyId,
@@ -384,7 +385,7 @@ public sealed class AuthService
         string rawSessionToken,
         CancellationToken cancellationToken = default)
     {
-        string tokenHash = ComputeSha256Hex(rawSessionToken);
+        string tokenHash = HashHelper.ComputeSha256Hex(rawSessionToken);
         SessionData? refreshed = await _sessionStore.RefreshAsync(tokenHash, cancellationToken);
         if (refreshed is null)
         {
@@ -496,13 +497,6 @@ public sealed class AuthService
             activeBranchId,
             permissionCodes,
             accessibleCompanies);
-    }
-
-    public static string ComputeSha256Hex(string rawToken)
-    {
-        byte[] bytes = Encoding.UTF8.GetBytes(rawToken);
-        byte[] hash = SHA256.HashData(bytes);
-        return Convert.ToHexString(hash).ToLowerInvariant();
     }
 
     private static string GenerateOpaqueToken()

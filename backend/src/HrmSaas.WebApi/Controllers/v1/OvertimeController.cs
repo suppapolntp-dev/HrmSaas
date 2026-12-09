@@ -33,4 +33,13 @@ public sealed class OvertimeController : ControllerBase
         ApprovalRequestDto created = await _workflowService.SubmitOvertimeRequestAsync(request, cancellationToken);
         return Accepted(created);
     }
+
+    [HttpPost("requests/{id:guid}/cancel")]
+    [RequirePermission("portal.overtime.read")]
+    public async Task<ActionResult<ApprovalRequestDto>> CancelOvertimeRequest(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await _workflowService.CancelOvertimeRequestAsync(id, cancellationToken));
+    }
 }

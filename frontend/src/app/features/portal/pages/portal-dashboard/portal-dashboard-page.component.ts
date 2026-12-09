@@ -13,7 +13,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthSessionStore } from '../../../../core/auth/auth-session.store';
 import { ApiToggleService } from '../../../../core/http/api-toggle.service';
-import { extractProblemDetails } from '../../../../core/http/http-error.helper';
+import { extractProblemDetails } from '../../../../shared/utils/http-error.helper';
 import { ConfirmDialogComponent } from '../../../../shared/ui/confirm-dialog/confirm-dialog.component';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
@@ -98,6 +98,10 @@ export class PortalDashboardPageComponent {
   readonly approvalsError = signal<string | null>(null);
   readonly submittingApprovalId = signal<string | null>(null);
   readonly approvalActionError = signal<string | null>(null);
+
+  readonly errorMessage = computed<string | null>(
+    () => this.attendanceError() ?? this.leaveError() ?? this.rosterError(),
+  );
 
   // Active dashboard layer tab
   readonly activeTab = signal<'MY_WORKSPACE' | 'TEAM_ORG' | 'EMPLOYEE_CARE'>('MY_WORKSPACE');

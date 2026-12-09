@@ -1,5 +1,8 @@
 import { HttpParams } from '@angular/common/http';
 
+export const LOOKUP_PAGE_SIZE = 100;
+export const EXTENDED_LOOKUP_PAGE_SIZE = 200;
+
 export type SortDirection = 'asc' | 'desc';
 
 export interface PaginationQuery {

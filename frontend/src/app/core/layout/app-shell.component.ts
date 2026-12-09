@@ -14,7 +14,7 @@ import { AuthSessionStore } from '../auth/auth-session.store';
 import { AuthService } from '../auth/auth.service';
 import { APP_CONFIG } from '../config/app-config.token';
 import { ApiToggleService } from '../http/api-toggle.service';
-import { extractProblemDetails } from '../http/http-error.helper';
+import { extractProblemDetails } from '../../shared/utils/http-error.helper';
 import { ThemeService } from '../theme/theme.service';
 import { NavGroup, NavItem, SIDEBAR_NAV_GROUPS } from './navigation.config';
 import { TopNavbarComponent, TopNavbarSearchItem } from './top-navbar.component';

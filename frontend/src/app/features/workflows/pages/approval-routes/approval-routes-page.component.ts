@@ -23,6 +23,7 @@ import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-d
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
 import { extractProblemDetailsMessage } from '../../../../shared/utils/http-error.helper';
+import { LOOKUP_PAGE_SIZE } from '../../../../shared/utils/pagination.helper';
 import { EmployeesService } from '../../../employees/data-access/employees.service';
 import { EmployeeListItemDto } from '../../../employees/models/employee.models';
 import { OrganizationService } from '../../../organization/data-access/organization.service';
@@ -181,7 +182,7 @@ export class ApprovalRoutesPageComponent implements OnInit {
       ? this.settingsService.getRoles()
       : of<RoleDto[]>([]);
     const employees$ = this.authSessionStore.hasPermission('employee.read')
-      ? this.employeesService.getEmployees({ page: 1, pageSize: 100 })
+      ? this.employeesService.getEmployees({ page: 1, pageSize: LOOKUP_PAGE_SIZE })
       : of({ items: [], totalCount: 0, page: 1, pageSize: 100, totalPages: 0 });
 
     forkJoin({

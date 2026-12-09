@@ -4,13 +4,14 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router } from '@angular/router';
 import { AuthMeResponse } from '../../../../core/auth/auth.models';
 import { AuthService } from '../../../../core/auth/auth.service';
-import { extractProblemDetails } from '../../../../core/http/http-error.helper';
+import { extractProblemDetails } from '../../../../shared/utils/http-error.helper';
 import { applyProblemDetailsErrors } from '../../../../shared/utils/form-error.helper';
+import { ModalDialogComponent } from '../../../../shared/ui/modal-dialog/modal-dialog.component';
 
 @Component({
   selector: 'app-login-page',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, ModalDialogComponent],
   templateUrl: './login-page.component.html',
   styleUrl: './login-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,6 +29,7 @@ export class LoginPageComponent {
   protected readonly errorTitle = signal<string | null>(null);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly infoMessage = signal<string | null>(null);
+  protected readonly isForgotPasswordModalOpen = signal(false);
 
   protected readonly loginForm = this.formBuilder.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -60,9 +62,12 @@ export class LoginPageComponent {
   }
 
   protected onForgotPassword(): void {
-    this.errorTitle.set(null);
-    this.errorMessage.set(null);
-    this.infoMessage.set('ระบบรีเซ็ตรหัสผ่านอัตโนมัติกำลังพัฒนา กรุณาติดต่อฝ่ายบุคคล (HR) หรือผู้ดูแลระบบ');
+    this.clearFeedback();
+    this.isForgotPasswordModalOpen.set(true);
+  }
+
+  protected closeForgotPasswordModal(): void {
+    this.isForgotPasswordModalOpen.set(false);
   }
 
   protected onSubmit(): void {

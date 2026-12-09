@@ -17,12 +17,12 @@
   /* =========================================================================
      2. 30% TEXT & STRUCTURAL HAIRLINE BORDER TOKENS
      ========================================================================= */
-  --text-primary: #1d1d1f;
-  --text-secondary: #424245;
-  --text-muted: #6e6e73;
-  --text-tertiary: #86868b;
+  --text-primary: #26292e;
+  --text-secondary: #525866;
+  --text-muted: #78808f;
+  --text-tertiary: #949ba8;
   --text-inverse: #ffffff;
-  --text-brand: #0066cc;
+  --text-brand: #4b6b94;
 
   --border-subtle: rgba(0, 0, 0, 0.055);
   --border-strong: rgba(0, 0, 0, 0.12);
@@ -43,11 +43,11 @@
   /* =========================================================================
      4. SEMANTIC STATUS TOKENS (Apple HIG Accessible — NO BADGE BG)
      ========================================================================= */
-  --status-success-fg: #1d8348;
-  --status-warning-fg: #ad5700;
-  --status-danger-fg: #d70015;
-  --status-info-fg: #0066cc;
-  --status-neutral-fg: #6e6e73;
+  --status-success-fg: #2f7d5b;
+  --status-warning-fg: #b77932;
+  --status-danger-fg: #b84a4a;
+  --status-info-fg: #3d7a99;
+  --status-neutral-fg: #646b78;
 
   /* =========================================================================
      5. 8PT SPATIAL GRID, LAYOUT MEASURE & CONCENTRIC APPLE RADIUS TOKENS
@@ -106,11 +106,11 @@
   /* =========================================================================
      7. DATA VISUALIZATION / CHART PALETTE TOKENS (Apple HIG Semantic Ramp)
      ========================================================================= */
-  --chart-series-1: #0071e3;
-  --chart-series-2: #34c759;
-  --chart-series-3: #5856d6;
-  --chart-series-4: #ff9f0a;
-  --chart-series-5: #8e8e93;
+  --chart-series-1: #4b6b94;
+  --chart-series-2: #5c8aa6;
+  --chart-series-3: #4a8b71;
+  --chart-series-4: #c48a47;
+  --chart-series-5: #8b95a5;
   --chart-compare-primary: #0066cc;
   --chart-compare-secondary: #cce5ff;
 }

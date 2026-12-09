@@ -26,7 +26,7 @@ import {
   SelectDropdownComponent,
   SelectDropdownOption,
 } from '../../../../shared/ui/select-dropdown/select-dropdown.component';
-import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
+import { ModalDialogComponent } from '../../../../shared/ui/modal-dialog/modal-dialog.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import {
   StatusIndicatorComponent,
@@ -67,7 +67,7 @@ import {
     DataTableComponent,
     StateContainerComponent,
     StatusIndicatorComponent,
-    SlideDrawerComponent,
+    ModalDialogComponent,
     FormFieldComponent,
     SelectDropdownComponent,
     AttendanceBreakdownCardComponent,
@@ -105,6 +105,7 @@ export class AttendancePageComponent implements OnInit {
   readonly page = signal<number>(1);
   readonly pageSize = signal<number>(this.appConfig.defaultPageSize);
   readonly activeWorkspaceTab = signal<'LOGS' | 'ROSTER' | 'REQUESTS'>('LOGS');
+  readonly logsViewMode = signal<'CARDS' | 'TABLE'>('TABLE');
 
   protected setWorkspaceTab(tab: 'LOGS' | 'ROSTER' | 'REQUESTS'): void {
     this.activeWorkspaceTab.set(tab);
@@ -243,6 +244,90 @@ export class AttendancePageComponent implements OnInit {
     const size = Math.max(1, this.pageSize());
     const startIndex = (currentPage - 1) * size;
     return all.slice(startIndex, startIndex + size);
+  });
+
+  readonly activeTrendPointIndex = signal<number | null>(null);
+
+  readonly trendChartVm = computed(() => {
+    const items = [...this.filteredRecords()]
+      .sort((a, b) => a.workDate.localeCompare(b.workDate))
+      .slice(-14);
+
+    if (items.length === 0) {
+      return {
+        points: [] as { x: number; y: number; dateLabel: string; hoursLabel: string; lateMinutes: number }[],
+        smoothLinePath: '',
+        smoothAreaPath: '',
+        avgHoursLabel: '0.0',
+        maxHoursLabel: '0',
+        midHoursLabel: '0',
+        totalDays: 0,
+      };
+    }
+
+    const width = 640;
+    const height = 156;
+    const padLeft = 36;
+    const padRight = 18;
+    const padTop = 18;
+    const padBottom = 22;
+    const usableW = width - padLeft - padRight;
+    const usableH = height - padTop - padBottom;
+
+    let maxHours = 8;
+    let totalMinutes = 0;
+    for (const item of items) {
+      totalMinutes += item.workedMinutes;
+      const hrs = item.workedMinutes / 60;
+      if (hrs > maxHours) {
+        maxHours = Math.ceil(hrs);
+      }
+    }
+
+    const points = items.map((item, idx) => {
+      const hrs = item.workedMinutes / 60;
+      const x = items.length === 1 ? padLeft + usableW / 2 : padLeft + (idx / (items.length - 1)) * usableW;
+      const y = padTop + usableH - (hrs / maxHours) * usableH;
+      const dateParts = item.workDate.split('-');
+      const dateLabel = dateParts.length === 3 ? `${dateParts[2]}/${dateParts[1]}` : item.workDate;
+      return {
+        x: Math.round(x * 10) / 10,
+        y: Math.round(y * 10) / 10,
+        dateLabel,
+        hoursLabel: hrs.toFixed(1),
+        lateMinutes: item.lateMinutes,
+      };
+    });
+
+    // Smooth cubic Bezier spline (Koala UI style)
+    let smoothLinePath = '';
+    if (points.length === 1) {
+      smoothLinePath = `M ${points[0].x},${points[0].y}`;
+    } else {
+      smoothLinePath = `M ${points[0].x},${points[0].y}`;
+      for (let i = 0; i < points.length - 1; i++) {
+        const p0 = points[i];
+        const p1 = points[i + 1];
+        const ctrlX = Math.round(((p0.x + p1.x) / 2) * 10) / 10;
+        smoothLinePath += ` C ${ctrlX},${p0.y} ${ctrlX},${p1.y} ${p1.x},${p1.y}`;
+      }
+    }
+
+    const baselineY = padTop + usableH;
+    const smoothAreaPath =
+      points.length > 1
+        ? `${smoothLinePath} L ${points[points.length - 1].x},${baselineY} L ${points[0].x},${baselineY} Z`
+        : '';
+
+    return {
+      points,
+      smoothLinePath,
+      smoothAreaPath,
+      avgHoursLabel: (totalMinutes / items.length / 60).toFixed(1),
+      maxHoursLabel: maxHours.toFixed(0),
+      midHoursLabel: (maxHours / 2).toFixed(0),
+      totalDays: items.length,
+    };
   });
 
   readonly summaryStats = computed(() => {

@@ -13,6 +13,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { HasPermissionDirective } from '../../../../core/directives/has-permission.directive';
+import { LOOKUP_PAGE_SIZE } from '../../../../shared/utils/pagination.helper';
 import { ProblemDetails } from '../../../../shared/models/api-response.model';
 import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
 import { DataTableColumn } from '../../../../shared/ui/data-table/data-table.models';
@@ -211,7 +212,7 @@ export class EmployeeDetailPageComponent implements OnInit {
       departments: this.organizationService.getDepartments(),
       positions: this.organizationService.getPositions(),
       grades: this.organizationService.getJobGrades(),
-      allEmployees: this.employeesService.getEmployees({ page: 1, pageSize: 100 }),
+      allEmployees: this.employeesService.getEmployees({ page: 1, pageSize: LOOKUP_PAGE_SIZE }),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

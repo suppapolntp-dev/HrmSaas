@@ -55,8 +55,9 @@ public static class DependencyInjection
         services.AddScoped<ITenantContext>(sp => sp.GetRequiredService<TenantContext>());
         services.AddScoped<TenantRlsConnectionInterceptor>();
 
-        string connectionString = configuration.GetConnectionString("DefaultConnection")
+        string rawConnectionString = configuration.GetConnectionString("DefaultConnection")
             ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
+        string connectionString = NormalizePostgresConnectionString(rawConnectionString);
 
         services.AddDbContext<AppDbContext>((serviceProvider, options) =>
         {
@@ -112,5 +113,23 @@ public static class DependencyInjection
         services.AddSingleton<IAuthorizationHandler, PermissionAuthorizationHandler>();
 
         return services;
+    }
+
+    private static string NormalizePostgresConnectionString(string rawConnectionString)
+    {
+        if (!rawConnectionString.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase) &&
+            !rawConnectionString.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase))
+        {
+            return rawConnectionString;
+        }
+
+        var uri = new Uri(rawConnectionString);
+        string[] userInfo = uri.UserInfo.Split(':', 2);
+        string username = Uri.UnescapeDataString(userInfo[0]);
+        string password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : string.Empty;
+        string database = uri.AbsolutePath.TrimStart('/');
+        int port = uri.Port > 0 ? uri.Port : 5432;
+
+        return $"Host={uri.Host};Port={port};Database={database};Username={username};Password={password};SSL Mode=Require;Trust Server Certificate=true";
     }
 }

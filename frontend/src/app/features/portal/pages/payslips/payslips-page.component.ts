@@ -11,11 +11,14 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { AuthSessionStore } from '../../../../core/auth/auth-session.store';
 import { APP_CONFIG } from '../../../../core/config/app-config.token';
-import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
+import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
 import {
-  SelectDropdownComponent,
-  SelectDropdownOption,
-} from '../../../../shared/ui/select-dropdown/select-dropdown.component';
+  DataTableAction,
+  DataTableColumn,
+  DataTableSortEvent,
+} from '../../../../shared/ui/data-table/data-table.models';
+import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
+import { SelectDropdownOption } from '../../../../shared/ui/select-dropdown/select-dropdown.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
 import { extractProblemDetailsMessage } from '../../../../shared/utils/http-error.helper';
@@ -32,7 +35,7 @@ import { PayslipDto } from '../../models/portal-ess.models';
     StateContainerComponent,
     StatusIndicatorComponent,
     SlideDrawerComponent,
-    SelectDropdownComponent,
+    DataTableComponent,
   ],
   templateUrl: './payslips-page.component.html',
   styleUrl: './payslips-page.component.css',
@@ -59,10 +62,36 @@ export class PayslipsPageComponent implements OnInit {
   ];
   readonly sortBy = signal<string | null>('periodCode');
   readonly sortDirection = signal<SortDirection | null>('desc');
+  readonly isSortMenuOpen = signal(false);
   readonly page = signal(1);
   readonly pageSize = signal(this.appConfig.defaultPageSize);
+  readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
 
   readonly selectedPayslip = signal<PayslipDto | null>(null);
+
+  readonly tableColumns: readonly DataTableColumn[] = [
+    { key: 'periodCode', label: 'งวดเงินเดือน', sortable: true, isMono: true },
+    { key: 'grossIncome', label: 'รายได้รวม', align: 'right', isNumeric: true, sortable: true },
+    { key: 'totalDeductions', label: 'รายการหัก', align: 'right', isNumeric: true },
+    { key: 'ssoEmployeeAmount', label: 'ประกันสังคม', align: 'right', isNumeric: true },
+    { key: 'withholdingTaxAmount', label: 'ภาษี ณ ที่จ่าย', align: 'right', isNumeric: true },
+    { key: 'netPay', label: 'เงินรับสุทธิ', align: 'right', isNumeric: true, sortable: true },
+    { key: 'isLocked', label: 'สถานะงวด' },
+  ];
+
+  readonly tableActions: readonly DataTableAction<PayslipDto>[] = [
+    {
+      key: 'view',
+      label: 'ดูสลิป',
+      onClick: (row) => this.selectedPayslip.set(row),
+    },
+  ];
+
+  onTableSortChange(event: DataTableSortEvent): void {
+    this.sortBy.set(event.sortBy);
+    this.sortDirection.set(event.sortDirection);
+    this.page.set(1);
+  }
 
   readonly filteredPayslips = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();

@@ -22,7 +22,7 @@ import {
   SelectDropdownComponent,
   SelectDropdownOption,
 } from '../../../../shared/ui/select-dropdown/select-dropdown.component';
-import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
+import { ConfirmDialogComponent } from '../../../../shared/ui/confirm-dialog/confirm-dialog.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
 import { applyProblemDetailsErrors } from '../../../../shared/utils/form-error.helper';
@@ -79,6 +79,7 @@ const THAI_MONTHS: readonly string[] = [
     SelectDropdownComponent,
     CalendarInsightsPanelComponent,
     CalendarEventModalComponent,
+    ConfirmDialogComponent,
   ],
   templateUrl: './calendar-page.component.html',
   styleUrl: './calendar-page.component.css',

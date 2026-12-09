@@ -15,9 +15,15 @@ import { forkJoin, of } from 'rxjs';
 import { AuthSessionStore } from '../../../../core/auth/auth-session.store';
 import { APP_CONFIG } from '../../../../core/config/app-config.token';
 import { ProblemDetails } from '../../../../shared/models/api-response.model';
+import { ConfirmDialogComponent } from '../../../../shared/ui/confirm-dialog/confirm-dialog.component';
 import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
-import { DataTableColumn, DataTableSortEvent } from '../../../../shared/ui/data-table/data-table.models';
+import {
+  DataTableAction,
+  DataTableColumn,
+  DataTableSortEvent,
+} from '../../../../shared/ui/data-table/data-table.models';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
+import { ModalDialogComponent } from '../../../../shared/ui/modal-dialog/modal-dialog.component';
 import {
   SelectDropdownComponent,
   SelectDropdownOption,
@@ -51,6 +57,8 @@ export type OvertimePageTab = 'APPROVE' | 'MY_REQUESTS';
     StateContainerComponent,
     StatusIndicatorComponent,
     SlideDrawerComponent,
+    ModalDialogComponent,
+    ConfirmDialogComponent,
     FormFieldComponent,
     SelectDropdownComponent,
     OvertimeApprovalBoardComponent,
@@ -96,6 +104,8 @@ export class OvertimePageComponent implements OnInit {
   readonly isSubmitting = signal(false);
   readonly formError = signal<string | null>(null);
   readonly feedbackSuccess = signal<string | null>(null);
+  readonly cancelTarget = signal<ApprovalRequestDto | null>(null);
+  readonly isCancelling = signal(false);
 
   readonly reviewTarget = signal<ApprovalRequestDto | null>(null);
   readonly decisionComment = signal('');
@@ -116,6 +126,45 @@ export class OvertimePageComponent implements OnInit {
     { key: 'currentStepOrder', label: 'ลำดับอนุมัติ', align: 'right', isNumeric: true },
     { key: 'status', label: 'สถานะ', sortable: true },
   ];
+
+  readonly tableActions: readonly DataTableAction<ApprovalRequestDto>[] = [
+    {
+      key: 'cancel',
+      label: 'ยกเลิกคำขอ',
+      variant: 'danger',
+      isVisible: (row) => row.status === 'PENDING',
+      onClick: (row) => this.openCancelConfirm(row),
+    },
+  ];
+
+  protected openCancelConfirm(req: ApprovalRequestDto): void {
+    this.cancelTarget.set(req);
+  }
+
+  protected confirmCancelRequest(): void {
+    const target = this.cancelTarget();
+    if (!target || this.isCancelling()) {
+      return;
+    }
+
+    this.isCancelling.set(true);
+    this.portalOvertimeService
+      .cancelOvertimeRequest(target.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isCancelling.set(false);
+          this.cancelTarget.set(null);
+          this.feedbackSuccess.set('ยกเลิกคำขอทำ OT เรียบร้อยแล้ว');
+          this.loadRequests();
+        },
+        error: (err: unknown) => {
+          this.isCancelling.set(false);
+          this.cancelTarget.set(null);
+          this.errorMessage.set(extractProblemDetailsMessage(err, 'ไม่สามารถยกเลิกคำขอ OT ได้'));
+        },
+      });
+  }
 
   readonly filteredRequests = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();

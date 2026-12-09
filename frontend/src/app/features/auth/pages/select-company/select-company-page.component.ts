@@ -11,7 +11,7 @@ import { Router } from '@angular/router';
 import { AccessibleBranchDto } from '../../../../core/auth/auth.models';
 import { AuthSessionStore } from '../../../../core/auth/auth-session.store';
 import { AuthService } from '../../../../core/auth/auth.service';
-import { extractProblemDetails } from '../../../../core/http/http-error.helper';
+import { extractProblemDetails } from '../../../../shared/utils/http-error.helper';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
 import {
   SelectDropdownComponent,

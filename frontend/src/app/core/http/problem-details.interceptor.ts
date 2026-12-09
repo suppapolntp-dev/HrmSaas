@@ -3,7 +3,7 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { AuthSessionStore } from '../auth/auth-session.store';
-import { extractProblemDetails } from './http-error.helper';
+import { extractProblemDetails } from '../../shared/utils/http-error.helper';
 
 export const problemDetailsInterceptor: HttpInterceptorFn = (req, next) => {
   const authSessionStore = inject(AuthSessionStore);
@@ -51,7 +51,7 @@ export const problemDetailsInterceptor: HttpInterceptorFn = (req, next) => {
 };
 
 function resolveDiagnosticHint(url: string, status: number): string {
-  if (status === 404 && url.startsWith('/api/')) {
+  if (status === 404 && (url.startsWith('/api/') || url.includes('/api/'))) {
     return 'Endpoint ไม่พบใน Backend ที่รันอยู่ — ตรวจว่า rebuild Docker hrmsaas-backend แล้วหรือยัง';
   }
   if (status === 503) {

@@ -13,6 +13,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { forkJoin, of } from 'rxjs';
 import { AuthSessionStore } from '../../../../core/auth/auth-session.store';
 import { APP_CONFIG } from '../../../../core/config/app-config.token';
+import { LOOKUP_PAGE_SIZE } from '../../../../shared/utils/pagination.helper';
 import { EmployeesService } from '../../../employees/data-access/employees.service';
 import { EmployeeListItemDto } from '../../../employees/models/employee.models';
 import { ProblemDetails } from '../../../../shared/models/api-response.model';
@@ -615,7 +616,7 @@ export class PerformancePageComponent implements OnInit {
   private loadEmployeeLookups(): void {
     if (this.employees().length > 0) return;
     this.employeesService
-      .getEmployees({ page: 1, pageSize: 100 })
+      .getEmployees({ page: 1, pageSize: LOOKUP_PAGE_SIZE })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => this.employees.set(res.items),

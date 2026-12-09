@@ -147,49 +147,56 @@ public sealed class AuthController : ControllerBase
         return (_tenantContext.CurrentUserId.Value, _tenantContext.TenantId.Value);
     }
 
+    private CookieOptions BuildCookieOptions(bool httpOnly, DateTimeOffset? expiresAt = null)
+    {
+        bool crossOrigin = _sessionOptions.AllowCrossOriginCookies;
+        bool isSecure = crossOrigin || _sessionOptions.RequireSecureCookie || Request.IsHttps;
+        SameSiteMode sameSite = crossOrigin ? SameSiteMode.None : SameSiteMode.Strict;
+
+        var options = new CookieOptions
+        {
+            HttpOnly = httpOnly,
+            Secure = isSecure,
+            SameSite = sameSite,
+            Path = "/"
+        };
+
+        if (expiresAt.HasValue)
+        {
+            options.Expires = expiresAt.Value;
+        }
+
+        return options;
+    }
+
     private void AppendSessionCookies(string rawSessionToken, DateTimeOffset expiresAt)
     {
-        bool isSecure = _sessionOptions.RequireSecureCookie || Request.IsHttps;
-
-        Response.Cookies.Append(_sessionOptions.CookieName, rawSessionToken, new CookieOptions
-        {
-            HttpOnly = true,
-            Secure = isSecure,
-            SameSite = SameSiteMode.Strict,
-            Path = "/",
-            Expires = expiresAt
-        });
+        Response.Cookies.Append(
+            _sessionOptions.CookieName,
+            rawSessionToken,
+            BuildCookieOptions(httpOnly: true, expiresAt));
 
         AppendXsrfCookie(expiresAt);
     }
 
     private void AppendXsrfCookie(DateTimeOffset expiresAt)
     {
-        bool isSecure = _sessionOptions.RequireSecureCookie || Request.IsHttps;
         string xsrfToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))
             .Replace('+', '-')
             .Replace('/', '_')
             .TrimEnd('=');
 
-        Response.Cookies.Append(_sessionOptions.XsrfCookieName, xsrfToken, new CookieOptions
-        {
-            HttpOnly = false,
-            Secure = isSecure,
-            SameSite = SameSiteMode.Strict,
-            Path = "/",
-            Expires = expiresAt
-        });
+        Response.Cookies.Append(
+            _sessionOptions.XsrfCookieName,
+            xsrfToken,
+            BuildCookieOptions(httpOnly: false, expiresAt));
+
+        Response.Headers["X-XSRF-TOKEN"] = xsrfToken;
     }
 
     private void DeleteSessionCookies()
     {
-        bool isSecure = _sessionOptions.RequireSecureCookie || Request.IsHttps;
-        var expiredOptions = new CookieOptions
-        {
-            Secure = isSecure,
-            SameSite = SameSiteMode.Strict,
-            Path = "/"
-        };
+        CookieOptions expiredOptions = BuildCookieOptions(httpOnly: false);
 
         Response.Cookies.Delete(_sessionOptions.CookieName, expiredOptions);
         Response.Cookies.Delete(_sessionOptions.XsrfCookieName, expiredOptions);

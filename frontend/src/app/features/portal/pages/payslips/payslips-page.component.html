@@ -26,6 +26,29 @@
     (retry)="loadPayslips()"
   >
     <div class="payslips-sections">
+      <div class="section-toolbar-row">
+        <h2 class="section-title">สรุปสลิปเงินเดือนรายงวด</h2>
+        <div class="view-switch" role="group" aria-label="รูปแบบการแสดงผลสลิปเงินเดือน">
+          <button
+            type="button"
+            class="view-switch-btn focus-ring"
+            [class.is-active]="viewMode() === 'CARDS'"
+            (click)="viewMode.set('CARDS')"
+          >
+            การ์ด
+          </button>
+          <button
+            type="button"
+            class="view-switch-btn focus-ring"
+            [class.is-active]="viewMode() === 'TABLE'"
+            (click)="viewMode.set('TABLE')"
+          >
+            ตาราง
+          </button>
+        </div>
+      </div>
+
+      @if (viewMode() === 'CARDS') {
       <!-- 3-Column Salary Workspace (Left: Period History Sidebar | Center: Breakdown + Items | Right: Employee Profile & YTD Stats) -->
       <div class="salary-workspace-grid">
         <!-- Left Column: Period History Sidebar -->
@@ -46,14 +69,35 @@
               />
             </div>
 
-            <app-select-dropdown
-              size="sm"
-              align="right"
-              ariaLabel="เรียงลำดับงวดเงินเดือน"
-              [options]="sortOptions"
-              [value]="sortOption()"
-              (valueChange)="onSortValueChange($event)"
-            />
+            <button
+              type="button"
+              class="sort-icon-btn focus-ring"
+              aria-label="เรียงลำดับงวดเงินเดือน"
+              title="เรียงลำดับงวดเงินเดือน"
+              [attr.aria-expanded]="isSortMenuOpen()"
+              (click)="isSortMenuOpen.set(!isSortMenuOpen())"
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 6h16M7 12h10M10 18h4" />
+              </svg>
+            </button>
+
+            @if (isSortMenuOpen()) {
+              <div class="sort-popover surface-card" role="menu" aria-label="ตัวเลือกการเรียงลำดับ">
+                @for (opt of sortOptions; track opt.value) {
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    class="sort-option-btn focus-ring"
+                    [class.is-active]="sortOption() === opt.value"
+                    [attr.aria-checked]="sortOption() === opt.value"
+                    (click)="onSortValueChange('' + opt.value); isSortMenuOpen.set(false)"
+                  >
+                    {{ opt.label }}
+                  </button>
+                }
+              </div>
+            }
           </div>
 
           @if (pagedPayslips().length === 0) {
@@ -109,19 +153,16 @@
           </div>
         </aside>
 
-        <!-- Center Column: Active Slip Hero, Segmented Bar, and Line Items -->
+        <!-- Center Column: 7-11 Receipt-style Unified Payslip -->
         <main class="center-col">
           @if (activePayslip(); as slip) {
-            <article class="surface-card slip-hero-card">
-              <div class="slip-hero-top">
-                <div class="slip-hero-numbers">
-                  <span class="hero-caption">ยอดรับสุทธิงวด {{ slip.periodCode }}</span>
-                  <strong class="hero-amount tabular-nums">
-                    ฿{{ formatMoney(slip.netPay) }}
-                    <span class="hero-sub tabular-nums">/ รายได้รวม ฿{{ formatMoney(slip.grossIncome) }}</span>
-                  </strong>
+            <article class="surface-card slip-hero-card slip-receipt-card">
+              <div class="slip-receipt-header">
+                <div class="slip-receipt-brand">
+                  <span class="slip-receipt-tag font-mono">PAYSLIP · {{ slip.periodCode }}</span>
+                  <h2 class="slip-receipt-title">{{ slip.employeeName }}</h2>
+                  <span class="slip-receipt-sub font-mono">รหัสพนักงาน {{ slip.employeeCode }} · {{ slip.items.length }} รายการ</span>
                 </div>
-
                 <button
                   type="button"
                   class="btn-secondary focus-ring"
@@ -131,97 +172,66 @@
                 </button>
               </div>
 
-              <!-- 3-Segment Compensation Breakdown Bar -->
-              <div class="segment-strip" aria-label="สัดส่วนรายได้สุทธิและรายการหัก">
-                <div class="segment-pill seg-net" [style.flex-grow]="activeSegments().netPercent">
-                  <span class="seg-label">รับสุทธิ</span>
-                  <strong class="tabular-nums">{{ activeSegments().netPercent }}%</strong>
+              <div class="receipt-divider" aria-hidden="true"></div>
+
+              <div class="receipt-section">
+                <div class="receipt-row receipt-row-head">
+                  <span>รายการรับ / รายการคำนวณ</span>
+                  <span>จำนวนเงิน (บาท)</span>
                 </div>
-                @if (activeSegments().ssoPercent > 0) {
-                  <div class="segment-pill seg-sso" [style.flex-grow]="activeSegments().ssoPercent">
-                    <span class="seg-label">ประกันสังคม</span>
-                    <strong class="tabular-nums">{{ activeSegments().ssoPercent }}%</strong>
+                @for (item of slip.items; track item.id) {
+                  <div class="receipt-row">
+                    <span class="receipt-item-name">
+                      {{ item.componentName }}
+                      @if (item.units !== null && item.units !== undefined) {
+                        <span class="receipt-unit tabular-nums">× {{ item.units }}</span>
+                      }
+                    </span>
+                    <strong class="font-mono tabular-nums">฿{{ formatMoney(item.amount) }}</strong>
                   </div>
                 }
-                @if (activeSegments().taxAndOtherPercent > 0) {
-                  <div class="segment-pill seg-tax" [style.flex-grow]="activeSegments().taxAndOtherPercent">
-                    <span class="seg-label">ภาษี / หักอื่น</span>
-                    <strong class="tabular-nums">{{ activeSegments().taxAndOtherPercent }}%</strong>
-                  </div>
-                }
-              </div>
-
-              <div class="table-scroll">
-                <table class="slip-items-table">
-                  <thead>
-                    <tr>
-                      <th>รายการรับ / รายการหัก</th>
-                      <th class="align-right">หน่วย</th>
-                      <th class="align-right">จำนวนเงิน (บาท)</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (item of slip.items; track item.id) {
-                      <tr>
-                        <td>{{ item.componentName }}</td>
-                        <td class="align-right tabular-nums">{{ item.units ?? '—' }}</td>
-                        <td class="align-right tabular-nums">{{ formatMoney(item.amount) }}</td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-            </article>
-
-            <article class="surface-card slip-summary-card">
-              <div class="slip-card-head">
-                <h3 class="slip-card-title">สรุปการหักและยอดสุทธิงวด {{ slip.periodCode }}</h3>
-                <span class="periods-count tabular-nums">{{ slip.items.length }} รายการ</span>
-              </div>
-              <div class="slip-summary-grid">
-                <div class="summary-metric">
-                  <span class="metric-label">รายได้รวม</span>
-                  <strong class="metric-value tabular-nums">฿{{ formatMoney(slip.grossIncome) }}</strong>
-                </div>
-                <div class="summary-metric">
-                  <span class="metric-label">ประกันสังคม (SSO)</span>
-                  <strong class="metric-value tabular-nums">฿{{ formatMoney(slip.ssoEmployeeAmount) }}</strong>
-                </div>
-                <div class="summary-metric">
-                  <span class="metric-label">ภาษีหัก ณ ที่จ่าย</span>
-                  <strong class="metric-value tabular-nums">฿{{ formatMoney(slip.withholdingTaxAmount) }}</strong>
+                <div class="receipt-row receipt-subtotal">
+                  <span>รวมรายได้ทั้งหมด</span>
+                  <strong class="font-mono tabular-nums">฿{{ formatMoney(slip.grossIncome) }}</strong>
                 </div>
               </div>
-              <div class="slip-summary-foot">
-                <span>รายการหักรวม <strong class="tabular-nums">฿{{ formatMoney(slip.totalDeductions) }}</strong></span>
-                <span>รับสุทธิ <strong class="tabular-nums">฿{{ formatMoney(slip.netPay) }}</strong></span>
-              </div>
-            </article>
 
-            <article class="surface-card slip-trend-card">
-              <div class="slip-card-head">
-                <h3 class="slip-card-title">เปรียบเทียบงวดเงินเดือนล่าสุด</h3>
-                <span class="periods-count tabular-nums">{{ sortedPayslips().length }} งวด</span>
+              <div class="receipt-divider" aria-hidden="true"></div>
+
+              <div class="receipt-section">
+                <div class="receipt-row receipt-row-head">
+                  <span>รายการหักตามกฎหมาย / อื่นๆ</span>
+                  <span>จำนวนเงิน (บาท)</span>
+                </div>
+                <div class="receipt-row">
+                  <span class="receipt-item-name">ประกันสังคม (SSO)</span>
+                  <span class="font-mono tabular-nums">-฿{{ formatMoney(slip.ssoEmployeeAmount) }}</span>
+                </div>
+                <div class="receipt-row">
+                  <span class="receipt-item-name">ภาษีหัก ณ ที่จ่าย (ภ.ง.ด.1)</span>
+                  <span class="font-mono tabular-nums">-฿{{ formatMoney(slip.withholdingTaxAmount) }}</span>
+                </div>
+                <div class="receipt-row receipt-subtotal">
+                  <span>รวมรายการหักทั้งหมด</span>
+                  <strong class="font-mono tabular-nums">-฿{{ formatMoney(slip.totalDeductions) }}</strong>
+                </div>
               </div>
-              <div class="trend-list">
-                @for (item of sortedPayslips().slice(0, 6); track item.id) {
-                  <button
-                    type="button"
-                    class="trend-row-btn focus-ring"
-                    [class.is-active]="item.id === slip.id"
-                    (click)="selectPeriodCard(item)"
-                  >
-                    <span class="font-mono tabular-nums trend-code">{{ item.periodCode }}</span>
-                    <div class="period-bar-track trend-track" aria-hidden="true">
-                      <div class="period-bar-fill" [style.width.%]="getNetRatio(item)"></div>
-                    </div>
-                    <span class="tabular-nums trend-amount">฿{{ formatMoney(item.netPay) }}</span>
-                  </button>
-                }
+
+              <div class="receipt-divider" aria-hidden="true"></div>
+
+              <div class="receipt-total-block">
+                <div class="receipt-total-row">
+                  <span class="receipt-total-label">ยอดเงินรับสุทธิ (NET PAY)</span>
+                  <strong class="receipt-total-amount font-mono tabular-nums">฿{{ formatMoney(slip.netPay) }}</strong>
+                </div>
+                <div class="receipt-total-meta">
+                  <span>รับสุทธิ {{ activeSegments().netPercent }}% · ประกันสังคม {{ activeSegments().ssoPercent }}%</span>
+                  <app-status-indicator
+                    [label]="slip.isLocked ? 'ปิดงวดแล้ว' : 'ยังไม่ปิดงวด'"
+                    [tone]="slip.isLocked ? 'success' : 'warning'"
+                  />
+                </div>
               </div>
-              @if (payslips().length <= 1) {
-                <p class="trend-hint">กราฟเปรียบเทียบรายงวดจะเพิ่มขึ้นอัตโนมัติเมื่อฝ่ายบุคคลปิดงวดเงินเดือนถัดไป</p>
-              }
             </article>
           }
         </main>
@@ -313,6 +323,57 @@
           }
         </aside>
       </div>
+      } @else {
+        <app-data-table
+          title="ประวัติสลิปเงินเดือนทั้งหมด"
+          subtitle="เปรียบเทียบรายได้ รายการหัก ประกันสังคม และภาษีรายงวด"
+          [searchable]="true"
+          searchPlaceholder="ค้นหารหัสงวดเงินเดือน..."
+          [searchQuery]="searchQuery()"
+          [columns]="tableColumns"
+          [rows]="pagedPayslips()"
+          [actions]="tableActions"
+          [sortBy]="sortBy()"
+          [sortDirection]="sortDirection()"
+          [page]="page()"
+          [pageSize]="pageSize()"
+          [totalCount]="sortedPayslips().length"
+          [cellTemplates]="{
+            grossIncome: moneyGrossCell,
+            totalDeductions: moneyDedCell,
+            ssoEmployeeAmount: moneySsoCell,
+            withholdingTaxAmount: moneyTaxCell,
+            netPay: moneyNetCell,
+            isLocked: lockStatusCell
+          }"
+          (searchChange)="searchQuery.set($event); page.set(1)"
+          (sortChange)="onTableSortChange($event)"
+          (pageChange)="page.set($event)"
+          (pageSizeChange)="pageSize.set($event); page.set(1)"
+        />
+
+        <ng-template #moneyGrossCell let-row>
+          <span class="tabular-nums">฿{{ formatMoney(row.grossIncome) }}</span>
+        </ng-template>
+        <ng-template #moneyDedCell let-row>
+          <span class="tabular-nums">฿{{ formatMoney(row.totalDeductions) }}</span>
+        </ng-template>
+        <ng-template #moneySsoCell let-row>
+          <span class="tabular-nums">฿{{ formatMoney(row.ssoEmployeeAmount) }}</span>
+        </ng-template>
+        <ng-template #moneyTaxCell let-row>
+          <span class="tabular-nums">฿{{ formatMoney(row.withholdingTaxAmount) }}</span>
+        </ng-template>
+        <ng-template #moneyNetCell let-row>
+          <strong class="tabular-nums">฿{{ formatMoney(row.netPay) }}</strong>
+        </ng-template>
+        <ng-template #lockStatusCell let-row>
+          <app-status-indicator
+            [label]="row.isLocked ? 'ปิดงวดแล้ว' : 'ยังไม่ปิดงวด'"
+            [tone]="row.isLocked ? 'success' : 'warning'"
+          />
+        </ng-template>
+      }
     </div>
   </app-state-container>
 

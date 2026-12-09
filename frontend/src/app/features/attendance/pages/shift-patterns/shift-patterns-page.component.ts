@@ -13,6 +13,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { catchError, forkJoin, of } from 'rxjs';
 import { AuthSessionStore } from '../../../../core/auth/auth-session.store';
 import { APP_CONFIG } from '../../../../core/config/app-config.token';
+import { EXTENDED_LOOKUP_PAGE_SIZE } from '../../../../shared/utils/pagination.helper';
 import { ProblemDetails } from '../../../../shared/models/api-response.model';
 import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
 import { DataTableAction, DataTableColumn } from '../../../../shared/ui/data-table/data-table.models';
@@ -186,7 +187,7 @@ export class ShiftPatternsPageComponent implements OnInit {
     forkJoin({
       shifts: this.attendanceAdminService.getShifts(),
       departments: this.organizationService.getDepartments(),
-      employees: this.employeesService.getEmployees({ page: 1, pageSize: 200 }),
+      employees: this.employeesService.getEmployees({ page: 1, pageSize: EXTENDED_LOOKUP_PAGE_SIZE }),
       rosters: rosters$,
       calendarEvents: this.portalCalendarService
         .getEvents()

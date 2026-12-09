@@ -212,3 +212,23 @@
     </form>
   }
 </div>
+
+<app-modal-dialog
+  [isOpen]="isForgotPasswordModalOpen()"
+  title="ลืมรหัสผ่าน / กู้คืนการเข้าสู่ระบบ"
+  subtitle="แนวทางการรีเซ็ตรหัสผ่านสำหรับบัญชีพนักงาน"
+  size="sm"
+  (closed)="closeForgotPasswordModal()"
+>
+  <p>
+    เพื่อความปลอดภัยของข้อมูลองค์กร การรีเซ็ตรหัสผ่านจะดำเนินการผ่านผู้ดูแลระบบ (IT) หรือฝ่ายบุคคล (HR) ประจำบริษัทของคุณ
+  </p>
+  <p>
+    กรุณาแจ้ง <strong>อีเมลองค์กร</strong> และ <strong>รหัสพนักงาน</strong> กับฝ่าย IT/HR เพื่อตั้งรหัสผ่านชั่วคราวใหม่
+  </p>
+  <div slot-footer>
+    <button type="button" class="btn-primary focus-ring" (click)="closeForgotPasswordModal()">
+      เข้าใจแล้ว
+    </button>
+  </div>
+</app-modal-dialog>

@@ -5,7 +5,7 @@ export type ThemePreference = 'light' | 'dark' | 'system';
 export type ThemeAccent = 'blue' | 'graphite' | 'orange' | 'emerald' | 'indigo' | 'khaojai' | 'custom';
 export type ThemeDensity = 'comfortable' | 'compact';
 export type GradientType = 'linear' | 'radial';
-export type ThemeFontSize = 'xs' | 'sm' | 'md' | 'lg';
+export type ThemeFontSize = number;
 
 export interface ThemeTextColors {
   readonly textPrimary: string | null;
@@ -204,14 +204,12 @@ export class ThemeService {
       this.applyCssVarOrRemove(root, '--chart-series-4', currentChartColors.series4);
       this.applyCssVarOrRemove(root, '--chart-series-5', currentChartColors.series5);
 
-      if (currentFontSize === 'xs') {
-        root.style.fontSize = '13px';
-      } else if (currentFontSize === 'sm') {
-        root.style.fontSize = '14px';
-      } else if (currentFontSize === 'lg') {
-        root.style.fontSize = '16px';
-      } else {
+      if (currentFontSize === 15) {
         root.style.removeProperty('font-size');
+      } else {
+        const clamped = Math.min(48, Math.max(9, currentFontSize));
+        const rootPx = Math.round((clamped / 15) * 16 * 100) / 100;
+        root.style.fontSize = `${rootPx}px`;
       }
     });
   }
@@ -322,7 +320,8 @@ export class ThemeService {
   }
 
   setFontSize(size: ThemeFontSize): void {
-    this.fontSize.set(size);
+    const clamped = Math.min(48, Math.max(9, Math.round(size)));
+    this.fontSize.set(clamped);
     this.hasPendingChanges.set(true);
   }
 
@@ -336,7 +335,7 @@ export class ThemeService {
       localStorage.setItem(GRADIENT_STOPS_STORAGE_KEY, JSON.stringify(this.gradientStops()));
       localStorage.setItem(TEXT_COLORS_STORAGE_KEY, JSON.stringify(this.textColors()));
       localStorage.setItem(CHART_COLORS_STORAGE_KEY, JSON.stringify(this.chartColors()));
-      localStorage.setItem(FONT_SIZE_STORAGE_KEY, this.fontSize());
+      localStorage.setItem(FONT_SIZE_STORAGE_KEY, String(this.fontSize()));
     }
     this.committedSnapshot = this.captureSnapshot();
     this.hasPendingChanges.set(false);
@@ -362,7 +361,7 @@ export class ThemeService {
     this.setDensity('comfortable');
     this.resetTextColors();
     this.resetChartColors();
-    this.setFontSize('md');
+    this.setFontSize(15);
     this.setGradientConfig('linear', 135, DEFAULT_GRADIENT_STOPS);
     this.confirmThemeChanges();
   }
@@ -511,11 +510,18 @@ export class ThemeService {
   private readInitialFontSize(): ThemeFontSize {
     if (typeof localStorage !== 'undefined') {
       const saved = localStorage.getItem(FONT_SIZE_STORAGE_KEY);
-      if (saved === 'xs' || saved === 'sm' || saved === 'md' || saved === 'lg') {
-        return saved;
+      if (saved === 'xs') return 12;
+      if (saved === 'sm') return 14;
+      if (saved === 'md') return 15;
+      if (saved === 'lg') return 18;
+      if (saved !== null) {
+        const parsed = Number(saved);
+        if (Number.isFinite(parsed) && parsed >= 9 && parsed <= 48) {
+          return Math.round(parsed);
+        }
       }
     }
-    return 'md';
+    return 15;
   }
 
   private readInitialDensity(): ThemeDensity {

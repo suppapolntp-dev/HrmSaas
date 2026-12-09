@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using System.Text.Encodings.Web;
+using HrmSaas.Application.Common.Helpers;
 using HrmSaas.Application.Common.Interfaces;
-using HrmSaas.Application.Features.Auth;
 using HrmSaas.Infrastructure.Options;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Logging;
@@ -39,7 +39,7 @@ public sealed class CookieSessionAuthHandler : AuthenticationHandler<Authenticat
             return AuthenticateResult.NoResult();
         }
 
-        string tokenHash = AuthService.ComputeSha256Hex(rawToken);
+        string tokenHash = HashHelper.ComputeSha256Hex(rawToken);
         SessionData? session = await _sessionStore.GetByTokenHashAsync(tokenHash, Context.RequestAborted);
         if (session is null || session.IsRevoked || session.ExpiresAt <= DateTimeOffset.UtcNow)
         {

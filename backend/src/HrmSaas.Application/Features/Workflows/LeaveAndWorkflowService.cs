@@ -260,9 +260,20 @@ public sealed class LeaveAndWorkflowService
         return MapApprovalDto(approval, employee);
     }
 
-    public async Task<ApprovalRequestDto> CancelLeaveRequestAsync(
+    public Task<ApprovalRequestDto> CancelLeaveRequestAsync(
         Guid approvalRequestId,
         CancellationToken cancellationToken = default)
+        => CancelOwnRequestAsync(approvalRequestId, WorkflowRequestType.Leave, cancellationToken);
+
+    public Task<ApprovalRequestDto> CancelOvertimeRequestAsync(
+        Guid approvalRequestId,
+        CancellationToken cancellationToken = default)
+        => CancelOwnRequestAsync(approvalRequestId, WorkflowRequestType.Overtime, cancellationToken);
+
+    private async Task<ApprovalRequestDto> CancelOwnRequestAsync(
+        Guid approvalRequestId,
+        string expectedType,
+        CancellationToken cancellationToken)
     {
         Employee employee = await RequireCurrentEmployeeAsync(cancellationToken);
 
@@ -270,9 +281,14 @@ public sealed class LeaveAndWorkflowService
             .FirstOrDefaultAsync(a => a.Id == approvalRequestId, cancellationToken)
             ?? throw new NotFoundException("Approval request not found.");
 
+        if (approval.RequestType != expectedType)
+        {
+            throw new ConflictException("Request type does not match this endpoint.");
+        }
+
         if (approval.RequesterEmployeeId != employee.Id)
         {
-            throw new ForbiddenException("You can only cancel your own leave request.");
+            throw new ForbiddenException("You can only cancel your own request.");
         }
 
         var cancelResult = approval.Cancel(DateTimeOffset.UtcNow);
