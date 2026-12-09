@@ -1,0 +1,484 @@
+<section class="page-stack">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">การพ้นสภาพและเกษียณอายุ</h1>
+      <p class="page-subtitle">จัดการเคสพ้นสภาพ รายการ Clearance รับคืนทรัพย์สิน นโยบายและแผนเกษียณอายุ</p>
+    </div>
+
+    <div class="header-actions">
+      @if (canManage()) {
+        @if (activeTab() === 'cases') {
+          <button type="button" class="btn-primary focus-ring" (click)="openCaseDrawer()">
+            + เปิดเคสพ้นสภาพ
+          </button>
+        } @else if (activeTab() === 'retirement-schedules') {
+          <button type="button" class="btn-primary focus-ring" (click)="openScheduleDrawer()">
+            + เพิ่มแผนเกษียณ
+          </button>
+        } @else {
+          <button type="button" class="btn-primary focus-ring" (click)="openPolicyDrawer()">
+            + เพิ่มนโยบายเกษียณ
+          </button>
+        }
+      }
+      <button type="button" class="btn-secondary focus-ring" (click)="loadData()">รีเฟรช</button>
+    </div>
+  </header>
+
+  @if (feedbackMessage(); as msg) {
+    <div class="feedback-banner" role="status">
+      <app-status-indicator [label]="msg" tone="success" />
+      <button type="button" class="btn-secondary focus-ring" (click)="feedbackMessage.set(null)">ปิด</button>
+    </div>
+  }
+
+  @if (!isLoading() && !errorMessage()) {
+    <section class="ux-kpi-grid-4" aria-label="สรุปภาพรวมการพ้นสภาพและเกษียณอายุ">
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="18" y1="8" x2="23" y2="13"/><line x1="23" y1="8" x2="18" y2="13"/></svg>
+            </span>
+            <span class="ux-kpi-label">เคสพ้นสภาพที่ดำเนินการ</span>
+          </div>
+          <span class="ux-kpi-tag">Offboarding</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ activeCasesCount() }}</strong>
+          <span class="ux-kpi-sub tabular-nums">ทั้งหมด {{ cases().length }} เคส</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </span>
+            <span class="ux-kpi-label">Clearance คงค้าง</span>
+          </div>
+          <span class="ux-kpi-tag">Clearance</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ pendingClearanceCount() }}</strong>
+          <span class="ux-kpi-sub">รายการรอตรวจรับคืน</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </span>
+            <span class="ux-kpi-label">แผนเกษียณอายุ</span>
+          </div>
+          <span class="ux-kpi-tag">Retirement</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ upcomingRetirementsCount() }}</strong>
+          <span class="ux-kpi-sub tabular-nums">ทั้งหมด {{ retirementSchedules().length }} รายการ</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </span>
+            <span class="ux-kpi-label">นโยบายเกษียณ</span>
+          </div>
+          <span class="ux-kpi-tag">Policies</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ activePoliciesCount() }}</strong>
+          <span class="ux-kpi-sub">นโยบายที่ใช้งานอยู่</span>
+        </div>
+      </article>
+    </section>
+  }
+
+  <nav class="ux-tabs has-divider" role="tablist" aria-label="หมวดหมู่การพ้นสภาพและเกษียณอายุ">
+    <button
+      type="button"
+      role="tab"
+      class="ux-tab focus-ring"
+      [class.is-active]="activeTab() === 'cases'"
+      (click)="activeTab.set('cases')"
+    >
+      เคสพ้นสภาพ <span class="ux-tab-count tabular-nums">({{ cases().length }})</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="ux-tab focus-ring"
+      [class.is-active]="activeTab() === 'retirement-schedules'"
+      (click)="activeTab.set('retirement-schedules')"
+    >
+      แผนเกษียณอายุ <span class="ux-tab-count tabular-nums">({{ retirementSchedules().length }})</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="ux-tab focus-ring"
+      [class.is-active]="activeTab() === 'retirement-policies'"
+      (click)="activeTab.set('retirement-policies')"
+    >
+      นโยบายเกษียณ <span class="ux-tab-count tabular-nums">({{ retirementPolicies().length }})</span>
+    </button>
+  </nav>
+
+  <app-state-container
+    [isLoading]="isLoading()"
+    [isEmpty]="isEmptyCurrentTab()"
+    [errorMessage]="errorMessage()"
+    errorTitle="ไม่สามารถโหลดข้อมูลการพ้นสภาพและเกษียณอายุได้"
+    emptyTitle="ยังไม่มีข้อมูลในหมวดนี้"
+    emptyDescription="ข้อมูลจะแสดงเมื่อมีการเปิดเคสพ้นสภาพหรือกำหนดแผนเกษียณอายุ"
+    [skeletonRows]="4"
+    (retry)="loadData()"
+  >
+    <div class="section-toolbar-row">
+      <h2 class="section-title">
+        @if (activeTab() === 'cases') {
+          รายการเคสพ้นสภาพทั้งหมด
+        } @else if (activeTab() === 'retirement-schedules') {
+          แผนเกษียณอายุและผู้สืบทอดตำแหน่ง
+        } @else {
+          นโยบายเกษียณอายุของบริษัท
+        }
+      </h2>
+      <div class="view-switch" role="group" aria-label="รูปแบบการแสดงผล">
+        <button
+          type="button"
+          class="view-switch-btn focus-ring"
+          [class.is-active]="viewMode() === 'CARDS'"
+          (click)="viewMode.set('CARDS')"
+        >
+          การ์ด
+        </button>
+        <button
+          type="button"
+          class="view-switch-btn focus-ring"
+          [class.is-active]="viewMode() === 'TABLE'"
+          (click)="viewMode.set('TABLE')"
+        >
+          ตาราง
+        </button>
+      </div>
+    </div>
+
+    @if (activeTab() === 'cases') {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (item of cases(); track item.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono tabular-nums">{{ item.caseNumber }}</span>
+                  <app-status-indicator [label]="getCaseStatusLabel(item.status)" [tone]="getCaseStatusTone(item.status)" />
+                </div>
+                <div class="m01-head">
+                  <h3 class="m01-title">{{ item.employeeName }}</h3>
+                  <p class="m01-subtitle">{{ item.employeeCode }} · {{ item.departmentName }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">ประเภท</span>
+                    <span class="m01-meta-val">{{ item.offboardingType }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">วันทำงานสุดท้าย</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatDate(item.lastWorkingDate) }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">Clearance</span>
+                    <span class="m01-meta-val tabular-nums">{{ item.clearedItemsCount }} / {{ item.totalClearanceItems }} รายการ</span>
+                  </div>
+                </div>
+                <div class="m01-actions">
+                  <button type="button" class="btn-secondary focus-ring m01-cta-full" (click)="openClearanceDrawer(item)">
+                    ตรวจรับ Clearance ({{ item.clearedItemsCount }}/{{ item.totalClearanceItems }})
+                  </button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="เคสพ้นสภาพทั้งหมด"
+          [columns]="caseColumns"
+          [rows]="cases()"
+          [clickableRows]="true"
+          [page]="casesPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="cases().length"
+          [cellTemplates]="{ lastWorkingDate: dateCell, clearedItemsCount: clearanceCell, status: statusCell }"
+          (pageChange)="casesPage.set($event)"
+          (pageSizeChange)="pageSize.set($event); casesPage.set(1)"
+          (rowClick)="openClearanceDrawer($event)"
+        />
+      }
+    } @else if (activeTab() === 'retirement-schedules') {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (sched of retirementSchedules(); track sched.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono tabular-nums">{{ sched.policyCode }}</span>
+                  <app-status-indicator [label]="getCaseStatusLabel(sched.status)" [tone]="getCaseStatusTone(sched.status)" />
+                </div>
+                <div class="m01-head">
+                  <h3 class="m01-title">{{ sched.employeeName }}</h3>
+                  <p class="m01-subtitle">{{ sched.employeeCode }} · {{ sched.policyName }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">วันเกษียณ</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatDate(sched.scheduledRetirementDate) }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">ค่าชดเชยประมาณการ</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatCurrency(sched.estimatedSeveranceAmount) }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">กองทุน PVD</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatCurrency(sched.pvdBalanceSnapshot) }}</span>
+                  </div>
+                </div>
+                @if (canManage() && sched.status !== 'RETIRED') {
+                  <div class="m01-actions">
+                    @if (sched.status === 'UPCOMING') {
+                      <button type="button" class="btn-secondary focus-ring m01-cta-full" (click)="advanceSchedule(sched, 'NOTIFY')">
+                        แจ้งเตือนเกษียณ
+                      </button>
+                    } @else if (sched.status === 'NOTIFIED') {
+                      <button type="button" class="btn-secondary focus-ring m01-cta-full" (click)="advanceSchedule(sched, 'START_TRANSITION')">
+                        เริ่มถ่ายโอนงาน
+                      </button>
+                    } @else {
+                      <button type="button" class="btn-primary focus-ring m01-cta-full" (click)="advanceSchedule(sched, 'MARK_RETIRED')">
+                        ยืนยันเกษียณอายุ
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="แผนเกษียณอายุ"
+          [columns]="scheduleColumns"
+          [rows]="retirementSchedules()"
+          [page]="schedulesPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="retirementSchedules().length"
+          [cellTemplates]="{
+            scheduledRetirementDate: schedDateCell,
+            estimatedSeveranceAmount: sevCell,
+            pvdBalanceSnapshot: pvdCell,
+            status: statusCell
+          }"
+          (pageChange)="schedulesPage.set($event)"
+          (pageSizeChange)="pageSize.set($event); schedulesPage.set(1)"
+        />
+      }
+    } @else {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (pol of retirementPolicies(); track pol.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono tabular-nums">{{ pol.code }}</span>
+                  <app-status-indicator [label]="pol.isActive ? 'ใช้งาน' : 'ปิดใช้งาน'" [tone]="pol.isActive ? 'success' : 'neutral'" />
+                </div>
+                <div class="m01-head">
+                  <h3 class="m01-title">{{ pol.name }}</h3>
+                  <p class="m01-subtitle">{{ pol.pvdSettlementRule }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">เกณฑ์อายุเกษียณ</span>
+                    <span class="m01-meta-val tabular-nums">{{ pol.retirementAgeYears }} ปี</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">แจ้งล่วงหน้า</span>
+                    <span class="m01-meta-val tabular-nums">{{ pol.noticeLeadDays }} วัน</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">สิทธิค่าชดเชย</span>
+                    <span class="m01-meta-val">{{ pol.severanceEligible ? 'มีสิทธิรับค่าชดเชย' : 'ไม่มีค่าชดเชย' }}</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="นโยบายเกษียณอายุ"
+          [columns]="policyColumns"
+          [rows]="retirementPolicies()"
+          [page]="policiesPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="retirementPolicies().length"
+          (pageChange)="policiesPage.set($event)"
+          (pageSizeChange)="pageSize.set($event); policiesPage.set(1)"
+        />
+      }
+    }
+
+    <ng-template #dateCell let-row><span class="tabular-nums">{{ formatDate(row.lastWorkingDate) }}</span></ng-template>
+    <ng-template #clearanceCell let-row><span class="tabular-nums">{{ row.clearedItemsCount }} / {{ row.totalClearanceItems }}</span></ng-template>
+    <ng-template #schedDateCell let-row><span class="tabular-nums">{{ formatDate(row.scheduledRetirementDate) }}</span></ng-template>
+    <ng-template #sevCell let-row><span class="tabular-nums">{{ formatCurrency(row.estimatedSeveranceAmount) }}</span></ng-template>
+    <ng-template #pvdCell let-row><span class="tabular-nums">{{ formatCurrency(row.pvdBalanceSnapshot) }}</span></ng-template>
+    <ng-template #statusCell let-row>
+      <app-status-indicator [label]="getCaseStatusLabel(row.status)" [tone]="getCaseStatusTone(row.status)" />
+    </ng-template>
+  </app-state-container>
+
+  <app-slide-drawer [isOpen]="isClearanceDrawerOpen()" title="รายละเอียด Clearance & สถานะเคส" (closed)="isClearanceDrawerOpen.set(false)">
+    @if (selectedCase(); as c) {
+      <div class="section-stack">
+        @if (formError(); as err) {
+          <div class="feedback-banner" role="alert">
+            <app-status-indicator [label]="err" tone="danger" />
+          </div>
+        }
+        <div>
+          <strong class="m01-title">{{ c.caseNumber }} — {{ c.employeeName }}</strong>
+          <p class="m01-subtitle">เหตุผล: {{ c.reason }}</p>
+        </div>
+        <div class="clearance-list">
+          @for (item of c.clearanceItems; track item.id) {
+            <div class="clearance-row">
+              <div class="clearance-info">
+                <span class="clearance-title">{{ item.departmentCode }} · {{ item.itemTitle }}</span>
+                <app-status-indicator [label]="getCaseStatusLabel(item.status)" [tone]="getCaseStatusTone(item.status)" />
+              </div>
+              @if (canManage() && item.status === 'PENDING') {
+                <div class="header-actions">
+                  <button type="button" class="btn-secondary focus-ring" (click)="updateClearance(item.id, 'CLEAR')">ตรวจรับแล้ว</button>
+                  <button type="button" class="btn-secondary focus-ring" (click)="updateClearance(item.id, 'WAIVE')">ยกเว้น</button>
+                </div>
+              }
+            </div>
+          }
+        </div>
+        @if (canManage() && c.status !== 'COMPLETED' && c.status !== 'CANCELLED') {
+          <div class="drawer-actions">
+            @if (c.status === 'INITIATED') {
+              <button type="button" class="btn-secondary focus-ring" (click)="advanceCase(c, 'START_CLEARANCE')">เริ่มตรวจรับ Clearance</button>
+            }
+            @if (!c.accessRevokedAt) {
+              <button type="button" class="btn-secondary focus-ring" (click)="advanceCase(c, 'REVOKE_ACCESS')">ระงับสิทธิ์ระบบ</button>
+            }
+            <button type="button" class="btn-primary focus-ring" (click)="advanceCase(c, 'COMPLETE')">ปิดเคสพ้นสภาพ</button>
+          </div>
+        }
+      </div>
+    }
+  </app-slide-drawer>
+
+  <app-slide-drawer [isOpen]="isCaseDrawerOpen()" title="เปิดเคสพ้นสภาพพนักงาน" (closed)="isCaseDrawerOpen.set(false)">
+    <form class="drawer-form" [formGroup]="caseForm" (ngSubmit)="submitCase()">
+      @if (formError(); as err) {
+        <div class="feedback-banner" role="alert"><app-status-indicator [label]="err" tone="danger" /></div>
+      }
+      <app-form-field label="พนักงาน" forId="off-emp" [required]="true" [control]="caseForm.controls.employeeId">
+        <app-select-dropdown inputId="off-emp" [options]="employeeDropdownOptions()" placeholder="เลือกพนักงาน..." formControlName="employeeId" />
+      </app-form-field>
+      <app-form-field label="ประเภทการพ้นสภาพ" forId="off-type" [required]="true" [control]="caseForm.controls.offboardingType">
+        <app-select-dropdown inputId="off-type" [options]="offboardingTypeOptions" formControlName="offboardingType" />
+      </app-form-field>
+      <div class="form-grid-2">
+        <app-form-field label="วันที่แจ้ง" forId="off-notice" [required]="true" [control]="caseForm.controls.noticeDate">
+          <input id="off-notice" type="date" class="form-control focus-ring" formControlName="noticeDate" />
+        </app-form-field>
+        <app-form-field label="วันทำงานสุดท้าย" forId="off-last" [required]="true" [control]="caseForm.controls.lastWorkingDate">
+          <input id="off-last" type="date" class="form-control focus-ring" formControlName="lastWorkingDate" />
+        </app-form-field>
+      </div>
+      <app-form-field label="วันที่มีผลพ้นสภาพ" forId="off-eff" [required]="true" [control]="caseForm.controls.effectiveDate">
+        <input id="off-eff" type="date" class="form-control focus-ring" formControlName="effectiveDate" />
+      </app-form-field>
+      <app-form-field label="เหตุผล" forId="off-reason" [required]="true" [control]="caseForm.controls.reason">
+        <textarea id="off-reason" rows="3" class="form-control focus-ring" formControlName="reason"></textarea>
+      </app-form-field>
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="isCaseDrawerOpen.set(false)">ยกเลิก</button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกเคส</button>
+      </div>
+    </form>
+  </app-slide-drawer>
+
+  <app-slide-drawer [isOpen]="isPolicyDrawerOpen()" title="เพิ่มนโยบายเกษียณอายุ" (closed)="isPolicyDrawerOpen.set(false)">
+    <form class="drawer-form" [formGroup]="policyForm" (ngSubmit)="submitPolicy()">
+      @if (formError(); as err) {
+        <div class="feedback-banner" role="alert"><app-status-indicator [label]="err" tone="danger" /></div>
+      }
+      <app-form-field label="รหัสนโยบาย" forId="rp-code" [required]="true" [control]="policyForm.controls.code">
+        <input id="rp-code" type="text" class="form-control focus-ring" formControlName="code" placeholder="RET-TH-60" />
+      </app-form-field>
+      <app-form-field label="ชื่อนโยบาย" forId="rp-name" [required]="true" [control]="policyForm.controls.name">
+        <input id="rp-name" type="text" class="form-control focus-ring" formControlName="name" />
+      </app-form-field>
+      <div class="form-grid-2">
+        <app-form-field label="อายุเกษียณ (ปี)" forId="rp-age" [required]="true" [control]="policyForm.controls.retirementAgeYears">
+          <input id="rp-age" type="number" class="form-control focus-ring" formControlName="retirementAgeYears" />
+        </app-form-field>
+        <app-form-field label="แจ้งล่วงหน้า (วัน)" forId="rp-lead" [required]="true" [control]="policyForm.controls.noticeLeadDays">
+          <input id="rp-lead" type="number" class="form-control focus-ring" formControlName="noticeLeadDays" />
+        </app-form-field>
+      </div>
+      <app-form-field label="เงื่อนไขจ่ายกองทุน PVD" forId="rp-pvd" [required]="true" [control]="policyForm.controls.pvdSettlementRule">
+        <input id="rp-pvd" type="text" class="form-control focus-ring" formControlName="pvdSettlementRule" />
+      </app-form-field>
+      <label class="checkbox-row">
+        <input type="checkbox" formControlName="severanceEligible" />
+        <span>มีสิทธิได้รับค่าชดเชยตามกฎหมายแรงงาน</span>
+      </label>
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="isPolicyDrawerOpen.set(false)">ยกเลิก</button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกนโยบาย</button>
+      </div>
+    </form>
+  </app-slide-drawer>
+
+  <app-slide-drawer [isOpen]="isScheduleDrawerOpen()" title="เพิ่มแผนเกษียณอายุ" (closed)="isScheduleDrawerOpen.set(false)">
+    <form class="drawer-form" [formGroup]="scheduleForm" (ngSubmit)="submitSchedule()">
+      @if (formError(); as err) {
+        <div class="feedback-banner" role="alert"><app-status-indicator [label]="err" tone="danger" /></div>
+      }
+      <app-form-field label="พนักงาน" forId="rs-emp" [required]="true" [control]="scheduleForm.controls.employeeId">
+        <app-select-dropdown inputId="rs-emp" [options]="employeeDropdownOptions()" placeholder="เลือกพนักงาน..." formControlName="employeeId" />
+      </app-form-field>
+      <app-form-field label="นโยบายเกษียณ" forId="rs-pol" [required]="true" [control]="scheduleForm.controls.retirementPolicyId">
+        <app-select-dropdown inputId="rs-pol" [options]="policyDropdownOptions()" formControlName="retirementPolicyId" />
+      </app-form-field>
+      <div class="form-grid-2">
+        <app-form-field label="วันเกษียณอายุ" forId="rs-date" [required]="true" [control]="scheduleForm.controls.scheduledRetirementDate">
+          <input id="rs-date" type="date" class="form-control focus-ring" formControlName="scheduledRetirementDate" />
+        </app-form-field>
+        <app-form-field label="ยอด PVD ปัจจุบัน (บาท)" forId="rs-pvd" [control]="scheduleForm.controls.pvdBalanceSnapshot">
+          <input id="rs-pvd" type="number" class="form-control focus-ring" formControlName="pvdBalanceSnapshot" />
+        </app-form-field>
+      </div>
+      <app-form-field label="ผู้สืบทอดตำแหน่ง (ถ้ามี)" forId="rs-succ" [control]="scheduleForm.controls.successorEmployeeId">
+        <app-select-dropdown inputId="rs-succ" [options]="employeeDropdownOptions()" placeholder="เลือกผู้สืบทอด..." formControlName="successorEmployeeId" />
+      </app-form-field>
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="isScheduleDrawerOpen.set(false)">ยกเลิก</button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกแผนเกษียณ</button>
+      </div>
+    </form>
+  </app-slide-drawer>
+</section>

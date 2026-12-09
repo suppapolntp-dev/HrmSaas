@@ -1,0 +1,471 @@
+<section class="page-stack">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">ศูนย์บริการ HR และออกหนังสือรับรอง</h1>
+      <p class="page-subtitle">แจ้งคำร้องสอบถามฝ่ายบุคคล ติดตามสถานะ SLA คลังความรู้ FAQ และออกหนังสือรับรองอัตโนมัติ</p>
+    </div>
+
+    <div class="header-actions">
+      @if (activeTab() === 'tickets') {
+        <button type="button" class="btn-primary focus-ring" (click)="openTicketDrawer()">+ เปิดคำร้องใหม่</button>
+      } @else if (activeTab() === 'letters') {
+        <button type="button" class="btn-primary focus-ring" (click)="openLetterDrawer()">+ ขอหนังสือรับรอง</button>
+      } @else if (activeTab() === 'knowledge' && canManage()) {
+        <button type="button" class="btn-primary focus-ring" (click)="openArticleDrawer()">+ เพิ่มบทความ FAQ</button>
+      } @else if (activeTab() === 'sla' && canManage()) {
+        <button type="button" class="btn-primary focus-ring" (click)="openSlaDrawer()">+ เพิ่มนโยบาย SLA</button>
+      }
+      <button type="button" class="btn-secondary focus-ring" (click)="loadData()">รีเฟรช</button>
+    </div>
+  </header>
+
+  @if (feedbackSuccess(); as msg) {
+    <div class="feedback-banner" role="status">
+      <app-status-indicator [label]="msg" tone="success" />
+      <button type="button" class="btn-secondary focus-ring" (click)="feedbackSuccess.set(null)">ปิด</button>
+    </div>
+  }
+
+  @if (!isLoading() && !errorMessage()) {
+    <section class="ux-kpi-grid-4" aria-label="สรุปศูนย์บริการ HR">
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </span>
+            <span class="ux-kpi-label">คำร้องทั้งหมด</span>
+          </div>
+          <span class="ux-kpi-tag">Tickets</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ tickets().length }}</strong>
+          <span class="ux-kpi-sub tabular-nums">กำลังดำเนินการ {{ openTicketsCount() }} รายการ</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </span>
+            <span class="ux-kpi-label">หนังสือรับรอง</span>
+          </div>
+          <span class="ux-kpi-tag">Letters</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ letters().length }}</strong>
+          <span class="ux-kpi-sub tabular-nums">ออกแล้ว {{ issuedLettersCount() }} ฉบับ</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </span>
+            <span class="ux-kpi-label">คลังความรู้ FAQ</span>
+          </div>
+          <span class="ux-kpi-tag">Articles</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ articles().length }}</strong>
+          <span class="ux-kpi-sub">คู่มือและคำถามที่พบบ่อย</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </span>
+            <span class="ux-kpi-label">นโยบาย SLA</span>
+          </div>
+          <span class="ux-kpi-tag">SLA</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ slaPolicies().length }}</strong>
+          <span class="ux-kpi-sub">เกณฑ์ระยะเวลาตอบกลับ</span>
+        </div>
+      </article>
+    </section>
+  }
+
+  <nav class="ux-tabs has-divider" role="tablist" aria-label="หมวดหมู่ศูนย์บริการ HR">
+    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'tickets'" (click)="selectTab('tickets')">
+      คำร้อง HR <span class="ux-tab-count tabular-nums">({{ tickets().length }})</span>
+    </button>
+    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'letters'" (click)="selectTab('letters')">
+      หนังสือรับรอง <span class="ux-tab-count tabular-nums">({{ letters().length }})</span>
+    </button>
+    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'knowledge'" (click)="selectTab('knowledge')">
+      คลังความรู้ FAQ <span class="ux-tab-count tabular-nums">({{ articles().length }})</span>
+    </button>
+    @if (canManage()) {
+      <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'sla'" (click)="selectTab('sla')">
+        นโยบาย SLA <span class="ux-tab-count tabular-nums">({{ slaPolicies().length }})</span>
+      </button>
+    }
+  </nav>
+
+  <app-state-container
+    [isLoading]="isLoading()"
+    [isEmpty]="isEmpty()"
+    [errorMessage]="errorMessage()"
+    emptyTitle="ยังไม่มีข้อมูลในหมวดนี้"
+    emptyDescription="สามารถเปิดคำร้อง HR ขอหนังสือรับรอง หรือดูบทความ FAQ ได้จากปุ่มด้านบน"
+    (retry)="loadData()"
+  >
+    <div class="ux-toolbar">
+      <span class="ux-inset-key">มุมมองแสดงผล</span>
+      <div class="ux-view-switch" role="group" aria-label="สลับมุมมอง">
+        <button type="button" class="ux-view-btn focus-ring" [class.is-active]="viewMode() === 'CARDS'" (click)="viewMode.set('CARDS')">การ์ด</button>
+        <button type="button" class="ux-view-btn focus-ring" [class.is-active]="viewMode() === 'TABLE'" (click)="viewMode.set('TABLE')">ตาราง</button>
+      </div>
+    </div>
+
+    @if (activeTab() === 'tickets') {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (t of tickets(); track t.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">{{ t.ticketNumber }} · {{ t.priority }}</span>
+                  <app-status-indicator [label]="t.status" [tone]="getStatusTone(t.status)" />
+                </div>
+                <div class="m01-head">
+                  <h2 class="m01-title">{{ t.subject }}</h2>
+                  <p class="m01-subtitle">{{ t.requesterEmployeeName }} · {{ t.category }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">ผู้รับผิดชอบ</span>
+                    <span class="m01-meta-val">{{ t.assignedToEmployeeName || 'รอมอบหมาย' }}</span>
+                  </div>
+                  @if (t.slaDueAt) {
+                    <div class="m01-meta-row">
+                      <span class="m01-meta-key">กำหนด SLA</span>
+                      <span class="m01-meta-val tabular-nums">{{ formatDate(t.slaDueAt) }}</span>
+                    </div>
+                  }
+                </div>
+                <div class="card-actions">
+                  <button type="button" class="btn-secondary focus-ring" (click)="openTicketDetail(t)">ดูรายละเอียด / ตอบกลับ</button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="รายการคำร้อง HR (Tickets)"
+          [rows]="tickets()"
+          [columns]="ticketColumns"
+          [showSortDropdown]="false"
+          [page]="ticketPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="tickets().length"
+          (pageChange)="ticketPage.set($event)"
+        />
+      }
+    } @else if (activeTab() === 'letters') {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (l of letters(); track l.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">{{ l.letterNumber }} · {{ l.languageCode }}</span>
+                  <app-status-indicator [label]="l.status" [tone]="getStatusTone(l.status)" />
+                </div>
+                <div class="m01-head">
+                  <h2 class="m01-title">{{ l.letterType }}</h2>
+                  <p class="m01-subtitle">{{ l.employeeName }} ({{ l.employeeCode }})</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">วัตถุประสงค์</span>
+                    <span class="m01-meta-val">{{ l.purpose }}</span>
+                  </div>
+                  @if (l.signatureHash) {
+                    <div class="m01-meta-row">
+                      <span class="m01-meta-key">ลายเซ็นดิจิทัล</span>
+                      <span class="m01-meta-val font-mono">{{ l.signatureHash }}</span>
+                    </div>
+                  }
+                </div>
+                @if (canManage() && l.status === 'DRAFT') {
+                  <div class="card-actions">
+                    <button type="button" class="btn-primary focus-ring" (click)="issueLetter(l)">อนุมัติและออกเอกสาร</button>
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="หนังสือรับรองพนักงาน (HR Letters)"
+          [rows]="letters()"
+          [columns]="letterColumns"
+          [showSortDropdown]="false"
+          [page]="letterPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="letters().length"
+          (pageChange)="letterPage.set($event)"
+        />
+      }
+    } @else if (activeTab() === 'knowledge') {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (a of articles(); track a.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">{{ a.code }} · {{ a.category }}</span>
+                  <span class="m01-meta-val tabular-nums">{{ a.viewCount }} ครั้ง</span>
+                </div>
+                <div class="m01-head">
+                  <h2 class="m01-title">{{ a.title }}</h2>
+                  <p class="m01-subtitle">{{ a.summary }}</p>
+                </div>
+                <div class="card-actions">
+                  <button type="button" class="btn-secondary focus-ring" (click)="openArticleView(a)">อ่านบทความ</button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="คลังความรู้และคำถามที่พบบ่อย (FAQ)"
+          [rows]="articles()"
+          [columns]="articleColumns"
+          [showSortDropdown]="false"
+          [page]="articlePage()"
+          [pageSize]="pageSize()"
+          [totalCount]="articles().length"
+          (pageChange)="articlePage.set($event)"
+        />
+      }
+    } @else {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (s of slaPolicies(); track s.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">{{ s.code }}</span>
+                  <app-status-indicator [label]="s.isActive ? 'เปิดใช้งาน' : 'ปิดใช้งาน'" [tone]="s.isActive ? 'success' : 'neutral'" />
+                </div>
+                <div class="m01-head">
+                  <h2 class="m01-title">{{ s.name }}</h2>
+                  <p class="m01-subtitle">{{ s.category }} · {{ s.priority }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">ตอบกลับครั้งแรก</span>
+                    <span class="m01-meta-val tabular-nums">{{ s.firstResponseHours }} ชั่วโมง</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">แก้ไขเสร็จสิ้น</span>
+                    <span class="m01-meta-val tabular-nums">{{ s.resolutionHours }} ชั่วโมง</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="นโยบาย SLA ศูนย์บริการ HR"
+          [rows]="slaPolicies()"
+          [columns]="slaColumns"
+          [showSortDropdown]="false"
+          [page]="slaPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="slaPolicies().length"
+          (pageChange)="slaPage.set($event)"
+        />
+      }
+    }
+  </app-state-container>
+</section>
+
+<app-slide-drawer [isOpen]="isTicketDrawerOpen()" title="เปิดคำร้อง HR ใหม่" (closed)="isTicketDrawerOpen.set(false)">
+  <form class="drawer-form" [formGroup]="ticketForm" (ngSubmit)="submitTicketForm()">
+    @if (drawerError(); as err) {
+      <app-status-indicator [label]="err" tone="danger" />
+    }
+    <app-form-field label="หมวดหมู่คำร้อง" forId="tk-cat" [required]="true">
+      <app-select-dropdown inputId="tk-cat" [options]="categoryOptions" [value]="ticketForm.controls.category.value" (valueChange)="ticketForm.controls.category.setValue($event)" />
+    </app-form-field>
+    <app-form-field label="ระดับความเร่งด่วน" forId="tk-pri" [required]="true">
+      <app-select-dropdown inputId="tk-pri" [options]="priorityOptions" [value]="ticketForm.controls.priority.value" (valueChange)="ticketForm.controls.priority.setValue($event)" />
+    </app-form-field>
+    <app-form-field label="หัวข้อคำร้อง" forId="tk-sub" [required]="true">
+      <input id="tk-sub" type="text" class="form-control" formControlName="subject" />
+    </app-form-field>
+    <app-form-field label="รายละเอียด" forId="tk-desc" [required]="true">
+      <textarea id="tk-desc" rows="4" class="form-control" formControlName="description"></textarea>
+    </app-form-field>
+    <div class="drawer-footer">
+      <button type="button" class="btn-secondary focus-ring" (click)="isTicketDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSaving()">{{ isSaving() ? 'กำลังส่ง...' : 'ส่งคำร้อง' }}</button>
+    </div>
+  </form>
+</app-slide-drawer>
+
+<app-slide-drawer [isOpen]="isTicketDetailOpen()" [title]="selectedTicket()?.ticketNumber || 'รายละเอียดคำร้อง'" (closed)="isTicketDetailOpen.set(false)">
+  @if (selectedTicket(); as t) {
+    <div class="drawer-form">
+      <div>
+        <app-status-indicator [label]="t.status" [tone]="getStatusTone(t.status)" />
+        <h3 class="m01-title">{{ t.subject }}</h3>
+        <p class="m01-subtitle">{{ t.description }}</p>
+      </div>
+
+      @if (canManage()) {
+        <div class="card-actions">
+          <button type="button" class="btn-secondary focus-ring" (click)="assignTicketToMe(t)">รับเรื่องนี้</button>
+          <button type="button" class="btn-primary focus-ring" (click)="updateTicketStatus(t, 'RESOLVED')">แก้ไขเสร็จสิ้น</button>
+          <button type="button" class="btn-secondary focus-ring" (click)="updateTicketStatus(t, 'CLOSED')">ปิดคำร้อง</button>
+        </div>
+      }
+
+      <div class="comment-list">
+        @for (c of ticketComments(); track c.id) {
+          <div class="comment-item">
+            <div class="comment-meta">
+              <strong>{{ c.authorEmployeeName }} {{ c.isInternalNote ? '(บันทึกภายใน)' : '' }}</strong>
+              <span class="tabular-nums">{{ formatDate(c.postedAt) }}</span>
+            </div>
+            <p class="comment-body">{{ c.commentText }}</p>
+          </div>
+        }
+      </div>
+
+      <form class="drawer-form" [formGroup]="commentForm" (ngSubmit)="submitCommentForm()">
+        @if (drawerError(); as err) {
+          <app-status-indicator [label]="err" tone="danger" />
+        }
+        <app-form-field label="เพิ่มข้อความตอบกลับ" forId="tk-cmt" [required]="true">
+          <textarea id="tk-cmt" rows="3" class="form-control" formControlName="commentText"></textarea>
+        </app-form-field>
+        @if (canManage()) {
+          <label class="checkbox-row">
+            <input type="checkbox" formControlName="isInternalNote" />
+            <span>บันทึกภายในสำหรับทีม HR เท่านั้น</span>
+          </label>
+        }
+        <div class="drawer-footer">
+          <button type="submit" class="btn-primary focus-ring" [disabled]="isSaving()">{{ isSaving() ? 'กำลังส่ง...' : 'ส่งข้อความ' }}</button>
+        </div>
+      </form>
+    </div>
+  }
+</app-slide-drawer>
+
+<app-slide-drawer [isOpen]="isLetterDrawerOpen()" title="ขอหนังสือรับรองพนักงาน" (closed)="isLetterDrawerOpen.set(false)">
+  <form class="drawer-form" [formGroup]="letterForm" (ngSubmit)="submitLetterForm()">
+    @if (drawerError(); as err) {
+      <app-status-indicator [label]="err" tone="danger" />
+    }
+    <app-form-field label="ประเภทหนังสือรับรอง" forId="lt-type" [required]="true">
+      <app-select-dropdown inputId="lt-type" [options]="letterTypeOptions" [value]="letterForm.controls.letterType.value" (valueChange)="letterForm.controls.letterType.setValue($event)" />
+    </app-form-field>
+    <app-form-field label="ภาษาเอกสาร" forId="lt-lang" [required]="true">
+      <app-select-dropdown inputId="lt-lang" [options]="languageOptions" [value]="letterForm.controls.languageCode.value" (valueChange)="letterForm.controls.languageCode.setValue($event)" />
+    </app-form-field>
+    <app-form-field label="วัตถุประสงค์ในการนำไปใช้" forId="lt-purp" [required]="true">
+      <input id="lt-purp" type="text" class="form-control" placeholder="เช่น ยื่นขอสินเชื่อธนาคาร / ทำวีซ่า" formControlName="purpose" />
+    </app-form-field>
+    @if (canManage()) {
+      <label class="checkbox-row">
+        <input type="checkbox" formControlName="autoIssue" />
+        <span>อนุมัติและลงนามดิจิทัลอัตโนมัติทันที</span>
+      </label>
+    }
+    <div class="drawer-footer">
+      <button type="button" class="btn-secondary focus-ring" (click)="isLetterDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSaving()">{{ isSaving() ? 'กำลังสร้าง...' : 'สร้างหนังสือรับรอง' }}</button>
+    </div>
+  </form>
+</app-slide-drawer>
+
+<app-slide-drawer [isOpen]="isArticleViewOpen()" [title]="selectedArticle()?.title || 'บทความคลังความรู้'" (closed)="isArticleViewOpen.set(false)">
+  @if (selectedArticle(); as a) {
+    <div class="drawer-form">
+      <span class="m01-stage-code font-mono">{{ a.code }} · {{ a.category }} · เข้าชม {{ a.viewCount }} ครั้ง</span>
+      <p class="m01-subtitle">{{ a.summary }}</p>
+      <div class="comment-item">
+        <p class="comment-body">{{ a.contentMarkdown }}</p>
+      </div>
+    </div>
+  }
+</app-slide-drawer>
+
+<app-slide-drawer [isOpen]="isArticleDrawerOpen()" title="เพิ่มบทความคลังความรู้ FAQ" (closed)="isArticleDrawerOpen.set(false)">
+  <form class="drawer-form" [formGroup]="articleForm" (ngSubmit)="submitArticleForm()">
+    @if (drawerError(); as err) {
+      <app-status-indicator [label]="err" tone="danger" />
+    }
+    <app-form-field label="รหัสบทความ" forId="kb-code" [required]="true">
+      <input id="kb-code" type="text" class="form-control" placeholder="เช่น KB-LEAVE-01" formControlName="code" />
+    </app-form-field>
+    <app-form-field label="หมวดหมู่" forId="kb-cat" [required]="true">
+      <app-select-dropdown inputId="kb-cat" [options]="categoryOptions" [value]="articleForm.controls.category.value" (valueChange)="articleForm.controls.category.setValue($event)" />
+    </app-form-field>
+    <app-form-field label="หัวข้อบทความ" forId="kb-title" [required]="true">
+      <input id="kb-title" type="text" class="form-control" formControlName="title" />
+    </app-form-field>
+    <app-form-field label="สรุปย่อ" forId="kb-sum" [required]="true">
+      <input id="kb-sum" type="text" class="form-control" formControlName="summary" />
+    </app-form-field>
+    <app-form-field label="เนื้อหา (Markdown)" forId="kb-body" [required]="true">
+      <textarea id="kb-body" rows="5" class="form-control" formControlName="contentMarkdown"></textarea>
+    </app-form-field>
+    <label class="checkbox-row">
+      <input type="checkbox" formControlName="isPublished" />
+      <span>เผยแพร่บทความทันที</span>
+    </label>
+    <div class="drawer-footer">
+      <button type="button" class="btn-secondary focus-ring" (click)="isArticleDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSaving()">{{ isSaving() ? 'กำลังบันทึก...' : 'บันทึกบทความ' }}</button>
+    </div>
+  </form>
+</app-slide-drawer>
+
+<app-slide-drawer [isOpen]="isSlaDrawerOpen()" title="เพิ่มนโยบาย SLA" (closed)="isSlaDrawerOpen.set(false)">
+  <form class="drawer-form" [formGroup]="slaForm" (ngSubmit)="submitSlaForm()">
+    @if (drawerError(); as err) {
+      <app-status-indicator [label]="err" tone="danger" />
+    }
+    <app-form-field label="รหัส SLA" forId="sla-code" [required]="true">
+      <input id="sla-code" type="text" class="form-control" placeholder="เช่น SLA-PAY-URG" formControlName="code" />
+    </app-form-field>
+    <app-form-field label="ชื่อนโยบาย SLA" forId="sla-name" [required]="true">
+      <input id="sla-name" type="text" class="form-control" formControlName="name" />
+    </app-form-field>
+    <app-form-field label="หมวดหมู่" forId="sla-cat" [required]="true">
+      <app-select-dropdown inputId="sla-cat" [options]="categoryOptions" [value]="slaForm.controls.category.value" (valueChange)="slaForm.controls.category.setValue($event)" />
+    </app-form-field>
+    <app-form-field label="ระดับความเร่งด่วน" forId="sla-pri" [required]="true">
+      <app-select-dropdown inputId="sla-pri" [options]="priorityOptions" [value]="slaForm.controls.priority.value" (valueChange)="slaForm.controls.priority.setValue($event)" />
+    </app-form-field>
+    <app-form-field label="เวลาตอบกลับครั้งแรก (ชั่วโมง)" forId="sla-fr" [required]="true">
+      <input id="sla-fr" type="number" min="1" class="form-control tabular-nums" formControlName="firstResponseHours" />
+    </app-form-field>
+    <app-form-field label="เวลาแก้ไขเสร็จสิ้น (ชั่วโมง)" forId="sla-res" [required]="true">
+      <input id="sla-res" type="number" min="1" class="form-control tabular-nums" formControlName="resolutionHours" />
+    </app-form-field>
+    <div class="drawer-footer">
+      <button type="button" class="btn-secondary focus-ring" (click)="isSlaDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSaving()">{{ isSaving() ? 'กำลังบันทึก...' : 'บันทึกนโยบาย SLA' }}</button>
+    </div>
+  </form>
+</app-slide-drawer>

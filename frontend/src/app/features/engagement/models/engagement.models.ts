@@ -44,3 +44,79 @@ export interface MyEngagementSummaryDto {
   receivedCount: number;
   sentCount: number;
 }
+
+export interface CompanyAnnouncementDto {
+  id: string;
+  code: string;
+  title: string;
+  category: string;
+  contentMarkdown: string;
+  isPinned: boolean;
+  requiresAcknowledgement: boolean;
+  targetBranchId: string | null;
+  publishedByEmployeeId: string;
+  publishedByName: string;
+  publishedAt: string;
+  expiresAt: string | null;
+  readCount: number;
+  hasRead: boolean;
+  acknowledgedAt: string | null;
+}
+
+export interface CreateAnnouncementRequest {
+  code: string;
+  title: string;
+  category: string;
+  contentMarkdown: string;
+  isPinned: boolean;
+  requiresAcknowledgement: boolean;
+}
+
+export interface AnnouncementReadReceiptDto {
+  announcementId: string;
+  employeeId: string;
+  readAt: string;
+  acknowledgedAt: string | null;
+  readCount: number;
+  hasRead: boolean;
+}
+
+export interface PulseSurveyEnpsSummaryDto {
+  totalResponses: number;
+  promoters: number;
+  passives: number;
+  detractors: number;
+  enpsScore: number;
+}
+
+export interface PulseSurveyDto {
+  id: string;
+  code: string;
+  title: string;
+  description: string;
+  questionPrompt: string;
+  surveyType: string;
+  isAnonymous: boolean;
+  startDate: string;
+  endDate: string;
+  status: string;
+  hasResponded: boolean;
+  enpsSummary: PulseSurveyEnpsSummaryDto;
+}
+
+export interface CreatePulseSurveyRequest {
+  code: string;
+  title: string;
+  description: string;
+  questionPrompt: string;
+  surveyType: string;
+  isAnonymous: boolean;
+  startDate: string;
+  endDate: string;
+  publishImmediately: boolean;
+}
+
+export interface RespondPulseSurveyRequest {
+  score: number;
+  comment: string | null;
+}

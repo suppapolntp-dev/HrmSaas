@@ -83,6 +83,31 @@ public static class RlsMigrationSql
         "cash_advance_settlements"
     ];
 
+    public static readonly string[] Phase2BTables =
+    [
+        "offboarding_cases",
+        "offboarding_clearance_items",
+        "retirement_policies",
+        "retirement_schedules",
+        "disciplinary_cases",
+        "warning_letters",
+        "grievance_reports",
+        "severance_rule_configs",
+        "pdpa_consent_versions",
+        "pdpa_consent_records",
+        "data_retention_policies",
+        "ohs_incidents",
+        "hr_sla_policies",
+        "hr_tickets",
+        "hr_ticket_comments",
+        "knowledge_articles",
+        "generated_hr_letters",
+        "company_announcements",
+        "announcement_read_receipts",
+        "pulse_surveys",
+        "pulse_survey_responses"
+    ];
+
     public static string GetEnableCalendarRlsSql()
     {
         var sql = new StringBuilder();
@@ -123,6 +148,30 @@ public static class RlsMigrationSql
     {
         var sql = new StringBuilder();
         foreach (string tableName in Phase2ATables)
+        {
+            sql.AppendLine($"DROP POLICY IF EXISTS tenant_isolation_policy ON \"{tableName}\";");
+            sql.AppendLine($"ALTER TABLE \"{tableName}\" DISABLE ROW LEVEL SECURITY;");
+        }
+
+        return sql.ToString();
+    }
+
+    public static string GetEnablePhase2BRlsSql()
+    {
+        var sql = new StringBuilder();
+        foreach (string tableName in Phase2BTables)
+        {
+            sql.AppendLine($"ALTER TABLE \"{tableName}\" ENABLE ROW LEVEL SECURITY;");
+            sql.AppendLine(BuildStrictTenantPolicySql(tableName));
+        }
+
+        return sql.ToString();
+    }
+
+    public static string GetDisablePhase2BRlsSql()
+    {
+        var sql = new StringBuilder();
+        foreach (string tableName in Phase2BTables)
         {
             sql.AppendLine($"DROP POLICY IF EXISTS tenant_isolation_policy ON \"{tableName}\";");
             sql.AppendLine($"ALTER TABLE \"{tableName}\" DISABLE ROW LEVEL SECURITY;");

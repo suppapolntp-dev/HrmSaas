@@ -2,11 +2,15 @@ using HrmSaas.Domain.Assets;
 using HrmSaas.Domain.Attendance;
 using HrmSaas.Domain.Audit;
 using HrmSaas.Domain.Compensation;
+using HrmSaas.Domain.Compliance;
 using HrmSaas.Domain.Employees;
 using HrmSaas.Domain.Engagement;
 using HrmSaas.Domain.Expenses;
+using HrmSaas.Domain.Helpdesk;
 using HrmSaas.Domain.Identity;
+using HrmSaas.Domain.LaborRelations;
 using HrmSaas.Domain.Learning;
+using HrmSaas.Domain.Offboarding;
 using HrmSaas.Domain.Organizations;
 using HrmSaas.Domain.Payroll;
 using HrmSaas.Domain.Performance;
@@ -97,6 +101,31 @@ public interface IAppDbContext
 
     DbSet<RecognitionBadge> RecognitionBadges { get; }
     DbSet<EmployeeRecognition> EmployeeRecognitions { get; }
+    DbSet<CompanyAnnouncement> CompanyAnnouncements { get; }
+    DbSet<AnnouncementReadReceipt> AnnouncementReadReceipts { get; }
+    DbSet<PulseSurvey> PulseSurveys { get; }
+    DbSet<PulseSurveyResponse> PulseSurveyResponses { get; }
+
+    DbSet<OffboardingCase> OffboardingCases { get; }
+    DbSet<OffboardingClearanceItem> OffboardingClearanceItems { get; }
+    DbSet<RetirementPolicy> RetirementPolicies { get; }
+    DbSet<RetirementSchedule> RetirementSchedules { get; }
+
+    DbSet<DisciplinaryCase> DisciplinaryCases { get; }
+    DbSet<WarningLetter> WarningLetters { get; }
+    DbSet<GrievanceReport> GrievanceReports { get; }
+    DbSet<SeveranceRuleConfig> SeveranceRuleConfigs { get; }
+
+    DbSet<PdpaConsentVersion> PdpaConsentVersions { get; }
+    DbSet<PdpaConsentRecord> PdpaConsentRecords { get; }
+    DbSet<DataRetentionPolicy> DataRetentionPolicies { get; }
+    DbSet<OhsIncident> OhsIncidents { get; }
+
+    DbSet<HrSlaPolicy> HrSlaPolicies { get; }
+    DbSet<HrTicket> HrTickets { get; }
+    DbSet<HrTicketComment> HrTicketComments { get; }
+    DbSet<KnowledgeArticle> KnowledgeArticles { get; }
+    DbSet<GeneratedHrLetter> GeneratedHrLetters { get; }
 
     DbSet<AuditLog> AuditLogs { get; }
 

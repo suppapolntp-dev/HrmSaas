@@ -56,6 +56,7 @@ export const SIDEBAR_NAV_GROUPS: readonly NavGroup[] = [
       { label: 'แผนกและตำแหน่ง', route: '/org/departments-positions', icon: 'sitemap', permission: 'org.structure.manage', keywords: ['department', 'position', 'org', 'แผนก', 'ตำแหน่ง'] },
       { label: 'รายชื่อพนักงาน', route: '/employees/list', icon: 'users', permission: 'employee.read', keywords: ['employee', 'staff', 'directory', 'พนักงาน'] },
       { label: 'รับพนักงานใหม่', route: '/employees/onboarding', icon: 'user-plus', permission: 'employee.create', keywords: ['onboarding', 'hire', 'รับพนักงาน'] },
+      { label: 'การพ้นสภาพและเกษียณ', route: '/employees/offboarding', icon: 'users', permissions: ['offboarding.read', 'offboarding.manage'], keywords: ['offboarding', 'retirement', 'clearance', 'ลาออก', 'เกษียณ'] },
     ],
   },
   {
@@ -97,6 +98,15 @@ export const SIDEBAR_NAV_GROUPS: readonly NavGroup[] = [
       { label: 'ทรัพย์สินบริษัท', route: '/assets', icon: 'grid', permissions: ['portal.asset.read', 'asset.manage'], keywords: ['asset', 'equipment', 'ทรัพย์สิน'] },
       { label: 'ชื่นชมพนักงาน', route: '/engagement', icon: 'bolt', permissions: ['portal.engagement.read', 'engagement.manage'], keywords: ['engagement', 'kudos', 'ชื่นชม'] },
       { label: 'วิเคราะห์ผู้บริหาร', route: '/analytics', icon: 'dashboard', permission: 'analytics.executive.read', keywords: ['analytics', 'executive', 'report', 'วิเคราะห์'] },
+    ],
+  },
+  {
+    groupKey: 'compliance-service',
+    groupLabel: 'แรงงานสัมพันธ์และบริการ',
+    items: [
+      { label: 'วินัยและแรงงานสัมพันธ์', route: '/labor-relations', icon: 'shield', permissions: ['labor_relations.read', 'labor_relations.manage'], keywords: ['disciplinary', 'warning', 'grievance', 'severance', 'วินัย', 'ใบเตือน', 'ค่าชดเชย'] },
+      { label: 'PDPA และความปลอดภัย (จป.)', route: '/compliance', icon: 'file-text', permissions: ['compliance.read', 'compliance.manage'], keywords: ['pdpa', 'consent', 'retention', 'ohs', 'safety', 'ความปลอดภัย'] },
+      { label: 'บริการพนักงาน (Helpdesk)', route: '/helpdesk', icon: 'inbox', permissions: ['helpdesk.read', 'helpdesk.manage'], keywords: ['helpdesk', 'ticket', 'faq', 'letter', 'หนังสือรับรอง', 'สอบถาม'] },
     ],
   },
 ];

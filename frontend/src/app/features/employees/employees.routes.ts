@@ -23,6 +23,11 @@ export const EMPLOYEES_ROUTES: Routes = [
     data: { title: 'รับพนักงานใหม่' },
   },
   {
+    path: 'offboarding',
+    loadChildren: () =>
+      import('../offboarding/offboarding.routes').then((m) => m.OFFBOARDING_ROUTES),
+  },
+  {
     path: ':id',
     canMatch: [permissionGuard('employee.read')],
     component: EmployeeDetailPageComponent,

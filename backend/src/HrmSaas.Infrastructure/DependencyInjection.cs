@@ -5,11 +5,15 @@ using HrmSaas.Application.Features.Attendance;
 using HrmSaas.Application.Features.Auth;
 using HrmSaas.Application.Features.Calendar;
 using HrmSaas.Application.Features.Compensation;
+using HrmSaas.Application.Features.Compliance;
 using HrmSaas.Application.Features.Dashboard;
 using HrmSaas.Application.Features.Employees;
 using HrmSaas.Application.Features.Engagement;
 using HrmSaas.Application.Features.Expenses;
+using HrmSaas.Application.Features.Helpdesk;
+using HrmSaas.Application.Features.LaborRelations;
 using HrmSaas.Application.Features.Learning;
+using HrmSaas.Application.Features.Offboarding;
 using HrmSaas.Application.Features.Organizations;
 using HrmSaas.Application.Features.Payroll;
 using HrmSaas.Application.Features.Performance;
@@ -84,6 +88,10 @@ public static class DependencyInjection
         services.AddScoped<EngagementService>();
         services.AddScoped<AnalyticsService>();
         services.AddScoped<CalendarService>();
+        services.AddScoped<IOffboardingService, OffboardingService>();
+        services.AddScoped<ILaborRelationsService, LaborRelationsService>();
+        services.AddScoped<IComplianceService, ComplianceService>();
+        services.AddScoped<IHelpdeskService, HelpdeskService>();
 
         services.AddAuthentication(SessionAuthDefaults.AuthenticationScheme)
             .AddScheme<AuthenticationSchemeOptions, CookieSessionAuthHandler>(

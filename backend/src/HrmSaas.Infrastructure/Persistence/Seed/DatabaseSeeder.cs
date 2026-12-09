@@ -3,11 +3,15 @@ using System.Security.Cryptography;
 using HrmSaas.Domain.Assets;
 using HrmSaas.Domain.Attendance;
 using HrmSaas.Domain.Compensation;
+using HrmSaas.Domain.Compliance;
 using HrmSaas.Domain.Employees;
 using HrmSaas.Domain.Engagement;
 using HrmSaas.Domain.Expenses;
+using HrmSaas.Domain.Helpdesk;
 using HrmSaas.Domain.Identity;
+using HrmSaas.Domain.LaborRelations;
 using HrmSaas.Domain.Learning;
+using HrmSaas.Domain.Offboarding;
 using HrmSaas.Domain.Organizations;
 using HrmSaas.Domain.Payroll;
 using HrmSaas.Domain.Performance;
@@ -221,7 +225,16 @@ public sealed class DatabaseSeeder
             ("portal.calendar.read", "PORTAL", "ดูปฏิทินวันหยุดและกิจกรรมของบริษัท"),
             ("org.calendar.manage", "ORGANIZATION", "จัดการปฏิทินวันหยุดนักขัตฤกษ์และกิจกรรมบริษัท"),
             ("portal.welfare.read", "PORTAL", "ดูนโยบายสวัสดิการ ยื่นเบิกสวัสดิการ และขอกู้ยืมสวัสดิการของตนเอง"),
-            ("compensation.manage", "COMPENSATION", "จัดการโครงสร้างเงินเดือน สวัสดิการ ประกันกลุ่ม และสินเชื่อพนักงาน")
+            ("compensation.manage", "COMPENSATION", "จัดการโครงสร้างเงินเดือน สวัสดิการ ประกันกลุ่ม และสินเชื่อพนักงาน"),
+            ("offboarding.read", "OFFBOARDING", "ดูรายการพ้นสภาพพนักงาน Clearance และกำหนดการเกษียณอายุ"),
+            ("offboarding.manage", "OFFBOARDING", "จัดการการลาออก Clearance คืนทรัพย์สิน และนโยบายเกษียณอายุ"),
+            ("labor_relations.read", "LABOR_RELATIONS", "ดูข้อมูลวินัยพนักงาน ใบเตือน และการร้องเรียน"),
+            ("labor_relations.manage", "LABOR_RELATIONS", "จัดการคดีวินัย ใบเตือน คำร้องเรียน และเกณฑ์ค่าชดเชย"),
+            ("compliance.read", "COMPLIANCE", "ดูสถานะ PDPA นโยบายเก็บข้อมูล และรายงานความปลอดภัย จป."),
+            ("compliance.manage", "COMPLIANCE", "จัดการความยินยอม PDPA นโยบายลบข้อมูล และอุบัติเหตุในการทำงาน"),
+            ("helpdesk.read", "HELPDESK", "เปิด Ticket สอบถาม HR อ่านคู่มือพนักงาน และขอหนังสือรับรอง"),
+            ("helpdesk.manage", "HELPDESK", "จัดการคิว HR Ticket ตั้งค่า SLA คู่มือพนักงาน และออกหนังสือรับรอง"),
+            ("engagement.announce.manage", "ENGAGEMENT", "จัดการประกาศข่าวสารบริษัทและแบบสำรวจ eNPS / Pulse Survey")
         };
 
         var existingByCode = new Dictionary<string, Permission>(StringComparer.OrdinalIgnoreCase);
@@ -963,6 +976,7 @@ public sealed class DatabaseSeeder
         await EnsureEngagementSeedAsync(dbContext, employees, cancellationToken);
         await EnsureCalendarSeedAsync(dbContext, cancellationToken);
         await EnsurePhase2ASeedAsync(dbContext, employees, cancellationToken);
+        await EnsurePhase2BSeedAsync(dbContext, employees, cancellationToken);
     }
 
     private static async Task EnsureExtendedRolePermissionsAsync(
@@ -981,13 +995,14 @@ public sealed class DatabaseSeeder
             ["USER"] = [
                 "portal.performance.read", "portal.learning.read", "portal.expense.read",
                 "portal.asset.read", "portal.engagement.read", "portal.calendar.read",
-                "portal.welfare.read"
+                "portal.welfare.read", "helpdesk.read"
             ],
             ["OPERATION"] = [
                 "portal.performance.read", "portal.learning.read", "portal.expense.read",
                 "portal.asset.read", "portal.engagement.read", "portal.calendar.read",
                 "portal.welfare.read",
-                "recruitment.read", "performance.manage"
+                "recruitment.read", "performance.manage",
+                "offboarding.read", "labor_relations.read", "compliance.read", "helpdesk.read"
             ],
             ["HR"] = [
                 "portal.performance.read", "portal.learning.read", "portal.expense.read",
@@ -996,13 +1011,19 @@ public sealed class DatabaseSeeder
                 "recruitment.read", "recruitment.manage", "performance.manage",
                 "learning.manage", "expense.manage", "asset.manage",
                 "engagement.manage", "analytics.executive.read", "org.calendar.manage",
-                "compensation.manage"
+                "compensation.manage",
+                "offboarding.read", "offboarding.manage",
+                "labor_relations.read", "labor_relations.manage",
+                "compliance.read", "compliance.manage",
+                "helpdesk.read", "helpdesk.manage",
+                "engagement.announce.manage"
             ],
             ["ACCOUNTING"] = [
                 "portal.performance.read", "portal.learning.read", "portal.expense.read",
                 "portal.asset.read", "portal.engagement.read", "portal.calendar.read",
                 "portal.welfare.read",
-                "expense.manage", "analytics.executive.read", "compensation.manage"
+                "expense.manage", "analytics.executive.read", "compensation.manage",
+                "offboarding.read", "helpdesk.read"
             ],
             ["ADMIN"] = [
                 "portal.performance.read", "portal.learning.read", "portal.expense.read",
@@ -1011,13 +1032,19 @@ public sealed class DatabaseSeeder
                 "recruitment.read", "recruitment.manage", "performance.manage",
                 "learning.manage", "expense.manage", "asset.manage",
                 "engagement.manage", "analytics.executive.read", "org.calendar.manage",
-                "compensation.manage"
+                "compensation.manage",
+                "offboarding.read", "offboarding.manage",
+                "labor_relations.read", "labor_relations.manage",
+                "compliance.read", "compliance.manage",
+                "helpdesk.read", "helpdesk.manage",
+                "engagement.announce.manage"
             ],
             ["IT"] = [
                 "portal.performance.read", "portal.learning.read", "portal.expense.read",
                 "portal.asset.read", "portal.engagement.read", "portal.calendar.read",
                 "portal.welfare.read",
-                "asset.manage"
+                "asset.manage",
+                "offboarding.read", "compliance.read", "helpdesk.read", "helpdesk.manage"
             ]
         };
 
@@ -1467,6 +1494,153 @@ public sealed class DatabaseSeeder
                     MeritBonusMatrix.Create(DemoTenantId, DemoCompanyId, cycle.Id, "C", 2.50m, 3.49m, 3.50m, 100.00m, "Meets Expectations"),
                     MeritBonusMatrix.Create(DemoTenantId, DemoCompanyId, cycle.Id, "D", 0.00m, 2.49m, 0.00m, 0.00m, "Needs Improvement (PIP Eligible)"));
             }
+        }
+    }
+
+    private static async Task EnsurePhase2BSeedAsync(
+        AppDbContext dbContext,
+        List<Employee> employees,
+        CancellationToken cancellationToken)
+    {
+        DateTimeOffset now = DateTimeOffset.UtcNow;
+        Employee leadEmp = employees[0];
+        Employee hrEmp = employees.Count > 1 ? employees[1] : employees[0];
+        Employee targetEmp = employees[employees.Count - 1];
+
+        // 1. Offboarding & Retirement
+        bool hasRetirementPolicies = await dbContext.RetirementPolicies
+            .IgnoreQueryFilters()
+            .AnyAsync(x => x.CompanyId == DemoCompanyId && !x.IsDeleted, cancellationToken);
+
+        if (!hasRetirementPolicies)
+        {
+            var pol60 = RetirementPolicy.Create(DemoTenantId, DemoCompanyId, "RET-TH-60", "เกษียณอายุตามเกณฑ์มาตรฐาน (60 ปี)", 60, 180, true, "จ่ายเงินกองทุน PVD 100% + ค่าชดเชย ม.118/1");
+            var pol55 = RetirementPolicy.Create(DemoTenantId, DemoCompanyId, "RET-EARLY-55", "โครงการเกษียณอายุก่อนกำหนด (55 ปี)", 55, 90, true, "จ่ายเงินกองทุน PVD 100% ตามเงื่อนไขโครงการ");
+            dbContext.RetirementPolicies.AddRange(pol60, pol55);
+
+            var sched = RetirementSchedule.Create(DemoTenantId, DemoCompanyId, leadEmp.Id, pol60.Id, new DateOnly(2028, 12, 31), 950000m, 1250000m, hrEmp.Id);
+            sched.MarkNotified(now.AddDays(-10));
+            dbContext.RetirementSchedules.Add(sched);
+
+            var offCase = OffboardingCase.Create(DemoTenantId, DemoCompanyId, "OFF-2026-0001", targetEmp.Id, OffboardingType.Resignation, new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 31), new DateOnly(2027, 1, 1), "ศึกษาต่อระดับปริญญาโทต่างประเทศ");
+            offCase.StartClearance(now.AddDays(-5));
+            dbContext.OffboardingCases.Add(offCase);
+
+            var itemIt = OffboardingClearanceItem.Create(DemoTenantId, DemoCompanyId, offCase.Id, ClearanceDepartmentCode.It, "ส่งคืนโน้ตบุ๊ก MacBook Pro และคีย์การ์ดเข้าอาคาร", null, leadEmp.Id);
+            var itemHr = OffboardingClearanceItem.Create(DemoTenantId, DemoCompanyId, offCase.Id, ClearanceDepartmentCode.Hr, "สัมภาษณ์ Exit Interview และรับรองเอกสาร 50 ทวิ", null, hrEmp.Id);
+            itemHr.Clear(hrEmp.Id, "สัมภาษณ์ Exit Interview เรียบร้อยแล้ว", now.AddDays(-1));
+            var itemFin = OffboardingClearanceItem.Create(DemoTenantId, DemoCompanyId, offCase.Id, ClearanceDepartmentCode.Finance, "ตรวจสอบยอดเงินทดรองจ่ายและปิดยอดสินเชื่อพนักงาน", null, hrEmp.Id);
+            dbContext.OffboardingClearanceItems.AddRange(itemIt, itemHr, itemFin);
+        }
+
+        // 2. Disciplinary & Labor Relations
+        bool hasSeveranceRules = await dbContext.SeveranceRuleConfigs
+            .IgnoreQueryFilters()
+            .AnyAsync(x => x.CompanyId == DemoCompanyId && !x.IsDeleted, cancellationToken);
+
+        if (!hasSeveranceRules)
+        {
+            dbContext.SeveranceRuleConfigs.AddRange(
+                SeveranceRuleConfig.Create(DemoTenantId, DemoCompanyId, "TH-SEV-120D", "TH", 120, 364, 30, 30, "อายุงานครบ 120 วัน แต่ไม่ครบ 1 ปี (ค่าชดเชย 30 วัน)"),
+                SeveranceRuleConfig.Create(DemoTenantId, DemoCompanyId, "TH-SEV-1Y", "TH", 365, 1094, 90, 30, "อายุงานครบ 1 ปี แต่ไม่ครบ 3 ปี (ค่าชดเชย 90 วัน)"),
+                SeveranceRuleConfig.Create(DemoTenantId, DemoCompanyId, "TH-SEV-3Y", "TH", 1095, 2189, 180, 30, "อายุงานครบ 3 ปี แต่ไม่ครบ 6 ปี (ค่าชดเชย 180 วัน)"),
+                SeveranceRuleConfig.Create(DemoTenantId, DemoCompanyId, "TH-SEV-6Y", "TH", 2190, 3649, 240, 30, "อายุงานครบ 6 ปี แต่ไม่ครบ 10 ปี (ค่าชดเชย 240 วัน)"),
+                SeveranceRuleConfig.Create(DemoTenantId, DemoCompanyId, "TH-SEV-10Y", "TH", 3650, 7299, 300, 30, "อายุงานครบ 10 ปี แต่ไม่ครบ 20 ปี (ค่าชดเชย 300 วัน)"),
+                SeveranceRuleConfig.Create(DemoTenantId, DemoCompanyId, "TH-SEV-20Y", "TH", 7300, null, 400, 30, "อายุงานครบ 20 ปีขึ้นไป (ค่าชดเชย 400 วัน)"));
+
+            var discCase = DisciplinaryCase.Create(DemoTenantId, DemoCompanyId, "DISC-2026-0001", targetEmp.Id, leadEmp.Id, DisciplinaryCategory.Attendance, DisciplinarySeverity.Low, new DateOnly(2026, 11, 15), "มาปฏิบัติงานสายเกินเกณฑ์ 3 ครั้งในรอบเดือน", "บันทึกการตักเตือนและติดตามปรับปรุงพฤติกรรมการลงเวลา");
+            discCase.RecordAction("ออกหนังสือตักเตือนลายลักษณ์อักษรฉบับที่ 1", now.AddDays(-12));
+            dbContext.DisciplinaryCases.Add(discCase);
+
+            var warning = WarningLetter.Create(DemoTenantId, DemoCompanyId, discCase.Id, targetEmp.Id, hrEmp.Id, "WL-2026-0001", WarningLevel.WrittenFirst, new DateOnly(2026, 11, 18), new DateOnly(2027, 11, 18), "หนังสือตักเตือนกรณีมาทำงานสายเกินเกณฑ์", "ขอให้ปรับปรุงการลงเวลาเข้างานให้ตรงตามเวลาที่บริษัทกำหนด มีผลบังคับใช้ 1 ปี");
+            warning.Acknowledge(now.AddDays(-10));
+            dbContext.WarningLetters.Add(warning);
+
+            var grievance = GrievanceReport.Create(DemoTenantId, DemoCompanyId, "GRV-2026-0001", null, true, GrievanceCategory.Safety, "แสงสว่างบริเวณลานจอดรถชั้นใต้ดินไม่เพียงพอ", "ขอให้ฝ่ายอาคารและ จป. ตรวจสอบและเพิ่มไฟส่องสว่างบริเวณทางเดินโซน B");
+            grievance.AssignToHr(hrEmp.Id, now.AddDays(-3));
+            dbContext.GrievanceReports.Add(grievance);
+        }
+
+        // 3. PDPA & Legal Compliance
+        bool hasPdpaVersions = await dbContext.PdpaConsentVersions
+            .IgnoreQueryFilters()
+            .AnyAsync(x => x.CompanyId == DemoCompanyId && !x.IsDeleted, cancellationToken);
+
+        if (!hasPdpaVersions)
+        {
+            var pdpaEmp = PdpaConsentVersion.Create(DemoTenantId, DemoCompanyId, "PDPA-EMP-V1", "1.0", "นโยบายคุ้มครองข้อมูลส่วนบุคคลสำหรับพนักงาน (Employee Privacy Notice)", "บริษัทเก็บรวบรวมและประมวลผลข้อมูลส่วนบุคคลเพื่อการบริหารทรัพยากรบุคคล การจ่ายเงินเดือน และสวัสดิการตามกฎหมายแรงงาน", PdpaPurposeCategory.Employment, new DateOnly(2026, 1, 1));
+            var pdpaRec = PdpaConsentVersion.Create(DemoTenantId, DemoCompanyId, "PDPA-REC-V1", "1.0", "นโยบายคุ้มครองข้อมูลส่วนบุคคลสำหรับผู้สมัครงาน (Candidate Privacy Notice)", "บริษัทเก็บรวบรวมประวัติการศึกษาและประสบการณ์ทำงานเพื่อพิจารณาคัดเลือกบุคลากร", PdpaPurposeCategory.Recruitment, new DateOnly(2026, 1, 1));
+            dbContext.PdpaConsentVersions.AddRange(pdpaEmp, pdpaRec);
+
+            foreach (Employee emp in employees.Take(3))
+            {
+                dbContext.PdpaConsentRecords.Add(PdpaConsentRecord.Create(
+                    DemoTenantId,
+                    DemoCompanyId,
+                    pdpaEmp.Id,
+                    emp.Id,
+                    $"{emp.EmployeeCode.ToLowerInvariant()}@demo.hrmsaas.local",
+                    $"{emp.FirstName} {emp.LastName}",
+                    now.AddDays(-30),
+                    "127.0.0.1"));
+            }
+
+            dbContext.DataRetentionPolicies.AddRange(
+                DataRetentionPolicy.Create(DemoTenantId, DemoCompanyId, "RET-CANDIDATE-1Y", DataRetentionCategory.CandidateProfile, 365, RetentionActionOnExpiry.Anonymize, "พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA)"),
+                DataRetentionPolicy.Create(DemoTenantId, DemoCompanyId, "RET-PAYSLIP-10Y", DataRetentionCategory.PayslipTax, 3650, RetentionActionOnExpiry.Archive, "ประมวลรัษฎากร และกฎหมายแรงงาน"));
+
+            var ohs = OhsIncident.Create(DemoTenantId, DemoCompanyId, "OHS-2026-0001", targetEmp.Id, DemoBranchId, now.AddDays(-14), "คลังสินค้าโซน A สำนักงานใหญ่", OhsSeverity.Minor, "พนักงานสะดุดสายไฟบริเวณทางเดิน ได้รับบาดเจ็บเล็กน้อย", 0, false);
+            ohs.UpdateInvestigation("จัดเก็บสายไฟไม่เรียบร้อย", "ติดตั้งรางครอบสายไฟและติดป้ายเตือน", OhsIncidentStatus.Closed, now.AddDays(-7));
+            dbContext.OhsIncidents.Add(ohs);
+        }
+
+        // 4. HR Helpdesk & Case Management
+        bool hasSlaPolicies = await dbContext.HrSlaPolicies
+            .IgnoreQueryFilters()
+            .AnyAsync(x => x.CompanyId == DemoCompanyId && !x.IsDeleted, cancellationToken);
+
+        if (!hasSlaPolicies)
+        {
+            var slaPayroll = HrSlaPolicy.Create(DemoTenantId, DemoCompanyId, "SLA-PAYROLL-HIGH", "SLA คำถามเงินเดือนและภาษี (เร่งด่วน)", HelpdeskCategory.Payroll, HelpdeskPriority.High, 4, 24);
+            var slaDoc = HrSlaPolicy.Create(DemoTenantId, DemoCompanyId, "SLA-DOC-NORMAL", "SLA คำขอหนังสือรับรองพนักงาน", HelpdeskCategory.DocumentRequest, HelpdeskPriority.Normal, 8, 48);
+            dbContext.HrSlaPolicies.AddRange(slaPayroll, slaDoc);
+
+            var tkt1 = HrTicket.Create(DemoTenantId, DemoCompanyId, "TKT-2026-0001", targetEmp.Id, HelpdeskCategory.Payroll, HelpdeskPriority.High, "สอบถามรายละเอียดการหักภาษี ณ ที่จ่ายเดือนพฤศจิกายน", "รบกวนทีม HR/บัญชี ช่วยตรวจสอบรายการลดหย่อนประกันชีวิตในสลิปเดือนล่าสุดครับ", slaPayroll.Id, now.AddHours(24));
+            tkt1.Assign(hrEmp.Id, now.AddHours(-2));
+            var tkt2 = HrTicket.Create(DemoTenantId, DemoCompanyId, "TKT-2026-0002", targetEmp.Id, HelpdeskCategory.DocumentRequest, HelpdeskPriority.Normal, "ขอหนังสือรับรองเงินเดือนเพื่อยื่นกู้สินเชื่อบ้าน", "ขอเป็นฉบับภาษาไทย ระบุเงินเดือนและอายุงานครับ", slaDoc.Id, now.AddHours(48));
+            dbContext.HrTickets.AddRange(tkt1, tkt2);
+
+            dbContext.HrTicketComments.Add(HrTicketComment.Create(DemoTenantId, DemoCompanyId, tkt1.Id, hrEmp.Id, "ได้รับเรื่องแล้ว กำลังประสานงานฝ่ายบัญชีตรวจสอบข้อมูลให้ภายในวันนี้ค่ะ", false, now.AddHours(-1)));
+
+            dbContext.KnowledgeArticles.AddRange(
+                KnowledgeArticle.Create(DemoTenantId, DemoCompanyId, "KB-LEAVE-001", "LEAVE", "คู่มือการยื่นใบลาและเกณฑ์วันหยุดประจำปี 2026", "สรุปสิทธิ์วันลาพักร้อน ลาป่วย ลากิจ และขั้นตอนการอนุมัติ", "พนักงานสามารถยื่นใบลาล่วงหน้าผ่านเมนู ESS Portal > Leave Requests โดยระบบจะส่งต่อให้หัวหน้างานอนุมัติอัตโนมัติ", true, now.AddDays(-60)),
+                KnowledgeArticle.Create(DemoTenantId, DemoCompanyId, "KB-PAYROLL-001", "PAYROLL", "กำหนดการตัดรอบเงินเดือนและสิทธิลดหย่อนภาษี", "วันตัดรอบเวลาเข้า-ออกงาน วันที่ 25 ของทุกเดือน", "การคำนวณเงินเดือนและค่าล่วงเวลา (OT) จะตัดรอบทุกวันที่ 25 และจ่ายเข้าบัญชีในวันทำการสุดท้ายของเดือน", true, now.AddDays(-45)));
+
+            var letter = GeneratedHrLetter.Create(DemoTenantId, DemoCompanyId, "LTR-2026-0001", targetEmp.Id, HrLetterType.SalaryCertificate, "ยื่นประกอบการขอสินเชื่อที่อยู่อาศัย ธนาคารอาคารสงเคราะห์", "TH");
+            letter.Issue(hrEmp.Id, "SHA256-DEMO-SIG-20260001", now.AddDays(-4));
+            dbContext.GeneratedHrLetters.Add(letter);
+        }
+
+        // 5. Engagement Additions (Announcements & Pulse Surveys)
+        bool hasAnnouncements = await dbContext.CompanyAnnouncements
+            .IgnoreQueryFilters()
+            .AnyAsync(x => x.CompanyId == DemoCompanyId && !x.IsDeleted, cancellationToken);
+
+        if (!hasAnnouncements)
+        {
+            var ann1 = CompanyAnnouncement.Create(DemoTenantId, DemoCompanyId, "ANN-2026-001", "ประกาศวันหยุดพิเศษช่วงเทศกาลปีใหม่ 2027", AnnouncementCategory.Policy, "บริษัทกำหนดให้วันที่ 31 ธันวาคม 2026 - 3 มกราคม 2027 เป็นวันหยุดต่อเนื่องช่วงเทศกาลปีใหม่ ขอให้พนักงานทุกคนส่งมอบงานให้เรียบร้อยก่อนวันหยุด", true, true, null, hrEmp.Id, now.AddDays(-7));
+            var ann2 = CompanyAnnouncement.Create(DemoTenantId, DemoCompanyId, "ANN-2026-002", "อัปเดตสิทธิ์ประกันสุขภาพกลุ่ม AIA ประจำปี 2026", AnnouncementCategory.HrUpdate, "พนักงานทุกท่านสามารถตรวจสอบวงเงิน OPD/IPD และรายชื่อโรงพยาบาลคู่สัญญาได้ในเมนูสวัสดิการและประกันกลุ่ม", false, false, null, hrEmp.Id, now.AddDays(-3));
+            dbContext.CompanyAnnouncements.AddRange(ann1, ann2);
+
+            dbContext.AnnouncementReadReceipts.Add(AnnouncementReadReceipt.Create(DemoTenantId, DemoCompanyId, ann1.Id, leadEmp.Id, now.AddDays(-6), now.AddDays(-6)));
+
+            var survey = PulseSurvey.Create(DemoTenantId, DemoCompanyId, "SRV-2026-Q4", "แบบสำรวจความผูกพันองค์กร Q4/2026 (eNPS)", "สำรวจความพึงพอใจในการทำงานและข้อเสนอแนะเพื่อพัฒนาสภาพแวดล้อมการทำงาน", "คุณมีแนวโน้มที่จะแนะนำให้เพื่อนมาร่วมงานกับบริษัทนี้มากน้อยเพียงใด (0-10)?", PulseSurveyType.Enps, true, new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 31));
+            survey.Activate(now.AddDays(-8));
+            dbContext.PulseSurveys.Add(survey);
+
+            dbContext.PulseSurveyResponses.AddRange(
+                PulseSurveyResponse.Create(DemoTenantId, DemoCompanyId, survey.Id, null, 9, "ทีมงานช่วยเหลือกันดีมากและระบบ HRM ใช้งานสะดวก", now.AddDays(-5)),
+                PulseSurveyResponse.Create(DemoTenantId, DemoCompanyId, survey.Id, null, 8, "สวัสดิการดี อยากให้เพิ่มคอร์สเรียนออนไลน์ด้าน AI", now.AddDays(-2)));
         }
     }
 

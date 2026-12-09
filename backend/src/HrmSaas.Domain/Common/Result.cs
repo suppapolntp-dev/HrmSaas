@@ -190,4 +190,11 @@ public static class DomainErrors
             "ENGAGEMENT_SELF_RECOGNITION",
             "Employees cannot send a recognition card to themselves.");
     }
+
+    public static class Offboarding
+    {
+        public static readonly Error InvalidCaseTransition = new(
+            "OFFBOARDING_INVALID_CASE_TRANSITION",
+            "Cannot transition offboarding case from its current status.");
+    }
 }

@@ -1,0 +1,381 @@
+<section class="page-stack">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">แรงงานสัมพันธ์และวินัยพนักงาน</h1>
+      <p class="page-subtitle">จัดการเคสวินัย หนังสือตักเตือน การร้องเรียนแบบไม่ระบุตัวตน และคำนวณค่าชดเชยตามกฎหมาย</p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="openGrievanceDrawer()">
+        + แจ้งเรื่องร้องเรียน
+      </button>
+      <button type="button" class="btn-secondary focus-ring" (click)="openCalculatorDrawer()">
+        คำนวณค่าชดเชย
+      </button>
+      @if (canManage()) {
+        @if (activeTab() === 'warnings') {
+          <button type="button" class="btn-primary focus-ring" (click)="openWarningDrawer()">
+            + ออกหนังสือตักเตือน
+          </button>
+        } @else {
+          <button type="button" class="btn-primary focus-ring" (click)="openCaseDrawer()">
+            + เปิดเคสวินัย
+          </button>
+        }
+      }
+    </div>
+  </header>
+
+  @if (feedbackMessage(); as msg) {
+    <div class="feedback-banner" role="status">
+      <app-status-indicator [label]="msg" tone="success" />
+      <button type="button" class="btn-secondary focus-ring" (click)="feedbackMessage.set(null)">ปิด</button>
+    </div>
+  }
+
+  @if (!isLoading() && !errorMessage()) {
+    <section class="ux-kpi-grid-4" aria-label="สรุปข้อมูลแรงงานสัมพันธ์">
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <span class="ux-kpi-label">เคสวินัยที่เปิดอยู่</span>
+          </div>
+          <span class="ux-kpi-tag">Disciplinary</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ openDisciplinaryCount() }}</strong>
+          <span class="ux-kpi-sub tabular-nums">ทั้งหมด {{ disciplinaryCases().length }} เคส</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </span>
+            <span class="ux-kpi-label">หนังสือตักเตือนมีผล</span>
+          </div>
+          <span class="ux-kpi-tag">Warnings</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ activeWarningsCount() }}</strong>
+          <span class="ux-kpi-sub tabular-nums">ทั้งหมด {{ warningLetters().length }} ฉบับ</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </span>
+            <span class="ux-kpi-label">เรื่องร้องเรียนรอตรวจ</span>
+          </div>
+          <span class="ux-kpi-tag">Grievances</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ openGrievancesCount() }}</strong>
+          <span class="ux-kpi-sub tabular-nums">ทั้งหมด {{ grievances().length }} เรื่อง</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </span>
+            <span class="ux-kpi-label">เกณฑ์ค่าชดเชย ม.118</span>
+          </div>
+          <span class="ux-kpi-tag">Severance</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ activeRulesCount() }}</strong>
+          <span class="ux-kpi-sub">ช่วงอายุงานที่ตั้งค่าไว้</span>
+        </div>
+      </article>
+    </section>
+  }
+
+  <nav class="ux-tabs has-divider" role="tablist" aria-label="หมวดหมู่แรงงานสัมพันธ์">
+    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'disciplinary'" (click)="activeTab.set('disciplinary'); currentPage.set(1)">
+      เคสวินัย <span class="ux-tab-count tabular-nums">({{ disciplinaryCases().length }})</span>
+    </button>
+    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'warnings'" (click)="activeTab.set('warnings'); currentPage.set(1)">
+      หนังสือตักเตือน <span class="ux-tab-count tabular-nums">({{ warningLetters().length }})</span>
+    </button>
+    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'grievances'" (click)="activeTab.set('grievances'); currentPage.set(1)">
+      เรื่องร้องเรียน <span class="ux-tab-count tabular-nums">({{ grievances().length }})</span>
+    </button>
+    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'severance'" (click)="activeTab.set('severance'); currentPage.set(1)">
+      เกณฑ์ค่าชดเชย <span class="ux-tab-count tabular-nums">({{ severanceRules().length }})</span>
+    </button>
+  </nav>
+
+  <app-state-container
+    [isLoading]="isLoading()"
+    [isEmpty]="isEmptyCurrentTab()"
+    [errorMessage]="errorMessage()"
+    errorTitle="ไม่สามารถโหลดข้อมูลแรงงานสัมพันธ์ได้"
+    emptyTitle="ยังไม่มีข้อมูลในหมวดนี้"
+    emptyDescription="ข้อมูลจะแสดงเมื่อมีการบันทึกเคสวินัย หนังสือตักเตือน หรือเรื่องร้องเรียน"
+    [skeletonRows]="4"
+    (retry)="loadData()"
+  >
+    <div class="section-toolbar-row">
+      <h2 class="section-title">
+        @if (activeTab() === 'disciplinary') { รายการเคสวินัยพนักงาน }
+        @else if (activeTab() === 'warnings') { ทะเบียนหนังสือตักเตือน }
+        @else if (activeTab() === 'grievances') { ช่องทางรับเรื่องร้องเรียน (Whistleblowing) }
+        @else { ตารางเกณฑ์ค่าชดเชยตามกฎหมายแรงงาน }
+      </h2>
+      <div class="view-switch" role="group" aria-label="รูปแบบการแสดงผล">
+        <button type="button" class="view-switch-btn focus-ring" [class.is-active]="viewMode() === 'CARDS'" (click)="viewMode.set('CARDS')">การ์ด</button>
+        <button type="button" class="view-switch-btn focus-ring" [class.is-active]="viewMode() === 'TABLE'" (click)="viewMode.set('TABLE')">ตาราง</button>
+      </div>
+    </div>
+
+    @if (activeTab() === 'disciplinary') {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (item of disciplinaryCases(); track item.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono tabular-nums">{{ item.caseNumber }}</span>
+                  <app-status-indicator [label]="getStatusLabel(item.status)" [tone]="getStatusTone(item.status)" />
+                </div>
+                <div class="m01-head">
+                  <h3 class="m01-title">{{ item.employeeName }}</h3>
+                  <p class="m01-subtitle">{{ item.summary }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row"><span class="m01-meta-key">หมวดหมู่</span><span class="m01-meta-val">{{ item.category }}</span></div>
+                  <div class="m01-meta-row"><span class="m01-meta-key">ความรุนแรง</span><span class="m01-meta-val">{{ item.severity }}</span></div>
+                  <div class="m01-meta-row"><span class="m01-meta-key">วันที่เกิดเหตุ</span><span class="m01-meta-val tabular-nums">{{ formatDate(item.incidentDate) }}</span></div>
+                </div>
+                @if (canManage() && item.status !== 'CLOSED' && item.status !== 'DISMISSED') {
+                  <div class="m01-actions">
+                    @if (item.status === 'OPEN') {
+                      <button type="button" class="btn-secondary focus-ring m01-cta-full" (click)="advanceCase(item, 'INVESTIGATE')">เริ่มสอบสวน</button>
+                    } @else {
+                      <button type="button" class="btn-primary focus-ring m01-cta-full" (click)="advanceCase(item, 'CLOSE')">ปิดเคส</button>
+                    }
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table title="เคสวินัย" [columns]="disciplinaryColumns" [rows]="disciplinaryCases()" [page]="currentPage()" [pageSize]="pageSize()" [totalCount]="disciplinaryCases().length" [cellTemplates]="{ incidentDate: incidentDateCell, status: statusCell }" (pageChange)="currentPage.set($event)" (pageSizeChange)="pageSize.set($event); currentPage.set(1)" />
+      }
+    } @else if (activeTab() === 'warnings') {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (w of warningLetters(); track w.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono tabular-nums">{{ w.letterNumber }}</span>
+                  <app-status-indicator [label]="getStatusLabel(w.status)" [tone]="getStatusTone(w.status)" />
+                </div>
+                <div class="m01-head">
+                  <h3 class="m01-title">{{ w.employeeName }}</h3>
+                  <p class="m01-subtitle">{{ w.subject }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row"><span class="m01-meta-key">ระดับ</span><span class="m01-meta-val">{{ w.warningLevel }}</span></div>
+                  <div class="m01-meta-row"><span class="m01-meta-key">วันที่ออก</span><span class="m01-meta-val tabular-nums">{{ formatDate(w.issuedDate) }}</span></div>
+                  <div class="m01-meta-row"><span class="m01-meta-key">วันหมดอายุ</span><span class="m01-meta-val tabular-nums">{{ formatDate(w.expiresOnDate) }}</span></div>
+                </div>
+                @if (canManage() && w.status === 'ISSUED') {
+                  <div class="m01-actions">
+                    <button type="button" class="btn-secondary focus-ring m01-cta-full" (click)="advanceWarning(w, 'ACKNOWLEDGE')">บันทึกการรับทราบ</button>
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table title="หนังสือตักเตือน" [columns]="warningColumns" [rows]="warningLetters()" [page]="currentPage()" [pageSize]="pageSize()" [totalCount]="warningLetters().length" [cellTemplates]="{ issuedDate: issuedDateCell, expiresOnDate: expiresDateCell, status: statusCell }" (pageChange)="currentPage.set($event)" (pageSizeChange)="pageSize.set($event); currentPage.set(1)" />
+      }
+    } @else if (activeTab() === 'grievances') {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (g of grievances(); track g.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono tabular-nums">{{ g.ticketNumber }}</span>
+                  <app-status-indicator [label]="getStatusLabel(g.status)" [tone]="getStatusTone(g.status)" />
+                </div>
+                <div class="m01-head">
+                  <h3 class="m01-title">{{ g.subject }}</h3>
+                  <p class="m01-subtitle">ผู้แจ้ง: {{ g.reporterDisplayName }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row"><span class="m01-meta-key">หมวดหมู่</span><span class="m01-meta-val">{{ g.category }}</span></div>
+                  <div class="m01-meta-row"><span class="m01-meta-key">HR ผู้รับผิดชอบ</span><span class="m01-meta-val">{{ g.assignedHrEmployeeName || '-' }}</span></div>
+                </div>
+                @if (canManage() && g.status !== 'CLOSED' && g.status !== 'RESOLVED') {
+                  <div class="m01-actions">
+                    <button type="button" class="btn-primary focus-ring m01-cta-full" (click)="advanceGrievance(g, 'RESOLVE')">บันทึกแก้ไขแล้ว</button>
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table title="เรื่องร้องเรียน" [columns]="grievanceColumns" [rows]="grievances()" [page]="currentPage()" [pageSize]="pageSize()" [totalCount]="grievances().length" [cellTemplates]="{ status: statusCell }" (pageChange)="currentPage.set($event)" (pageSizeChange)="pageSize.set($event); currentPage.set(1)" />
+      }
+    } @else {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (r of severanceRules(); track r.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono tabular-nums">{{ r.code }}</span>
+                  <app-status-indicator [label]="r.countryCode" tone="info" />
+                </div>
+                <div class="m01-head">
+                  <h3 class="m01-title tabular-nums">ค่าชดเชย {{ r.severanceDaysPay }} วัน</h3>
+                  <p class="m01-subtitle">{{ r.description }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row"><span class="m01-meta-key">ช่วงอายุงาน (วัน)</span><span class="m01-meta-val tabular-nums">{{ r.minTenureDays }} – {{ r.maxTenureDays ?? 'ขึ้นไป' }}</span></div>
+                  <div class="m01-meta-row"><span class="m01-meta-key">บอกกล่าวล่วงหน้า</span><span class="m01-meta-val tabular-nums">{{ r.advanceNoticeDays }} วัน</span></div>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table title="เกณฑ์ค่าชดเชย" [columns]="severanceColumns" [rows]="severanceRules()" [page]="currentPage()" [pageSize]="pageSize()" [totalCount]="severanceRules().length" (pageChange)="currentPage.set($event)" (pageSizeChange)="pageSize.set($event); currentPage.set(1)" />
+      }
+    }
+
+    <ng-template #incidentDateCell let-row><span class="tabular-nums">{{ formatDate(row.incidentDate) }}</span></ng-template>
+    <ng-template #issuedDateCell let-row><span class="tabular-nums">{{ formatDate(row.issuedDate) }}</span></ng-template>
+    <ng-template #expiresDateCell let-row><span class="tabular-nums">{{ formatDate(row.expiresOnDate) }}</span></ng-template>
+    <ng-template #statusCell let-row><app-status-indicator [label]="getStatusLabel(row.status)" [tone]="getStatusTone(row.status)" /></ng-template>
+  </app-state-container>
+
+  <app-slide-drawer [isOpen]="isCaseDrawerOpen()" title="เปิดเคสวินัยพนักงาน" (closed)="isCaseDrawerOpen.set(false)">
+    <form class="drawer-form" [formGroup]="caseForm" (ngSubmit)="submitDisciplinaryCase()">
+      @if (formError(); as err) { <div class="feedback-banner" role="alert"><app-status-indicator [label]="err" tone="danger" /></div> }
+      <app-form-field label="พนักงาน" forId="lr-emp" [required]="true" [control]="caseForm.controls.employeeId">
+        <app-select-dropdown inputId="lr-emp" [options]="employeeDropdownOptions()" placeholder="เลือกพนักงาน..." formControlName="employeeId" />
+      </app-form-field>
+      <div class="form-grid-2">
+        <app-form-field label="หมวดหมู่" forId="lr-cat" [required]="true" [control]="caseForm.controls.category">
+          <app-select-dropdown inputId="lr-cat" [options]="categoryOptions" formControlName="category" />
+        </app-form-field>
+        <app-form-field label="ความรุนแรง" forId="lr-sev" [required]="true" [control]="caseForm.controls.severity">
+          <app-select-dropdown inputId="lr-sev" [options]="severityOptions" formControlName="severity" />
+        </app-form-field>
+      </div>
+      <app-form-field label="วันที่เกิดเหตุ" forId="lr-date" [required]="true" [control]="caseForm.controls.incidentDate">
+        <input id="lr-date" type="date" class="form-control focus-ring" formControlName="incidentDate" />
+      </app-form-field>
+      <app-form-field label="สรุปเหตุการณ์" forId="lr-sum" [required]="true" [control]="caseForm.controls.summary">
+        <input id="lr-sum" type="text" class="form-control focus-ring" formControlName="summary" />
+      </app-form-field>
+      <app-form-field label="รายละเอียด" forId="lr-det" [required]="true" [control]="caseForm.controls.details">
+        <textarea id="lr-det" rows="3" class="form-control focus-ring" formControlName="details"></textarea>
+      </app-form-field>
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="isCaseDrawerOpen.set(false)">ยกเลิก</button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกเคส</button>
+      </div>
+    </form>
+  </app-slide-drawer>
+
+  <app-slide-drawer [isOpen]="isWarningDrawerOpen()" title="ออกหนังสือตักเตือน" (closed)="isWarningDrawerOpen.set(false)">
+    <form class="drawer-form" [formGroup]="warningForm" (ngSubmit)="submitWarningLetter()">
+      @if (formError(); as err) { <div class="feedback-banner" role="alert"><app-status-indicator [label]="err" tone="danger" /></div> }
+      <app-form-field label="อ้างอิงเคสวินัย" forId="wl-case" [required]="true" [control]="warningForm.controls.disciplinaryCaseId">
+        <app-select-dropdown inputId="wl-case" [options]="caseDropdownOptions()" formControlName="disciplinaryCaseId" />
+      </app-form-field>
+      <app-form-field label="ระดับหนังสือตักเตือน" forId="wl-lvl" [required]="true" [control]="warningForm.controls.warningLevel">
+        <app-select-dropdown inputId="wl-lvl" [options]="warningLevelOptions" formControlName="warningLevel" />
+      </app-form-field>
+      <div class="form-grid-2">
+        <app-form-field label="วันที่ออก" forId="wl-iss" [required]="true" [control]="warningForm.controls.issuedDate">
+          <input id="wl-iss" type="date" class="form-control focus-ring" formControlName="issuedDate" />
+        </app-form-field>
+        <app-form-field label="วันหมดอายุ" forId="wl-exp" [required]="true" [control]="warningForm.controls.expiresOnDate">
+          <input id="wl-exp" type="date" class="form-control focus-ring" formControlName="expiresOnDate" />
+        </app-form-field>
+      </div>
+      <app-form-field label="หัวข้อหนังสือ" forId="wl-sub" [required]="true" [control]="warningForm.controls.subject">
+        <input id="wl-sub" type="text" class="form-control focus-ring" formControlName="subject" />
+      </app-form-field>
+      <app-form-field label="เนื้อหา" forId="wl-cnt" [required]="true" [control]="warningForm.controls.content">
+        <textarea id="wl-cnt" rows="3" class="form-control focus-ring" formControlName="content"></textarea>
+      </app-form-field>
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="isWarningDrawerOpen.set(false)">ยกเลิก</button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">ออกหนังสือ</button>
+      </div>
+    </form>
+  </app-slide-drawer>
+
+  <app-slide-drawer [isOpen]="isGrievanceDrawerOpen()" title="แจ้งเรื่องร้องเรียน / Whistleblowing" (closed)="isGrievanceDrawerOpen.set(false)">
+    <form class="drawer-form" [formGroup]="grievanceForm" (ngSubmit)="submitGrievance()">
+      @if (formError(); as err) { <div class="feedback-banner" role="alert"><app-status-indicator [label]="err" tone="danger" /></div> }
+      <label class="checkbox-row">
+        <input type="checkbox" formControlName="isAnonymous" />
+        <span>ส่งแบบไม่ระบุตัวตน (ปกปิดชื่อผู้แจ้ง)</span>
+      </label>
+      <app-form-field label="หมวดหมู่เรื่องร้องเรียน" forId="gr-cat" [required]="true" [control]="grievanceForm.controls.category">
+        <app-select-dropdown inputId="gr-cat" [options]="grievanceCategoryOptions" formControlName="category" />
+      </app-form-field>
+      <app-form-field label="หัวข้อ" forId="gr-sub" [required]="true" [control]="grievanceForm.controls.subject">
+        <input id="gr-sub" type="text" class="form-control focus-ring" formControlName="subject" />
+      </app-form-field>
+      <app-form-field label="รายละเอียด" forId="gr-desc" [required]="true" [control]="grievanceForm.controls.description">
+        <textarea id="gr-desc" rows="4" class="form-control focus-ring" formControlName="description"></textarea>
+      </app-form-field>
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="isGrievanceDrawerOpen.set(false)">ยกเลิก</button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">ส่งเรื่อง</button>
+      </div>
+    </form>
+  </app-slide-drawer>
+
+  <app-slide-drawer [isOpen]="isCalculatorDrawerOpen()" title="คำนวณค่าชดเชยเลิกจ้าง (จากฐานข้อมูล)" (closed)="isCalculatorDrawerOpen.set(false)">
+    <form class="drawer-form" [formGroup]="calculatorForm" (ngSubmit)="runSeveranceCalculation()">
+      @if (formError(); as err) { <div class="feedback-banner" role="alert"><app-status-indicator [label]="err" tone="danger" /></div> }
+      <app-form-field label="เลือกพนักงาน (หรือระบุอายุงาน/เงินเดือนเอง)" forId="sc-emp" [control]="calculatorForm.controls.employeeId">
+        <app-select-dropdown inputId="sc-emp" [options]="employeeDropdownOptions()" placeholder="คำนวณแบบกำหนดเอง" formControlName="employeeId" />
+      </app-form-field>
+      <div class="form-grid-2">
+        <app-form-field label="อายุงาน (วัน)" forId="sc-days" [control]="calculatorForm.controls.tenureDays">
+          <input id="sc-days" type="number" class="form-control focus-ring" formControlName="tenureDays" />
+        </app-form-field>
+        <app-form-field label="เงินเดือน (บาท)" forId="sc-sal" [control]="calculatorForm.controls.monthlySalary">
+          <input id="sc-sal" type="number" class="form-control focus-ring" formControlName="monthlySalary" />
+        </app-form-field>
+      </div>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">คำนวณตามเกณฑ์</button>
+
+      @if (severanceEstimate(); as est) {
+        <div class="calc-result-card">
+          <div class="m01-meta-row"><span class="m01-meta-key">เกณฑ์ที่ตรง</span><span class="m01-meta-val font-mono">{{ est.matchedRuleCode || 'ไม่เข้าเกณฑ์' }}</span></div>
+          <div class="m01-meta-row"><span class="m01-meta-key">ค่าจ้างรายวัน</span><span class="m01-meta-val tabular-nums">{{ formatCurrency(est.dailyWage) }}</span></div>
+          <div class="m01-meta-row"><span class="m01-meta-key">ค่าชดเชย ({{ est.severanceDaysPay }} วัน)</span><span class="m01-meta-val tabular-nums">{{ formatCurrency(est.severanceAmount) }}</span></div>
+          <div class="m01-meta-row"><span class="m01-meta-key">ค่าบอกกล่าวล่วงหน้า ({{ est.advanceNoticeDays }} วัน)</span><span class="m01-meta-val tabular-nums">{{ formatCurrency(est.noticePayAmount) }}</span></div>
+          <div class="m01-meta-row"><span class="m01-meta-key">ยอดรวมสุทธิ</span><strong class="m01-meta-val tabular-nums">{{ formatCurrency(est.totalStatutoryAmount) }}</strong></div>
+        </div>
+      }
+    </form>
+  </app-slide-drawer>
+</section>

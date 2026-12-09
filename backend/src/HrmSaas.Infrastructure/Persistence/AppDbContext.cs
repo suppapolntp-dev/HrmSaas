@@ -4,11 +4,15 @@ using HrmSaas.Domain.Attendance;
 using HrmSaas.Domain.Audit;
 using HrmSaas.Domain.Common;
 using HrmSaas.Domain.Compensation;
+using HrmSaas.Domain.Compliance;
 using HrmSaas.Domain.Employees;
 using HrmSaas.Domain.Engagement;
 using HrmSaas.Domain.Expenses;
+using HrmSaas.Domain.Helpdesk;
 using HrmSaas.Domain.Identity;
+using HrmSaas.Domain.LaborRelations;
 using HrmSaas.Domain.Learning;
+using HrmSaas.Domain.Offboarding;
 using HrmSaas.Domain.Organizations;
 using HrmSaas.Domain.Payroll;
 using HrmSaas.Domain.Performance;
@@ -110,6 +114,31 @@ public sealed class AppDbContext : DbContext, IAppDbContext
 
     public DbSet<RecognitionBadge> RecognitionBadges => Set<RecognitionBadge>();
     public DbSet<EmployeeRecognition> EmployeeRecognitions => Set<EmployeeRecognition>();
+    public DbSet<CompanyAnnouncement> CompanyAnnouncements => Set<CompanyAnnouncement>();
+    public DbSet<AnnouncementReadReceipt> AnnouncementReadReceipts => Set<AnnouncementReadReceipt>();
+    public DbSet<PulseSurvey> PulseSurveys => Set<PulseSurvey>();
+    public DbSet<PulseSurveyResponse> PulseSurveyResponses => Set<PulseSurveyResponse>();
+
+    public DbSet<OffboardingCase> OffboardingCases => Set<OffboardingCase>();
+    public DbSet<OffboardingClearanceItem> OffboardingClearanceItems => Set<OffboardingClearanceItem>();
+    public DbSet<RetirementPolicy> RetirementPolicies => Set<RetirementPolicy>();
+    public DbSet<RetirementSchedule> RetirementSchedules => Set<RetirementSchedule>();
+
+    public DbSet<DisciplinaryCase> DisciplinaryCases => Set<DisciplinaryCase>();
+    public DbSet<WarningLetter> WarningLetters => Set<WarningLetter>();
+    public DbSet<GrievanceReport> GrievanceReports => Set<GrievanceReport>();
+    public DbSet<SeveranceRuleConfig> SeveranceRuleConfigs => Set<SeveranceRuleConfig>();
+
+    public DbSet<PdpaConsentVersion> PdpaConsentVersions => Set<PdpaConsentVersion>();
+    public DbSet<PdpaConsentRecord> PdpaConsentRecords => Set<PdpaConsentRecord>();
+    public DbSet<DataRetentionPolicy> DataRetentionPolicies => Set<DataRetentionPolicy>();
+    public DbSet<OhsIncident> OhsIncidents => Set<OhsIncident>();
+
+    public DbSet<HrSlaPolicy> HrSlaPolicies => Set<HrSlaPolicy>();
+    public DbSet<HrTicket> HrTickets => Set<HrTicket>();
+    public DbSet<HrTicketComment> HrTicketComments => Set<HrTicketComment>();
+    public DbSet<KnowledgeArticle> KnowledgeArticles => Set<KnowledgeArticle>();
+    public DbSet<GeneratedHrLetter> GeneratedHrLetters => Set<GeneratedHrLetter>();
 
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
@@ -227,6 +256,31 @@ public sealed class AppDbContext : DbContext, IAppDbContext
 
         ApplyTenantCompanySoftDeleteFilter<RecognitionBadge>(modelBuilder);
         ApplyTenantCompanySoftDeleteFilter<EmployeeRecognition>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<CompanyAnnouncement>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<AnnouncementReadReceipt>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<PulseSurvey>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<PulseSurveyResponse>(modelBuilder);
+
+        ApplyTenantCompanySoftDeleteFilter<OffboardingCase>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<OffboardingClearanceItem>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<RetirementPolicy>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<RetirementSchedule>(modelBuilder);
+
+        ApplyTenantCompanySoftDeleteFilter<DisciplinaryCase>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<WarningLetter>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<GrievanceReport>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<SeveranceRuleConfig>(modelBuilder);
+
+        ApplyTenantCompanySoftDeleteFilter<PdpaConsentVersion>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<PdpaConsentRecord>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<DataRetentionPolicy>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<OhsIncident>(modelBuilder);
+
+        ApplyTenantCompanySoftDeleteFilter<HrSlaPolicy>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<HrTicket>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<HrTicketComment>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<KnowledgeArticle>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<GeneratedHrLetter>(modelBuilder);
     }
 
     private void ApplyTenantOnlyFilter<TEntity>(ModelBuilder modelBuilder)

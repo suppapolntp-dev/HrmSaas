@@ -85,6 +85,23 @@ export const routes: Routes = [
           import('./features/analytics/analytics.routes').then((m) => m.ANALYTICS_ROUTES),
       },
       {
+        path: 'labor-relations',
+        loadChildren: () =>
+          import('./features/labor-relations/labor-relations.routes').then(
+            (m) => m.LABOR_RELATIONS_ROUTES,
+          ),
+      },
+      {
+        path: 'compliance',
+        loadChildren: () =>
+          import('./features/compliance/compliance.routes').then((m) => m.COMPLIANCE_ROUTES),
+      },
+      {
+        path: 'helpdesk',
+        loadChildren: () =>
+          import('./features/helpdesk/helpdesk.routes').then((m) => m.HELPDESK_ROUTES),
+      },
+      {
         path: 'settings',
         loadChildren: () =>
           import('./features/settings/settings.routes').then((m) => m.SETTINGS_ROUTES),

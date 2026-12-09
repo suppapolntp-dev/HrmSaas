@@ -1,0 +1,445 @@
+<section class="page-stack">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">PDPA และความปลอดภัยในการทำงาน</h1>
+      <p class="page-subtitle">จัดการประกาศความยินยอม PDPA ประวัติการให้ความยินยอม นโยบายเก็บรักษาข้อมูล และรายงานอุบัติเหตุ (OHS)</p>
+    </div>
+
+    <div class="header-actions">
+      @if (canManage()) {
+        @if (activeTab() === 'versions') {
+          <button type="button" class="btn-primary focus-ring" (click)="openVersionDrawer()">+ สร้างประกาศ PDPA</button>
+        } @else if (activeTab() === 'records') {
+          <button type="button" class="btn-primary focus-ring" (click)="openRecordDrawer()">+ บันทึกความยินยอม</button>
+        } @else if (activeTab() === 'retention') {
+          <button type="button" class="btn-primary focus-ring" (click)="openRetentionDrawer()">+ เพิ่มนโยบายเก็บรักษา</button>
+        } @else {
+          <button type="button" class="btn-primary focus-ring" (click)="openOhsReportDrawer()">+ แจ้งเหตุการณ์ OHS</button>
+        }
+      }
+      <button type="button" class="btn-secondary focus-ring" (click)="loadData()">รีเฟรช</button>
+    </div>
+  </header>
+
+  @if (feedbackSuccess(); as msg) {
+    <div class="feedback-banner" role="status">
+      <app-status-indicator [label]="msg" tone="success" />
+      <button type="button" class="btn-secondary focus-ring" (click)="feedbackSuccess.set(null)">ปิด</button>
+    </div>
+  }
+
+  @if (!isLoading() && !errorMessage()) {
+    <section class="ux-kpi-grid-4" aria-label="สรุปภาพรวม PDPA และความปลอดภัย">
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <span class="ux-kpi-label">ประกาศ PDPA</span>
+          </div>
+          <span class="ux-kpi-tag">Versions</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ consentVersions().length }}</strong>
+          <span class="ux-kpi-sub tabular-nums">เปิดใช้งาน {{ activeVersionsCount() }} เวอร์ชัน</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+            </span>
+            <span class="ux-kpi-label">ความยินยอมที่ใช้งาน</span>
+          </div>
+          <span class="ux-kpi-tag">Granted</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ grantedConsentsCount() }}</strong>
+          <span class="ux-kpi-sub tabular-nums">จากทั้งหมด {{ consentRecords().length }} รายการ</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            </span>
+            <span class="ux-kpi-label">นโยบายเก็บรักษาข้อมูล</span>
+          </div>
+          <span class="ux-kpi-tag">Retention</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ retentionPolicies().length }}</strong>
+          <span class="ux-kpi-sub">กฎการลบ/ปิดบังข้อมูลอัตโนมัติ</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </span>
+            <span class="ux-kpi-label">เหตุการณ์ความปลอดภัย</span>
+          </div>
+          <span class="ux-kpi-tag">OHS</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ ohsIncidents().length }}</strong>
+          <span class="ux-kpi-sub tabular-nums">กำลังดำเนินการ {{ openOhsCount() }} เคส</span>
+        </div>
+      </article>
+    </section>
+  }
+
+  <nav class="ux-tabs has-divider" role="tablist" aria-label="หมวดหมู่ PDPA และความปลอดภัย">
+    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'versions'" (click)="selectTab('versions')">
+      ประกาศ PDPA <span class="ux-tab-count tabular-nums">({{ consentVersions().length }})</span>
+    </button>
+    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'records'" (click)="selectTab('records')">
+      ประวัติความยินยอม <span class="ux-tab-count tabular-nums">({{ consentRecords().length }})</span>
+    </button>
+    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'retention'" (click)="selectTab('retention')">
+      นโยบายเก็บรักษาข้อมูล <span class="ux-tab-count tabular-nums">({{ retentionPolicies().length }})</span>
+    </button>
+    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'ohs'" (click)="selectTab('ohs')">
+      ความปลอดภัย (OHS) <span class="ux-tab-count tabular-nums">({{ ohsIncidents().length }})</span>
+    </button>
+  </nav>
+
+  <app-state-container
+    [isLoading]="isLoading()"
+    [isEmpty]="isEmpty()"
+    [errorMessage]="errorMessage()"
+    emptyTitle="ยังไม่มีข้อมูลในหมวดนี้"
+    emptyDescription="สามารถเพิ่มประกาศ PDPA นโยบายเก็บรักษาข้อมูล หรือแจ้งเหตุการณ์ความปลอดภัยได้จากปุ่มด้านบน"
+    (retry)="loadData()"
+  >
+    <div class="ux-toolbar">
+      <span class="ux-inset-key">มุมมองแสดงผล</span>
+      <div class="ux-view-switch" role="group" aria-label="สลับมุมมอง">
+        <button type="button" class="ux-view-btn focus-ring" [class.is-active]="viewMode() === 'CARDS'" (click)="viewMode.set('CARDS')">การ์ด</button>
+        <button type="button" class="ux-view-btn focus-ring" [class.is-active]="viewMode() === 'TABLE'" (click)="viewMode.set('TABLE')">ตาราง</button>
+      </div>
+    </div>
+
+    @if (activeTab() === 'versions') {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (v of consentVersions(); track v.id) {
+            <article class="m01-card">
+              <div class="m01-stage">
+                <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                  <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+                  <path d="M60 32 36 42v18c0 16 10.4 29.6 24 34 13.6-4.4 24-18 24-34V42L60 32Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">{{ v.code }} · v{{ v.versionNumber }}</span>
+                  <app-status-indicator [label]="v.isActive ? 'เปิดใช้งาน' : 'ปิดใช้งาน'" [tone]="v.isActive ? 'success' : 'neutral'" />
+                </div>
+                <div class="m01-head">
+                  <h2 class="m01-title">{{ v.title }}</h2>
+                  <p class="m01-subtitle">{{ v.purposeCategory }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">มีผลตั้งแต่</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatDate(v.effectiveFrom) }}</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="ประกาศความยินยอม PDPA"
+          [rows]="consentVersions()"
+          [columns]="versionColumns"
+          [showSortDropdown]="false"
+          [page]="versionPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="consentVersions().length"
+          (pageChange)="versionPage.set($event)"
+        />
+      }
+    } @else if (activeTab() === 'records') {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (r of consentRecords(); track r.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">{{ r.versionCode }} v{{ r.versionNumber }}</span>
+                  <app-status-indicator [label]="r.status" [tone]="getStatusTone(r.status)" />
+                </div>
+                <div class="m01-head">
+                  <h2 class="m01-title">{{ r.subjectName }}</h2>
+                  <p class="m01-subtitle">{{ r.subjectEmail }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">วันที่ยินยอม</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatDate(r.consentedAt) }}</span>
+                  </div>
+                  @if (r.withdrawnAt) {
+                    <div class="m01-meta-row">
+                      <span class="m01-meta-key">วันที่ถอน</span>
+                      <span class="m01-meta-val tabular-nums">{{ formatDate(r.withdrawnAt) }}</span>
+                    </div>
+                  }
+                </div>
+                @if (canManage() && r.status === 'GRANTED') {
+                  <div class="card-actions">
+                    <button type="button" class="btn-secondary focus-ring" (click)="withdrawConsent(r)">ถอนความยินยอม</button>
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="ประวัติการให้ความยินยอม PDPA"
+          [rows]="consentRecords()"
+          [columns]="recordColumns"
+          [showSortDropdown]="false"
+          [page]="recordPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="consentRecords().length"
+          (pageChange)="recordPage.set($event)"
+        />
+      }
+    } @else if (activeTab() === 'retention') {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (p of retentionPolicies(); track p.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">{{ p.code }}</span>
+                  <app-status-indicator [label]="p.isActive ? 'เปิดใช้งาน' : 'ปิดใช้งาน'" [tone]="p.isActive ? 'success' : 'neutral'" />
+                </div>
+                <div class="m01-head">
+                  <h2 class="m01-title">{{ p.dataCategory }}</h2>
+                  <p class="m01-subtitle tabular-nums">เก็บรักษา {{ p.retentionDays }} วัน · {{ p.actionOnExpiry }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">ฐานกฎหมาย</span>
+                    <span class="m01-meta-val">{{ p.legalBasis }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">รันล่าสุด</span>
+                    <span class="m01-meta-val tabular-nums">{{ p.lastExecutedAt ? formatDate(p.lastExecutedAt) : 'ยังไม่เคยรัน' }}</span>
+                  </div>
+                </div>
+                @if (canManage()) {
+                  <div class="card-actions">
+                    <button type="button" class="btn-secondary focus-ring" (click)="executeRetention(p)">รันนโยบายทันที</button>
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="นโยบายเก็บรักษาข้อมูล (Data Retention)"
+          [rows]="retentionPolicies()"
+          [columns]="retentionColumns"
+          [showSortDropdown]="false"
+          [page]="retentionPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="retentionPolicies().length"
+          (pageChange)="retentionPage.set($event)"
+        />
+      }
+    } @else {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (inc of ohsIncidents(); track inc.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">{{ inc.incidentNumber }} · {{ inc.severity }}</span>
+                  <app-status-indicator [label]="inc.status" [tone]="getStatusTone(inc.status)" />
+                </div>
+                <div class="m01-head">
+                  <h2 class="m01-title">{{ inc.location }}</h2>
+                  <p class="m01-subtitle">{{ inc.description }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">วันเกิดเหตุ</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatDate(inc.incidentDateTime) }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">วันหยุดงาน</span>
+                    <span class="m01-meta-val tabular-nums">{{ inc.workDaysLost }} วัน</span>
+                  </div>
+                </div>
+                @if (canManage()) {
+                  <div class="card-actions">
+                    <button type="button" class="btn-secondary focus-ring" (click)="openOhsUpdateDrawer(inc)">อัปเดตผลสอบสวน</button>
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="รายงานอุบัติเหตุความปลอดภัยในการทำงาน (OHS)"
+          [rows]="ohsIncidents()"
+          [columns]="ohsColumns"
+          [showSortDropdown]="false"
+          [page]="ohsPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="ohsIncidents().length"
+          (pageChange)="ohsPage.set($event)"
+        />
+      }
+    }
+  </app-state-container>
+</section>
+
+<app-slide-drawer [isOpen]="isVersionDrawerOpen()" title="สร้างประกาศความยินยอม PDPA" (closed)="isVersionDrawerOpen.set(false)">
+  <form class="drawer-form" [formGroup]="versionForm" (ngSubmit)="submitVersionForm()">
+    @if (drawerError(); as err) {
+      <app-status-indicator [label]="err" tone="danger" />
+    }
+    <app-form-field label="รหัสประกาศ" forId="pdpa-code" [required]="true">
+      <input id="pdpa-code" type="text" class="form-control" placeholder="เช่น PDPA-EMP" formControlName="code" />
+    </app-form-field>
+    <app-form-field label="เวอร์ชัน" forId="pdpa-ver" [required]="true">
+      <input id="pdpa-ver" type="text" class="form-control" formControlName="versionNumber" />
+    </app-form-field>
+    <app-form-field label="หัวข้อประกาศ" forId="pdpa-title" [required]="true">
+      <input id="pdpa-title" type="text" class="form-control" formControlName="title" />
+    </app-form-field>
+    <app-form-field label="วัตถุประสงค์" forId="pdpa-purpose" [required]="true">
+      <app-select-dropdown inputId="pdpa-purpose" [options]="purposeCategoryOptions" [value]="versionForm.controls.purposeCategory.value" (valueChange)="versionForm.controls.purposeCategory.setValue($event)" />
+    </app-form-field>
+    <app-form-field label="วันที่มีผลบังคับใช้" forId="pdpa-date" [required]="true">
+      <input id="pdpa-date" type="date" class="form-control" formControlName="effectiveFrom" />
+    </app-form-field>
+    <app-form-field label="เนื้อหาประกาศ (Markdown)" forId="pdpa-content" [required]="true">
+      <textarea id="pdpa-content" rows="4" class="form-control" formControlName="contentMarkdown"></textarea>
+    </app-form-field>
+    <label class="checkbox-row">
+      <input type="checkbox" formControlName="isActive" />
+      <span>เปิดใช้งานประกาศนี้ทันที</span>
+    </label>
+    <div class="drawer-footer">
+      <button type="button" class="btn-secondary focus-ring" (click)="isVersionDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSaving()">{{ isSaving() ? 'กำลังบันทึก...' : 'บันทึกประกาศ' }}</button>
+    </div>
+  </form>
+</app-slide-drawer>
+
+<app-slide-drawer [isOpen]="isRecordDrawerOpen()" title="บันทึกความยินยอม PDPA" (closed)="isRecordDrawerOpen.set(false)">
+  <form class="drawer-form" [formGroup]="recordForm" (ngSubmit)="submitRecordForm()">
+    @if (drawerError(); as err) {
+      <app-status-indicator [label]="err" tone="danger" />
+    }
+    <app-form-field label="เวอร์ชันประกาศ" forId="rec-ver" [required]="true">
+      <app-select-dropdown inputId="rec-ver" [options]="consentVersionOptions()" [value]="recordForm.controls.consentVersionId.value" (valueChange)="recordForm.controls.consentVersionId.setValue($event)" />
+    </app-form-field>
+    <app-form-field label="ชื่อ-นามสกุลเจ้าของข้อมูล" forId="rec-name" [required]="true">
+      <input id="rec-name" type="text" class="form-control" formControlName="subjectName" />
+    </app-form-field>
+    <app-form-field label="อีเมล" forId="rec-email" [required]="true">
+      <input id="rec-email" type="email" class="form-control" formControlName="subjectEmail" />
+    </app-form-field>
+    <div class="drawer-footer">
+      <button type="button" class="btn-secondary focus-ring" (click)="isRecordDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSaving()">{{ isSaving() ? 'กำลังบันทึก...' : 'บันทึกความยินยอม' }}</button>
+    </div>
+  </form>
+</app-slide-drawer>
+
+<app-slide-drawer [isOpen]="isRetentionDrawerOpen()" title="เพิ่มนโยบายเก็บรักษาข้อมูล" (closed)="isRetentionDrawerOpen.set(false)">
+  <form class="drawer-form" [formGroup]="retentionForm" (ngSubmit)="submitRetentionForm()">
+    @if (drawerError(); as err) {
+      <app-status-indicator [label]="err" tone="danger" />
+    }
+    <app-form-field label="รหัสนโยบาย" forId="ret-code" [required]="true">
+      <input id="ret-code" type="text" class="form-control" placeholder="เช่น RET-CAND-365" formControlName="code" />
+    </app-form-field>
+    <app-form-field label="หมวดหมู่ข้อมูล" forId="ret-cat" [required]="true">
+      <app-select-dropdown inputId="ret-cat" [options]="dataCategoryOptions" [value]="retentionForm.controls.dataCategory.value" (valueChange)="retentionForm.controls.dataCategory.setValue($event)" />
+    </app-form-field>
+    <app-form-field label="จำนวนวันเก็บรักษา" forId="ret-days" [required]="true">
+      <input id="ret-days" type="number" min="1" class="form-control tabular-nums" formControlName="retentionDays" />
+    </app-form-field>
+    <app-form-field label="การดำเนินการเมื่อครบกำหนด" forId="ret-act" [required]="true">
+      <app-select-dropdown inputId="ret-act" [options]="retentionActionOptions" [value]="retentionForm.controls.actionOnExpiry.value" (valueChange)="retentionForm.controls.actionOnExpiry.setValue($event)" />
+    </app-form-field>
+    <app-form-field label="ฐานทางกฎหมาย" forId="ret-law" [required]="true">
+      <input id="ret-law" type="text" class="form-control" placeholder="เช่น พระราชบัญญัติคุ้มครองแรงงาน" formControlName="legalBasis" />
+    </app-form-field>
+    <div class="drawer-footer">
+      <button type="button" class="btn-secondary focus-ring" (click)="isRetentionDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSaving()">{{ isSaving() ? 'กำลังบันทึก...' : 'บันทึกนโยบาย' }}</button>
+    </div>
+  </form>
+</app-slide-drawer>
+
+<app-slide-drawer [isOpen]="isOhsReportDrawerOpen()" title="แจ้งเหตุการณ์ความปลอดภัย (OHS)" (closed)="isOhsReportDrawerOpen.set(false)">
+  <form class="drawer-form" [formGroup]="ohsReportForm" (ngSubmit)="submitOhsReportForm()">
+    @if (drawerError(); as err) {
+      <app-status-indicator [label]="err" tone="danger" />
+    }
+    <app-form-field label="วันเวลาที่เกิดเหตุ" forId="ohs-dt" [required]="true">
+      <input id="ohs-dt" type="datetime-local" class="form-control" formControlName="incidentDateTime" />
+    </app-form-field>
+    <app-form-field label="สถานที่เกิดเหตุ" forId="ohs-loc" [required]="true">
+      <input id="ohs-loc" type="text" class="form-control" formControlName="location" />
+    </app-form-field>
+    <app-form-field label="ระดับความรุนแรง" forId="ohs-sev" [required]="true">
+      <app-select-dropdown inputId="ohs-sev" [options]="ohsSeverityOptions" [value]="ohsReportForm.controls.severity.value" (valueChange)="ohsReportForm.controls.severity.setValue($event)" />
+    </app-form-field>
+    <app-form-field label="รายละเอียดเหตุการณ์" forId="ohs-desc" [required]="true">
+      <textarea id="ohs-desc" rows="3" class="form-control" formControlName="description"></textarea>
+    </app-form-field>
+    <app-form-field label="จำนวนวันหยุดงาน (วัน)" forId="ohs-days" [required]="true">
+      <input id="ohs-days" type="number" min="0" class="form-control tabular-nums" formControlName="workDaysLost" />
+    </app-form-field>
+    <label class="checkbox-row">
+      <input type="checkbox" formControlName="compensationFundClaimed" />
+      <span>ยื่นเบิกกองทุนเงินทดแทนแล้ว</span>
+    </label>
+    <div class="drawer-footer">
+      <button type="button" class="btn-secondary focus-ring" (click)="isOhsReportDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSaving()">{{ isSaving() ? 'กำลังบันทึก...' : 'แจ้งเหตุการณ์' }}</button>
+    </div>
+  </form>
+</app-slide-drawer>
+
+<app-slide-drawer [isOpen]="isOhsUpdateDrawerOpen()" title="อัปเดตผลสอบสวนอุบัติเหตุ" (closed)="isOhsUpdateDrawerOpen.set(false)">
+  <form class="drawer-form" [formGroup]="ohsUpdateForm" (ngSubmit)="submitOhsUpdateForm()">
+    @if (drawerError(); as err) {
+      <app-status-indicator [label]="err" tone="danger" />
+    }
+    <app-form-field label="สถานะเคส" forId="ohs-up-status" [required]="true">
+      <app-select-dropdown inputId="ohs-up-status" [options]="ohsStatusOptions" [value]="ohsUpdateForm.controls.status.value" (valueChange)="ohsUpdateForm.controls.status.setValue($event)" />
+    </app-form-field>
+    <app-form-field label="สาเหตุหลัก (Root Cause)" forId="ohs-up-root">
+      <textarea id="ohs-up-root" rows="3" class="form-control" formControlName="rootCause"></textarea>
+    </app-form-field>
+    <app-form-field label="มาตรการแก้ไขป้องกัน (Corrective Action)" forId="ohs-up-action">
+      <textarea id="ohs-up-action" rows="3" class="form-control" formControlName="correctiveAction"></textarea>
+    </app-form-field>
+    <div class="drawer-footer">
+      <button type="button" class="btn-secondary focus-ring" (click)="isOhsUpdateDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSaving()">{{ isSaving() ? 'กำลังบันทึก...' : 'อัปเดตเคส' }}</button>
+    </div>
+  </form>
+</app-slide-drawer>
