@@ -1,6 +1,7 @@
 # Local AI planning specs & Markdown files (ignored from git)
 plan/
 *.md
+!README.md
 *.markdown
 .agent/
 .agents/
