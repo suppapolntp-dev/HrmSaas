@@ -4,17 +4,20 @@ using HrmSaas.Domain.Audit;
 using HrmSaas.Domain.Compensation;
 using HrmSaas.Domain.Compliance;
 using HrmSaas.Domain.Contingent;
+using HrmSaas.Domain.Customization;
 using HrmSaas.Domain.Employees;
 using HrmSaas.Domain.Engagement;
 using HrmSaas.Domain.Expenses;
 using HrmSaas.Domain.Helpdesk;
 using HrmSaas.Domain.Identity;
+using HrmSaas.Domain.Integrations;
 using HrmSaas.Domain.LaborRelations;
 using HrmSaas.Domain.Learning;
 using HrmSaas.Domain.Offboarding;
 using HrmSaas.Domain.Organizations;
 using HrmSaas.Domain.Payroll;
 using HrmSaas.Domain.Performance;
+using HrmSaas.Domain.Platform;
 using HrmSaas.Domain.Recruitment;
 using HrmSaas.Domain.Workflows;
 using HrmSaas.Domain.Workforce;
@@ -141,6 +144,20 @@ public interface IAppDbContext
     DbSet<WithholdingTaxCertificate> WithholdingTaxCertificates { get; }
     DbSet<ForeignWorkPermit> ForeignWorkPermits { get; }
     DbSet<ProjectTimesheet> ProjectTimesheets { get; }
+
+    DbSet<SsoProviderConfig> SsoProviderConfigs { get; }
+    DbSet<BiometricDevice> BiometricDevices { get; }
+    DbSet<AccountingGlMapping> AccountingGlMappings { get; }
+    DbSet<AccountingExportLog> AccountingExportLogs { get; }
+
+    DbSet<CustomFieldDefinition> CustomFieldDefinitions { get; }
+    DbSet<TenantWebhook> TenantWebhooks { get; }
+    DbSet<WebhookDeliveryLog> WebhookDeliveryLogs { get; }
+
+    DbSet<SaasPlan> SaasPlans { get; }
+    DbSet<TenantSubscription> TenantSubscriptions { get; }
+    DbSet<TenantFeatureFlag> TenantFeatureFlags { get; }
+    DbSet<TenantBillingSnapshot> TenantBillingSnapshots { get; }
 
     DbSet<AuditLog> AuditLogs { get; }
 

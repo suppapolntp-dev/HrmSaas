@@ -1,0 +1,611 @@
+<section class="page-stack">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">{{ i18n.t('การเชื่อมต่อองค์กร (Enterprise Integrations)', 'Enterprise Integrations') }}</h1>
+      <p class="page-subtitle">
+        {{ i18n.t(
+          'ตั้งค่า SSO (OIDC/SAML), เครื่องสแกนเวลา Biometric, การส่งออกบัญชี GL และภาษาของระบบ',
+          'Manage SSO (OIDC/SAML), Biometric attendance devices, Accounting GL export, and system locale'
+        ) }}
+      </p>
+    </div>
+
+    <div class="header-actions">
+      @if (canManage()) {
+        @if (activeTab() === 'sso') {
+          <button type="button" class="btn-primary focus-ring" (click)="openSsoDrawer()">
+            + {{ i18n.t('เพิ่มผู้ให้บริการ SSO', 'Add SSO Provider') }}
+          </button>
+        } @else if (activeTab() === 'biometric') {
+          <button type="button" class="btn-primary focus-ring" (click)="openDeviceDrawer()">
+            + {{ i18n.t('ลงทะเบียนเครื่องสแกน', 'Register Device') }}
+          </button>
+        } @else if (activeTab() === 'gl') {
+          <button type="button" class="btn-secondary focus-ring" (click)="openGlMappingDrawer()">
+            + {{ i18n.t('เพิ่มผังบัญชี GL', 'Add GL Mapping') }}
+          </button>
+          <button type="button" class="btn-primary focus-ring" (click)="openGlExportDrawer()">
+            {{ i18n.t('ส่งออกบัญชี GL', 'Run GL Export') }}
+          </button>
+        }
+      }
+      <button type="button" class="btn-secondary focus-ring" (click)="loadData()">
+        {{ i18n.t('รีเฟรช', 'Refresh') }}
+      </button>
+    </div>
+  </header>
+
+  @if (feedbackMessage(); as msg) {
+    <div class="feedback-banner" role="status">
+      <app-status-indicator [label]="msg" tone="success" />
+      <button type="button" class="btn-secondary focus-ring" (click)="feedbackMessage.set(null)">
+        {{ i18n.t('ปิด', 'Dismiss') }}
+      </button>
+    </div>
+  }
+
+  @if (!isLoading() && !errorMessage()) {
+    <section class="ux-kpi-grid-4" aria-label="Integration summary metrics">
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <span class="ux-kpi-label">{{ i18n.t('ผู้ให้บริการ SSO', 'SSO Providers') }}</span>
+          </div>
+          <span class="ux-kpi-tag">SSO</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ enabledSsoCount() }}</strong>
+          <span class="ux-kpi-sub tabular-nums">
+            {{ i18n.t('ทั้งหมด', 'Total') }} {{ ssoConfigs().length }} {{ i18n.t('รายการ', 'providers') }}
+          </span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 0 0 8 11a4 4 0 1 1 8 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0 0 15.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 0 0 8 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/></svg>
+            </span>
+            <span class="ux-kpi-label">{{ i18n.t('เครื่องสแกนออนไลน์', 'Active Biometric') }}</span>
+          </div>
+          <span class="ux-kpi-tag">Biometric</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ activeDeviceCount() }}</strong>
+          <span class="ux-kpi-sub tabular-nums">
+            {{ i18n.t('ทั้งหมด', 'Total') }} {{ biometricDevices().length }} {{ i18n.t('เครื่อง', 'devices') }}
+          </span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </span>
+            <span class="ux-kpi-label">{{ i18n.t('ผังบัญชี GL', 'GL Mappings') }}</span>
+          </div>
+          <span class="ux-kpi-tag">GL</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ activeGlMappingCount() }}</strong>
+          <span class="ux-kpi-sub tabular-nums">
+            {{ i18n.t('ส่งออกแล้ว', 'Exports') }} {{ exportLogs().length }} {{ i18n.t('ครั้ง', 'runs') }}
+          </span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </span>
+            <span class="ux-kpi-label">{{ i18n.t('ภาษาที่ใช้งาน', 'Active Locale') }}</span>
+          </div>
+          <span class="ux-kpi-tag">i18n</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val">{{ i18n.locale().toUpperCase() }}</strong>
+          <span class="ux-kpi-sub">{{ i18n.t('ภาษาไทย (TH)', 'English (EN)') }}</span>
+        </div>
+      </article>
+    </section>
+  }
+
+  <nav class="ux-tabs has-divider" role="tablist" aria-label="Enterprise integration categories">
+    <button
+      type="button"
+      role="tab"
+      class="ux-tab focus-ring"
+      [class.is-active]="activeTab() === 'sso'"
+      (click)="activeTab.set('sso')"
+    >
+      SSO & Directory <span class="ux-tab-count tabular-nums">({{ ssoConfigs().length }})</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="ux-tab focus-ring"
+      [class.is-active]="activeTab() === 'biometric'"
+      (click)="activeTab.set('biometric')"
+    >
+      เครื่องสแกนเวลา (Biometric) <span class="ux-tab-count tabular-nums">({{ biometricDevices().length }})</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="ux-tab focus-ring"
+      [class.is-active]="activeTab() === 'gl'"
+      (click)="activeTab.set('gl')"
+    >
+      Accounting GL Export <span class="ux-tab-count tabular-nums">({{ glMappings().length }})</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="ux-tab focus-ring"
+      [class.is-active]="activeTab() === 'i18n'"
+      (click)="activeTab.set('i18n')"
+    >
+      ภาษา (TH / EN)
+    </button>
+  </nav>
+
+  <app-state-container
+    [isLoading]="isLoading()"
+    [isEmpty]="isEmptyCurrentTab()"
+    [errorMessage]="errorMessage()"
+    [errorTitle]="i18n.t('ไม่สามารถโหลดข้อมูลการเชื่อมต่อได้', 'Failed to load integrations')"
+    [emptyTitle]="i18n.t('ยังไม่มีข้อมูลในหมวดนี้', 'No integration records yet')"
+    [emptyDescription]="i18n.t('เพิ่มการตั้งค่าใหม่จากปุ่มด้านบนเพื่อเริ่มต้นใช้งาน', 'Use the action button above to configure a new integration')"
+    [skeletonRows]="4"
+    (retry)="loadData()"
+  >
+    @if (activeTab() !== 'i18n') {
+      <div class="section-toolbar-row">
+        <h2 class="section-title">
+          @if (activeTab() === 'sso') {
+            {{ i18n.t('การตั้งค่า SSO (OIDC / SAML)', 'SSO Provider Configurations (OIDC / SAML)') }}
+          } @else if (activeTab() === 'biometric') {
+            {{ i18n.t('เครื่องสแกนเวลาและจุดเชื่อมต่อ Biometric', 'Biometric Time-Attendance Devices') }}
+          } @else {
+            {{ i18n.t('ผังบัญชี GL และประวัติการส่งออก', 'Accounting GL Mappings & Export Logs') }}
+          }
+        </h2>
+        <div class="view-switch" role="group" aria-label="View mode">
+          <button
+            type="button"
+            class="view-switch-btn focus-ring"
+            [class.is-active]="viewMode() === 'CARDS'"
+            (click)="viewMode.set('CARDS')"
+          >
+            การ์ด
+          </button>
+          <button
+            type="button"
+            class="view-switch-btn focus-ring"
+            [class.is-active]="viewMode() === 'TABLE'"
+            (click)="viewMode.set('TABLE')"
+          >
+            ตาราง
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (activeTab() === 'sso') {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (item of ssoConfigs(); track item.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">{{ item.providerType }}</span>
+                  <app-status-indicator [label]="getActiveLabel(item.isEnabled)" [tone]="getActiveTone(item.isEnabled)" />
+                </div>
+                <div class="m01-head">
+                  <h3 class="m01-title">{{ item.displayName }}</h3>
+                  <p class="m01-subtitle font-mono">{{ item.clientId }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">Issuer URL</span>
+                    <span class="m01-meta-val truncate-text">{{ item.issuerUrl }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">Auto Provision</span>
+                    <span class="m01-meta-val">{{ item.autoProvisionUsers ? 'Yes' : 'No' }}</span>
+                  </div>
+                </div>
+                @if (canManage()) {
+                  <div class="action-row">
+                    <button type="button" class="btn-secondary focus-ring" (click)="openSsoDrawer(item)">
+                      {{ i18n.t('แก้ไข', 'Edit') }}
+                    </button>
+                    <button type="button" class="btn-primary focus-ring" (click)="toggleSsoConfig(item)">
+                      {{ item.isEnabled ? i18n.t('ปิดใช้งาน', 'Disable') : i18n.t('เปิดใช้งาน', 'Enable') }}
+                    </button>
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          [title]="i18n.t('ผู้ให้บริการ SSO', 'SSO Providers')"
+          [columns]="ssoColumns"
+          [rows]="ssoConfigs()"
+          [page]="ssoPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="ssoConfigs().length"
+          [cellTemplates]="{ isEnabled: activeCell }"
+          (pageChange)="ssoPage.set($event)"
+          (pageSizeChange)="pageSize.set($event); ssoPage.set(1)"
+        />
+      }
+    } @else if (activeTab() === 'biometric') {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (device of biometricDevices(); track device.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">{{ device.deviceCode }}</span>
+                  <app-status-indicator [label]="getActiveLabel(device.isActive)" [tone]="getActiveTone(device.isActive)" />
+                </div>
+                <div class="m01-head">
+                  <h3 class="m01-title">{{ device.deviceName }}</h3>
+                  <p class="m01-subtitle">{{ device.vendor }} · {{ device.branchName || i18n.t('ไม่ระบุสาขา', 'No branch') }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">IP Address</span>
+                    <span class="m01-meta-val font-mono">{{ device.ipAddress || '-' }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">{{ i18n.t('ซิงค์ล่าสุด', 'Last Sync') }}</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatDate(device.lastSyncAtUtc) }}</span>
+                  </div>
+                </div>
+                @if (canManage()) {
+                  <div class="m01-actions">
+                    <button
+                      type="button"
+                      class="btn-primary focus-ring m01-cta-full"
+                      [disabled]="syncingDeviceId() === device.id"
+                      (click)="syncDevice(device)"
+                    >
+                      {{ syncingDeviceId() === device.id
+                        ? i18n.t('กำลังซิงค์...', 'Syncing...')
+                        : i18n.t('ซิงค์ข้อมูลทันที', 'Sync Now') }}
+                    </button>
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          [title]="i18n.t('เครื่องสแกนเวลา Biometric', 'Biometric Devices')"
+          [columns]="biometricColumns"
+          [rows]="biometricDevices()"
+          [page]="biometricPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="biometricDevices().length"
+          [cellTemplates]="{ lastSyncAtUtc: dateCell, isActive: activeCell }"
+          (pageChange)="biometricPage.set($event)"
+          (pageSizeChange)="pageSize.set($event); biometricPage.set(1)"
+        />
+      }
+    } @else if (activeTab() === 'gl') {
+      <div class="section-stack">
+        @if (viewMode() === 'CARDS') {
+          <div class="m01-grid">
+            @for (mapping of glMappings(); track mapping.id) {
+              <article class="m01-card">
+                <div class="m01-body">
+                  <div class="m01-stage-top">
+                    <span class="m01-stage-code font-mono">{{ mapping.targetSystem }}</span>
+                    <app-status-indicator [label]="mapping.entrySide" [tone]="mapping.entrySide === 'DEBIT' ? 'info' : 'warning'" />
+                  </div>
+                  <div class="m01-head">
+                    <h3 class="m01-title">{{ mapping.glAccountCode }} — {{ mapping.glAccountName }}</h3>
+                    <p class="m01-subtitle font-mono">{{ mapping.payrollComponentCode }}</p>
+                  </div>
+                  <div class="m01-meta-list">
+                    <div class="m01-meta-row">
+                      <span class="m01-meta-key">Cost Center</span>
+                      <span class="m01-meta-val font-mono">{{ mapping.costCenterCode || '-' }}</span>
+                    </div>
+                    <div class="m01-meta-row">
+                      <span class="m01-meta-key">{{ i18n.t('สถานะ', 'Status') }}</span>
+                      <app-status-indicator [label]="getActiveLabel(mapping.isActive)" [tone]="getActiveTone(mapping.isActive)" />
+                    </div>
+                  </div>
+                  @if (canManage()) {
+                    <div class="action-row">
+                      <button type="button" class="btn-secondary focus-ring" (click)="openGlMappingDrawer(mapping)">
+                        {{ i18n.t('แก้ไข', 'Edit') }}
+                      </button>
+                      <button type="button" class="btn-secondary focus-ring" (click)="deleteGlMapping(mapping)">
+                        {{ i18n.t('ลบ', 'Delete') }}
+                      </button>
+                    </div>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+
+          <h3 class="section-title">{{ i18n.t('ประวัติการส่งออกบัญชี GL', 'Accounting Export History') }}</h3>
+          <div class="m01-grid">
+            @for (log of exportLogs(); track log.id) {
+              <article class="m01-card">
+                <div class="m01-body">
+                  <div class="m01-stage-top">
+                    <span class="m01-stage-code font-mono">{{ log.targetSystem }} · {{ log.periodCode }}</span>
+                    <app-status-indicator [label]="getStatusLabel(log.status)" [tone]="getStatusTone(log.status)" />
+                  </div>
+                  <div class="m01-meta-list">
+                    <div class="m01-meta-row">
+                      <span class="m01-meta-key">{{ i18n.t('ยอดเดบิต', 'Total Debit') }}</span>
+                      <span class="m01-meta-val tabular-nums">{{ formatCurrency(log.totalDebit) }}</span>
+                    </div>
+                    <div class="m01-meta-row">
+                      <span class="m01-meta-key">{{ i18n.t('ยอดเครดิต', 'Total Credit') }}</span>
+                      <span class="m01-meta-val tabular-nums">{{ formatCurrency(log.totalCredit) }}</span>
+                    </div>
+                    <div class="m01-meta-row">
+                      <span class="m01-meta-key">{{ i18n.t('จำนวนรายการ', 'Entries') }}</span>
+                      <span class="m01-meta-val tabular-nums">{{ log.entryCount }}</span>
+                    </div>
+                    <div class="m01-meta-row">
+                      <span class="m01-meta-key">{{ i18n.t('วันที่ส่งออก', 'Exported At') }}</span>
+                      <span class="m01-meta-val tabular-nums">{{ formatDate(log.exportedAtUtc) }}</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+        } @else {
+          <app-data-table
+            [title]="i18n.t('ผังบัญชี GL (GL Mappings)', 'GL Mappings')"
+            [columns]="glMappingColumns"
+            [rows]="glMappings()"
+            [page]="glMappingsPage()"
+            [pageSize]="pageSize()"
+            [totalCount]="glMappings().length"
+            [cellTemplates]="{ isActive: activeCell }"
+            (pageChange)="glMappingsPage.set($event)"
+            (pageSizeChange)="pageSize.set($event); glMappingsPage.set(1)"
+          />
+          <app-data-table
+            [title]="i18n.t('ประวัติการส่งออกบัญชี GL', 'Export Logs')"
+            [columns]="exportLogColumns"
+            [rows]="exportLogs()"
+            [page]="exportLogsPage()"
+            [pageSize]="pageSize()"
+            [totalCount]="exportLogs().length"
+            [cellTemplates]="{ totalDebit: currencyCell, totalCredit: currencyCell, status: statusCell, exportedAtUtc: dateCell }"
+            (pageChange)="exportLogsPage.set($event)"
+            (pageSizeChange)="pageSize.set($event); exportLogsPage.set(1)"
+          />
+        }
+      </div>
+    } @else {
+      <section class="locale-panel">
+        <div class="locale-card">
+          <h2 class="section-title">{{ i18n.t('การตั้งค่าภาษา (TH / EN Localization)', 'System Display Language (TH / EN)') }}</h2>
+          <p class="m01-subtitle">
+            {{ i18n.t(
+              'เลือกภาษาหลักสำหรับหน้าจอการเชื่อมต่อและการแสดงผลในเบราว์เซอร์ (บันทึกอัตโนมัติในเครื่อง)',
+              'Select the preferred display language for this browser session (persisted automatically)'
+            ) }}
+          </p>
+          <div class="locale-options">
+            <button
+              type="button"
+              class="locale-option focus-ring"
+              [class.is-selected]="i18n.locale() === 'th'"
+              (click)="setLocale('th')"
+            >
+              <span class="locale-code font-mono">TH</span>
+              <span class="locale-name">ภาษาไทย (Thai)</span>
+            </button>
+            <button
+              type="button"
+              class="locale-option focus-ring"
+              [class.is-selected]="i18n.locale() === 'en'"
+              (click)="setLocale('en')"
+            >
+              <span class="locale-code font-mono">EN</span>
+              <span class="locale-name">English (US)</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    }
+  </app-state-container>
+
+  <ng-template #dateCell let-value="value">
+    <span class="tabular-nums">{{ formatDate(value) }}</span>
+  </ng-template>
+
+  <ng-template #currencyCell let-value="value">
+    <span class="tabular-nums">{{ formatCurrency(value) }}</span>
+  </ng-template>
+
+  <ng-template #activeCell let-value="value">
+    <app-status-indicator [label]="getActiveLabel(value)" [tone]="getActiveTone(value)" />
+  </ng-template>
+
+  <ng-template #statusCell let-value="value">
+    <app-status-indicator [label]="getStatusLabel(value)" [tone]="getStatusTone(value)" />
+  </ng-template>
+</section>
+
+<app-slide-drawer
+  [isOpen]="isSsoDrawerOpen()"
+  [title]="editingSsoId() ? i18n.t('แก้ไขผู้ให้บริการ SSO', 'Edit SSO Provider') : i18n.t('เพิ่มผู้ให้บริการ SSO', 'Add SSO Provider')"
+  [subtitle]="i18n.t('กำหนดค่า OIDC หรือ SAML 2.0 สำหรับการเข้าสู่ระบบองค์กร', 'Configure OIDC or SAML 2.0 enterprise sign-in')"
+  (closed)="isSsoDrawerOpen.set(false)"
+>
+  <form [formGroup]="ssoForm" class="section-stack" (ngSubmit)="submitSsoConfig()">
+    @if (formError(); as err) {
+      <app-status-indicator [label]="err" tone="danger" />
+    }
+    <app-form-field label="โปรโตคอล (Provider Type)" [required]="true">
+      <app-select-dropdown [options]="ssoTypeOptions()" formControlName="providerType" placeholder="เลือกโปรโตคอล" />
+    </app-form-field>
+    <app-form-field label="ชื่อผู้ให้บริการ (Display Name)" [required]="true">
+      <input type="text" class="input-control focus-ring" formControlName="displayName" placeholder="เช่น Microsoft Entra ID" />
+    </app-form-field>
+    <app-form-field label="Issuer URL" [required]="true">
+      <input type="url" class="input-control focus-ring" formControlName="issuerUrl" placeholder="https://login.microsoftonline.com/..." />
+    </app-form-field>
+    <app-form-field label="Client ID" [required]="true">
+      <input type="text" class="input-control focus-ring" formControlName="clientId" />
+    </app-form-field>
+    <app-form-field label="Metadata URL">
+      <input type="url" class="input-control focus-ring" formControlName="metadataUrl" />
+    </app-form-field>
+    <label class="checkbox-row">
+      <input type="checkbox" formControlName="isEnabled" />
+      <span>{{ i18n.t('เปิดใช้งานการเข้าสู่ระบบด้วย SSO นี้', 'Enable this SSO provider') }}</span>
+    </label>
+    <label class="checkbox-row">
+      <input type="checkbox" formControlName="autoProvisionUsers" />
+      <span>{{ i18n.t('สร้างบัญชีผู้ใช้อัตโนมัติ (JIT Provisioning)', 'Auto-provision users (JIT)') }}</span>
+    </label>
+    <div class="drawer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="isSsoDrawerOpen.set(false)">
+        {{ i18n.t('ยกเลิก', 'Cancel') }}
+      </button>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">
+        {{ i18n.t('บันทึก', 'Save') }}
+      </button>
+    </div>
+  </form>
+</app-slide-drawer>
+
+<app-slide-drawer
+  [isOpen]="isDeviceDrawerOpen()"
+  [title]="i18n.t('ลงทะเบียนเครื่องสแกนเวลา', 'Register Biometric Device')"
+  [subtitle]="i18n.t('เชื่อมโยงเครื่องสแกนนิ้ว/ใบหน้ากับสาขาในระบบ', 'Connect a ZKTeco, HIP, or custom biometric device to a branch')"
+  (closed)="isDeviceDrawerOpen.set(false)"
+>
+  <form [formGroup]="deviceForm" class="section-stack" (ngSubmit)="submitDevice()">
+    @if (formError(); as err) {
+      <app-status-indicator [label]="err" tone="danger" />
+    }
+    <app-form-field label="รหัสเครื่อง (Device Code)" [required]="true">
+      <input type="text" class="input-control focus-ring" formControlName="deviceCode" placeholder="BIO-HQ-02" />
+    </app-form-field>
+    <app-form-field label="ชื่อเครื่อง (Device Name)" [required]="true">
+      <input type="text" class="input-control focus-ring" formControlName="deviceName" />
+    </app-form-field>
+    <app-form-field label="ผู้ผลิต (Vendor)" [required]="true">
+      <app-select-dropdown [options]="vendorOptions()" formControlName="vendor" placeholder="เลือกผู้ผลิต" />
+    </app-form-field>
+    <app-form-field label="สาขา (Branch)">
+      <app-select-dropdown [options]="branchOptions()" formControlName="branchId" placeholder="เลือกสาขา (ถ้ามี)" />
+    </app-form-field>
+    <app-form-field label="IP Address">
+      <input type="text" class="input-control focus-ring" formControlName="ipAddress" placeholder="192.168.10.202" />
+    </app-form-field>
+    <app-form-field label="Webhook Secret (ไม่ระบุจะสุ่มให้อัตโนมัติ)">
+      <input type="password" class="input-control focus-ring" formControlName="webhookSecret" />
+    </app-form-field>
+    <label class="checkbox-row">
+      <input type="checkbox" formControlName="isActive" />
+      <span>{{ i18n.t('เปิดใช้งานเครื่องทันที', 'Activate device immediately') }}</span>
+    </label>
+    <div class="drawer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="isDeviceDrawerOpen.set(false)">
+        {{ i18n.t('ยกเลิก', 'Cancel') }}
+      </button>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">
+        {{ i18n.t('บันทึก', 'Save') }}
+      </button>
+    </div>
+  </form>
+</app-slide-drawer>
+
+<app-slide-drawer
+  [isOpen]="isGlMappingDrawerOpen()"
+  [title]="editingGlMappingId() ? i18n.t('แก้ไขผังบัญชี GL', 'Edit GL Mapping') : i18n.t('เพิ่มผังบัญชี GL', 'Add GL Mapping')"
+  [subtitle]="i18n.t('จับคู่รายการเงินเดือนกับรหัสบัญชีแยกประเภท (GL)', 'Map payroll components to general ledger accounts')"
+  (closed)="isGlMappingDrawerOpen.set(false)"
+>
+  <form [formGroup]="glMappingForm" class="section-stack" (ngSubmit)="submitGlMapping()">
+    @if (formError(); as err) {
+      <app-status-indicator [label]="err" tone="danger" />
+    }
+    <app-form-field label="ระบบบัญชีปลายทาง (Target System)" [required]="true">
+      <app-select-dropdown [options]="targetSystemOptions()" formControlName="targetSystem" placeholder="เลือกระบบบัญชี" />
+    </app-form-field>
+    <app-form-field label="รหัสรายการเงินเดือน (Payroll Component)" [required]="true">
+      <input type="text" class="input-control focus-ring" formControlName="payrollComponentCode" placeholder="BASE_SALARY, NET_PAY_PAYABLE" />
+    </app-form-field>
+    <app-form-field label="รหัสบัญชี GL (GL Account Code)" [required]="true">
+      <input type="text" class="input-control focus-ring" formControlName="glAccountCode" placeholder="5100-01" />
+    </app-form-field>
+    <app-form-field label="ชื่อบัญชี GL (GL Account Name)" [required]="true">
+      <input type="text" class="input-control focus-ring" formControlName="glAccountName" />
+    </app-form-field>
+    <app-form-field label="ฝั่งบัญชี (Entry Side)" [required]="true">
+      <app-select-dropdown [options]="entrySideOptions()" formControlName="entrySide" placeholder="เลือกฝั่งบัญชี" />
+    </app-form-field>
+    <app-form-field label="Cost Center">
+      <input type="text" class="input-control focus-ring" formControlName="costCenterCode" placeholder="CC-HQ-01" />
+    </app-form-field>
+    <label class="checkbox-row">
+      <input type="checkbox" formControlName="isActive" />
+      <span>{{ i18n.t('เปิดใช้งานผังบัญชีนี้', 'Enable this GL mapping') }}</span>
+    </label>
+    <div class="drawer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="isGlMappingDrawerOpen.set(false)">
+        {{ i18n.t('ยกเลิก', 'Cancel') }}
+      </button>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">
+        {{ i18n.t('บันทึก', 'Save') }}
+      </button>
+    </div>
+  </form>
+</app-slide-drawer>
+
+<app-slide-drawer
+  [isOpen]="isGlExportDrawerOpen()"
+  [title]="i18n.t('ส่งออกข้อมูลบัญชี GL', 'Run Accounting GL Export')"
+  [subtitle]="i18n.t('คำนวณยอดเดบิต/เครดิตจากสลิปเงินเดือนจริงและบันทึกประวัติการส่งออก', 'Compute debit/credit totals from real payslips and record export log')"
+  (closed)="isGlExportDrawerOpen.set(false)"
+>
+  <form [formGroup]="glExportForm" class="section-stack" (ngSubmit)="submitGlExport()">
+    @if (formError(); as err) {
+      <app-status-indicator [label]="err" tone="danger" />
+    }
+    <app-form-field label="งวดเงินเดือน (Payroll Period)" [required]="true">
+      <app-select-dropdown [options]="payrollPeriodOptions()" formControlName="payrollPeriodId" placeholder="เลือกงวดเงินเดือน" />
+    </app-form-field>
+    <app-form-field label="ระบบบัญชีปลายทาง (Target System)" [required]="true">
+      <app-select-dropdown [options]="targetSystemOptions()" formControlName="targetSystem" placeholder="เลือกระบบบัญชี" />
+    </app-form-field>
+    <div class="drawer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="isGlExportDrawerOpen.set(false)">
+        {{ i18n.t('ยกเลิก', 'Cancel') }}
+      </button>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">
+        {{ i18n.t('เริ่มส่งออก GL', 'Run Export') }}
+      </button>
+    </div>
+  </form>
+</app-slide-drawer>

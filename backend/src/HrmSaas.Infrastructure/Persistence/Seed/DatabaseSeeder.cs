@@ -5,17 +5,20 @@ using HrmSaas.Domain.Attendance;
 using HrmSaas.Domain.Compensation;
 using HrmSaas.Domain.Compliance;
 using HrmSaas.Domain.Contingent;
+using HrmSaas.Domain.Customization;
 using HrmSaas.Domain.Employees;
 using HrmSaas.Domain.Engagement;
 using HrmSaas.Domain.Expenses;
 using HrmSaas.Domain.Helpdesk;
 using HrmSaas.Domain.Identity;
+using HrmSaas.Domain.Integrations;
 using HrmSaas.Domain.LaborRelations;
 using HrmSaas.Domain.Learning;
 using HrmSaas.Domain.Offboarding;
 using HrmSaas.Domain.Organizations;
 using HrmSaas.Domain.Payroll;
 using HrmSaas.Domain.Performance;
+using HrmSaas.Domain.Platform;
 using HrmSaas.Domain.Recruitment;
 using HrmSaas.Domain.Workflows;
 using HrmSaas.Domain.Workforce;
@@ -241,7 +244,11 @@ public sealed class DatabaseSeeder
             ("workforce.manage", "WORKFORCE", "จัดการงบอัตรากำลังคน แผนสืบทอดตำแหน่ง และตำแหน่งงานภายใน"),
             ("contingent.read", "CONTINGENT", "ดูสัญญาฟรีแลนซ์ Outsource ใบรับรอง ภ.ง.ด.3 และ Work Permit"),
             ("contingent.manage", "CONTINGENT", "จัดการสัญญาจ้างภายนอก 50 ทวิ/ภ.ง.ด.3, ใบอนุญาตทำงาน และ Timesheet"),
-            ("learning.compliance.manage", "LEARNING", "จัดการงบประมาณอบรมและรายงาน พ.ร.บ. พัฒนาฝีมือแรงงาน")
+            ("learning.compliance.manage", "LEARNING", "จัดการงบประมาณอบรมและรายงาน พ.ร.บ. พัฒนาฝีมือแรงงาน"),
+            ("integrations.read", "INTEGRATIONS", "ดูการตั้งค่า SSO, เครื่องสแกนนิ้ว/ใบหน้า และผังบัญชี GL"),
+            ("integrations.manage", "INTEGRATIONS", "จัดการ SSO, Biometric Devices และการส่งออกบัญชี GL"),
+            ("settings.customization.manage", "SETTINGS", "จัดการ Custom Fields และ Tenant Webhooks"),
+            ("platform.manage", "PLATFORM", "จัดการแพ็กเกจ SaaS, Subscription, Feature Flags และ Billing")
         };
 
         var existingByCode = new Dictionary<string, Permission>(StringComparer.OrdinalIgnoreCase);
@@ -985,6 +992,7 @@ public sealed class DatabaseSeeder
         await EnsurePhase2ASeedAsync(dbContext, employees, cancellationToken);
         await EnsurePhase2BSeedAsync(dbContext, employees, cancellationToken);
         await EnsurePhase3SeedAsync(dbContext, employees, cancellationToken);
+        await EnsurePhase4SeedAsync(dbContext, cancellationToken);
     }
 
     private static async Task EnsureExtendedRolePermissionsAsync(
@@ -1036,7 +1044,8 @@ public sealed class DatabaseSeeder
                 "portal.welfare.read",
                 "expense.manage", "analytics.executive.read", "compensation.manage",
                 "offboarding.read", "helpdesk.read",
-                "contingent.read", "contingent.manage"
+                "contingent.read", "contingent.manage",
+                "integrations.read", "integrations.manage"
             ],
             ["ADMIN"] = [
                 "portal.performance.read", "portal.learning.read", "portal.expense.read",
@@ -1053,14 +1062,17 @@ public sealed class DatabaseSeeder
                 "engagement.announce.manage",
                 "workforce.read", "workforce.manage",
                 "contingent.read", "contingent.manage",
-                "learning.compliance.manage"
+                "learning.compliance.manage",
+                "integrations.read", "integrations.manage",
+                "settings.customization.manage", "platform.manage"
             ],
             ["IT"] = [
                 "portal.performance.read", "portal.learning.read", "portal.expense.read",
                 "portal.asset.read", "portal.engagement.read", "portal.calendar.read",
                 "portal.welfare.read",
                 "asset.manage",
-                "offboarding.read", "compliance.read", "helpdesk.read", "helpdesk.manage"
+                "offboarding.read", "compliance.read", "helpdesk.read", "helpdesk.manage",
+                "integrations.read", "integrations.manage", "settings.customization.manage"
             ]
         };
 
@@ -1741,6 +1753,227 @@ public sealed class DatabaseSeeder
         {
             dbContext.TrainingBudgets.Add(TrainingBudget.Create(DemoTenantId, DemoCompanyId, 2026, null, "TRN-BUD-2026", "งบประมาณอบรมและพัฒนาบุคลากรประจำปี 2026", 500000m, 120000m, 185000m));
             dbContext.TrainingComplianceReports.Add(TrainingComplianceReport.Create(DemoTenantId, DemoCompanyId, "DSD-2026-001", 2026, 120, 96, 1152m, 185000m, "รายงานสรุปผลฝึกอบรมตาม พ.ร.บ. ส่งเสริมการพัฒนาฝีมือแรงงาน พ.ศ. 2545"));
+        }
+    }
+
+    private static async Task EnsurePhase4SeedAsync(
+        AppDbContext dbContext,
+        CancellationToken cancellationToken)
+    {
+        DateTimeOffset now = DateTimeOffset.UtcNow;
+
+        // 1. SaaS Platform Plans, Subscription, Feature Flags, Billing Snapshot
+        bool hasPlans = await dbContext.SaasPlans
+            .IgnoreQueryFilters()
+            .AnyAsync(x => !x.IsDeleted, cancellationToken);
+
+        if (!hasPlans)
+        {
+            var starter = SaasPlan.Create(
+                SaasPlanCode.Starter,
+                "Starter Plan",
+                49m,
+                990m,
+                "THB",
+                50,
+                "core_hrm,attendance,leave,ess_portal");
+            var growth = SaasPlan.Create(
+                SaasPlanCode.Growth,
+                "Growth Plan",
+                79m,
+                2490m,
+                "THB",
+                250,
+                "core_hrm,attendance,leave,ess_portal,payroll,recruitment,performance,expenses");
+            var enterprise = SaasPlan.Create(
+                SaasPlanCode.Enterprise,
+                "Enterprise Plan",
+                119m,
+                5900m,
+                "THB",
+                5000,
+                "all_modules,sso,biometric_sync,accounting_gl_export,custom_fields,webhooks");
+
+            dbContext.SaasPlans.AddRange(starter, growth, enterprise);
+
+            bool hasSub = await dbContext.TenantSubscriptions
+                .IgnoreQueryFilters()
+                .AnyAsync(x => x.TenantId == DemoTenantId && !x.IsDeleted, cancellationToken);
+            if (!hasSub)
+            {
+                dbContext.TenantSubscriptions.Add(TenantSubscription.Create(
+                    DemoTenantId,
+                    enterprise.Id,
+                    SubscriptionStatus.Active,
+                    BillingCycleType.Monthly,
+                    new DateOnly(2026, 1, 1),
+                    new DateOnly(2027, 1, 1),
+                    500));
+            }
+
+            bool hasFlags = await dbContext.TenantFeatureFlags
+                .IgnoreQueryFilters()
+                .AnyAsync(x => x.TenantId == DemoTenantId && !x.IsDeleted, cancellationToken);
+            if (!hasFlags)
+            {
+                dbContext.TenantFeatureFlags.AddRange(
+                    TenantFeatureFlag.Create(DemoTenantId, "sso", true, "Enterprise plan entitlement"),
+                    TenantFeatureFlag.Create(DemoTenantId, "biometric_sync", true, "Enterprise plan entitlement"),
+                    TenantFeatureFlag.Create(DemoTenantId, "accounting_gl_export", true, "Enterprise plan entitlement"),
+                    TenantFeatureFlag.Create(DemoTenantId, "custom_fields", true, "Enterprise plan entitlement"),
+                    TenantFeatureFlag.Create(DemoTenantId, "webhooks", true, "Enterprise plan entitlement"));
+            }
+
+            bool hasSnapshot = await dbContext.TenantBillingSnapshots
+                .IgnoreQueryFilters()
+                .AnyAsync(x => x.TenantId == DemoTenantId && !x.IsDeleted, cancellationToken);
+            if (!hasSnapshot)
+            {
+                dbContext.TenantBillingSnapshots.Add(TenantBillingSnapshot.Create(
+                    DemoTenantId,
+                    enterprise.Id,
+                    "2026-12",
+                    120,
+                    119m,
+                    5900m,
+                    "THB",
+                    BillingSnapshotStatus.Issued,
+                    now.AddDays(-1)));
+            }
+        }
+
+        // 2. Enterprise Integrations (SSO, Biometric, GL Mapping & Export Log)
+        bool hasSso = await dbContext.SsoProviderConfigs
+            .IgnoreQueryFilters()
+            .AnyAsync(x => x.CompanyId == DemoCompanyId && !x.IsDeleted, cancellationToken);
+        if (!hasSso)
+        {
+            dbContext.SsoProviderConfigs.Add(SsoProviderConfig.Create(
+                DemoTenantId,
+                DemoCompanyId,
+                SsoProviderType.Oidc,
+                "Microsoft Entra ID (Demo)",
+                "https://login.microsoftonline.com/demo-tenant/v2.0",
+                "hrmsaas-entra-client-01",
+                "https://login.microsoftonline.com/demo-tenant/v2.0/.well-known/openid-configuration",
+                isEnabled: true,
+                autoProvisionUsers: false));
+        }
+
+        bool hasDevices = await dbContext.BiometricDevices
+            .IgnoreQueryFilters()
+            .AnyAsync(x => x.CompanyId == DemoCompanyId && !x.IsDeleted, cancellationToken);
+        if (!hasDevices)
+        {
+            dbContext.BiometricDevices.Add(BiometricDevice.Create(
+                DemoTenantId,
+                DemoCompanyId,
+                "BIO-HQ-01",
+                "เครื่องสแกนใบหน้าประตูหลัก สำนักงานใหญ่",
+                BiometricVendor.ZkTeco,
+                DemoBranchId,
+                "192.168.10.201",
+                "demo-biometric-secret-hash",
+                isActive: true,
+                lastSyncAtUtc: now.AddMinutes(-15)));
+        }
+
+        bool hasGlMappings = await dbContext.AccountingGlMappings
+            .IgnoreQueryFilters()
+            .AnyAsync(x => x.CompanyId == DemoCompanyId && !x.IsDeleted, cancellationToken);
+        if (!hasGlMappings)
+        {
+            dbContext.AccountingGlMappings.AddRange(
+                AccountingGlMapping.Create(
+                    DemoTenantId,
+                    DemoCompanyId,
+                    AccountingTargetSystem.FlowAccount,
+                    "BASE_SALARY",
+                    "5100-01",
+                    "เงินเดือนและค่าจ้างพนักงาน",
+                    GlEntrySide.Debit,
+                    "CC-HQ-01"),
+                AccountingGlMapping.Create(
+                    DemoTenantId,
+                    DemoCompanyId,
+                    AccountingTargetSystem.FlowAccount,
+                    "NET_PAY_PAYABLE",
+                    "2120-01",
+                    "เงินเดือนค้างจ่าย",
+                    GlEntrySide.Credit,
+                    "CC-HQ-01"));
+
+            dbContext.AccountingExportLogs.Add(AccountingExportLog.Create(
+                DemoTenantId,
+                DemoCompanyId,
+                null,
+                AccountingTargetSystem.FlowAccount,
+                "2026-11",
+                1450000m,
+                1450000m,
+                24,
+                AccountingExportStatus.Exported,
+                now.AddDays(-5),
+                null));
+        }
+
+        // 3. Tenant Customization (Custom Fields & Webhooks)
+        bool hasCustomFields = await dbContext.CustomFieldDefinitions
+            .IgnoreQueryFilters()
+            .AnyAsync(x => x.CompanyId == DemoCompanyId && !x.IsDeleted, cancellationToken);
+        if (!hasCustomFields)
+        {
+            dbContext.CustomFieldDefinitions.AddRange(
+                CustomFieldDefinition.Create(
+                    DemoTenantId,
+                    DemoCompanyId,
+                    CustomFieldEntityName.Employee,
+                    "tshirt_size",
+                    "ขนาดเสื้อยูนิฟอร์ม",
+                    CustomFieldDataType.Select,
+                    "{\"options\":[\"S\",\"M\",\"L\",\"XL\",\"2XL\"]}",
+                    isRequired: false,
+                    isActive: true,
+                    sortOrder: 1),
+                CustomFieldDefinition.Create(
+                    DemoTenantId,
+                    DemoCompanyId,
+                    CustomFieldEntityName.Employee,
+                    "emergency_line_id",
+                    "LINE ID ผู้ติดต่อฉุกเฉิน",
+                    CustomFieldDataType.Text,
+                    "{\"maxLength\":60}",
+                    isRequired: false,
+                    isActive: true,
+                    sortOrder: 2));
+        }
+
+        bool hasWebhooks = await dbContext.TenantWebhooks
+            .IgnoreQueryFilters()
+            .AnyAsync(x => x.CompanyId == DemoCompanyId && !x.IsDeleted, cancellationToken);
+        if (!hasWebhooks)
+        {
+            var webhook = TenantWebhook.Create(
+                DemoTenantId,
+                DemoCompanyId,
+                "ERP Payroll Sync Webhook",
+                "https://erp.example.internal/webhooks/hrm-events",
+                "payroll.locked,employee.hired,leave.approved",
+                "demo-webhook-secret-hash",
+                isActive: true,
+                lastTriggeredAtUtc: now.AddHours(-2));
+            dbContext.TenantWebhooks.Add(webhook);
+
+            dbContext.WebhookDeliveryLogs.Add(WebhookDeliveryLog.Create(
+                DemoTenantId,
+                DemoCompanyId,
+                webhook.Id,
+                "payroll.locked",
+                "{\"periodCode\":\"2026-11\",\"status\":\"LOCKED\"}",
+                200,
+                "{\"ok\":true}",
+                true,
+                now.AddHours(-2)));
         }
     }
 

@@ -1,0 +1,610 @@
+<section class="page-stack">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">จัดการแพลตฟอร์ม SaaS (SuperAdmin)</h1>
+      <p class="page-subtitle">บริหารแพ็กเกจราคา Provision องค์กรใหม่ Feature Flags และคำนวณบิลรายหัวตามพนักงาน Active จริง</p>
+    </div>
+
+    <div class="header-actions">
+      @if (canManage()) {
+        @if (activeTab() === 'plans') {
+          <button type="button" class="btn-primary focus-ring" (click)="openCreatePlanDrawer()">
+            + เพิ่มแพ็กเกจ SaaS
+          </button>
+        } @else if (activeTab() === 'tenants') {
+          <button type="button" class="btn-primary focus-ring" (click)="openProvisionDrawer()">
+            + Provision องค์กรใหม่
+          </button>
+        } @else if (activeTab() === 'flags') {
+          <button type="button" class="btn-primary focus-ring" (click)="openFlagDrawer()">
+            + ตั้งค่า Feature Flag
+          </button>
+        } @else {
+          <button type="button" class="btn-primary focus-ring" (click)="openBillingDrawer()">
+            + สร้างบิลรายหัว (Snapshot)
+          </button>
+        }
+      }
+      <button type="button" class="btn-secondary focus-ring" (click)="loadData()">รีเฟรช</button>
+    </div>
+  </header>
+
+  @if (feedbackMessage(); as msg) {
+    <div class="feedback-banner" role="status">
+      <app-status-indicator [label]="msg" tone="success" />
+      <button type="button" class="btn-secondary focus-ring" (click)="feedbackMessage.set(null)">ปิด</button>
+    </div>
+  }
+
+  @if (!isLoading() && !errorMessage()) {
+    <section class="ux-kpi-grid-4" aria-label="สรุปภาพรวมแพลตฟอร์ม">
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </span>
+            <span class="ux-kpi-label">แพ็กเกจ SaaS</span>
+          </div>
+          <span class="ux-kpi-tag">Plans</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ activePlansCount() }}</strong>
+          <span class="ux-kpi-sub tabular-nums">เปิดใช้งานจาก {{ plans().length }} แพ็กเกจ</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+            </span>
+            <span class="ux-kpi-label">องค์กรลูกค้า</span>
+          </div>
+          <span class="ux-kpi-tag">Tenants</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ subscriptions().length }}</strong>
+          <span class="ux-kpi-sub tabular-nums">สถานะ Active {{ activeTenantsCount() }} องค์กร</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <span class="ux-kpi-label">พนักงาน Active รวม</span>
+          </div>
+          <span class="ux-kpi-tag">Seats</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ totalActiveEmployees() }}</strong>
+          <span class="ux-kpi-sub tabular-nums">เปิด Feature Flags {{ enabledFlagsCount() }} รายการ</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </span>
+            <span class="ux-kpi-label">มูลค่าบิลรวม</span>
+          </div>
+          <span class="ux-kpi-tag">Billing</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ formatCurrency(totalBillingAmount()) }}</strong>
+          <span class="ux-kpi-sub tabular-nums">จาก {{ billingSnapshots().length }} บิลรายหัว</span>
+        </div>
+      </article>
+    </section>
+  }
+
+  <nav class="ux-tabs has-divider" role="tablist" aria-label="หมวดหมู่การจัดการแพลตฟอร์ม">
+    <button
+      type="button"
+      role="tab"
+      class="ux-tab focus-ring"
+      [class.is-active]="activeTab() === 'plans'"
+      (click)="activeTab.set('plans')"
+    >
+      แพ็กเกจ (SaaS Plans) <span class="ux-tab-count tabular-nums">({{ plans().length }})</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="ux-tab focus-ring"
+      [class.is-active]="activeTab() === 'tenants'"
+      (click)="activeTab.set('tenants')"
+    >
+      องค์กรและ Subscription <span class="ux-tab-count tabular-nums">({{ subscriptions().length }})</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="ux-tab focus-ring"
+      [class.is-active]="activeTab() === 'flags'"
+      (click)="activeTab.set('flags')"
+    >
+      Feature Flags <span class="ux-tab-count tabular-nums">({{ filteredFeatureFlags().length }})</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="ux-tab focus-ring"
+      [class.is-active]="activeTab() === 'billing'"
+      (click)="activeTab.set('billing')"
+    >
+      บิลรายหัว (Seat Billing) <span class="ux-tab-count tabular-nums">({{ billingSnapshots().length }})</span>
+    </button>
+  </nav>
+
+  @if (activeTab() === 'flags' && !isLoading() && !errorMessage()) {
+    <div class="filter-bar">
+      <div class="filter-field">
+        <app-select-dropdown
+          label="กรองตามองค์กร"
+          [options]="tenantFilterOptions()"
+          [value]="selectedTenantFilter()"
+          (valueChange)="selectedTenantFilter.set($event); flagsPage.set(1)"
+        />
+      </div>
+    </div>
+  }
+
+  <app-state-container
+    [isLoading]="isLoading()"
+    [isEmpty]="isEmptyCurrentTab()"
+    [errorMessage]="errorMessage()"
+    errorTitle="ไม่สามารถโหลดข้อมูลแพลตฟอร์ม SaaS ได้"
+    emptyTitle="ยังไม่มีข้อมูลในหมวดนี้"
+    emptyDescription="ข้อมูลจะแสดงเมื่อมีการสร้างแพ็กเกจ Provision องค์กร หรือสร้างบิลรายหัว"
+    [skeletonRows]="4"
+    (retry)="loadData()"
+  >
+    <div class="section-toolbar-row">
+      <h2 class="section-title">
+        @if (activeTab() === 'plans') {
+          รายการแพ็กเกจและโครงสร้างราคา
+        } @else if (activeTab() === 'tenants') {
+          รายชื่อองค์กรและสถานะ Subscription
+        } @else if (activeTab() === 'flags') {
+          สิทธิ์เปิด-ปิดโมดูลรายองค์กร (Feature Flags)
+        } @else {
+          ประวัติบิลรายหัวตามพนักงาน Active จริง
+        }
+      </h2>
+      <div class="view-switch" role="group" aria-label="รูปแบบการแสดงผล">
+        <button
+          type="button"
+          class="view-switch-btn focus-ring"
+          [class.is-active]="viewMode() === 'CARDS'"
+          (click)="viewMode.set('CARDS')"
+        >
+          การ์ด
+        </button>
+        <button
+          type="button"
+          class="view-switch-btn focus-ring"
+          [class.is-active]="viewMode() === 'TABLE'"
+          (click)="viewMode.set('TABLE')"
+        >
+          ตาราง
+        </button>
+      </div>
+    </div>
+
+    @if (activeTab() === 'plans') {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (plan of plans(); track plan.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">{{ plan.code }}</span>
+                  <app-status-indicator
+                    [label]="plan.isActive ? 'เปิดใช้งาน' : 'ปิดใช้งาน'"
+                    [tone]="plan.isActive ? 'success' : 'danger'"
+                  />
+                </div>
+                <div class="m01-head">
+                  <h3 class="m01-title">{{ plan.name }}</h3>
+                  <p class="m01-subtitle tabular-nums">
+                    พื้นฐาน {{ formatCurrency(plan.baseMonthlyFee) }} + {{ formatCurrency(plan.monthlyPricePerSeat) }} / ที่นั่ง / เดือน
+                  </p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">โควตาพนักงานสูงสุด</span>
+                    <span class="m01-meta-val tabular-nums">{{ plan.maxEmployees }} คน</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">โมดูลที่รวม</span>
+                    <span class="m01-meta-val tabular-nums">{{ splitModules(plan.includedModulesCsv).length }} โมดูล</span>
+                  </div>
+                </div>
+                <div class="module-list">
+                  @for (mod of splitModules(plan.includedModulesCsv); track mod) {
+                    <span class="module-chip font-mono">{{ mod }}</span>
+                  }
+                </div>
+                @if (canManage()) {
+                  <div class="m01-actions">
+                    <button
+                      type="button"
+                      class="btn-secondary focus-ring"
+                      (click)="openEditPlanDrawer(plan)"
+                    >
+                      แก้ไขแพ็กเกจ
+                    </button>
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="แพ็กเกจ SaaS"
+          [columns]="planColumns"
+          [rows]="planTableRows()"
+          [page]="plansPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="planTableRows().length"
+          [cellTemplates]="{ baseMonthlyFee: currencyCell, monthlyPricePerSeat: currencyCell, statusLabel: statusCell }"
+          (pageChange)="plansPage.set($event)"
+          (pageSizeChange)="pageSize.set($event); plansPage.set(1)"
+        />
+      }
+    } @else if (activeTab() === 'tenants') {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (sub of subscriptions(); track sub.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">{{ sub.tenantCode }}</span>
+                  <app-status-indicator [label]="getStatusLabel(sub.status)" [tone]="getStatusTone(sub.status)" />
+                </div>
+                <div class="m01-head">
+                  <h3 class="m01-title">{{ sub.tenantName }}</h3>
+                  <p class="m01-subtitle">{{ sub.planName }} ({{ sub.billingCycle }})</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">พนักงาน Active / โควตา</span>
+                    <span class="m01-meta-val tabular-nums">{{ sub.activeEmployeeCount }} / {{ sub.activeSeatLimit }} คน</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">ประมาณการรายเดือน</span>
+                    <span class="m01-meta-val tabular-nums">
+                      {{ formatCurrency(sub.baseMonthlyFee + sub.activeEmployeeCount * sub.monthlyPricePerSeat) }}
+                    </span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">วันตัดรอบถัดไป</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatDate(sub.nextBillingDate) }}</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="องค์กรและ Subscription"
+          [columns]="tenantColumns"
+          [rows]="subscriptions()"
+          [page]="tenantsPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="subscriptions().length"
+          [cellTemplates]="{ nextBillingDate: dateCell, status: statusCell }"
+          (pageChange)="tenantsPage.set($event)"
+          (pageSizeChange)="pageSize.set($event); tenantsPage.set(1)"
+        />
+      }
+    } @else if (activeTab() === 'flags') {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (flag of filteredFeatureFlags(); track flag.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">{{ flag.tenantCode }}</span>
+                  <app-status-indicator
+                    [label]="flag.isEnabled ? 'เปิดใช้งาน' : 'ปิดใช้งาน'"
+                    [tone]="flag.isEnabled ? 'success' : 'danger'"
+                  />
+                </div>
+                <div class="m01-head">
+                  <h3 class="m01-title font-mono">{{ flag.moduleKey }}</h3>
+                  <p class="m01-subtitle">{{ flag.tenantName }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">เหตุผล</span>
+                    <span class="m01-meta-val">{{ flag.updatedReason || '-' }}</span>
+                  </div>
+                </div>
+                @if (canManage()) {
+                  <div class="m01-actions action-row">
+                    <button
+                      type="button"
+                      class="btn-secondary focus-ring"
+                      (click)="toggleFeatureFlag(flag)"
+                    >
+                      {{ flag.isEnabled ? 'ปิดโมดูล' : 'เปิดโมดูล' }}
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-secondary focus-ring"
+                      (click)="openFlagDrawer(flag)"
+                    >
+                      แก้ไขเหตุผล
+                    </button>
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="Feature Flags รายองค์กร"
+          [columns]="flagColumns"
+          [rows]="flagTableRows()"
+          [page]="flagsPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="flagTableRows().length"
+          [cellTemplates]="{ flagStatus: statusCell }"
+          (pageChange)="flagsPage.set($event)"
+          (pageSizeChange)="pageSize.set($event); flagsPage.set(1)"
+        />
+      }
+    } @else {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (snap of billingSnapshots(); track snap.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">{{ snap.billingMonth }} · {{ snap.tenantCode }}</span>
+                  <app-status-indicator [label]="getStatusLabel(snap.status)" [tone]="getStatusTone(snap.status)" />
+                </div>
+                <div class="m01-head">
+                  <h3 class="m01-title">{{ snap.tenantName }}</h3>
+                  <p class="m01-subtitle">{{ snap.planName }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">Active Employees</span>
+                    <span class="m01-meta-val tabular-nums">{{ snap.activeEmployeeCount }} คน × {{ formatCurrency(snap.pricePerSeat) }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">ค่าบริการพื้นฐาน</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatCurrency(snap.baseFee) }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">ยอดรวมสุทธิ</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatCurrency(snap.totalAmount) }}</span>
+                  </div>
+                </div>
+                @if (canManage() && snap.status !== 'PAID') {
+                  <div class="m01-actions action-row">
+                    @if (snap.status === 'DRAFT') {
+                      <button
+                        type="button"
+                        class="btn-secondary focus-ring"
+                        (click)="updateBillingStatus(snap, 'ISSUED')"
+                      >
+                        ออกใบแจ้งหนี้ (ISSUED)
+                      </button>
+                    }
+                    <button
+                      type="button"
+                      class="btn-primary focus-ring"
+                      (click)="updateBillingStatus(snap, 'PAID')"
+                    >
+                      บันทึกชำระแล้ว (PAID)
+                    </button>
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="บิลรายหัว (Seat Billing Snapshots)"
+          [columns]="billingColumns"
+          [rows]="billingSnapshots()"
+          [page]="billingPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="billingSnapshots().length"
+          [cellTemplates]="{ baseFee: currencyCell, totalAmount: currencyCell, status: statusCell }"
+          (pageChange)="billingPage.set($event)"
+          (pageSizeChange)="pageSize.set($event); billingPage.set(1)"
+        />
+      }
+    }
+  </app-state-container>
+</section>
+
+<ng-template #currencyCell let-row let-col="col">
+  <span class="tabular-nums">{{ formatCurrency(row[col.key]) }}</span>
+</ng-template>
+
+<ng-template #dateCell let-row let-col="col">
+  <span class="tabular-nums">{{ formatDate(row[col.key]) }}</span>
+</ng-template>
+
+<ng-template #statusCell let-row let-col="col">
+  <app-status-indicator [label]="getStatusLabel(row[col.key])" [tone]="getStatusTone(row[col.key])" />
+</ng-template>
+
+<app-slide-drawer
+  [isOpen]="isPlanDrawerOpen()"
+  [title]="editingPlanId() ? 'แก้ไขแพ็กเกจ SaaS' : 'เพิ่มแพ็กเกจ SaaS'"
+  subtitle="กำหนดราคาต่อที่นั่ง โควตาพนักงาน และโมดูลที่รวมในแพ็กเกจ"
+  (closed)="isPlanDrawerOpen.set(false)"
+>
+  <form class="section-stack" [formGroup]="planForm" (ngSubmit)="submitPlan()">
+    @if (formError(); as err) {
+      <app-status-indicator [label]="err" tone="danger" />
+    }
+    <app-select-dropdown
+      label="รหัสแพ็กเกจ"
+      [options]="planCodeOptions"
+      [value]="planForm.controls.code.value ?? 'GROWTH'"
+      (valueChange)="planForm.controls.code.setValue($event)"
+    />
+    <app-form-field label="ชื่อแพ็กเกจ" [required]="true">
+      <input type="text" class="input-base focus-ring" formControlName="name" placeholder="เช่น Growth Plan" />
+    </app-form-field>
+    <app-form-field label="ค่าบริการพื้นฐานต่อเดือน (THB)" [required]="true">
+      <input type="number" class="input-base focus-ring tabular-nums" formControlName="baseMonthlyFee" />
+    </app-form-field>
+    <app-form-field label="ราคาต่อพนักงาน Active / เดือน (THB)" [required]="true">
+      <input type="number" class="input-base focus-ring tabular-nums" formControlName="monthlyPricePerSeat" />
+    </app-form-field>
+    <app-form-field label="โควตาพนักงานสูงสุด" [required]="true">
+      <input type="number" class="input-base focus-ring tabular-nums" formControlName="maxEmployees" />
+    </app-form-field>
+    <app-form-field label="Included Modules (CSV)" [required]="true">
+      <input type="text" class="input-base focus-ring font-mono" formControlName="includedModulesCsv" />
+    </app-form-field>
+    <app-select-dropdown
+      label="สถานะ"
+      [options]="booleanOptions"
+      [value]="planForm.controls.isActive.value ?? 'true'"
+      (valueChange)="planForm.controls.isActive.setValue($event)"
+    />
+    <div class="drawer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="isPlanDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'กำลังบันทึก...' : 'บันทึกแพ็กเกจ' }}
+      </button>
+    </div>
+  </form>
+</app-slide-drawer>
+
+<app-slide-drawer
+  [isOpen]="isProvisionDrawerOpen()"
+  title="Provision องค์กรใหม่"
+  subtitle="สร้าง Tenant, บริษัทเริ่มต้น, Subscription และ Feature Flags ใน Transaction เดียว"
+  (closed)="isProvisionDrawerOpen.set(false)"
+>
+  <form class="section-stack" [formGroup]="provisionForm" (ngSubmit)="submitProvisionTenant()">
+    @if (formError(); as err) {
+      <app-status-indicator [label]="err" tone="danger" />
+    }
+    <app-form-field label="รหัส Tenant" [required]="true">
+      <input type="text" class="input-base focus-ring font-mono" formControlName="tenantCode" placeholder="ACME" />
+    </app-form-field>
+    <app-form-field label="ชื่อองค์กร (Tenant Name)" [required]="true">
+      <input type="text" class="input-base focus-ring" formControlName="tenantName" placeholder="บริษัท เอซีมี จำกัด" />
+    </app-form-field>
+    <app-form-field label="รหัสบริษัทเริ่มต้น" [required]="true">
+      <input type="text" class="input-base focus-ring font-mono" formControlName="companyCode" placeholder="ACME-HQ" />
+    </app-form-field>
+    <app-form-field label="ชื่อนิติบุคคล (Legal Name)" [required]="true">
+      <input type="text" class="input-base focus-ring" formControlName="companyLegalName" placeholder="บริษัท เอซีมี (ประเทศไทย) จำกัด" />
+    </app-form-field>
+    <app-form-field label="เลขประจำตัวผู้เสียภาษี (Tax ID)">
+      <input type="text" class="input-base focus-ring font-mono" formControlName="taxId" />
+    </app-form-field>
+    <app-select-dropdown
+      label="แพ็กเกจ SaaS"
+      [options]="planDropdownOptions()"
+      [value]="provisionForm.controls.saasPlanId.value ?? ''"
+      (valueChange)="provisionForm.controls.saasPlanId.setValue($event)"
+    />
+    <app-select-dropdown
+      label="รอบการเรียกเก็บเงิน"
+      [options]="billingCycleOptions"
+      [value]="provisionForm.controls.billingCycle.value ?? 'MONTHLY'"
+      (valueChange)="provisionForm.controls.billingCycle.setValue($event)"
+    />
+    <app-select-dropdown
+      label="สถานะเริ่มต้น"
+      [options]="subscriptionStatusOptions"
+      [value]="provisionForm.controls.subscriptionStatus.value ?? 'ACTIVE'"
+      (valueChange)="provisionForm.controls.subscriptionStatus.setValue($event)"
+    />
+    <div class="drawer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="isProvisionDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'กำลัง Provision...' : 'ยืนยัน Provision องค์กร' }}
+      </button>
+    </div>
+  </form>
+</app-slide-drawer>
+
+<app-slide-drawer
+  [isOpen]="isFlagDrawerOpen()"
+  title="ตั้งค่า Feature Flag"
+  subtitle="เปิดหรือปิดสิทธิ์การใช้งานโมดูลเฉพาะองค์กรพร้อมบันทึกเหตุผล"
+  (closed)="isFlagDrawerOpen.set(false)"
+>
+  <form class="section-stack" [formGroup]="flagForm" (ngSubmit)="submitFlag()">
+    @if (formError(); as err) {
+      <app-status-indicator [label]="err" tone="danger" />
+    }
+    <app-select-dropdown
+      label="องค์กร (Tenant)"
+      [options]="tenantDropdownOptions()"
+      [value]="flagForm.controls.tenantId.value ?? ''"
+      (valueChange)="flagForm.controls.tenantId.setValue($event)"
+    />
+    <app-form-field label="Module Key" [required]="true">
+      <input type="text" class="input-base focus-ring font-mono" formControlName="moduleKey" placeholder="เช่น sso, webhooks, biometric_sync" />
+    </app-form-field>
+    <app-select-dropdown
+      label="สถานะโมดูล"
+      [options]="booleanOptions"
+      [value]="flagForm.controls.isEnabled.value ?? 'true'"
+      (valueChange)="flagForm.controls.isEnabled.setValue($event)"
+    />
+    <app-form-field label="เหตุผลในการเปลี่ยนสิทธิ์">
+      <input type="text" class="input-base focus-ring" formControlName="updatedReason" placeholder="เช่น Enterprise add-on activated" />
+    </app-form-field>
+    <div class="drawer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="isFlagDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'กำลังบันทึก...' : 'บันทึก Feature Flag' }}
+      </button>
+    </div>
+  </form>
+</app-slide-drawer>
+
+<app-slide-drawer
+  [isOpen]="isBillingDrawerOpen()"
+  title="สร้างบิลรายหัว (Generate Seat Billing)"
+  subtitle="ระบบจะนับจำนวนพนักงาน Active จริงใน PostgreSQL และคำนวณ BaseFee + (ActiveCount × PricePerSeat)"
+  (closed)="isBillingDrawerOpen.set(false)"
+>
+  <form class="section-stack" [formGroup]="billingForm" (ngSubmit)="submitGenerateBilling()">
+    @if (formError(); as err) {
+      <app-status-indicator [label]="err" tone="danger" />
+    }
+    <app-select-dropdown
+      label="องค์กร (Tenant)"
+      [options]="tenantDropdownOptions()"
+      [value]="billingForm.controls.tenantId.value ?? ''"
+      (valueChange)="billingForm.controls.tenantId.setValue($event)"
+    />
+    <app-form-field label="รอบเดือน (YYYY-MM)" [required]="true">
+      <input type="text" class="input-base focus-ring font-mono" formControlName="billingMonth" placeholder="2026-12" />
+    </app-form-field>
+    <div class="drawer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="isBillingDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'กำลังคำนวณบิล...' : 'คำนวณและสร้างบิล' }}
+      </button>
+    </div>
+  </form>
+</app-slide-drawer>

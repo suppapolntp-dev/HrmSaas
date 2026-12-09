@@ -1,0 +1,505 @@
+<section class="page-stack">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">ฟิลด์เสริมและ Webhooks</h1>
+      <p class="page-subtitle">กำหนดฟิลด์ข้อมูลเพิ่มเติม (Custom Fields) และการแจ้งเตือนเหตุการณ์ผ่าน Webhook</p>
+    </div>
+
+    <div class="header-actions">
+      @if (canManage()) {
+        @if (activeTab() === 'custom-fields') {
+          <button type="button" class="btn-primary focus-ring" (click)="openCustomFieldDrawer()">
+            + เพิ่มฟิลด์เสริม
+          </button>
+        } @else if (activeTab() === 'webhooks') {
+          <button type="button" class="btn-primary focus-ring" (click)="openWebhookDrawer()">
+            + เพิ่ม Webhook
+          </button>
+        }
+      }
+      <button type="button" class="btn-secondary focus-ring" (click)="loadData()">รีเฟรช</button>
+    </div>
+  </header>
+
+  @if (feedbackMessage(); as msg) {
+    <div class="feedback-banner" role="status">
+      <app-status-indicator [label]="msg" tone="success" />
+      <button type="button" class="btn-secondary focus-ring" (click)="feedbackMessage.set(null)">ปิด</button>
+    </div>
+  }
+
+  @if (!isLoading() && !errorMessage()) {
+    <section class="ux-kpi-grid-4" aria-label="สรุปภาพรวมการปรับแต่งระบบ">
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4Z"/></svg>
+            </span>
+            <span class="ux-kpi-label">ฟิลด์เสริมทั้งหมด</span>
+          </div>
+          <span class="ux-kpi-tag">Schema</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ customFields().length }}</strong>
+          <span class="ux-kpi-sub tabular-nums">เปิดใช้งาน {{ activeCustomFieldCount() }} ฟิลด์</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            </span>
+            <span class="ux-kpi-label">Webhooks ที่เปิดใช้งาน</span>
+          </div>
+          <span class="ux-kpi-tag">Endpoints</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ activeWebhookCount() }}</strong>
+          <span class="ux-kpi-sub tabular-nums">จากทั้งหมด {{ webhooks().length }} รายการ</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </span>
+            <span class="ux-kpi-label">ประวัติการส่งล่าสุด</span>
+          </div>
+          <span class="ux-kpi-tag">Delivery</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ deliveryLogs().length }}</strong>
+          <span class="ux-kpi-sub tabular-nums">รายการล่าสุด</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </span>
+            <span class="ux-kpi-label">อัตราการส่งสำเร็จ</span>
+          </div>
+          <span class="ux-kpi-tag">Health</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ successfulDeliveryRate() }}%</strong>
+          <span class="ux-kpi-sub">สถานะ HTTP 2xx</span>
+        </div>
+      </article>
+    </section>
+  }
+
+  <nav class="ux-tabs has-divider" role="tablist" aria-label="หมวดหมู่การปรับแต่งระบบ">
+    <button
+      type="button"
+      role="tab"
+      class="ux-tab focus-ring"
+      [class.is-active]="activeTab() === 'custom-fields'"
+      (click)="activeTab.set('custom-fields')"
+    >
+      ฟิลด์เสริม (Custom Fields) <span class="ux-tab-count tabular-nums">({{ filteredCustomFields().length }})</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="ux-tab focus-ring"
+      [class.is-active]="activeTab() === 'webhooks'"
+      (click)="activeTab.set('webhooks')"
+    >
+      Webhooks <span class="ux-tab-count tabular-nums">({{ webhooks().length }})</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="ux-tab focus-ring"
+      [class.is-active]="activeTab() === 'delivery-logs'"
+      (click)="activeTab.set('delivery-logs')"
+    >
+      ประวัติการส่ง (Delivery Logs) <span class="ux-tab-count tabular-nums">({{ deliveryLogs().length }})</span>
+    </button>
+  </nav>
+
+  @if (activeTab() === 'custom-fields' && !isLoading() && !errorMessage()) {
+    <div class="filter-bar">
+      <div class="filter-control">
+        <app-select-dropdown
+          [options]="entityFilterOptions"
+          [value]="selectedEntityFilter()"
+          placeholder="กรองตามเอนทิตี"
+          (valueChange)="selectedEntityFilter.set($event)"
+        />
+      </div>
+    </div>
+  }
+
+  <app-state-container
+    [isLoading]="isLoading()"
+    [isEmpty]="isEmptyCurrentTab()"
+    [errorMessage]="errorMessage()"
+    errorTitle="ไม่สามารถโหลดข้อมูลการปรับแต่งระบบได้"
+    emptyTitle="ยังไม่มีข้อมูลในหมวดนี้"
+    emptyDescription="เริ่มต้นด้วยการเพิ่มฟิลด์เสริมหรือสร้าง Webhook เพื่อเชื่อมต่อระบบภายนอก"
+    [skeletonRows]="4"
+    (retry)="loadData()"
+  >
+    <div class="section-toolbar-row">
+      <h2 class="section-title">
+        @if (activeTab() === 'custom-fields') {
+          รายการฟิลด์เสริมตามเอนทิตี (JSON Schema)
+        } @else if (activeTab() === 'webhooks') {
+          รายการ Tenant Webhooks
+        } @else {
+          ประวัติการส่งเหตุการณ์ (Webhook Delivery Logs)
+        }
+      </h2>
+      <div class="view-switch" role="group" aria-label="รูปแบบการแสดงผล">
+        <button
+          type="button"
+          class="view-switch-btn focus-ring"
+          [class.is-active]="viewMode() === 'CARDS'"
+          (click)="viewMode.set('CARDS')"
+        >
+          การ์ด
+        </button>
+        <button
+          type="button"
+          class="view-switch-btn focus-ring"
+          [class.is-active]="viewMode() === 'TABLE'"
+          (click)="viewMode.set('TABLE')"
+        >
+          ตาราง
+        </button>
+      </div>
+    </div>
+
+    @if (activeTab() === 'custom-fields') {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (item of filteredCustomFields(); track item.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">{{ item.entityName }}</span>
+                  <app-status-indicator
+                    [label]="getActiveLabel(item.isActive)"
+                    [tone]="getActiveTone(item.isActive)"
+                  />
+                </div>
+                <div class="m01-head">
+                  <h3 class="m01-title">{{ item.displayLabel }}</h3>
+                  <p class="m01-subtitle font-mono">{{ item.fieldKey }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">ชนิดข้อมูล</span>
+                    <span class="m01-meta-val font-mono">{{ item.dataType }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">บังคับกรอก</span>
+                    <span class="m01-meta-val">{{ item.isRequired ? 'บังคับ' : 'ไม่บังคับ' }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">ลำดับการแสดงผล</span>
+                    <span class="m01-meta-val tabular-nums">{{ item.sortOrder }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">Validation Schema</span>
+                    <span class="m01-meta-val font-mono schema-preview">{{ item.validationSchemaJson }}</span>
+                  </div>
+                </div>
+                @if (canManage()) {
+                  <div class="m01-actions action-row">
+                    <button
+                      type="button"
+                      class="btn-secondary focus-ring"
+                      (click)="toggleCustomField(item)"
+                    >
+                      {{ item.isActive ? 'ปิดใช้งาน' : 'เปิดใช้งาน' }}
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-secondary focus-ring"
+                      (click)="deleteCustomField(item)"
+                    >
+                      ลบฟิลด์
+                    </button>
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="รายการฟิลด์เสริม"
+          [columns]="customFieldColumns"
+          [rows]="customFieldTableRows()"
+          [pageSize]="pageSize()"
+          [page]="customFieldsPage()"
+          (pageChange)="customFieldsPage.set($event)"
+        />
+      }
+    } @else if (activeTab() === 'webhooks') {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (item of webhooks(); track item.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">WEBHOOK</span>
+                  <app-status-indicator
+                    [label]="getActiveLabel(item.isActive)"
+                    [tone]="getActiveTone(item.isActive)"
+                  />
+                </div>
+                <div class="m01-head">
+                  <h3 class="m01-title">{{ item.name }}</h3>
+                  <p class="m01-subtitle font-mono url-wrap">{{ item.targetUrl }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">เหตุการณ์ที่รับฟัง</span>
+                    <span class="m01-meta-val font-mono">{{ item.eventTypesCsv }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">ส่งล่าสุด</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatDateTime(item.lastTriggeredAtUtc) }}</span>
+                  </div>
+                </div>
+                @if (canManage()) {
+                  <div class="m01-actions action-row">
+                    <button
+                      type="button"
+                      class="btn-primary focus-ring"
+                      [disabled]="testingWebhookId() === item.id"
+                      (click)="testTriggerWebhook(item)"
+                    >
+                      {{ testingWebhookId() === item.id ? 'กำลังทดสอบ...' : 'ทดสอบส่ง (Test)' }}
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-secondary focus-ring"
+                      (click)="toggleWebhook(item)"
+                    >
+                      {{ item.isActive ? 'ปิดใช้งาน' : 'เปิดใช้งาน' }}
+                    </button>
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="รายการ Tenant Webhooks"
+          [columns]="webhookColumns"
+          [rows]="webhookTableRows()"
+          [pageSize]="pageSize()"
+          [page]="webhooksPage()"
+          (pageChange)="webhooksPage.set($event)"
+        />
+      }
+    } @else {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (log of deliveryLogs(); track log.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono tabular-nums">HTTP {{ log.httpStatusCode }}</span>
+                  <app-status-indicator
+                    [label]="getDeliveryLabel(log.isSuccess)"
+                    [tone]="getDeliveryTone(log.isSuccess)"
+                  />
+                </div>
+                <div class="m01-head">
+                  <h3 class="m01-title">{{ log.webhookName }}</h3>
+                  <p class="m01-subtitle font-mono">{{ log.eventType }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">เวลาที่ส่ง</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatDateTime(log.attemptedAtUtc) }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">Payload</span>
+                    <span class="m01-meta-val font-mono schema-preview">{{ log.payloadJson }}</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="ประวัติการส่ง Webhook"
+          [columns]="logColumns"
+          [rows]="logTableRows()"
+          [pageSize]="pageSize()"
+          [page]="logsPage()"
+          (pageChange)="logsPage.set($event)"
+        />
+      }
+    }
+  </app-state-container>
+
+  <app-slide-drawer
+    [isOpen]="isCustomFieldDrawerOpen()"
+    title="เพิ่มฟิลด์เสริม (Custom Field)"
+    (close)="isCustomFieldDrawerOpen.set(false)"
+  >
+    <form class="drawer-form" [formGroup]="customFieldForm" (ngSubmit)="submitCustomField()">
+      @if (formError(); as err) {
+        <div class="form-error-box" role="alert">{{ err }}</div>
+      }
+
+      <app-form-field label="เอนทิตี" [required]="true">
+        <app-select-dropdown
+          [options]="entityNameOptions"
+          [value]="customFieldForm.controls.entityName.value"
+          (valueChange)="customFieldForm.controls.entityName.setValue($event)"
+        />
+      </app-form-field>
+
+      <app-form-field label="รหัสฟิลด์ (Field Key)" [required]="true">
+        <input
+          type="text"
+          class="form-input focus-ring font-mono"
+          formControlName="fieldKey"
+          placeholder="เช่น shirt_size"
+        />
+      </app-form-field>
+
+      <app-form-field label="ชื่อแสดงผล (Display Label)" [required]="true">
+        <input
+          type="text"
+          class="form-input focus-ring"
+          formControlName="displayLabel"
+          placeholder="เช่น ไซส์เสื้อยูนิฟอร์ม"
+        />
+      </app-form-field>
+
+      <app-form-field label="ชนิดข้อมูล (Data Type)" [required]="true">
+        <app-select-dropdown
+          [options]="dataTypeOptions"
+          [value]="customFieldForm.controls.dataType.value"
+          (valueChange)="customFieldForm.controls.dataType.setValue($event)"
+        />
+      </app-form-field>
+
+      <app-form-field label="Validation Schema (JSON)" [required]="true">
+        <textarea
+          rows="3"
+          class="form-input focus-ring font-mono"
+          formControlName="validationSchemaJson"
+          placeholder="{}"
+        ></textarea>
+      </app-form-field>
+
+      <app-form-field label="ลำดับการแสดงผล" [required]="true">
+        <input
+          type="number"
+          class="form-input focus-ring tabular-nums"
+          formControlName="sortOrder"
+          min="0"
+        />
+      </app-form-field>
+
+      <label class="checkbox-row">
+        <input type="checkbox" formControlName="isRequired" />
+        <span>บังคับกรอกข้อมูล (Required)</span>
+      </label>
+
+      <label class="checkbox-row">
+        <input type="checkbox" formControlName="isActive" />
+        <span>เปิดใช้งานทันที</span>
+      </label>
+
+      <div class="drawer-actions">
+        <button
+          type="button"
+          class="btn-secondary focus-ring"
+          (click)="isCustomFieldDrawerOpen.set(false)"
+        >
+          ยกเลิก
+        </button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'กำลังบันทึก...' : 'บันทึกฟิลด์เสริม' }}
+        </button>
+      </div>
+    </form>
+  </app-slide-drawer>
+
+  <app-slide-drawer
+    [isOpen]="isWebhookDrawerOpen()"
+    title="เพิ่ม Tenant Webhook"
+    (close)="isWebhookDrawerOpen.set(false)"
+  >
+    <form class="drawer-form" [formGroup]="webhookForm" (ngSubmit)="submitWebhook()">
+      @if (formError(); as err) {
+        <div class="form-error-box" role="alert">{{ err }}</div>
+      }
+
+      <app-form-field label="ชื่อ Webhook" [required]="true">
+        <input
+          type="text"
+          class="form-input focus-ring"
+          formControlName="name"
+          placeholder="เช่น Slack HR Notifications"
+        />
+      </app-form-field>
+
+      <app-form-field label="Target URL (HTTPS)" [required]="true">
+        <input
+          type="url"
+          class="form-input focus-ring font-mono"
+          formControlName="targetUrl"
+          placeholder="https://example.com/webhooks/hrm"
+        />
+      </app-form-field>
+
+      <app-form-field label="เหตุการณ์ที่รับฟัง (คั่นด้วยจุลภาค)" [required]="true">
+        <input
+          type="text"
+          class="form-input focus-ring font-mono"
+          formControlName="eventTypesCsv"
+          placeholder="employee.created,leave.approved"
+        />
+      </app-form-field>
+
+      <app-form-field label="Signing Secret (เว้นว่างเพื่อสุ่มอัตโนมัติ)">
+        <input
+          type="password"
+          class="form-input focus-ring font-mono"
+          formControlName="secret"
+          placeholder="Optional secret key"
+        />
+      </app-form-field>
+
+      <label class="checkbox-row">
+        <input type="checkbox" formControlName="isActive" />
+        <span>เปิดใช้งานทันที</span>
+      </label>
+
+      <div class="drawer-actions">
+        <button
+          type="button"
+          class="btn-secondary focus-ring"
+          (click)="isWebhookDrawerOpen.set(false)"
+        >
+          ยกเลิก
+        </button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'กำลังบันทึก...' : 'บันทึก Webhook' }}
+        </button>
+      </div>
+    </form>
+  </app-slide-drawer>
+</section>

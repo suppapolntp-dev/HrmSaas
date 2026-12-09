@@ -37,6 +37,9 @@ import { CompliancePageComponent } from './compliance/pages/compliance/complianc
 import { HelpdeskPageComponent } from './helpdesk/pages/helpdesk/helpdesk-page.component';
 import { WorkforcePageComponent } from './workforce/pages/workforce/workforce-page.component';
 import { ContingentPageComponent } from './contingent/pages/contingent/contingent-page.component';
+import { IntegrationsPageComponent } from './integrations/pages/integrations/integrations-page.component';
+import { CustomizationPageComponent } from './customization/pages/customization/customization-page.component';
+import { PlatformPageComponent } from './platform/pages/platform/platform-page.component';
 
 interface KillSwitchTarget {
   name: string;
@@ -76,6 +79,9 @@ const ALL_NEW_PAGES: readonly KillSwitchTarget[] = [
   { name: 'HelpdeskPageComponent', component: HelpdeskPageComponent },
   { name: 'WorkforcePageComponent', component: WorkforcePageComponent },
   { name: 'ContingentPageComponent', component: ContingentPageComponent },
+  { name: 'IntegrationsPageComponent', component: IntegrationsPageComponent },
+  { name: 'CustomizationPageComponent', component: CustomizationPageComponent },
+  { name: 'PlatformPageComponent', component: PlatformPageComponent },
 ];
 
 describe('All 18 New Pages — API: OFF Kill-Switch Verification', () => {

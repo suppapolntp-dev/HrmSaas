@@ -6,17 +6,20 @@ using HrmSaas.Domain.Common;
 using HrmSaas.Domain.Compensation;
 using HrmSaas.Domain.Compliance;
 using HrmSaas.Domain.Contingent;
+using HrmSaas.Domain.Customization;
 using HrmSaas.Domain.Employees;
 using HrmSaas.Domain.Engagement;
 using HrmSaas.Domain.Expenses;
 using HrmSaas.Domain.Helpdesk;
 using HrmSaas.Domain.Identity;
+using HrmSaas.Domain.Integrations;
 using HrmSaas.Domain.LaborRelations;
 using HrmSaas.Domain.Learning;
 using HrmSaas.Domain.Offboarding;
 using HrmSaas.Domain.Organizations;
 using HrmSaas.Domain.Payroll;
 using HrmSaas.Domain.Performance;
+using HrmSaas.Domain.Platform;
 using HrmSaas.Domain.Recruitment;
 using HrmSaas.Domain.Workflows;
 using HrmSaas.Domain.Workforce;
@@ -154,6 +157,20 @@ public sealed class AppDbContext : DbContext, IAppDbContext
     public DbSet<WithholdingTaxCertificate> WithholdingTaxCertificates => Set<WithholdingTaxCertificate>();
     public DbSet<ForeignWorkPermit> ForeignWorkPermits => Set<ForeignWorkPermit>();
     public DbSet<ProjectTimesheet> ProjectTimesheets => Set<ProjectTimesheet>();
+
+    public DbSet<SsoProviderConfig> SsoProviderConfigs => Set<SsoProviderConfig>();
+    public DbSet<BiometricDevice> BiometricDevices => Set<BiometricDevice>();
+    public DbSet<AccountingGlMapping> AccountingGlMappings => Set<AccountingGlMapping>();
+    public DbSet<AccountingExportLog> AccountingExportLogs => Set<AccountingExportLog>();
+
+    public DbSet<CustomFieldDefinition> CustomFieldDefinitions => Set<CustomFieldDefinition>();
+    public DbSet<TenantWebhook> TenantWebhooks => Set<TenantWebhook>();
+    public DbSet<WebhookDeliveryLog> WebhookDeliveryLogs => Set<WebhookDeliveryLog>();
+
+    public DbSet<SaasPlan> SaasPlans => Set<SaasPlan>();
+    public DbSet<TenantSubscription> TenantSubscriptions => Set<TenantSubscription>();
+    public DbSet<TenantFeatureFlag> TenantFeatureFlags => Set<TenantFeatureFlag>();
+    public DbSet<TenantBillingSnapshot> TenantBillingSnapshots => Set<TenantBillingSnapshot>();
 
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
@@ -310,6 +327,27 @@ public sealed class AppDbContext : DbContext, IAppDbContext
         ApplyTenantCompanySoftDeleteFilter<WithholdingTaxCertificate>(modelBuilder);
         ApplyTenantCompanySoftDeleteFilter<ForeignWorkPermit>(modelBuilder);
         ApplyTenantCompanySoftDeleteFilter<ProjectTimesheet>(modelBuilder);
+
+        ApplyTenantCompanySoftDeleteFilter<SsoProviderConfig>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<BiometricDevice>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<AccountingGlMapping>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<AccountingExportLog>(modelBuilder);
+
+        ApplyTenantCompanySoftDeleteFilter<CustomFieldDefinition>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<TenantWebhook>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<WebhookDeliveryLog>(modelBuilder);
+
+        // Platform-level entities (SoftDelete only; cross-tenant management)
+        ApplySoftDeleteFilter<SaasPlan>(modelBuilder);
+        ApplySoftDeleteFilter<TenantSubscription>(modelBuilder);
+        ApplySoftDeleteFilter<TenantFeatureFlag>(modelBuilder);
+        ApplySoftDeleteFilter<TenantBillingSnapshot>(modelBuilder);
+    }
+
+    private void ApplySoftDeleteFilter<TEntity>(ModelBuilder modelBuilder)
+        where TEntity : class, ISoftDeletable
+    {
+        modelBuilder.Entity<TEntity>().HasQueryFilter(e => !e.IsDeleted);
     }
 
     private void ApplyTenantOnlyFilter<TEntity>(ModelBuilder modelBuilder)

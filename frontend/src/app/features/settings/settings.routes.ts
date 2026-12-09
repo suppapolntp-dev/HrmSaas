@@ -27,4 +27,16 @@ export const SETTINGS_ROUTES: Routes = [
     component: ThemeSettingsPageComponent,
     data: { title: 'ตั้งค่าธีมและหน้าจอ' },
   },
+  {
+    path: 'integrations',
+    loadChildren: () =>
+      import('../integrations/integrations.routes').then((m) => m.INTEGRATIONS_ROUTES),
+    data: { title: 'เชื่อมต่อระบบ (SSO / Biometric / GL)' },
+  },
+  {
+    path: 'customization',
+    loadChildren: () =>
+      import('../customization/customization.routes').then((m) => m.CUSTOMIZATION_ROUTES),
+    data: { title: 'ฟิลด์เสริมและ Webhooks' },
+  },
 ];

@@ -79,6 +79,9 @@ export const SIDEBAR_NAV_GROUPS: readonly NavGroup[] = [
       { label: 'บทบาทและสิทธิ์ (RBAC)', route: '/settings/roles-permissions', icon: 'shield', permission: 'settings.rbac.manage', keywords: ['rbac', 'role', 'permission', 'สิทธิ์'] },
       { label: 'ประวัติการใช้งาน (Audit)', route: '/settings/audit-logs', icon: 'history', permission: 'settings.audit.read', keywords: ['audit', 'log', 'ประวัติ'] },
       { label: 'ธีมและสีระบบ', route: '/settings/theme', icon: 'palette', keywords: ['theme', 'color', 'dark', 'ธีม', 'สี'] },
+      { label: 'เชื่อมต่อระบบ (SSO/GL)', route: '/settings/integrations', icon: 'git-branch', permissions: ['integrations.read', 'integrations.manage'], keywords: ['sso', 'oidc', 'saml', 'biometric', 'gl', 'accounting', 'i18n', 'เชื่อมต่อ'] },
+      { label: 'ฟิลด์เสริมและ Webhooks', route: '/settings/customization', icon: 'layers', permission: 'settings.customization.manage', keywords: ['custom', 'field', 'webhook', 'jsonb', 'ฟิลด์เสริม'] },
+      { label: 'คอนโซลแพลตฟอร์ม SaaS', route: '/platform', icon: 'grid', permission: 'platform.manage', keywords: ['platform', 'saas', 'plan', 'subscription', 'billing', 'feature flag', 'แพลตฟอร์ม'] },
     ],
   },
   {
