@@ -1,9 +1,3 @@
-databases:
-  - name: hrmsaas-db
-    plan: free
-    databaseName: hrmsaas
-    user: hrmsaas
-
 services:
   - type: web
     name: hrmsaas-api
@@ -18,9 +12,7 @@ services:
       - key: AUTO_MIGRATE_AND_SEED
         value: "true"
       - key: ConnectionStrings__DefaultConnection
-        fromDatabase:
-          name: hrmsaas-db
-          property: connectionString
+        sync: false
       - key: CorsOptions__AllowedOrigins
         value: https://suppapolntp-dev.github.io
       - key: SessionOptions__RequireSecureCookie
