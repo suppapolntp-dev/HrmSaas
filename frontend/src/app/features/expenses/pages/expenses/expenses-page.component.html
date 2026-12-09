@@ -7,6 +7,10 @@
     <div class="header-actions">
       @if (activeTab() === 'categories' && canManage()) {
         <button type="button" class="btn-primary focus-ring" (click)="openCategoryDrawer()">เพิ่มหมวดหมู่</button>
+      } @else if (activeTab() === 'rates' && canManage()) {
+        <button type="button" class="btn-primary focus-ring" (click)="openRateDrawer()">+ เพิ่มเรตค่าน้ำมัน/เบี้ยเลี้ยง</button>
+      } @else if (activeTab() === 'advances') {
+        <button type="button" class="btn-primary focus-ring" (click)="openAdvanceDrawer()">+ ขอเบิกเงินทดรองจ่าย</button>
       } @else {
         <button type="button" class="btn-primary focus-ring" (click)="openClaimDrawer()">ยื่นคำขอเบิกค่าใช้จ่าย</button>
       }
@@ -101,6 +105,12 @@
           หมวดหมู่ค่าใช้จ่าย <span class="ux-tab-count tabular-nums">({{ categories().length }})</span>
         </button>
       }
+      <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'rates'" (click)="selectTab('rates')">
+        เรตค่าน้ำมัน/เบี้ยเลี้ยง <span class="ux-tab-count tabular-nums">({{ rates().length }})</span>
+      </button>
+      <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'advances'" (click)="selectTab('advances')">
+        เงินทดรองจ่าย <span class="ux-tab-count tabular-nums">({{ displayAdvances().length }})</span>
+      </button>
     </nav>
 
     <div class="view-switch" role="group" aria-label="รูปแบบการแสดงผล">
@@ -255,7 +265,7 @@
           (pageSizeChange)="pageSize.set($event); page.set(1)"
         />
       }
-    } @else {
+    } @else if (activeTab() === 'categories') {
       @if (viewMode() === 'CARDS') {
         <div class="m01-grid">
           @for (cat of categories(); track cat.id) {
@@ -301,7 +311,121 @@
           (pageSizeChange)="pageSize.set($event); page.set(1)"
         />
       }
+    } @else if (activeTab() === 'rates') {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (rate of rates(); track rate.id) {
+            <article class="m01-card">
+              <div class="m01-stage">
+                <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                  <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+                  <circle cx="60" cy="60" r="22" stroke="currentColor" stroke-width="4" />
+                  <path d="M60 48v24M52 54h16" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                </svg>
+              </div>
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">{{ rate.code }}</span>
+                  <app-status-indicator [label]="rate.isActive ? 'ใช้งาน' : 'ปิด'" [tone]="rate.isActive ? 'success' : 'neutral'" />
+                </div>
+                <div class="m01-head">
+                  <h2 class="m01-title">{{ rate.name }}</h2>
+                  <p class="m01-subtitle">{{ rate.rateType }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">อัตรา</span>
+                    <span class="m01-meta-val font-mono tabular-nums">{{ formatMoney(rate.rateAmount, rate.currency) }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">มีผลตั้งแต่</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatDate(rate.effectiveFrom) }}</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="อัตราค่าน้ำมันและเบี้ยเลี้ยง (Mileage & Per Diem)"
+          [searchable]="false"
+          [columns]="rateColumns"
+          [rows]="rates()"
+          [showSortDropdown]="false"
+          [page]="page()"
+          [pageSize]="pageSize()"
+          [totalCount]="rates().length"
+          [cellTemplates]="{ rateAmount: rateMoneyCell, effectiveFrom: effDateCell, isActive: activeCell }"
+          (pageChange)="page.set($event)"
+        />
+      }
+    } @else {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (adv of displayAdvances(); track adv.id) {
+            <article class="m01-card">
+              <div class="m01-stage">
+                <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                  <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+                  <rect x="32" y="42" width="56" height="36" rx="6" stroke="currentColor" stroke-width="4" />
+                  <path d="M32 54h56" stroke="currentColor" stroke-width="4" />
+                </svg>
+              </div>
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">{{ adv.advanceNumber }}</span>
+                  <app-status-indicator [label]="adv.status" [tone]="getStatusTone(adv.status)" />
+                </div>
+                <div class="m01-head">
+                  <h2 class="m01-title">{{ adv.employeeName }}</h2>
+                  <p class="m01-subtitle">{{ adv.purpose }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">วงเงินขอเบิก</span>
+                    <span class="m01-meta-val font-mono tabular-nums">{{ formatMoney(adv.requestedAmount, adv.currency) }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">วันที่ต้องใช้</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatDate(adv.neededByDate) }}</span>
+                  </div>
+                </div>
+                <div class="m01-actions">
+                  @if (canManage() && adv.status === 'PENDING') {
+                    <button type="button" class="btn-secondary focus-ring" (click)="decideAdvance(adv, false)">ปฏิเสธ</button>
+                    <button type="button" class="btn-primary focus-ring m01-cta-full" (click)="decideAdvance(adv, true)">อนุมัติ →</button>
+                  } @else if (canManage() && adv.status === 'APPROVED') {
+                    <button type="button" class="btn-primary focus-ring m01-cta-full" (click)="disburseAdvance(adv)">จ่ายเงินทดรอง →</button>
+                  } @else if (adv.status === 'DISBURSED') {
+                    <button type="button" class="btn-secondary focus-ring m01-cta-full" (click)="openSettleDrawer(adv)">เคลียร์บิล →</button>
+                  }
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="รายการเงินทดรองจ่าย (Cash Advances)"
+          [searchable]="false"
+          [columns]="advanceColumns"
+          [rows]="displayAdvances()"
+          [actions]="advanceActions"
+          [showSortDropdown]="false"
+          [page]="page()"
+          [pageSize]="pageSize()"
+          [totalCount]="displayAdvances().length"
+          [cellTemplates]="{ requestedAmount: advMoneyCell, neededByDate: neededDateCell, status: statusCell }"
+          (pageChange)="page.set($event)"
+        />
+      }
     }
+
+    <ng-template #rateMoneyCell let-row><span class="tabular-nums">{{ formatMoney(row.rateAmount, row.currency) }}</span></ng-template>
+    <ng-template #effDateCell let-row><span class="tabular-nums">{{ formatDate(row.effectiveFrom) }}</span></ng-template>
+    <ng-template #advMoneyCell let-row><span class="tabular-nums">{{ formatMoney(row.requestedAmount, row.currency) }}</span></ng-template>
+    <ng-template #neededDateCell let-row><span class="tabular-nums">{{ formatDate(row.neededByDate) }}</span></ng-template>
 
     <ng-template #dateCell let-row><span class="tabular-nums">{{ formatDate(row.expenseDate) }}</span></ng-template>
     <ng-template #moneyCell let-row><span class="tabular-nums">{{ formatMoney(row.amount, row.currency) }}</span></ng-template>
@@ -354,6 +478,72 @@
       <div class="drawer-actions">
         <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
         <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกหมวดหมู่</button>
+      </div>
+    </form>
+  </app-slide-drawer>
+
+  <app-slide-drawer [isOpen]="activeDrawer() === 'rate'" title="เพิ่มอัตราค่าน้ำมัน/เบี้ยเลี้ยง" (closed)="activeDrawer.set(null)">
+    <form class="drawer-form" [formGroup]="rateForm" (ngSubmit)="submitRate()">
+      @if (formError(); as errMsg) {
+        <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
+      }
+      <app-form-field label="รหัสเรต" [required]="true" [control]="rateForm.controls.code">
+        <input class="field-input focus-ring" formControlName="code" placeholder="MILE-CAR" />
+      </app-form-field>
+      <app-form-field label="ชื่ออัตรา" [required]="true" [control]="rateForm.controls.name">
+        <input class="field-input focus-ring" formControlName="name" />
+      </app-form-field>
+      <app-form-field label="ประเภท" [required]="true" [control]="rateForm.controls.rateType">
+        <app-select-dropdown ariaLabel="ประเภท" [options]="rateTypeOptions" formControlName="rateType" />
+      </app-form-field>
+      <app-form-field label="อัตรา (บาท)" [required]="true" [control]="rateForm.controls.rateAmount">
+        <input type="number" step="0.5" class="field-input focus-ring" formControlName="rateAmount" />
+      </app-form-field>
+      <app-form-field label="มีผลตั้งแต่วันที่" [required]="true" [control]="rateForm.controls.effectiveFrom">
+        <input type="date" class="field-input focus-ring" formControlName="effectiveFrom" />
+      </app-form-field>
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกเรต</button>
+      </div>
+    </form>
+  </app-slide-drawer>
+
+  <app-slide-drawer [isOpen]="activeDrawer() === 'advance'" title="ขอเบิกเงินทดรองจ่าย (Cash Advance)" (closed)="activeDrawer.set(null)">
+    <form class="drawer-form" [formGroup]="advanceForm" (ngSubmit)="submitAdvance()">
+      @if (formError(); as errMsg) {
+        <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
+      }
+      <app-form-field label="วัตถุประสงค์" [required]="true" [control]="advanceForm.controls.purpose">
+        <textarea rows="3" class="field-input focus-ring" formControlName="purpose"></textarea>
+      </app-form-field>
+      <app-form-field label="จำนวนเงินที่ขอ (บาท)" [required]="true" [control]="advanceForm.controls.requestedAmount">
+        <input type="number" step="100" class="field-input focus-ring" formControlName="requestedAmount" />
+      </app-form-field>
+      <app-form-field label="วันที่ต้องใช้เงิน" [required]="true" [control]="advanceForm.controls.neededByDate">
+        <input type="date" class="field-input focus-ring" formControlName="neededByDate" />
+      </app-form-field>
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">ส่งคำขอ</button>
+      </div>
+    </form>
+  </app-slide-drawer>
+
+  <app-slide-drawer [isOpen]="activeDrawer() === 'settle'" title="เคลียร์บิลเงินทดรองจ่าย" (closed)="activeDrawer.set(null)">
+    <form class="drawer-form" [formGroup]="settleForm" (ngSubmit)="submitSettle()">
+      @if (formError(); as errMsg) {
+        <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
+      }
+      <app-form-field label="ยอดใช้จ่ายจริงตามใบเสร็จ (บาท)" [required]="true" [control]="settleForm.controls.totalSpentAmount">
+        <input type="number" step="0.01" class="field-input focus-ring" formControlName="totalSpentAmount" />
+      </app-form-field>
+      <app-form-field label="หมายเหตุ" [control]="settleForm.controls.notes">
+        <textarea rows="3" class="field-input focus-ring" formControlName="notes"></textarea>
+      </app-form-field>
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">ยืนยันเคลียร์บิล</button>
       </div>
     </form>
   </app-slide-drawer>

@@ -94,3 +94,116 @@ export interface UpdateOnboardingTaskStatusRequest {
   status: string;
   notes: string | null;
 }
+
+export interface HeadcountRequisitionDto {
+  id: string;
+  requisitionNumber: string;
+  departmentId: string;
+  departmentName: string;
+  positionId: string;
+  positionTitle: string;
+  requestedByEmployeeId: string;
+  requestedByName: string;
+  headcountCount: number;
+  employmentType: string;
+  justification: string;
+  targetStartDate: string;
+  status: string;
+  approvedAt: string | null;
+  rejectionReason: string | null;
+}
+
+export interface CreateHeadcountRequisitionRequest {
+  departmentId: string;
+  positionId: string;
+  headcountCount: number;
+  employmentType: string;
+  justification: string;
+  targetStartDate: string;
+  submitImmediately: boolean;
+}
+
+export interface DecideHeadcountRequisitionRequest {
+  approve: boolean;
+  rejectionReason: string | null;
+}
+
+export interface InterviewScorecardDto {
+  id: string;
+  interviewScheduleId: string;
+  interviewerEmployeeId: string;
+  interviewerName: string;
+  technicalScore: number;
+  communicationScore: number;
+  cultureFitScore: number;
+  overallRecommendation: string;
+  comments: string;
+  submittedAtUtc: string;
+}
+
+export interface InterviewScheduleDto {
+  id: string;
+  jobApplicationId: string;
+  candidateName: string;
+  candidateEmail: string;
+  roundNumber: number;
+  interviewType: string;
+  scheduledAtUtc: string;
+  durationMinutes: number;
+  locationOrLink: string;
+  interviewerEmployeeIds: string[];
+  status: string;
+  notes: string | null;
+  scorecards: InterviewScorecardDto[];
+}
+
+export interface CreateInterviewScheduleRequest {
+  jobApplicationId: string;
+  roundNumber: number;
+  interviewType: string;
+  scheduledAtUtc: string;
+  durationMinutes: number;
+  locationOrLink: string;
+  interviewerEmployeeIds: string[];
+  notes: string | null;
+}
+
+export interface SubmitInterviewScorecardRequest {
+  technicalScore: number;
+  communicationScore: number;
+  cultureFitScore: number;
+  overallRecommendation: string;
+  comments: string;
+}
+
+export interface JobOfferDto {
+  id: string;
+  jobApplicationId: string;
+  candidateName: string;
+  offerNumber: string;
+  positionId: string;
+  positionTitle: string;
+  offeredBaseSalary: number;
+  currency: string;
+  proposedStartDate: string;
+  expiresAtDate: string;
+  preboardingToken: string;
+  status: string;
+  sentAtUtc: string | null;
+  respondedAtUtc: string | null;
+  candidateNotes: string | null;
+}
+
+export interface CreateJobOfferRequest {
+  jobApplicationId: string;
+  positionId: string;
+  offeredBaseSalary: number;
+  currency: string;
+  proposedStartDate: string;
+  expiresAtDate: string;
+}
+
+export interface RespondJobOfferRequest {
+  accept: boolean;
+  candidateNotes: string | null;
+}

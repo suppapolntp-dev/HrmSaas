@@ -33,13 +33,31 @@ import { OrganizationService } from '../../../organization/data-access/organizat
 import { BranchDto, DepartmentDto, PositionDto } from '../../../organization/models/organization.models';
 import { RecruitmentService } from '../../data-access/recruitment.service';
 import {
+  HeadcountRequisitionDto,
+  InterviewScheduleDto,
   JobApplicationDto,
+  JobOfferDto,
   JobPostingDto,
   OnboardingTaskDto,
 } from '../../models/recruitment.models';
 
-type RecruitmentTab = 'postings' | 'applications' | 'onboarding';
-type DrawerKind = 'posting' | 'application' | 'stage' | 'onboarding' | null;
+type RecruitmentTab =
+  | 'postings'
+  | 'applications'
+  | 'onboarding'
+  | 'requisitions'
+  | 'interviews'
+  | 'offers';
+type DrawerKind =
+  | 'posting'
+  | 'application'
+  | 'stage'
+  | 'onboarding'
+  | 'requisition'
+  | 'interview'
+  | 'scorecard'
+  | 'offer'
+  | null;
 
 @Component({
   selector: 'app-recruitment-page',
@@ -71,6 +89,10 @@ export class RecruitmentPageComponent implements OnInit {
   readonly postings = signal<JobPostingDto[]>([]);
   readonly applications = signal<JobApplicationDto[]>([]);
   readonly onboardingTasks = signal<OnboardingTaskDto[]>([]);
+  readonly requisitions = signal<HeadcountRequisitionDto[]>([]);
+  readonly interviews = signal<InterviewScheduleDto[]>([]);
+  readonly offers = signal<JobOfferDto[]>([]);
+  readonly selectedInterview = signal<InterviewScheduleDto | null>(null);
 
   readonly stageOptions: readonly SelectDropdownOption[] = [
     { value: 'APPLIED', label: 'APPLIED' },
@@ -105,6 +127,27 @@ export class RecruitmentPageComponent implements OnInit {
   readonly jobPostingOptions = computed<SelectDropdownOption[]>(() =>
     this.postings().map((p) => ({ value: p.id, label: `${p.code} - ${p.title}` })),
   );
+
+  readonly applicationOptions = computed<SelectDropdownOption[]>(() =>
+    this.applications().map((a) => ({
+      value: a.id,
+      label: `${a.candidateFullName} (${a.jobPostingTitle})`,
+    })),
+  );
+
+  readonly interviewTypeOptions: readonly SelectDropdownOption[] = [
+    { value: 'PHONE_SCREEN', label: 'PHONE_SCREEN' },
+    { value: 'TECHNICAL', label: 'TECHNICAL' },
+    { value: 'CULTURE_FIT', label: 'CULTURE_FIT' },
+    { value: 'FINAL', label: 'FINAL' },
+  ];
+
+  readonly recommendationOptions: readonly SelectDropdownOption[] = [
+    { value: 'STRONG_HIRE', label: 'STRONG_HIRE' },
+    { value: 'HIRE', label: 'HIRE' },
+    { value: 'NO_HIRE', label: 'NO_HIRE' },
+    { value: 'STRONG_NO_HIRE', label: 'STRONG_NO_HIRE' },
+  ];
 
   readonly employeeOptions = computed<SelectDropdownOption[]>(() => [
     { value: '', label: 'เลือกพนักงาน' },
@@ -228,6 +271,42 @@ export class RecruitmentPageComponent implements OnInit {
     notes: [''],
   });
 
+  readonly requisitionForm = this.formBuilder.nonNullable.group({
+    departmentId: ['', [Validators.required]],
+    positionId: ['', [Validators.required]],
+    headcountCount: [1, [Validators.required, Validators.min(1)]],
+    employmentType: ['FULL_TIME', [Validators.required]],
+    justification: ['', [Validators.required, Validators.maxLength(500)]],
+    targetStartDate: ['', [Validators.required]],
+  });
+
+  readonly interviewForm = this.formBuilder.nonNullable.group({
+    jobApplicationId: ['', [Validators.required]],
+    roundNumber: [1, [Validators.required, Validators.min(1)]],
+    interviewType: ['TECHNICAL', [Validators.required]],
+    scheduledAtLocal: ['', [Validators.required]],
+    durationMinutes: [45, [Validators.required, Validators.min(15)]],
+    locationOrLink: ['', [Validators.required, Validators.maxLength(300)]],
+    notes: [''],
+  });
+
+  readonly scorecardForm = this.formBuilder.nonNullable.group({
+    technicalScore: [4, [Validators.required, Validators.min(1), Validators.max(5)]],
+    communicationScore: [4, [Validators.required, Validators.min(1), Validators.max(5)]],
+    cultureFitScore: [4, [Validators.required, Validators.min(1), Validators.max(5)]],
+    overallRecommendation: ['HIRE', [Validators.required]],
+    comments: ['', [Validators.required, Validators.maxLength(500)]],
+  });
+
+  readonly offerForm = this.formBuilder.nonNullable.group({
+    jobApplicationId: ['', [Validators.required]],
+    positionId: ['', [Validators.required]],
+    offeredBaseSalary: [35000, [Validators.required, Validators.min(1)]],
+    currency: ['THB', [Validators.required]],
+    proposedStartDate: ['', [Validators.required]],
+    expiresAtDate: ['', [Validators.required]],
+  });
+
   readonly postingColumns: DataTableColumn[] = [
     { key: 'code', label: 'รหัสประกาศ' },
     { key: 'title', label: 'ตำแหน่งที่เปิดรับ' },
@@ -251,6 +330,33 @@ export class RecruitmentPageComponent implements OnInit {
     { key: 'title', label: 'รายการเตรียมความพร้อม' },
     { key: 'category', label: 'หมวดหมู่' },
     { key: 'dueDate', label: 'กำหนดเสร็จ', isNumeric: true },
+    { key: 'status', label: 'สถานะ' },
+  ];
+
+  readonly requisitionColumns: DataTableColumn[] = [
+    { key: 'requisitionNumber', label: 'เลขที่ใบขอ' },
+    { key: 'positionTitle', label: 'ตำแหน่ง' },
+    { key: 'departmentName', label: 'แผนก' },
+    { key: 'headcountCount', label: 'อัตรา', align: 'right', isNumeric: true },
+    { key: 'targetStartDate', label: 'วันเริ่มงาน', isNumeric: true },
+    { key: 'status', label: 'สถานะ' },
+  ];
+
+  readonly interviewColumns: DataTableColumn[] = [
+    { key: 'candidateName', label: 'ผู้สมัคร' },
+    { key: 'roundNumber', label: 'รอบที่', align: 'right', isNumeric: true },
+    { key: 'interviewType', label: 'ประเภท' },
+    { key: 'scheduledAtUtc', label: 'วัน-เวลา', isNumeric: true },
+    { key: 'locationOrLink', label: 'สถานที่ / ลิงก์' },
+    { key: 'status', label: 'สถานะ' },
+  ];
+
+  readonly offerColumns: DataTableColumn[] = [
+    { key: 'offerNumber', label: 'เลขที่ Offer' },
+    { key: 'candidateName', label: 'ผู้สมัคร' },
+    { key: 'positionTitle', label: 'ตำแหน่ง' },
+    { key: 'offeredBaseSalary', label: 'เงินเดือนเสนอ', align: 'right', isNumeric: true },
+    { key: 'proposedStartDate', label: 'วันเริ่มงาน', isNumeric: true },
     { key: 'status', label: 'สถานะ' },
   ];
 
@@ -283,6 +389,45 @@ export class RecruitmentPageComponent implements OnInit {
       label: 'ทำเสร็จแล้ว',
       isVisible: (row) => row.status !== 'COMPLETED',
       onClick: (row) => this.handleOnboardingAction(row),
+    },
+  ];
+
+  readonly requisitionActions: DataTableAction<HeadcountRequisitionDto>[] = [
+    {
+      key: 'approve',
+      label: 'อนุมัติ',
+      isVisible: (row) => row.status === 'PENDING',
+      onClick: (row) => this.decideRequisition(row, true),
+    },
+    {
+      key: 'reject',
+      label: 'ไม่อนุมัติ',
+      variant: 'danger',
+      isVisible: (row) => row.status === 'PENDING',
+      onClick: (row) => this.decideRequisition(row, false),
+    },
+  ];
+
+  readonly interviewActions: DataTableAction<InterviewScheduleDto>[] = [
+    {
+      key: 'scorecard',
+      label: 'บันทึก Scorecard',
+      onClick: (row) => this.openScorecardDrawer(row),
+    },
+  ];
+
+  readonly offerActions: DataTableAction<JobOfferDto>[] = [
+    {
+      key: 'send',
+      label: 'ส่ง Offer',
+      isVisible: (row) => row.status === 'DRAFT',
+      onClick: (row) => this.sendOffer(row),
+    },
+    {
+      key: 'accept',
+      label: 'ตอบรับเข้าทำงาน',
+      isVisible: (row) => row.status === 'SENT',
+      onClick: (row) => this.respondOffer(row, true),
     },
   ];
 
@@ -325,15 +470,47 @@ export class RecruitmentPageComponent implements OnInit {
     );
   });
 
+  readonly filteredRequisitions = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    if (!q) return this.requisitions();
+    return this.requisitions().filter(
+      (item) =>
+        item.requisitionNumber.toLowerCase().includes(q) ||
+        item.positionTitle.toLowerCase().includes(q) ||
+        item.departmentName.toLowerCase().includes(q),
+    );
+  });
+
+  readonly filteredInterviews = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    if (!q) return this.interviews();
+    return this.interviews().filter(
+      (item) =>
+        item.candidateName.toLowerCase().includes(q) ||
+        item.interviewType.toLowerCase().includes(q) ||
+        item.locationOrLink.toLowerCase().includes(q),
+    );
+  });
+
+  readonly filteredOffers = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    if (!q) return this.offers();
+    return this.offers().filter(
+      (item) =>
+        item.offerNumber.toLowerCase().includes(q) ||
+        item.candidateName.toLowerCase().includes(q) ||
+        item.positionTitle.toLowerCase().includes(q),
+    );
+  });
+
   readonly activeItemsCount = computed(() => {
     const tab = this.activeTab();
-    if (tab === 'postings') {
-      return this.postings().length;
-    }
-    if (tab === 'applications') {
-      return this.applications().length;
-    }
-    return this.onboardingTasks().length;
+    if (tab === 'postings') return this.postings().length;
+    if (tab === 'applications') return this.applications().length;
+    if (tab === 'onboarding') return this.onboardingTasks().length;
+    if (tab === 'requisitions') return this.requisitions().length;
+    if (tab === 'interviews') return this.interviews().length;
+    return this.offers().length;
   });
 
   ngOnInit(): void {
@@ -348,6 +525,9 @@ export class RecruitmentPageComponent implements OnInit {
       postings: this.recruitmentService.getPostings(),
       applications: this.recruitmentService.getApplications(),
       onboarding: this.recruitmentService.getOnboardingTasks(),
+      requisitions: this.recruitmentService.getRequisitions(),
+      interviews: this.recruitmentService.getInterviews(),
+      offers: this.recruitmentService.getOffers(),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -355,6 +535,9 @@ export class RecruitmentPageComponent implements OnInit {
           this.postings.set(result.postings);
           this.applications.set(result.applications);
           this.onboardingTasks.set(result.onboarding);
+          this.requisitions.set(result.requisitions);
+          this.interviews.set(result.interviews);
+          this.offers.set(result.offers);
           this.isLoading.set(false);
         },
         error: (err: unknown) => {
@@ -415,6 +598,228 @@ export class RecruitmentPageComponent implements OnInit {
     });
     this.loadEmployeeLookups();
     this.activeDrawer.set('onboarding');
+  }
+
+  openRequisitionDrawer(): void {
+    this.formError.set(null);
+    this.requisitionForm.reset({
+      departmentId: '',
+      positionId: '',
+      headcountCount: 1,
+      employmentType: 'FULL_TIME',
+      justification: '',
+      targetStartDate: '',
+    });
+    this.loadOrganizationLookups();
+    this.activeDrawer.set('requisition');
+  }
+
+  openInterviewDrawer(): void {
+    this.formError.set(null);
+    this.interviewForm.reset({
+      jobApplicationId: this.applications()[0]?.id ?? '',
+      roundNumber: 1,
+      interviewType: 'TECHNICAL',
+      scheduledAtLocal: '',
+      durationMinutes: 45,
+      locationOrLink: '',
+      notes: '',
+    });
+    this.activeDrawer.set('interview');
+  }
+
+  openScorecardDrawer(interview: InterviewScheduleDto): void {
+    this.selectedInterview.set(interview);
+    this.formError.set(null);
+    this.scorecardForm.reset({
+      technicalScore: 4,
+      communicationScore: 4,
+      cultureFitScore: 4,
+      overallRecommendation: 'HIRE',
+      comments: '',
+    });
+    this.activeDrawer.set('scorecard');
+  }
+
+  openOfferDrawer(): void {
+    this.formError.set(null);
+    this.offerForm.reset({
+      jobApplicationId: this.applications()[0]?.id ?? '',
+      positionId: this.positions()[0]?.id ?? '',
+      offeredBaseSalary: 35000,
+      currency: 'THB',
+      proposedStartDate: '',
+      expiresAtDate: '',
+    });
+    this.loadOrganizationLookups();
+    this.activeDrawer.set('offer');
+  }
+
+  submitRequisition(): void {
+    if (this.requisitionForm.invalid || this.isSubmitting()) {
+      this.requisitionForm.markAllAsTouched();
+      return;
+    }
+    const v = this.requisitionForm.getRawValue();
+    this.isSubmitting.set(true);
+    this.formError.set(null);
+    this.recruitmentService
+      .createRequisition({
+        departmentId: v.departmentId,
+        positionId: v.positionId,
+        headcountCount: Number(v.headcountCount),
+        employmentType: v.employmentType,
+        justification: v.justification.trim(),
+        targetStartDate: v.targetStartDate,
+        submitImmediately: true,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isSubmitting.set(false);
+          this.activeDrawer.set(null);
+          this.feedbackSuccess.set('สร้างใบขออัตรากำลังใหม่เรียบร้อยแล้ว');
+          this.loadData();
+        },
+        error: (err: unknown) => this.handleFormError(err, this.requisitionForm),
+      });
+  }
+
+  decideRequisition(row: HeadcountRequisitionDto, approve: boolean): void {
+    if (!this.canManage()) return;
+    this.recruitmentService
+      .decideRequisition(row.id, { approve, rejectionReason: approve ? null : 'ไม่อนุมัติตามงบประมาณ' })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.feedbackSuccess.set(approve ? 'อนุมัติใบขออัตรากำลังแล้ว' : 'ปฏิเสธใบขออัตรากำลังแล้ว');
+          this.loadData();
+        },
+        error: (err: unknown) => {
+          this.errorMessage.set(extractProblemDetailsMessage(err, 'ไม่สามารถดำเนินการได้'));
+        },
+      });
+  }
+
+  submitInterview(): void {
+    if (this.interviewForm.invalid || this.isSubmitting()) {
+      this.interviewForm.markAllAsTouched();
+      return;
+    }
+    const v = this.interviewForm.getRawValue();
+    this.isSubmitting.set(true);
+    this.formError.set(null);
+    this.recruitmentService
+      .scheduleInterview({
+        jobApplicationId: v.jobApplicationId,
+        roundNumber: Number(v.roundNumber),
+        interviewType: v.interviewType,
+        scheduledAtUtc: new Date(v.scheduledAtLocal).toISOString(),
+        durationMinutes: Number(v.durationMinutes),
+        locationOrLink: v.locationOrLink.trim(),
+        interviewerEmployeeIds: [],
+        notes: v.notes.trim() || null,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isSubmitting.set(false);
+          this.activeDrawer.set(null);
+          this.feedbackSuccess.set('นัดหมายการสัมภาษณ์เรียบร้อยแล้ว');
+          this.loadData();
+        },
+        error: (err: unknown) => this.handleFormError(err, this.interviewForm),
+      });
+  }
+
+  submitScorecard(): void {
+    const target = this.selectedInterview();
+    if (!target || this.scorecardForm.invalid || this.isSubmitting()) {
+      this.scorecardForm.markAllAsTouched();
+      return;
+    }
+    const v = this.scorecardForm.getRawValue();
+    this.isSubmitting.set(true);
+    this.formError.set(null);
+    this.recruitmentService
+      .submitScorecard(target.id, {
+        technicalScore: Number(v.technicalScore),
+        communicationScore: Number(v.communicationScore),
+        cultureFitScore: Number(v.cultureFitScore),
+        overallRecommendation: v.overallRecommendation,
+        comments: v.comments.trim(),
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isSubmitting.set(false);
+          this.activeDrawer.set(null);
+          this.feedbackSuccess.set('บันทึกผลการประเมินสัมภาษณ์ (Scorecard) เรียบร้อยแล้ว');
+          this.loadData();
+        },
+        error: (err: unknown) => this.handleFormError(err, this.scorecardForm),
+      });
+  }
+
+  submitOffer(): void {
+    if (this.offerForm.invalid || this.isSubmitting()) {
+      this.offerForm.markAllAsTouched();
+      return;
+    }
+    const v = this.offerForm.getRawValue();
+    this.isSubmitting.set(true);
+    this.formError.set(null);
+    this.recruitmentService
+      .createOffer({
+        jobApplicationId: v.jobApplicationId,
+        positionId: v.positionId,
+        offeredBaseSalary: Number(v.offeredBaseSalary),
+        currency: v.currency.trim(),
+        proposedStartDate: v.proposedStartDate,
+        expiresAtDate: v.expiresAtDate,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isSubmitting.set(false);
+          this.activeDrawer.set(null);
+          this.feedbackSuccess.set('สร้างเอกสาร Offer Letter เรียบร้อยแล้ว');
+          this.loadData();
+        },
+        error: (err: unknown) => this.handleFormError(err, this.offerForm),
+      });
+  }
+
+  sendOffer(row: JobOfferDto): void {
+    if (!this.canManage()) return;
+    this.recruitmentService
+      .sendOffer(row.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.feedbackSuccess.set(`ส่ง Offer ${row.offerNumber} ให้ผู้สมัครเรียบร้อยแล้ว`);
+          this.loadData();
+        },
+        error: (err: unknown) => {
+          this.errorMessage.set(extractProblemDetailsMessage(err, 'ไม่สามารถส่ง Offer ได้'));
+        },
+      });
+  }
+
+  respondOffer(row: JobOfferDto, accept: boolean): void {
+    if (!this.canManage()) return;
+    this.recruitmentService
+      .respondOffer(row.id, { accept, candidateNotes: accept ? 'ผู้สมัครตอบรับข้อเสนอ' : 'ปฏิเสธข้อเสนอ' })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.feedbackSuccess.set(accept ? `บันทึกผู้สมัครตอบรับ Offer ${row.offerNumber} แล้ว` : `บันทึกปฏิเสธ Offer ${row.offerNumber} แล้ว`);
+          this.loadData();
+        },
+        error: (err: unknown) => {
+          this.errorMessage.set(extractProblemDetailsMessage(err, 'ไม่สามารถอัปเดตสถานะ Offer ได้'));
+        },
+      });
   }
 
   handlePostingAction(actionKey: string, row: JobPostingDto): void {

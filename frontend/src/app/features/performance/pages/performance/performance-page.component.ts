@@ -10,9 +10,11 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { forkJoin } from 'rxjs';
+import { forkJoin, of } from 'rxjs';
 import { AuthSessionStore } from '../../../../core/auth/auth-session.store';
 import { APP_CONFIG } from '../../../../core/config/app-config.token';
+import { EmployeesService } from '../../../employees/data-access/employees.service';
+import { EmployeeListItemDto } from '../../../employees/models/employee.models';
 import { ProblemDetails } from '../../../../shared/models/api-response.model';
 import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
 import { DataTableAction, DataTableColumn } from '../../../../shared/ui/data-table/data-table.models';
@@ -30,13 +32,32 @@ import { extractProblemDetailsMessage } from '../../../../shared/utils/http-erro
 import { PerformanceService } from '../../data-access/performance.service';
 import {
   EmployeeGoalDto,
+  Feedback360RequestDto,
+  MeritBonusMatrixDto,
   PerformanceCycleDto,
+  PerformanceImprovementPlanDto,
   PerformanceReviewDto,
 } from '../../models/performance.models';
 import { PerformanceAnalyticsBandComponent } from '../../ui/performance-analytics-band/performance-analytics-band.component';
 
-type PerformanceTab = 'goals' | 'analytics' | 'reviews' | 'cycles';
-type DrawerKind = 'goal' | 'progress' | 'reviewSubmit' | 'cycle' | null;
+type PerformanceTab =
+  | 'goals'
+  | 'analytics'
+  | 'reviews'
+  | 'cycles'
+  | 'feedback360'
+  | 'meritMatrix'
+  | 'pip';
+type DrawerKind =
+  | 'goal'
+  | 'progress'
+  | 'reviewSubmit'
+  | 'cycle'
+  | 'feedback360Create'
+  | 'feedback360Respond'
+  | 'meritMatrix'
+  | 'pip'
+  | null;
 
 @Component({
   selector: 'app-performance-page',
@@ -57,6 +78,7 @@ type DrawerKind = 'goal' | 'progress' | 'reviewSubmit' | 'cycle' | null;
 })
 export class PerformancePageComponent implements OnInit {
   private readonly performanceService = inject(PerformanceService);
+  private readonly employeesService = inject(EmployeesService);
   private readonly authSessionStore = inject(AuthSessionStore);
   private readonly appConfig = inject(APP_CONFIG);
   private readonly formBuilder = inject(FormBuilder);
@@ -67,6 +89,25 @@ export class PerformancePageComponent implements OnInit {
   readonly cycles = signal<PerformanceCycleDto[]>([]);
   readonly goals = signal<EmployeeGoalDto[]>([]);
   readonly reviews = signal<PerformanceReviewDto[]>([]);
+  readonly feedback360List = signal<Feedback360RequestDto[]>([]);
+  readonly meritMatrices = signal<MeritBonusMatrixDto[]>([]);
+  readonly pips = signal<PerformanceImprovementPlanDto[]>([]);
+  readonly employees = signal<EmployeeListItemDto[]>([]);
+  readonly selectedFeedback360 = signal<Feedback360RequestDto | null>(null);
+
+  readonly relationshipOptions: readonly SelectDropdownOption[] = [
+    { value: 'PEER', label: 'PEER (เพื่อนร่วมงาน)' },
+    { value: 'MANAGER', label: 'MANAGER (หัวหน้า)' },
+    { value: 'SUBORDINATE', label: 'SUBORDINATE (ลูกน้อง)' },
+  ];
+
+  readonly employeeOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'เลือกพนักงาน' },
+    ...this.employees().map((e) => ({
+      value: e.id,
+      label: `${e.employeeCode} - ${e.firstName} ${e.lastName}`,
+    })),
+  ]);
 
   readonly frameworkTypeOptions: readonly SelectDropdownOption[] = [
     { value: 'KPI', label: 'KPI' },
@@ -129,6 +170,42 @@ export class PerformancePageComponent implements OnInit {
     managerReviewDueDate: ['', [Validators.required]],
   });
 
+  readonly feedback360Form = this.formBuilder.nonNullable.group({
+    cycleId: ['', [Validators.required]],
+    subjectEmployeeId: ['', [Validators.required]],
+    reviewerEmployeeId: ['', [Validators.required]],
+    relationship: ['PEER', [Validators.required]],
+    dueDate: ['', [Validators.required]],
+  });
+
+  readonly feedback360RespondForm = this.formBuilder.nonNullable.group({
+    collaborationRating: [4, [Validators.required, Validators.min(1), Validators.max(5)]],
+    executionRating: [4, [Validators.required, Validators.min(1), Validators.max(5)]],
+    leadershipRating: [4, [Validators.required, Validators.min(1), Validators.max(5)]],
+    strengths: ['', [Validators.required, Validators.maxLength(500)]],
+    areasForImprovement: ['', [Validators.required, Validators.maxLength(500)]],
+  });
+
+  readonly meritMatrixForm = this.formBuilder.nonNullable.group({
+    cycleId: ['', [Validators.required]],
+    ratingGrade: ['A', [Validators.required, Validators.maxLength(16)]],
+    minScore: [4.0, [Validators.required]],
+    maxScore: [5.0, [Validators.required]],
+    meritIncreasePercent: [6, [Validators.required, Validators.min(0)]],
+    bonusMultiplierPercent: [150, [Validators.required, Validators.min(0)]],
+    notes: [''],
+  });
+
+  readonly pipForm = this.formBuilder.nonNullable.group({
+    employeeId: ['', [Validators.required]],
+    managerEmployeeId: ['', [Validators.required]],
+    cycleId: [''],
+    startDate: ['', [Validators.required]],
+    endDate: ['', [Validators.required]],
+    focusAreas: ['', [Validators.required, Validators.maxLength(500)]],
+    successCriteria: ['', [Validators.required, Validators.maxLength(500)]],
+  });
+
   readonly goalColumns: DataTableColumn[] = [
     { key: 'title', label: 'เป้าหมาย KPI / OKR' },
     { key: 'frameworkType', label: 'รูปแบบ' },
@@ -152,6 +229,31 @@ export class PerformancePageComponent implements OnInit {
     { key: 'name', label: 'ชื่อรอบประเมิน' },
     { key: 'periodStart', label: 'วันเริ่มต้น', isNumeric: true },
     { key: 'periodEnd', label: 'วันสิ้นสุด', isNumeric: true },
+    { key: 'status', label: 'สถานะ' },
+  ];
+
+  readonly feedback360Columns: DataTableColumn[] = [
+    { key: 'subjectName', label: 'ผู้ถูกประเมิน' },
+    { key: 'reviewerName', label: 'ผู้ประเมิน' },
+    { key: 'relationship', label: 'ความสัมพันธ์' },
+    { key: 'dueDate', label: 'กำหนดส่ง', isNumeric: true },
+    { key: 'status', label: 'สถานะ' },
+  ];
+
+  readonly meritMatrixColumns: DataTableColumn[] = [
+    { key: 'ratingGrade', label: 'เกรด' },
+    { key: 'cycleName', label: 'รอบประเมิน' },
+    { key: 'minScore', label: 'คะแนนต่ำสุด', align: 'right', isNumeric: true },
+    { key: 'maxScore', label: 'คะแนนสูงสุด', align: 'right', isNumeric: true },
+    { key: 'meritIncreasePercent', label: 'ปรับเงินเดือน (%)', align: 'right', isNumeric: true },
+    { key: 'bonusMultiplierPercent', label: 'โบนัส (%)', align: 'right', isNumeric: true },
+  ];
+
+  readonly pipColumns: DataTableColumn[] = [
+    { key: 'employeeName', label: 'พนักงาน' },
+    { key: 'managerName', label: 'หัวหน้าผู้ดูแล' },
+    { key: 'startDate', label: 'วันเริ่มต้น', isNumeric: true },
+    { key: 'endDate', label: 'วันสิ้นสุด', isNumeric: true },
     { key: 'status', label: 'สถานะ' },
   ];
 
@@ -206,18 +308,40 @@ export class PerformancePageComponent implements OnInit {
     );
   });
 
+  readonly feedback360Actions: DataTableAction<Feedback360RequestDto>[] = [
+    {
+      key: 'respond',
+      label: 'ส่งผลประเมิน 360°',
+      isVisible: (row) => row.status === 'PENDING',
+      onClick: (row) => this.openFeedback360RespondDrawer(row),
+    },
+  ];
+
+  readonly pipActions: DataTableAction<PerformanceImprovementPlanDto>[] = [
+    {
+      key: 'pass',
+      label: 'ผ่านแผน PIP',
+      isVisible: (row) => row.status === 'ACTIVE',
+      onClick: (row) => this.completePip(row, true),
+    },
+    {
+      key: 'fail',
+      label: 'ไม่ผ่านแผน',
+      variant: 'danger',
+      isVisible: (row) => row.status === 'ACTIVE',
+      onClick: (row) => this.completePip(row, false),
+    },
+  ];
+
   readonly activeCount = computed(() => {
     const tab = this.activeTab();
-    if (tab === 'goals') {
-      return this.goals().length;
-    }
-    if (tab === 'analytics') {
-      return this.goals().length + this.reviews().length;
-    }
-    if (tab === 'reviews') {
-      return this.reviews().length;
-    }
-    return this.cycles().length;
+    if (tab === 'goals') return this.goals().length;
+    if (tab === 'analytics') return this.goals().length + this.reviews().length;
+    if (tab === 'reviews') return this.reviews().length;
+    if (tab === 'cycles') return this.cycles().length;
+    if (tab === 'feedback360') return this.feedback360List().length;
+    if (tab === 'meritMatrix') return this.meritMatrices().length;
+    return this.pips().length;
   });
 
   ngOnInit(): void {
@@ -228,12 +352,20 @@ export class PerformancePageComponent implements OnInit {
     this.isLoading.set(true);
     this.errorMessage.set(null);
 
+    const manage = this.canManage();
     forkJoin({
       cycles: this.performanceService.getCycles(),
-      goals: this.canManage()
-        ? this.performanceService.getAllGoals()
-        : this.performanceService.getMyGoals(),
-      reviews: this.performanceService.getReviews(!this.canManage()),
+      goals: manage ? this.performanceService.getAllGoals() : this.performanceService.getMyGoals(),
+      reviews: this.performanceService.getReviews(!manage),
+      feedback360: manage
+        ? this.performanceService.getFeedback360()
+        : this.performanceService.getMyPendingFeedback360(),
+      meritMatrices: manage
+        ? this.performanceService.getMeritMatrix()
+        : of<MeritBonusMatrixDto[]>([]),
+      pips: manage
+        ? this.performanceService.getPips()
+        : of<PerformanceImprovementPlanDto[]>([]),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -241,6 +373,9 @@ export class PerformancePageComponent implements OnInit {
           this.cycles.set(res.cycles);
           this.goals.set(res.goals);
           this.reviews.set(res.reviews);
+          this.feedback360List.set(res.feedback360);
+          this.meritMatrices.set(res.meritMatrices);
+          this.pips.set(res.pips);
           this.isLoading.set(false);
         },
         error: (err: unknown) => {
@@ -284,6 +419,207 @@ export class PerformancePageComponent implements OnInit {
       managerReviewDueDate: '',
     });
     this.activeDrawer.set('cycle');
+  }
+
+  openFeedback360CreateDrawer(): void {
+    this.formError.set(null);
+    this.feedback360Form.reset({
+      cycleId: this.cycles()[0]?.id ?? '',
+      subjectEmployeeId: '',
+      reviewerEmployeeId: '',
+      relationship: 'PEER',
+      dueDate: '',
+    });
+    this.loadEmployeeLookups();
+    this.activeDrawer.set('feedback360Create');
+  }
+
+  openFeedback360RespondDrawer(req: Feedback360RequestDto): void {
+    this.selectedFeedback360.set(req);
+    this.formError.set(null);
+    this.feedback360RespondForm.reset({
+      collaborationRating: 4,
+      executionRating: 4,
+      leadershipRating: 4,
+      strengths: '',
+      areasForImprovement: '',
+    });
+    this.activeDrawer.set('feedback360Respond');
+  }
+
+  openMeritMatrixDrawer(): void {
+    this.formError.set(null);
+    this.meritMatrixForm.reset({
+      cycleId: this.cycles()[0]?.id ?? '',
+      ratingGrade: 'A',
+      minScore: 4.0,
+      maxScore: 5.0,
+      meritIncreasePercent: 6,
+      bonusMultiplierPercent: 150,
+      notes: '',
+    });
+    this.activeDrawer.set('meritMatrix');
+  }
+
+  openPipDrawer(): void {
+    this.formError.set(null);
+    this.pipForm.reset({
+      employeeId: '',
+      managerEmployeeId: '',
+      cycleId: this.cycles()[0]?.id ?? '',
+      startDate: '',
+      endDate: '',
+      focusAreas: '',
+      successCriteria: '',
+    });
+    this.loadEmployeeLookups();
+    this.activeDrawer.set('pip');
+  }
+
+  submitFeedback360Create(): void {
+    if (this.feedback360Form.invalid || this.isSubmitting()) {
+      this.feedback360Form.markAllAsTouched();
+      return;
+    }
+    const v = this.feedback360Form.getRawValue();
+    this.isSubmitting.set(true);
+    this.formError.set(null);
+    this.performanceService
+      .createFeedback360({
+        cycleId: v.cycleId,
+        subjectEmployeeId: v.subjectEmployeeId,
+        reviewerEmployeeId: v.reviewerEmployeeId,
+        relationship: v.relationship,
+        dueDate: v.dueDate,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isSubmitting.set(false);
+          this.activeDrawer.set(null);
+          this.feedbackSuccess.set('ส่งคำขอประเมิน 360° เรียบร้อยแล้ว');
+          this.loadData();
+        },
+        error: (err: unknown) => this.handleFormError(err, this.feedback360Form),
+      });
+  }
+
+  submitFeedback360Respond(): void {
+    const target = this.selectedFeedback360();
+    if (!target || this.feedback360RespondForm.invalid || this.isSubmitting()) {
+      this.feedback360RespondForm.markAllAsTouched();
+      return;
+    }
+    const v = this.feedback360RespondForm.getRawValue();
+    this.isSubmitting.set(true);
+    this.formError.set(null);
+    this.performanceService
+      .respondFeedback360(target.id, {
+        collaborationRating: Number(v.collaborationRating),
+        executionRating: Number(v.executionRating),
+        leadershipRating: Number(v.leadershipRating),
+        strengths: v.strengths.trim(),
+        areasForImprovement: v.areasForImprovement.trim(),
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isSubmitting.set(false);
+          this.activeDrawer.set(null);
+          this.feedbackSuccess.set('ส่งผลการประเมิน 360° เรียบร้อยแล้ว');
+          this.loadData();
+        },
+        error: (err: unknown) => this.handleFormError(err, this.feedback360RespondForm),
+      });
+  }
+
+  submitMeritMatrix(): void {
+    if (this.meritMatrixForm.invalid || this.isSubmitting()) {
+      this.meritMatrixForm.markAllAsTouched();
+      return;
+    }
+    const v = this.meritMatrixForm.getRawValue();
+    this.isSubmitting.set(true);
+    this.formError.set(null);
+    this.performanceService
+      .createMeritMatrix({
+        cycleId: v.cycleId,
+        ratingGrade: v.ratingGrade.trim(),
+        minScore: Number(v.minScore),
+        maxScore: Number(v.maxScore),
+        meritIncreasePercent: Number(v.meritIncreasePercent),
+        bonusMultiplierPercent: Number(v.bonusMultiplierPercent),
+        notes: v.notes.trim() || null,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isSubmitting.set(false);
+          this.activeDrawer.set(null);
+          this.feedbackSuccess.set('เพิ่มเกณฑ์ Merit & Bonus Matrix เรียบร้อยแล้ว');
+          this.loadData();
+        },
+        error: (err: unknown) => this.handleFormError(err, this.meritMatrixForm),
+      });
+  }
+
+  submitPip(): void {
+    if (this.pipForm.invalid || this.isSubmitting()) {
+      this.pipForm.markAllAsTouched();
+      return;
+    }
+    const v = this.pipForm.getRawValue();
+    this.isSubmitting.set(true);
+    this.formError.set(null);
+    this.performanceService
+      .createPip({
+        employeeId: v.employeeId,
+        managerEmployeeId: v.managerEmployeeId,
+        cycleId: v.cycleId || null,
+        startDate: v.startDate,
+        endDate: v.endDate,
+        focusAreas: v.focusAreas.trim(),
+        successCriteria: v.successCriteria.trim(),
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isSubmitting.set(false);
+          this.activeDrawer.set(null);
+          this.feedbackSuccess.set('เปิดแผนพัฒนาผลงาน (PIP) เรียบร้อยแล้ว');
+          this.loadData();
+        },
+        error: (err: unknown) => this.handleFormError(err, this.pipForm),
+      });
+  }
+
+  completePip(row: PerformanceImprovementPlanDto, isSuccess: boolean): void {
+    if (!this.canManage()) return;
+    this.performanceService
+      .completePip(row.id, {
+        isSuccess,
+        outcomeNotes: isSuccess ? 'ผ่านเกณฑ์แผนพัฒนา' : 'ไม่ผ่านเกณฑ์ตามกำหนด',
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.feedbackSuccess.set(isSuccess ? 'ปิดแผน PIP (ผ่านเกณฑ์) แล้ว' : 'ปิดแผน PIP (ไม่ผ่าน) แล้ว');
+          this.loadData();
+        },
+        error: (err: unknown) => {
+          this.errorMessage.set(extractProblemDetailsMessage(err, 'ไม่สามารถอัปเดตสถานะ PIP ได้'));
+        },
+      });
+  }
+
+  private loadEmployeeLookups(): void {
+    if (this.employees().length > 0) return;
+    this.employeesService
+      .getEmployees({ page: 1, pageSize: 100 })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => this.employees.set(res.items),
+      });
   }
 
   handleGoalAction(row: EmployeeGoalDto): void {

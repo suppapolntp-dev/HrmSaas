@@ -85,3 +85,96 @@ export interface SubmitPerformanceReviewRequest {
   strengths: string | null;
   improvements: string | null;
 }
+
+export interface Feedback360ResponseDto {
+  id: string;
+  strengths: string;
+  areasForImprovement: string;
+  collaborationRating: number;
+  executionRating: number;
+  leadershipRating: number;
+  submittedAtUtc: string;
+}
+
+export interface Feedback360RequestDto {
+  id: string;
+  cycleId: string;
+  cycleName: string;
+  subjectEmployeeId: string;
+  subjectName: string;
+  reviewerEmployeeId: string;
+  reviewerName: string;
+  relationship: string;
+  dueDate: string;
+  status: string;
+  response: Feedback360ResponseDto | null;
+}
+
+export interface CreateFeedback360Request {
+  cycleId: string;
+  subjectEmployeeId: string;
+  reviewerEmployeeId: string;
+  relationship: string;
+  dueDate: string;
+}
+
+export interface SubmitFeedback360ResponseRequest {
+  strengths: string;
+  areasForImprovement: string;
+  collaborationRating: number;
+  executionRating: number;
+  leadershipRating: number;
+}
+
+export interface MeritBonusMatrixDto {
+  id: string;
+  cycleId: string;
+  cycleName: string;
+  ratingGrade: string;
+  minScore: number;
+  maxScore: number;
+  meritIncreasePercent: number;
+  bonusMultiplierPercent: number;
+  notes: string | null;
+}
+
+export interface CreateMeritBonusMatrixRequest {
+  cycleId: string;
+  ratingGrade: string;
+  minScore: number;
+  maxScore: number;
+  meritIncreasePercent: number;
+  bonusMultiplierPercent: number;
+  notes: string | null;
+}
+
+export interface PerformanceImprovementPlanDto {
+  id: string;
+  employeeId: string;
+  employeeCode: string;
+  employeeName: string;
+  managerEmployeeId: string;
+  managerName: string;
+  cycleId: string | null;
+  startDate: string;
+  endDate: string;
+  focusAreas: string;
+  successCriteria: string;
+  status: string;
+  outcomeNotes: string | null;
+}
+
+export interface CreatePipRequest {
+  employeeId: string;
+  managerEmployeeId: string;
+  cycleId: string | null;
+  startDate: string;
+  endDate: string;
+  focusAreas: string;
+  successCriteria: string;
+}
+
+export interface CompletePipRequest {
+  isSuccess: boolean;
+  outcomeNotes: string | null;
+}

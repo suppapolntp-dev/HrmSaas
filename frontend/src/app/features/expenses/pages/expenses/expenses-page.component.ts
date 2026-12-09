@@ -28,10 +28,15 @@ import { applyProblemDetailsErrors } from '../../../../shared/utils/form-error.h
 import { formatCurrencyAmount, formatThaiDate } from '../../../../shared/utils/format.helper';
 import { extractProblemDetailsMessage } from '../../../../shared/utils/http-error.helper';
 import { ExpensesService } from '../../data-access/expenses.service';
-import { ExpenseCategoryDto, ExpenseClaimDto } from '../../models/expenses.models';
+import {
+  CashAdvanceDto,
+  ExpenseCategoryDto,
+  ExpenseClaimDto,
+  MileagePerDiemRateDto,
+} from '../../models/expenses.models';
 
-type ExpenseTab = 'my' | 'all' | 'categories';
-type DrawerKind = 'claim' | 'category' | null;
+type ExpenseTab = 'my' | 'all' | 'categories' | 'rates' | 'advances';
+type DrawerKind = 'claim' | 'category' | 'rate' | 'advance' | 'settle' | null;
 
 @Component({
   selector: 'app-expenses-page',
@@ -64,6 +69,16 @@ export class ExpensesPageComponent implements OnInit {
   readonly myClaims = signal<ExpenseClaimDto[]>([]);
   readonly allClaims = signal<ExpenseClaimDto[]>([]);
   readonly categories = signal<ExpenseCategoryDto[]>([]);
+  readonly rates = signal<MileagePerDiemRateDto[]>([]);
+  readonly myAdvances = signal<CashAdvanceDto[]>([]);
+  readonly allAdvances = signal<CashAdvanceDto[]>([]);
+  readonly selectedAdvance = signal<CashAdvanceDto | null>(null);
+
+  readonly rateTypeOptions: readonly SelectDropdownOption[] = [
+    { value: 'MILEAGE_PER_KM', label: 'MILEAGE_PER_KM (บาท/กม.)' },
+    { value: 'PER_DIEM_DOMESTIC', label: 'PER_DIEM_DOMESTIC (เบี้ยเลี้ยงในประเทศ)' },
+    { value: 'PER_DIEM_OVERSEAS', label: 'PER_DIEM_OVERSEAS (เบี้ยเลี้ยงต่างประเทศ)' },
+  ];
 
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
@@ -134,6 +149,27 @@ export class ExpensesPageComponent implements OnInit {
     requiresReceipt: [true],
   });
 
+  readonly rateForm = this.formBuilder.nonNullable.group({
+    code: ['', [Validators.required, Validators.maxLength(40)]],
+    name: ['', [Validators.required, Validators.maxLength(150)]],
+    rateType: ['MILEAGE_PER_KM', [Validators.required]],
+    rateAmount: [6, [Validators.required, Validators.min(0)]],
+    currency: ['THB', [Validators.required]],
+    effectiveFrom: ['', [Validators.required]],
+  });
+
+  readonly advanceForm = this.formBuilder.nonNullable.group({
+    purpose: ['', [Validators.required, Validators.maxLength(300)]],
+    requestedAmount: [2000, [Validators.required, Validators.min(1)]],
+    currency: ['THB', [Validators.required]],
+    neededByDate: ['', [Validators.required]],
+  });
+
+  readonly settleForm = this.formBuilder.nonNullable.group({
+    totalSpentAmount: [0, [Validators.required, Validators.min(0)]],
+    notes: [''],
+  });
+
   readonly claimColumns: DataTableColumn[] = [
     { key: 'claimNumber', label: 'เลขที่คำขอ' },
     { key: 'categoryName', label: 'หมวดหมู่' },
@@ -158,6 +194,49 @@ export class ExpensesPageComponent implements OnInit {
     { key: 'maxAmountPerClaim', label: 'เพดานต่อครั้ง', align: 'right', isNumeric: true },
     { key: 'isActive', label: 'สถานะ' },
   ];
+
+  readonly rateColumns: DataTableColumn[] = [
+    { key: 'code', label: 'รหัสเรต' },
+    { key: 'name', label: 'ชื่ออัตราเบิก' },
+    { key: 'rateType', label: 'ประเภท' },
+    { key: 'rateAmount', label: 'อัตรา (บาท)', align: 'right', isNumeric: true },
+    { key: 'effectiveFrom', label: 'มีผลตั้งแต่', isNumeric: true },
+    { key: 'isActive', label: 'สถานะ' },
+  ];
+
+  readonly advanceColumns: DataTableColumn[] = [
+    { key: 'advanceNumber', label: 'เลขที่ใบเบิก' },
+    { key: 'employeeName', label: 'ผู้ขอเบิก' },
+    { key: 'purpose', label: 'วัตถุประสงค์' },
+    { key: 'requestedAmount', label: 'วงเงิน', align: 'right', isNumeric: true },
+    { key: 'neededByDate', label: 'วันที่ต้องใช้', isNumeric: true },
+    { key: 'status', label: 'สถานะ' },
+  ];
+
+  readonly advanceActions: DataTableAction<CashAdvanceDto>[] = [
+    {
+      key: 'approve',
+      label: 'อนุมัติ',
+      isVisible: (row) => this.canManage() && row.status === 'PENDING',
+      onClick: (row) => this.decideAdvance(row, true),
+    },
+    {
+      key: 'disburse',
+      label: 'จ่ายเงินแล้ว',
+      isVisible: (row) => this.canManage() && row.status === 'APPROVED',
+      onClick: (row) => this.disburseAdvance(row),
+    },
+    {
+      key: 'settle',
+      label: 'เคลียร์บิล',
+      isVisible: (row) => row.status === 'DISBURSED',
+      onClick: (row) => this.openSettleDrawer(row),
+    },
+  ];
+
+  readonly displayAdvances = computed(() =>
+    this.canManage() ? this.allAdvances() : this.myAdvances(),
+  );
 
   readonly myClaimActions: DataTableAction<ExpenseClaimDto>[] = [
     {
@@ -205,13 +284,11 @@ export class ExpensesPageComponent implements OnInit {
 
   readonly activeCount = computed(() => {
     const tab = this.activeTab();
-    if (tab === 'my') {
-      return this.myClaims().length;
-    }
-    if (tab === 'all') {
-      return this.allClaims().length;
-    }
-    return this.categories().length;
+    if (tab === 'my') return this.myClaims().length;
+    if (tab === 'all') return this.allClaims().length;
+    if (tab === 'categories') return this.categories().length;
+    if (tab === 'rates') return this.rates().length;
+    return this.displayAdvances().length;
   });
 
   ngOnInit(): void {
@@ -222,10 +299,14 @@ export class ExpensesPageComponent implements OnInit {
     this.isLoading.set(true);
     this.errorMessage.set(null);
 
+    const manage = this.canManage();
     forkJoin({
-      categories: this.expensesService.getCategories(this.canManage()),
+      categories: this.expensesService.getCategories(manage),
       myClaims: this.expensesService.getMyClaims(),
-      allClaims: this.canManage() ? this.expensesService.getAllClaims() : of([]),
+      allClaims: manage ? this.expensesService.getAllClaims() : of([]),
+      rates: this.expensesService.getRates(manage),
+      myAdvances: this.expensesService.getMyAdvances(),
+      allAdvances: manage ? this.expensesService.getAllAdvances() : of([]),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -233,6 +314,9 @@ export class ExpensesPageComponent implements OnInit {
           this.categories.set(res.categories);
           this.myClaims.set(res.myClaims);
           this.allClaims.set(res.allClaims);
+          this.rates.set(res.rates);
+          this.myAdvances.set(res.myAdvances);
+          this.allAdvances.set(res.allAdvances);
           this.isLoading.set(false);
         },
         error: (err: unknown) => {
@@ -272,6 +356,156 @@ export class ExpensesPageComponent implements OnInit {
       requiresReceipt: true,
     });
     this.activeDrawer.set('category');
+  }
+
+  openRateDrawer(): void {
+    this.formError.set(null);
+    this.rateForm.reset({
+      code: '',
+      name: '',
+      rateType: 'MILEAGE_PER_KM',
+      rateAmount: 6,
+      currency: 'THB',
+      effectiveFrom: '',
+    });
+    this.activeDrawer.set('rate');
+  }
+
+  openAdvanceDrawer(): void {
+    this.formError.set(null);
+    this.advanceForm.reset({
+      purpose: '',
+      requestedAmount: 2000,
+      currency: 'THB',
+      neededByDate: '',
+    });
+    this.activeDrawer.set('advance');
+  }
+
+  openSettleDrawer(adv: CashAdvanceDto): void {
+    this.selectedAdvance.set(adv);
+    this.formError.set(null);
+    this.settleForm.reset({
+      totalSpentAmount: adv.requestedAmount,
+      notes: '',
+    });
+    this.activeDrawer.set('settle');
+  }
+
+  submitRate(): void {
+    if (this.rateForm.invalid || this.isSubmitting()) {
+      this.rateForm.markAllAsTouched();
+      return;
+    }
+    const v = this.rateForm.getRawValue();
+    this.isSubmitting.set(true);
+    this.formError.set(null);
+    this.expensesService
+      .createRate({
+        code: v.code.trim(),
+        name: v.name.trim(),
+        rateType: v.rateType,
+        rateAmount: Number(v.rateAmount),
+        currency: v.currency.trim(),
+        effectiveFrom: v.effectiveFrom,
+        effectiveTo: null,
+        isActive: true,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isSubmitting.set(false);
+          this.activeDrawer.set(null);
+          this.feedbackSuccess.set('เพิ่มอัตราค่าน้ำมัน/เบี้ยเลี้ยงเรียบร้อยแล้ว');
+          this.loadData();
+        },
+        error: (err: unknown) => this.handleFormError(err, this.rateForm),
+      });
+  }
+
+  submitAdvance(): void {
+    if (this.advanceForm.invalid || this.isSubmitting()) {
+      this.advanceForm.markAllAsTouched();
+      return;
+    }
+    const v = this.advanceForm.getRawValue();
+    this.isSubmitting.set(true);
+    this.formError.set(null);
+    this.expensesService
+      .requestAdvance({
+        purpose: v.purpose.trim(),
+        requestedAmount: Number(v.requestedAmount),
+        currency: v.currency.trim(),
+        neededByDate: v.neededByDate,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isSubmitting.set(false);
+          this.activeDrawer.set(null);
+          this.feedbackSuccess.set('ส่งคำขอเบิกเงินทดรองจ่ายเรียบร้อยแล้ว');
+          this.loadData();
+        },
+        error: (err: unknown) => this.handleFormError(err, this.advanceForm),
+      });
+  }
+
+  decideAdvance(adv: CashAdvanceDto, approve: boolean): void {
+    if (!this.canManage()) return;
+    this.expensesService
+      .decideAdvance(adv.id, { approve, rejectionReason: approve ? null : 'ไม่อนุมัติคำขอ' })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.feedbackSuccess.set(approve ? 'อนุมัติเงินทดรองจ่ายแล้ว' : 'ปฏิเสธเงินทดรองจ่ายแล้ว');
+          this.loadData();
+        },
+        error: (err: unknown) => {
+          this.errorMessage.set(extractProblemDetailsMessage(err, 'ไม่สามารถดำเนินการได้'));
+        },
+      });
+  }
+
+  disburseAdvance(adv: CashAdvanceDto): void {
+    if (!this.canManage()) return;
+    this.expensesService
+      .disburseAdvance(adv.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.feedbackSuccess.set(`บันทึกการจ่ายเงินทดรอง ${adv.advanceNumber} แล้ว`);
+          this.loadData();
+        },
+        error: (err: unknown) => {
+          this.errorMessage.set(extractProblemDetailsMessage(err, 'ไม่สามารถบันทึกจ่ายเงินได้'));
+        },
+      });
+  }
+
+  submitSettle(): void {
+    const target = this.selectedAdvance();
+    if (!target || this.settleForm.invalid || this.isSubmitting()) {
+      this.settleForm.markAllAsTouched();
+      return;
+    }
+    const v = this.settleForm.getRawValue();
+    this.isSubmitting.set(true);
+    this.formError.set(null);
+    this.expensesService
+      .settleAdvance(target.id, {
+        totalSpentAmount: Number(v.totalSpentAmount),
+        notes: v.notes.trim() || null,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isSubmitting.set(false);
+          this.activeDrawer.set(null);
+          this.feedbackSuccess.set(`เคลียร์บิลเงินทดรอง ${target.advanceNumber} เรียบร้อยแล้ว`);
+          this.loadData();
+        },
+        error: (err: unknown) => this.handleFormError(err, this.settleForm),
+      });
   }
 
   handleMyClaimAction(row: ExpenseClaimDto): void {

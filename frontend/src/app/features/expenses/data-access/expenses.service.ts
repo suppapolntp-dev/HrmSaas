@@ -3,9 +3,15 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { APP_CONFIG } from '../../../core/config/app-config.token';
 import {
+  CashAdvanceDto,
   CreateExpenseCategoryRequest,
+  CreateMileagePerDiemRateRequest,
+  DecideCashAdvanceRequest,
   ExpenseCategoryDto,
   ExpenseClaimDto,
+  MileagePerDiemRateDto,
+  RequestCashAdvanceRequest,
+  SettleCashAdvanceRequest,
   SubmitExpenseClaimRequest,
 } from '../models/expenses.models';
 
@@ -58,6 +64,57 @@ export class ExpensesService {
     return this.http.post<ExpenseClaimDto>(
       `${this.appConfig.apiBaseUrl}/expenses/claims/${id}/reimburse`,
       {},
+    );
+  }
+
+  getRates(includeInactive = false): Observable<MileagePerDiemRateDto[]> {
+    const params = new HttpParams().set('includeInactive', String(includeInactive));
+    return this.http.get<MileagePerDiemRateDto[]>(`${this.appConfig.apiBaseUrl}/expenses/rates`, {
+      params,
+    });
+  }
+
+  createRate(request: CreateMileagePerDiemRateRequest): Observable<MileagePerDiemRateDto> {
+    return this.http.post<MileagePerDiemRateDto>(
+      `${this.appConfig.apiBaseUrl}/expenses/rates`,
+      request,
+    );
+  }
+
+  getMyAdvances(): Observable<CashAdvanceDto[]> {
+    return this.http.get<CashAdvanceDto[]>(`${this.appConfig.apiBaseUrl}/expenses/advances/my`);
+  }
+
+  getAllAdvances(status?: string): Observable<CashAdvanceDto[]> {
+    let params = new HttpParams();
+    if (status && status.trim().length > 0) params = params.set('status', status.trim());
+    return this.http.get<CashAdvanceDto[]>(`${this.appConfig.apiBaseUrl}/expenses/advances`, {
+      params,
+    });
+  }
+
+  requestAdvance(request: RequestCashAdvanceRequest): Observable<CashAdvanceDto> {
+    return this.http.post<CashAdvanceDto>(`${this.appConfig.apiBaseUrl}/expenses/advances`, request);
+  }
+
+  decideAdvance(id: string, request: DecideCashAdvanceRequest): Observable<CashAdvanceDto> {
+    return this.http.post<CashAdvanceDto>(
+      `${this.appConfig.apiBaseUrl}/expenses/advances/${id}/decide`,
+      request,
+    );
+  }
+
+  disburseAdvance(id: string): Observable<CashAdvanceDto> {
+    return this.http.post<CashAdvanceDto>(
+      `${this.appConfig.apiBaseUrl}/expenses/advances/${id}/disburse`,
+      {},
+    );
+  }
+
+  settleAdvance(id: string, request: SettleCashAdvanceRequest): Observable<CashAdvanceDto> {
+    return this.http.post<CashAdvanceDto>(
+      `${this.appConfig.apiBaseUrl}/expenses/advances/${id}/settle`,
+      request,
     );
   }
 }

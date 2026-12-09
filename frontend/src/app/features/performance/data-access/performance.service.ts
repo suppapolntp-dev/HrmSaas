@@ -4,12 +4,20 @@ import { Observable } from 'rxjs';
 import { APP_CONFIG } from '../../../core/config/app-config.token';
 import {
   ChangeCycleStatusRequest,
+  CompletePipRequest,
   CreateEmployeeGoalRequest,
+  CreateFeedback360Request,
+  CreateMeritBonusMatrixRequest,
   CreatePerformanceCycleRequest,
   CreatePerformanceReviewRequest,
+  CreatePipRequest,
   EmployeeGoalDto,
+  Feedback360RequestDto,
+  MeritBonusMatrixDto,
   PerformanceCycleDto,
+  PerformanceImprovementPlanDto,
   PerformanceReviewDto,
+  SubmitFeedback360ResponseRequest,
   SubmitPerformanceReviewRequest,
   UpdateGoalProgressRequest,
 } from '../models/performance.models';
@@ -95,6 +103,80 @@ export class PerformanceService {
   ): Observable<PerformanceReviewDto> {
     return this.http.post<PerformanceReviewDto>(
       `${this.appConfig.apiBaseUrl}/performance/reviews/${id}/submit`,
+      request,
+    );
+  }
+
+  getFeedback360(cycleId?: string): Observable<Feedback360RequestDto[]> {
+    let params = new HttpParams();
+    if (cycleId) params = params.set('cycleId', cycleId);
+    return this.http.get<Feedback360RequestDto[]>(
+      `${this.appConfig.apiBaseUrl}/performance/feedback-360`,
+      { params },
+    );
+  }
+
+  getMyPendingFeedback360(cycleId?: string): Observable<Feedback360RequestDto[]> {
+    let params = new HttpParams();
+    if (cycleId) params = params.set('cycleId', cycleId);
+    return this.http.get<Feedback360RequestDto[]>(
+      `${this.appConfig.apiBaseUrl}/performance/feedback-360/my-pending`,
+      { params },
+    );
+  }
+
+  createFeedback360(request: CreateFeedback360Request): Observable<Feedback360RequestDto> {
+    return this.http.post<Feedback360RequestDto>(
+      `${this.appConfig.apiBaseUrl}/performance/feedback-360`,
+      request,
+    );
+  }
+
+  respondFeedback360(
+    requestId: string,
+    request: SubmitFeedback360ResponseRequest,
+  ): Observable<Feedback360RequestDto> {
+    return this.http.post<Feedback360RequestDto>(
+      `${this.appConfig.apiBaseUrl}/performance/feedback-360/${requestId}/respond`,
+      request,
+    );
+  }
+
+  getMeritMatrix(cycleId?: string): Observable<MeritBonusMatrixDto[]> {
+    let params = new HttpParams();
+    if (cycleId) params = params.set('cycleId', cycleId);
+    return this.http.get<MeritBonusMatrixDto[]>(
+      `${this.appConfig.apiBaseUrl}/performance/merit-matrix`,
+      { params },
+    );
+  }
+
+  createMeritMatrix(request: CreateMeritBonusMatrixRequest): Observable<MeritBonusMatrixDto> {
+    return this.http.post<MeritBonusMatrixDto>(
+      `${this.appConfig.apiBaseUrl}/performance/merit-matrix`,
+      request,
+    );
+  }
+
+  getPips(status?: string): Observable<PerformanceImprovementPlanDto[]> {
+    let params = new HttpParams();
+    if (status && status.trim().length > 0) params = params.set('status', status.trim());
+    return this.http.get<PerformanceImprovementPlanDto[]>(
+      `${this.appConfig.apiBaseUrl}/performance/pip`,
+      { params },
+    );
+  }
+
+  createPip(request: CreatePipRequest): Observable<PerformanceImprovementPlanDto> {
+    return this.http.post<PerformanceImprovementPlanDto>(
+      `${this.appConfig.apiBaseUrl}/performance/pip`,
+      request,
+    );
+  }
+
+  completePip(id: string, request: CompletePipRequest): Observable<PerformanceImprovementPlanDto> {
+    return this.http.post<PerformanceImprovementPlanDto>(
+      `${this.appConfig.apiBaseUrl}/performance/pip/${id}/complete`,
       request,
     );
   }

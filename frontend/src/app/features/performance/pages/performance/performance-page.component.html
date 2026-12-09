@@ -9,6 +9,12 @@
         <button type="button" class="btn-primary focus-ring" (click)="openGoalDrawer()">เพิ่มเป้าหมาย KPI/OKR</button>
       } @else if (activeTab() === 'cycles' && canManage()) {
         <button type="button" class="btn-primary focus-ring" (click)="openCycleDrawer()">สร้างรอบประเมิน</button>
+      } @else if (activeTab() === 'feedback360' && canManage()) {
+        <button type="button" class="btn-primary focus-ring" (click)="openFeedback360CreateDrawer()">+ ส่งคำขอ 360°</button>
+      } @else if (activeTab() === 'meritMatrix' && canManage()) {
+        <button type="button" class="btn-primary focus-ring" (click)="openMeritMatrixDrawer()">+ เพิ่มเกณฑ์ Merit</button>
+      } @else if (activeTab() === 'pip' && canManage()) {
+        <button type="button" class="btn-primary focus-ring" (click)="openPipDrawer()">+ เปิดแผน PIP</button>
       }
     </div>
   </header>
@@ -38,6 +44,17 @@
       <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'cycles'" (click)="selectTab('cycles')">
         รอบการประเมิน <span class="ux-tab-count tabular-nums">({{ cycles().length }})</span>
       </button>
+      <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'feedback360'" (click)="selectTab('feedback360')">
+        ประเมิน 360° <span class="ux-tab-count tabular-nums">({{ feedback360List().length }})</span>
+      </button>
+      @if (canManage()) {
+        <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'meritMatrix'" (click)="selectTab('meritMatrix')">
+          Merit Matrix <span class="ux-tab-count tabular-nums">({{ meritMatrices().length }})</span>
+        </button>
+        <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'pip'" (click)="selectTab('pip')">
+          แผนพัฒนา PIP <span class="ux-tab-count tabular-nums">({{ pips().length }})</span>
+        </button>
+      }
     </nav>
 
     @if (activeTab() !== 'analytics') {
@@ -144,7 +161,7 @@
             </article>
           }
         </div>
-      } @else {
+      } @else if (activeTab() === 'cycles') {
         <div class="m01-grid">
           @for (cycle of filteredCycles(); track cycle.id) {
             <article class="m01-card">
@@ -164,6 +181,106 @@
                   <h2 class="m01-title">{{ cycle.name }}</h2>
                   <p class="m01-subtitle tabular-nums">{{ formatDate(cycle.periodStart) }} – {{ formatDate(cycle.periodEnd) }}</p>
                 </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else if (activeTab() === 'feedback360') {
+        <div class="m01-grid">
+          @for (fb of feedback360List(); track fb.id) {
+            <article class="m01-card">
+              <div class="m01-stage">
+                <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                  <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+                  <circle cx="60" cy="48" r="12" stroke="currentColor" stroke-width="4" />
+                  <path d="M38 82c0-11 9.8-20 22-20s22 9 22 20" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                </svg>
+              </div>
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">{{ fb.relationship }}</span>
+                  <app-status-indicator [label]="fb.status" [tone]="getStatusTone(fb.status)" />
+                </div>
+                <div class="m01-head">
+                  <h2 class="m01-title">{{ fb.subjectName }}</h2>
+                  <p class="m01-subtitle">ผู้ประเมิน: {{ fb.reviewerName }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">รอบประเมิน</span>
+                    <span class="m01-meta-val">{{ fb.cycleName }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">กำหนดส่ง</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatDate(fb.dueDate) }}</span>
+                  </div>
+                </div>
+                @if (fb.status === 'PENDING') {
+                  <div class="m01-actions">
+                    <button type="button" class="btn-primary focus-ring m01-cta-full" (click)="openFeedback360RespondDrawer(fb)">
+                      ส่งผลประเมิน 360° →
+                    </button>
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else if (activeTab() === 'meritMatrix') {
+        <div class="m01-grid">
+          @for (mm of meritMatrices(); track mm.id) {
+            <article class="m01-card">
+              <div class="m01-stage">
+                <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                  <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+                  <path d="M36 78V56M60 78V40M84 78V48" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+                </svg>
+              </div>
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">GRADE {{ mm.ratingGrade }}</span>
+                  <app-status-indicator [label]="mm.cycleName" tone="info" />
+                </div>
+                <div class="m01-head">
+                  <h2 class="m01-title tabular-nums">ปรับเงินเดือน {{ mm.meritIncreasePercent }}%</h2>
+                  <p class="m01-subtitle tabular-nums">โบนัส {{ mm.bonusMultiplierPercent }}% · คะแนน {{ mm.minScore }}–{{ mm.maxScore }}</p>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <div class="m01-grid">
+          @for (pip of pips(); track pip.id) {
+            <article class="m01-card">
+              <div class="m01-stage">
+                <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                  <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+                  <rect x="34" y="34" width="52" height="52" rx="8" stroke="currentColor" stroke-width="4" />
+                  <path d="M46 52h28M46 64h18" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                </svg>
+              </div>
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">{{ pip.employeeCode }}</span>
+                  <app-status-indicator [label]="pip.status" [tone]="getStatusTone(pip.status)" />
+                </div>
+                <div class="m01-head">
+                  <h2 class="m01-title">{{ pip.employeeName }}</h2>
+                  <p class="m01-subtitle">{{ pip.focusAreas }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">ช่วงเวลา</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatDate(pip.startDate) }} – {{ formatDate(pip.endDate) }}</span>
+                  </div>
+                </div>
+                @if (canManage() && pip.status === 'ACTIVE') {
+                  <div class="m01-actions">
+                    <button type="button" class="btn-secondary focus-ring" (click)="completePip(pip, false)">ไม่ผ่าน</button>
+                    <button type="button" class="btn-primary focus-ring m01-cta-full" (click)="completePip(pip, true)">ผ่านเกณฑ์ →</button>
+                  </div>
+                }
               </div>
             </article>
           }
@@ -205,7 +322,7 @@
         (pageChange)="page.set($event)"
         (pageSizeChange)="pageSize.set($event); page.set(1)"
       />
-    } @else {
+    } @else if (activeTab() === 'cycles') {
       <app-data-table
         title="รอบการประเมินผลงาน"
         [searchable]="true"
@@ -223,7 +340,46 @@
         (pageChange)="page.set($event)"
         (pageSizeChange)="pageSize.set($event); page.set(1)"
       />
+    } @else if (activeTab() === 'feedback360') {
+      <app-data-table
+        title="คำขอประเมินผลงานแบบ 360°"
+        [columns]="feedback360Columns"
+        [rows]="feedback360List()"
+        [actions]="feedback360Actions"
+        [showSortDropdown]="false"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [totalCount]="feedback360List().length"
+        [cellTemplates]="{ dueDate: dueCell, status: statusCell }"
+        (pageChange)="page.set($event)"
+      />
+    } @else if (activeTab() === 'meritMatrix') {
+      <app-data-table
+        title="ตารางเกณฑ์ปรับเงินเดือนและโบนัส (Merit & Bonus Matrix)"
+        [columns]="meritMatrixColumns"
+        [rows]="meritMatrices()"
+        [showSortDropdown]="false"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [totalCount]="meritMatrices().length"
+        (pageChange)="page.set($event)"
+      />
+    } @else {
+      <app-data-table
+        title="แผนพัฒนาปรับปรุงผลการปฏิบัติงาน (PIP)"
+        [columns]="pipColumns"
+        [rows]="pips()"
+        [actions]="canManage() ? pipActions : []"
+        [showSortDropdown]="false"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [totalCount]="pips().length"
+        [cellTemplates]="{ startDate: startCell, endDate: endCell, status: statusCell }"
+        (pageChange)="page.set($event)"
+      />
     }
+
+    <ng-template #dueCell let-row><span class="tabular-nums">{{ formatDate(row.dueDate) }}</span></ng-template>
 
     <ng-template #pctCell let-row>
       <div class="pct-inline">
@@ -340,6 +496,120 @@
       <div class="drawer-actions">
         <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
         <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">สร้างรอบประเมิน</button>
+      </div>
+    </form>
+  </app-slide-drawer>
+
+  <app-slide-drawer [isOpen]="activeDrawer() === 'feedback360Create'" title="ส่งคำขอประเมิน 360°" (closed)="activeDrawer.set(null)">
+    <form class="drawer-form" [formGroup]="feedback360Form" (ngSubmit)="submitFeedback360Create()">
+      @if (formError(); as errMsg) {
+        <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
+      }
+      <app-form-field label="รอบประเมิน" [required]="true" [control]="feedback360Form.controls.cycleId">
+        <app-select-dropdown ariaLabel="รอบประเมิน" [options]="cycleOptions()" formControlName="cycleId" />
+      </app-form-field>
+      <app-form-field label="ผู้ถูกประเมิน" [required]="true" [control]="feedback360Form.controls.subjectEmployeeId">
+        <app-select-dropdown ariaLabel="ผู้ถูกประเมิน" [options]="employeeOptions()" formControlName="subjectEmployeeId" />
+      </app-form-field>
+      <app-form-field label="ผู้ประเมิน" [required]="true" [control]="feedback360Form.controls.reviewerEmployeeId">
+        <app-select-dropdown ariaLabel="ผู้ประเมิน" [options]="employeeOptions()" formControlName="reviewerEmployeeId" />
+      </app-form-field>
+      <app-form-field label="ความสัมพันธ์" [required]="true" [control]="feedback360Form.controls.relationship">
+        <app-select-dropdown ariaLabel="ความสัมพันธ์" [options]="relationshipOptions" formControlName="relationship" />
+      </app-form-field>
+      <app-form-field label="กำหนดส่ง" [required]="true" [control]="feedback360Form.controls.dueDate">
+        <input type="date" class="field-input focus-ring" formControlName="dueDate" />
+      </app-form-field>
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">ส่งคำขอ</button>
+      </div>
+    </form>
+  </app-slide-drawer>
+
+  <app-slide-drawer [isOpen]="activeDrawer() === 'feedback360Respond'" title="บันทึกผลประเมิน 360°" (closed)="activeDrawer.set(null)">
+    <form class="drawer-form" [formGroup]="feedback360RespondForm" (ngSubmit)="submitFeedback360Respond()">
+      @if (formError(); as errMsg) {
+        <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
+      }
+      <app-form-field label="การทำงานร่วมกัน (1–5)" [required]="true" [control]="feedback360RespondForm.controls.collaborationRating">
+        <input type="number" min="1" max="5" class="field-input focus-ring" formControlName="collaborationRating" />
+      </app-form-field>
+      <app-form-field label="ความสำเร็จของงาน (1–5)" [required]="true" [control]="feedback360RespondForm.controls.executionRating">
+        <input type="number" min="1" max="5" class="field-input focus-ring" formControlName="executionRating" />
+      </app-form-field>
+      <app-form-field label="ภาวะผู้นำ (1–5)" [required]="true" [control]="feedback360RespondForm.controls.leadershipRating">
+        <input type="number" min="1" max="5" class="field-input focus-ring" formControlName="leadershipRating" />
+      </app-form-field>
+      <app-form-field label="จุดแข็ง" [required]="true" [control]="feedback360RespondForm.controls.strengths">
+        <textarea rows="3" class="field-input focus-ring" formControlName="strengths"></textarea>
+      </app-form-field>
+      <app-form-field label="สิ่งที่ควรพัฒนา" [required]="true" [control]="feedback360RespondForm.controls.areasForImprovement">
+        <textarea rows="3" class="field-input focus-ring" formControlName="areasForImprovement"></textarea>
+      </app-form-field>
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">ส่งผลประเมิน</button>
+      </div>
+    </form>
+  </app-slide-drawer>
+
+  <app-slide-drawer [isOpen]="activeDrawer() === 'meritMatrix'" title="เพิ่มเกณฑ์ Merit & Bonus Matrix" (closed)="activeDrawer.set(null)">
+    <form class="drawer-form" [formGroup]="meritMatrixForm" (ngSubmit)="submitMeritMatrix()">
+      @if (formError(); as errMsg) {
+        <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
+      }
+      <app-form-field label="รอบประเมิน" [required]="true" [control]="meritMatrixForm.controls.cycleId">
+        <app-select-dropdown ariaLabel="รอบประเมิน" [options]="cycleOptions()" formControlName="cycleId" />
+      </app-form-field>
+      <app-form-field label="เกรดประเมิน" [required]="true" [control]="meritMatrixForm.controls.ratingGrade">
+        <input class="field-input focus-ring" formControlName="ratingGrade" placeholder="A, B+, B" />
+      </app-form-field>
+      <app-form-field label="คะแนนต่ำสุด" [required]="true" [control]="meritMatrixForm.controls.minScore">
+        <input type="number" step="0.1" class="field-input focus-ring" formControlName="minScore" />
+      </app-form-field>
+      <app-form-field label="คะแนนสูงสุด" [required]="true" [control]="meritMatrixForm.controls.maxScore">
+        <input type="number" step="0.1" class="field-input focus-ring" formControlName="maxScore" />
+      </app-form-field>
+      <app-form-field label="ปรับเงินเดือน (%)" [required]="true" [control]="meritMatrixForm.controls.meritIncreasePercent">
+        <input type="number" step="0.5" class="field-input focus-ring" formControlName="meritIncreasePercent" />
+      </app-form-field>
+      <app-form-field label="โบนัส (%)" [required]="true" [control]="meritMatrixForm.controls.bonusMultiplierPercent">
+        <input type="number" step="5" class="field-input focus-ring" formControlName="bonusMultiplierPercent" />
+      </app-form-field>
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกเกณฑ์</button>
+      </div>
+    </form>
+  </app-slide-drawer>
+
+  <app-slide-drawer [isOpen]="activeDrawer() === 'pip'" title="เปิดแผนพัฒนาผลงาน (PIP)" (closed)="activeDrawer.set(null)">
+    <form class="drawer-form" [formGroup]="pipForm" (ngSubmit)="submitPip()">
+      @if (formError(); as errMsg) {
+        <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
+      }
+      <app-form-field label="พนักงาน" [required]="true" [control]="pipForm.controls.employeeId">
+        <app-select-dropdown ariaLabel="พนักงาน" [options]="employeeOptions()" formControlName="employeeId" />
+      </app-form-field>
+      <app-form-field label="หัวหน้าผู้ดูแล" [required]="true" [control]="pipForm.controls.managerEmployeeId">
+        <app-select-dropdown ariaLabel="หัวหน้าผู้ดูแล" [options]="employeeOptions()" formControlName="managerEmployeeId" />
+      </app-form-field>
+      <app-form-field label="วันเริ่มต้น" [required]="true" [control]="pipForm.controls.startDate">
+        <input type="date" class="field-input focus-ring" formControlName="startDate" />
+      </app-form-field>
+      <app-form-field label="วันสิ้นสุด" [required]="true" [control]="pipForm.controls.endDate">
+        <input type="date" class="field-input focus-ring" formControlName="endDate" />
+      </app-form-field>
+      <app-form-field label="ประเด็นที่ต้องพัฒนา" [required]="true" [control]="pipForm.controls.focusAreas">
+        <textarea rows="3" class="field-input focus-ring" formControlName="focusAreas"></textarea>
+      </app-form-field>
+      <app-form-field label="เกณฑ์ความสำเร็จ" [required]="true" [control]="pipForm.controls.successCriteria">
+        <textarea rows="3" class="field-input focus-ring" formControlName="successCriteria"></textarea>
+      </app-form-field>
+      <div class="drawer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">เปิดแผน PIP</button>
       </div>
     </form>
   </app-slide-drawer>
