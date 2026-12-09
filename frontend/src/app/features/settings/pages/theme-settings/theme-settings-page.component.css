@@ -238,14 +238,31 @@
 }
 
 .color-input-swatch {
+  appearance: none;
+  -webkit-appearance: none;
   width: 36px;
   height: 36px;
   padding: 2px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   background: var(--surface-card);
+  overflow: hidden;
   cursor: pointer;
   flex-shrink: 0;
+}
+
+.color-input-swatch::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.color-input-swatch::-webkit-color-swatch {
+  border: 0;
+  border-radius: calc(var(--radius-md) - 3px);
+}
+
+.color-input-swatch::-moz-color-swatch {
+  border: 0;
+  border-radius: calc(var(--radius-md) - 3px);
 }
 
 .font-size-cards-grid {
