@@ -4,6 +4,14 @@
 
 โปรเจกต์นี้ออกแบบมาให้ทำงานด้วยข้อมูลจริงจากฐานข้อมูลทุกหน้า ไม่มี Mock Data ฝั่ง Frontend และมีระบบ Kill-Switch (`API: ON / OFF`) บน Navbar เอาไว้เทสต์ว่าเมื่อหลังบ้านล่ม หน้าเว็บต้องเข้า Error State ได้อย่างเรียบร้อยโดยไม่พัง
 
+## ลิงก์ใช้งานจริง (Live Demo & Repository)
+
+- **Web App (GitHub Pages):** https://suppapolntp-dev.github.io/HrmSaas/
+- **Backend API (Render):** https://hrmsaas-api.onrender.com (Health Check: https://hrmsaas-api.onrender.com/health)
+- **GitHub Repository:** https://github.com/suppapolntp-dev/HrmSaas
+
+*(หมายเหตุ: Backend รันบน Render Free Tier หากไม่มีการใช้งานเกิน 15 นาที ระบบจะพักเครื่องและใช้เวลาปลุกประมาณ 30-50 วินาทีในการเปิดครั้งแรก)*
+
 ---
 
 ## ระบบนี้มี Feature อะไรบ้าง
