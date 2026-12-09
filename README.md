@@ -7,10 +7,9 @@
 ## ลิงก์ใช้งานจริง (Live Demo & Repository)
 
 - **Web App (GitHub Pages):** https://suppapolntp-dev.github.io/HrmSaas/
-- **Backend API (Render):** https://hrmsaas-api.onrender.com (Health Check: https://hrmsaas-api.onrender.com/health)
 - **GitHub Repository:** https://github.com/suppapolntp-dev/HrmSaas
 
-*(หมายเหตุ: Backend รันบน Render Free Tier หากไม่มีการใช้งานเกิน 15 นาที ระบบจะพักเครื่องและใช้เวลาปลุกประมาณ 30-50 วินาทีในการเปิดครั้งแรก)*
+*(หมายเหตุ: ระบบ Backend รันแยกบน Cloud Free Tier หากไม่มีการใช้งานเกิน 15 นาที ระบบจะพักเครื่องและใช้เวลาปลุกประมาณ 30-50 วินาทีในการเปิดครั้งแรก)*
 
 ---
 
