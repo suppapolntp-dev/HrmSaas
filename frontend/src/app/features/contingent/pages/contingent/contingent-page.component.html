@@ -1,0 +1,508 @@
+<section class="page-stack">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">แรงงานสัญญาจ้างและต่างชาติ</h1>
+      <p class="page-subtitle">จัดการสัญญาจ้าง Contractor หนังสือรับรองภาษี ภ.ง.ด.3/50 ทวิ วีซ่า/ใบอนุญาตทำงาน และใบบันทึกเวลาโปรเจกต์</p>
+    </div>
+
+    <div class="header-actions">
+      @if (canManage()) {
+        @if (activeTab() === 'contracts') {
+          <button type="button" class="btn-primary focus-ring" (click)="openContractDrawer()">+ เพิ่มสัญญาจ้าง</button>
+        } @else if (activeTab() === 'wht') {
+          <button type="button" class="btn-primary focus-ring" (click)="openWhtDrawer()">+ ออกหนังสือรับรอง 50 ทวิ</button>
+        } @else if (activeTab() === 'permits') {
+          <button type="button" class="btn-primary focus-ring" (click)="openPermitDrawer()">+ เพิ่มใบอนุญาตทำงาน</button>
+        } @else {
+          <button type="button" class="btn-primary focus-ring" (click)="openTimesheetDrawer()">+ บันทึกเวลาโปรเจกต์</button>
+        }
+      }
+      <button type="button" class="btn-secondary focus-ring" (click)="loadData()">รีเฟรช</button>
+    </div>
+  </header>
+
+  @if (feedbackSuccess(); as msg) {
+    <div class="feedback-banner" role="status">
+      <app-status-indicator [label]="msg" tone="success" />
+      <button type="button" class="btn-secondary focus-ring" (click)="feedbackSuccess.set(null)">ปิด</button>
+    </div>
+  }
+
+  @if (!isLoading() && !errorMessage()) {
+    <section class="ux-kpi-grid-4" aria-label="สรุปภาพรวมแรงงานสัญญาจ้างและต่างชาติ">
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </span>
+            <span class="ux-kpi-label">สัญญาจ้างภายนอก</span>
+          </div>
+          <span class="ux-kpi-tag">Contracts</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ contracts().length }}</strong>
+          <span class="ux-kpi-sub tabular-nums">กำลังมีผล {{ activeContractsCount() }} สัญญา</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </span>
+            <span class="ux-kpi-label">ภาษีหัก ณ ที่จ่ายที่ออกแล้ว</span>
+          </div>
+          <span class="ux-kpi-tag">WHT</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ formatCurrency(issuedWhtTotal()) }}</strong>
+          <span class="ux-kpi-sub tabular-nums">ทั้งหมด {{ whtCertificates().length }} ฉบับ</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </span>
+            <span class="ux-kpi-label">แจ้งเตือนวีซ่า / 90 วัน</span>
+          </div>
+          <span class="ux-kpi-tag">Permits</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ permitAlertsCount() }}</strong>
+          <span class="ux-kpi-sub tabular-nums">จากพนักงานต่างชาติ {{ workPermits().length }} คน</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </span>
+            <span class="ux-kpi-label">ใบลงเวลารออนุมัติ</span>
+          </div>
+          <span class="ux-kpi-tag">Timesheets</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ pendingTimesheetsCount() }}</strong>
+          <span class="ux-kpi-sub tabular-nums">จากทั้งหมด {{ timesheets().length }} รายการ</span>
+        </div>
+      </article>
+    </section>
+  }
+
+  <nav class="ux-tabs has-divider" role="tablist" aria-label="หมวดหมู่แรงงานสัญญาจ้างและต่างชาติ">
+    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'contracts'" (click)="selectTab('contracts')">
+      สัญญาจ้างภายนอก <span class="ux-tab-count tabular-nums">({{ contracts().length }})</span>
+    </button>
+    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'wht'" (click)="selectTab('wht')">
+      ภ.ง.ด.3 / 50 ทวิ <span class="ux-tab-count tabular-nums">({{ whtCertificates().length }})</span>
+    </button>
+    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'permits'" (click)="selectTab('permits')">
+      วีซ่า &amp; ใบอนุญาตทำงาน <span class="ux-tab-count tabular-nums">({{ workPermits().length }})</span>
+    </button>
+    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'timesheets'" (click)="selectTab('timesheets')">
+      เวลาทำงานโปรเจกต์ <span class="ux-tab-count tabular-nums">({{ timesheets().length }})</span>
+    </button>
+  </nav>
+
+  <app-state-container
+    [isLoading]="isLoading()"
+    [isEmpty]="isEmpty()"
+    [errorMessage]="errorMessage()"
+    emptyTitle="ยังไม่มีข้อมูลในหมวดนี้"
+    emptyDescription="สามารถเพิ่มสัญญาจ้าง ออกหนังสือรับรอง 50 ทวิ บันทึกใบอนุญาตทำงาน หรือลงเวลาโปรเจกต์ได้จากปุ่มด้านบน"
+    (retry)="loadData()"
+  >
+    <div class="ux-toolbar">
+      <span class="ux-inset-key">มุมมองแสดงผล</span>
+      <div class="ux-view-switch" role="group" aria-label="สลับมุมมอง">
+        <button type="button" class="ux-view-btn focus-ring" [class.is-active]="viewMode() === 'CARDS'" (click)="viewMode.set('CARDS')">การ์ด</button>
+        <button type="button" class="ux-view-btn focus-ring" [class.is-active]="viewMode() === 'TABLE'" (click)="viewMode.set('TABLE')">ตาราง</button>
+      </div>
+    </div>
+
+    @if (activeTab() === 'contracts') {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (c of contracts(); track c.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">{{ c.contractNumber }} · {{ c.contractorType }}</span>
+                  <app-status-indicator [label]="c.status" [tone]="getStatusTone(c.status)" />
+                </div>
+                <div class="m01-head">
+                  <h2 class="m01-title">{{ c.contractorName }}</h2>
+                  <p class="m01-subtitle">{{ c.email }} @if (c.departmentName) { · {{ c.departmentName }} }</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">อัตราค่าจ้าง</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatCurrency(c.billingRate, c.currency) }} / {{ c.rateUnit }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">หัก ณ ที่จ่าย</span>
+                    <span class="m01-meta-val tabular-nums">{{ c.withholdingTaxRatePercent }}%</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">ระยะเวลาสัญญา</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatDate(c.startDate) }} – {{ formatDate(c.endDate) }}</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="สัญญาจ้างแรงงานภายนอก (Contractors)"
+          [rows]="contracts()"
+          [columns]="contractColumns"
+          [showSortDropdown]="false"
+          [page]="contractPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="contracts().length"
+          (pageChange)="contractPage.set($event)"
+        />
+      }
+    } @else if (activeTab() === 'wht') {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (w of whtCertificates(); track w.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">{{ w.certificateNumber }} · {{ w.taxFormType }}</span>
+                  <app-status-indicator [label]="w.status" [tone]="getStatusTone(w.status)" />
+                </div>
+                <div class="m01-head">
+                  <h2 class="m01-title">{{ w.contractorName }}</h2>
+                  <p class="m01-subtitle font-mono">สัญญา {{ w.contractNumber }} · ปีภาษี {{ w.taxYear }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">ยอดจ่ายก่อนหัก</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatCurrency(w.grossAmount) }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">ภาษีที่หัก</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatCurrency(w.taxWithheldAmount) }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">ยอดจ่ายสุทธิ</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatCurrency(w.netPaidAmount) }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">วันที่จ่าย</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatDate(w.paymentDate) }}</span>
+                  </div>
+                </div>
+                @if (canManage() && w.status === 'DRAFT') {
+                  <div class="card-actions">
+                    <button type="button" class="btn-secondary focus-ring" (click)="issueWhtCertificate(w)">ออกหนังสือรับรองทันที</button>
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="หนังสือรับรองการหักภาษี ณ ที่จ่าย (ภ.ง.ด.3 / 50 ทวิ)"
+          [rows]="whtCertificates()"
+          [columns]="whtColumns"
+          [showSortDropdown]="false"
+          [page]="whtPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="whtCertificates().length"
+          (pageChange)="whtPage.set($event)"
+        />
+      }
+    } @else if (activeTab() === 'permits') {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (p of workPermits(); track p.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">{{ p.workPermitNumber }} · {{ p.nationality }}</span>
+                  <app-status-indicator [label]="p.status" [tone]="getStatusTone(p.status)" />
+                </div>
+                <div class="m01-head">
+                  <h2 class="m01-title">{{ p.employeeName }}</h2>
+                  <p class="m01-subtitle font-mono">{{ p.employeeCode }} · Passport {{ p.passportNumber }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">วันหมดอายุวีซ่า ({{ p.visaType }})</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatDate(p.visaExpiryDate) }} ({{ p.daysUntilVisaExpiry }} วัน)</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">วันหมดอายุใบอนุญาต</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatDate(p.workPermitExpiryDate) }} ({{ p.daysUntilWorkPermitExpiry }} วัน)</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">กำหนดรายงานตัว 90 วัน</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatDate(p.ninetyDayReportDueDate) }} ({{ p.daysUntilNinetyDayReport }} วัน)</span>
+                  </div>
+                  @if (p.hasExpiryAlert || p.hasNinetyDayReportAlert) {
+                    <div class="m01-meta-row">
+                      <span class="m01-meta-key">การแจ้งเตือน</span>
+                      <app-status-indicator
+                        [label]="p.hasExpiryAlert ? 'เอกสารใกล้หมดอายุ/หมดอายุ' : 'ใกล้ครบกำหนดรายงานตัว 90 วัน'"
+                        [tone]="p.hasExpiryAlert ? 'danger' : 'warning'"
+                      />
+                    </div>
+                  }
+                </div>
+                @if (canManage()) {
+                  <div class="card-actions">
+                    <button type="button" class="btn-secondary focus-ring" (click)="openNinetyDayDrawer(p)">บันทึกรายงานตัว 90 วัน</button>
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="ทะเบียนวีซ่าและใบอนุญาตทำงานพนักงานต่างชาติ"
+          [rows]="workPermits()"
+          [columns]="permitColumns"
+          [showSortDropdown]="false"
+          [page]="permitPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="workPermits().length"
+          (pageChange)="permitPage.set($event)"
+        />
+      }
+    } @else {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (ts of timesheets(); track ts.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono">{{ ts.projectCode }} · {{ ts.contractNumber }}</span>
+                  <app-status-indicator [label]="ts.status" [tone]="getStatusTone(ts.status)" />
+                </div>
+                <div class="m01-head">
+                  <h2 class="m01-title">{{ ts.projectName }}</h2>
+                  <p class="m01-subtitle">{{ ts.contractorName }} — {{ ts.description }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">วันที่ทำงาน</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatDate(ts.workDate) }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">ชั่วโมงทำงาน</span>
+                    <span class="m01-meta-val tabular-nums">{{ ts.hoursWorked }} ชม.</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">ยอดเบิกจ่าย</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatCurrency(ts.billableAmount) }}</span>
+                  </div>
+                </div>
+                @if (canManage() && ts.status === 'SUBMITTED') {
+                  <div class="card-actions">
+                    <button type="button" class="btn-secondary focus-ring" (click)="approveTimesheet(ts)">อนุมัติเวลาทำงาน</button>
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="ใบบันทึกเวลาทำงานโปรเจกต์ (Project Timesheets)"
+          [rows]="timesheets()"
+          [columns]="timesheetColumns"
+          [showSortDropdown]="false"
+          [page]="timesheetPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="timesheets().length"
+          (pageChange)="timesheetPage.set($event)"
+        />
+      }
+    }
+  </app-state-container>
+</section>
+
+<app-slide-drawer [isOpen]="isContractDrawerOpen()" title="เพิ่มสัญญาจ้างแรงงานภายนอก" (closed)="isContractDrawerOpen.set(false)">
+  <form class="drawer-form" [formGroup]="contractForm" (ngSubmit)="submitContractForm()">
+    @if (drawerError(); as err) {
+      <app-status-indicator [label]="err" tone="danger" />
+    }
+    <app-form-field label="เลขที่สัญญา" forId="ctr-num" [required]="true">
+      <input id="ctr-num" type="text" class="form-control" placeholder="เช่น CTR-2026-0002" formControlName="contractNumber" />
+    </app-form-field>
+    <app-form-field label="ชื่อผู้รับจ้าง / ที่ปรึกษา" forId="ctr-name" [required]="true">
+      <input id="ctr-name" type="text" class="form-control" formControlName="contractorName" />
+    </app-form-field>
+    <app-form-field label="ประเภทผู้รับจ้าง" forId="ctr-type" [required]="true">
+      <app-select-dropdown inputId="ctr-type" [options]="contractorTypeOptions" [value]="contractForm.controls.contractorType.value" (valueChange)="contractForm.controls.contractorType.setValue($event)" />
+    </app-form-field>
+    <app-form-field label="อีเมล" forId="ctr-email" [required]="true">
+      <input id="ctr-email" type="email" class="form-control" formControlName="email" />
+    </app-form-field>
+    <app-form-field label="เลขประจำตัวผู้เสียภาษี" forId="ctr-tax">
+      <input id="ctr-tax" type="text" class="form-control" formControlName="taxId" />
+    </app-form-field>
+    <app-form-field label="แผนกที่รับผิดชอบ" forId="ctr-dept">
+      <app-select-dropdown inputId="ctr-dept" [options]="departmentOptions()" [value]="contractForm.controls.departmentId.value" (valueChange)="contractForm.controls.departmentId.setValue($event)" />
+    </app-form-field>
+    <app-form-field label="วันที่เริ่มสัญญา" forId="ctr-start" [required]="true">
+      <input id="ctr-start" type="date" class="form-control" formControlName="startDate" />
+    </app-form-field>
+    <app-form-field label="วันที่สิ้นสุดสัญญา" forId="ctr-end" [required]="true">
+      <input id="ctr-end" type="date" class="form-control" formControlName="endDate" />
+    </app-form-field>
+    <app-form-field label="อัตราค่าจ้าง" forId="ctr-rate" [required]="true">
+      <input id="ctr-rate" type="number" class="form-control" formControlName="billingRate" />
+    </app-form-field>
+    <app-form-field label="หน่วยคิดค่าจ้าง" forId="ctr-unit" [required]="true">
+      <app-select-dropdown inputId="ctr-unit" [options]="rateUnitOptions" [value]="contractForm.controls.rateUnit.value" (valueChange)="contractForm.controls.rateUnit.setValue($event)" />
+    </app-form-field>
+    <app-form-field label="อัตราภาษีหัก ณ ที่จ่าย (%)" forId="ctr-wht" [required]="true">
+      <input id="ctr-wht" type="number" class="form-control" formControlName="withholdingTaxRatePercent" />
+    </app-form-field>
+    <div class="drawer-footer">
+      <button type="button" class="btn-secondary focus-ring" (click)="isContractDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSaving()">{{ isSaving() ? 'กำลังบันทึก...' : 'บันทึกสัญญา' }}</button>
+    </div>
+  </form>
+</app-slide-drawer>
+
+<app-slide-drawer [isOpen]="isWhtDrawerOpen()" title="ออกหนังสือรับรอง ภ.ง.ด.3 / 50 ทวิ" (closed)="isWhtDrawerOpen.set(false)">
+  <form class="drawer-form" [formGroup]="whtForm" (ngSubmit)="submitWhtForm()">
+    @if (drawerError(); as err) {
+      <app-status-indicator [label]="err" tone="danger" />
+    }
+    <app-form-field label="เลขที่หนังสือรับรอง" forId="wht-num" [required]="true">
+      <input id="wht-num" type="text" class="form-control" placeholder="เช่น WHT-2026-0002" formControlName="certificateNumber" />
+    </app-form-field>
+    <app-form-field label="สัญญาจ้าง" forId="wht-ctr" [required]="true">
+      <app-select-dropdown inputId="wht-ctr" [options]="contractOptions()" [value]="whtForm.controls.contractorContractId.value" (valueChange)="whtForm.controls.contractorContractId.setValue($event)" />
+    </app-form-field>
+    <app-form-field label="ประเภทแบบภาษี" forId="wht-form" [required]="true">
+      <app-select-dropdown inputId="wht-form" [options]="taxFormOptions" [value]="whtForm.controls.taxFormType.value" (valueChange)="whtForm.controls.taxFormType.setValue($event)" />
+    </app-form-field>
+    <app-form-field label="ปีภาษี (ค.ศ.)" forId="wht-year" [required]="true">
+      <input id="wht-year" type="number" class="form-control" formControlName="taxYear" />
+    </app-form-field>
+    <app-form-field label="วันที่จ่ายเงิน" forId="wht-date" [required]="true">
+      <input id="wht-date" type="date" class="form-control" formControlName="paymentDate" />
+    </app-form-field>
+    <app-form-field label="จำนวนเงินที่จ่าย (บาท)" forId="wht-gross" [required]="true">
+      <input id="wht-gross" type="number" class="form-control" formControlName="grossAmount" />
+    </app-form-field>
+    <app-form-field label="ภาษีที่หักไว้ (บาท)" forId="wht-tax" [required]="true">
+      <input id="wht-tax" type="number" class="form-control" formControlName="taxWithheldAmount" />
+    </app-form-field>
+    <label class="checkbox-row">
+      <input type="checkbox" formControlName="issueImmediately" />
+      <span>ออกหนังสือรับรอง (Issued) ทันที</span>
+    </label>
+    <div class="drawer-footer">
+      <button type="button" class="btn-secondary focus-ring" (click)="isWhtDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSaving()">{{ isSaving() ? 'กำลังบันทึก...' : 'บันทึกหนังสือรับรอง' }}</button>
+    </div>
+  </form>
+</app-slide-drawer>
+
+<app-slide-drawer [isOpen]="isPermitDrawerOpen()" title="เพิ่มข้อมูลวีซ่าและใบอนุญาตทำงาน" (closed)="isPermitDrawerOpen.set(false)">
+  <form class="drawer-form" [formGroup]="permitForm" (ngSubmit)="submitPermitForm()">
+    @if (drawerError(); as err) {
+      <app-status-indicator [label]="err" tone="danger" />
+    }
+    <app-form-field label="พนักงาน" forId="prm-emp" [required]="true">
+      <app-select-dropdown inputId="prm-emp" [options]="employeeOptions()" [value]="permitForm.controls.employeeId.value" (valueChange)="permitForm.controls.employeeId.setValue($event)" />
+    </app-form-field>
+    <app-form-field label="เลขที่หนังสือเดินทาง (Passport)" forId="prm-pass" [required]="true">
+      <input id="prm-pass" type="text" class="form-control" formControlName="passportNumber" />
+    </app-form-field>
+    <app-form-field label="สัญชาติ" forId="prm-nat" [required]="true">
+      <input id="prm-nat" type="text" class="form-control" formControlName="nationality" />
+    </app-form-field>
+    <app-form-field label="ประเภทวีซ่า" forId="prm-vtype" [required]="true">
+      <app-select-dropdown inputId="prm-vtype" [options]="visaTypeOptions" [value]="permitForm.controls.visaType.value" (valueChange)="permitForm.controls.visaType.setValue($event)" />
+    </app-form-field>
+    <app-form-field label="เลขที่วีซ่า" forId="prm-vnum" [required]="true">
+      <input id="prm-vnum" type="text" class="form-control" formControlName="visaNumber" />
+    </app-form-field>
+    <app-form-field label="วันหมดอายุวีซ่า" forId="prm-vexp" [required]="true">
+      <input id="prm-vexp" type="date" class="form-control" formControlName="visaExpiryDate" />
+    </app-form-field>
+    <app-form-field label="เลขที่ใบอนุญาตทำงาน" forId="prm-wnum" [required]="true">
+      <input id="prm-wnum" type="text" class="form-control" formControlName="workPermitNumber" />
+    </app-form-field>
+    <app-form-field label="วันหมดอายุใบอนุญาตทำงาน" forId="prm-wexp" [required]="true">
+      <input id="prm-wexp" type="date" class="form-control" formControlName="workPermitExpiryDate" />
+    </app-form-field>
+    <app-form-field label="กำหนดรายงานตัว 90 วัน" forId="prm-90" [required]="true">
+      <input id="prm-90" type="date" class="form-control" formControlName="ninetyDayReportDueDate" />
+    </app-form-field>
+    <div class="drawer-footer">
+      <button type="button" class="btn-secondary focus-ring" (click)="isPermitDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSaving()">{{ isSaving() ? 'กำลังบันทึก...' : 'บันทึกใบอนุญาต' }}</button>
+    </div>
+  </form>
+</app-slide-drawer>
+
+<app-slide-drawer [isOpen]="isNinetyDayDrawerOpen()" title="บันทึกรายงานตัว 90 วัน" (closed)="isNinetyDayDrawerOpen.set(false)">
+  <form class="drawer-form" [formGroup]="ninetyDayForm" (ngSubmit)="submitNinetyDayForm()">
+    @if (drawerError(); as err) {
+      <app-status-indicator [label]="err" tone="danger" />
+    }
+    @if (selectedPermit(); as perm) {
+      <p class="m01-subtitle">{{ perm.employeeName }} ({{ perm.workPermitNumber }})</p>
+    }
+    <app-form-field label="วันที่ไปรายงานตัว" forId="nd-date" [required]="true">
+      <input id="nd-date" type="date" class="form-control" formControlName="reportedDate" />
+    </app-form-field>
+    <div class="drawer-footer">
+      <button type="button" class="btn-secondary focus-ring" (click)="isNinetyDayDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSaving()">{{ isSaving() ? 'กำลังบันทึก...' : 'ยืนยันรายงานตัว' }}</button>
+    </div>
+  </form>
+</app-slide-drawer>
+
+<app-slide-drawer [isOpen]="isTimesheetDrawerOpen()" title="บันทึกเวลาทำงานโปรเจกต์" (closed)="isTimesheetDrawerOpen.set(false)">
+  <form class="drawer-form" [formGroup]="timesheetForm" (ngSubmit)="submitTimesheetForm()">
+    @if (drawerError(); as err) {
+      <app-status-indicator [label]="err" tone="danger" />
+    }
+    <app-form-field label="สัญญาจ้าง" forId="ts-ctr" [required]="true">
+      <app-select-dropdown inputId="ts-ctr" [options]="contractOptions()" [value]="timesheetForm.controls.contractorContractId.value" (valueChange)="timesheetForm.controls.contractorContractId.setValue($event)" />
+    </app-form-field>
+    <app-form-field label="รหัสโปรเจกต์" forId="ts-code" [required]="true">
+      <input id="ts-code" type="text" class="form-control" placeholder="เช่น PRJ-HRM-01" formControlName="projectCode" />
+    </app-form-field>
+    <app-form-field label="ชื่อโปรเจกต์" forId="ts-name" [required]="true">
+      <input id="ts-name" type="text" class="form-control" formControlName="projectName" />
+    </app-form-field>
+    <app-form-field label="วันที่ทำงาน" forId="ts-date" [required]="true">
+      <input id="ts-date" type="date" class="form-control" formControlName="workDate" />
+    </app-form-field>
+    <app-form-field label="จำนวนชั่วโมง" forId="ts-hrs" [required]="true">
+      <input id="ts-hrs" type="number" step="0.5" class="form-control" formControlName="hoursWorked" />
+    </app-form-field>
+    <app-form-field label="ยอดเบิกจ่าย (บาท)" forId="ts-amt" [required]="true">
+      <input id="ts-amt" type="number" class="form-control" formControlName="billableAmount" />
+    </app-form-field>
+    <app-form-field label="รายละเอียดงาน" forId="ts-desc" [required]="true">
+      <textarea id="ts-desc" rows="3" class="form-control" formControlName="description"></textarea>
+    </app-form-field>
+    <div class="drawer-footer">
+      <button type="button" class="btn-secondary focus-ring" (click)="isTimesheetDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSaving()">{{ isSaving() ? 'กำลังบันทึก...' : 'บันทึกเวลาทำงาน' }}</button>
+    </div>
+  </form>
+</app-slide-drawer>

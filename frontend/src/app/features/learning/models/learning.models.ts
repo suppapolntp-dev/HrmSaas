@@ -85,3 +85,48 @@ export interface UpdateEnrollmentProgressRequest {
   progressPercent: number;
   assessmentScore: number | null;
 }
+
+export interface TrainingBudgetDto {
+  id: string;
+  fiscalYear: number;
+  departmentId: string | null;
+  departmentName: string | null;
+  code: string;
+  name: string;
+  allocatedAmount: number;
+  committedAmount: number;
+  spentAmount: number;
+  remainingAmount: number;
+  currency: string;
+  isActive: boolean;
+}
+
+export interface CreateTrainingBudgetRequest {
+  fiscalYear: number;
+  departmentId: string | null;
+  code: string;
+  name: string;
+  allocatedAmount: number;
+  committedAmount: number;
+  spentAmount: number;
+  currency: string;
+}
+
+export interface TrainingComplianceReportDto {
+  id: string;
+  reportNumber: string;
+  reportingYear: number;
+  totalEmployeesCount: number;
+  trainedEmployeesCount: number;
+  totalTrainingHours: number;
+  totalTrainingSpend: number;
+  complianceRatePercent: number;
+  submissionStatus: string;
+  submittedAt: string | null;
+  notes: string | null;
+}
+
+export interface GenerateThaiSkillDevReportRequest {
+  reportingYear: number;
+  notes: string | null;
+}

@@ -57,6 +57,7 @@ export const SIDEBAR_NAV_GROUPS: readonly NavGroup[] = [
       { label: 'รายชื่อพนักงาน', route: '/employees/list', icon: 'users', permission: 'employee.read', keywords: ['employee', 'staff', 'directory', 'พนักงาน'] },
       { label: 'รับพนักงานใหม่', route: '/employees/onboarding', icon: 'user-plus', permission: 'employee.create', keywords: ['onboarding', 'hire', 'รับพนักงาน'] },
       { label: 'การพ้นสภาพและเกษียณ', route: '/employees/offboarding', icon: 'users', permissions: ['offboarding.read', 'offboarding.manage'], keywords: ['offboarding', 'retirement', 'clearance', 'ลาออก', 'เกษียณ'] },
+      { label: 'สัญญาจ้างและแรงงานต่างชาติ', route: '/contingent', icon: 'file-text', permissions: ['contingent.read', 'contingent.manage'], keywords: ['contingent', 'contractor', 'visa', 'work permit', '50 ทวิ', 'ฟรีแลนซ์'] },
     ],
   },
   {
@@ -97,6 +98,7 @@ export const SIDEBAR_NAV_GROUPS: readonly NavGroup[] = [
       { label: 'เบิกค่าใช้จ่าย', route: '/expenses', icon: 'receipt', permissions: ['portal.expense.read', 'expense.manage'], keywords: ['expense', 'claim', 'เบิกค่าใช้จ่าย'] },
       { label: 'ทรัพย์สินบริษัท', route: '/assets', icon: 'grid', permissions: ['portal.asset.read', 'asset.manage'], keywords: ['asset', 'equipment', 'ทรัพย์สิน'] },
       { label: 'ชื่นชมพนักงาน', route: '/engagement', icon: 'bolt', permissions: ['portal.engagement.read', 'engagement.manage'], keywords: ['engagement', 'kudos', 'ชื่นชม'] },
+      { label: 'วางแผนกำลังคนและผู้สืบทอด', route: '/workforce', icon: 'sitemap', permissions: ['workforce.read', 'workforce.manage'], keywords: ['workforce', 'succession', '9-box', 'headcount', 'กำลังคน'] },
       { label: 'วิเคราะห์ผู้บริหาร', route: '/analytics', icon: 'dashboard', permission: 'analytics.executive.read', keywords: ['analytics', 'executive', 'report', 'วิเคราะห์'] },
     ],
   },

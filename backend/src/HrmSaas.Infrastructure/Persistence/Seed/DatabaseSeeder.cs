@@ -4,6 +4,7 @@ using HrmSaas.Domain.Assets;
 using HrmSaas.Domain.Attendance;
 using HrmSaas.Domain.Compensation;
 using HrmSaas.Domain.Compliance;
+using HrmSaas.Domain.Contingent;
 using HrmSaas.Domain.Employees;
 using HrmSaas.Domain.Engagement;
 using HrmSaas.Domain.Expenses;
@@ -17,6 +18,7 @@ using HrmSaas.Domain.Payroll;
 using HrmSaas.Domain.Performance;
 using HrmSaas.Domain.Recruitment;
 using HrmSaas.Domain.Workflows;
+using HrmSaas.Domain.Workforce;
 using Microsoft.EntityFrameworkCore;
 
 namespace HrmSaas.Infrastructure.Persistence.Seed;
@@ -234,7 +236,12 @@ public sealed class DatabaseSeeder
             ("compliance.manage", "COMPLIANCE", "จัดการความยินยอม PDPA นโยบายลบข้อมูล และอุบัติเหตุในการทำงาน"),
             ("helpdesk.read", "HELPDESK", "เปิด Ticket สอบถาม HR อ่านคู่มือพนักงาน และขอหนังสือรับรอง"),
             ("helpdesk.manage", "HELPDESK", "จัดการคิว HR Ticket ตั้งค่า SLA คู่มือพนักงาน และออกหนังสือรับรอง"),
-            ("engagement.announce.manage", "ENGAGEMENT", "จัดการประกาศข่าวสารบริษัทและแบบสำรวจ eNPS / Pulse Survey")
+            ("engagement.announce.manage", "ENGAGEMENT", "จัดการประกาศข่าวสารบริษัทและแบบสำรวจ eNPS / Pulse Survey"),
+            ("workforce.read", "WORKFORCE", "ดูแผนกำลังคน Key Positions, Succession และ 9-Box Grid"),
+            ("workforce.manage", "WORKFORCE", "จัดการงบอัตรากำลังคน แผนสืบทอดตำแหน่ง และตำแหน่งงานภายใน"),
+            ("contingent.read", "CONTINGENT", "ดูสัญญาฟรีแลนซ์ Outsource ใบรับรอง ภ.ง.ด.3 และ Work Permit"),
+            ("contingent.manage", "CONTINGENT", "จัดการสัญญาจ้างภายนอก 50 ทวิ/ภ.ง.ด.3, ใบอนุญาตทำงาน และ Timesheet"),
+            ("learning.compliance.manage", "LEARNING", "จัดการงบประมาณอบรมและรายงาน พ.ร.บ. พัฒนาฝีมือแรงงาน")
         };
 
         var existingByCode = new Dictionary<string, Permission>(StringComparer.OrdinalIgnoreCase);
@@ -977,6 +984,7 @@ public sealed class DatabaseSeeder
         await EnsureCalendarSeedAsync(dbContext, cancellationToken);
         await EnsurePhase2ASeedAsync(dbContext, employees, cancellationToken);
         await EnsurePhase2BSeedAsync(dbContext, employees, cancellationToken);
+        await EnsurePhase3SeedAsync(dbContext, employees, cancellationToken);
     }
 
     private static async Task EnsureExtendedRolePermissionsAsync(
@@ -1002,7 +1010,8 @@ public sealed class DatabaseSeeder
                 "portal.asset.read", "portal.engagement.read", "portal.calendar.read",
                 "portal.welfare.read",
                 "recruitment.read", "performance.manage",
-                "offboarding.read", "labor_relations.read", "compliance.read", "helpdesk.read"
+                "offboarding.read", "labor_relations.read", "compliance.read", "helpdesk.read",
+                "workforce.read", "contingent.read"
             ],
             ["HR"] = [
                 "portal.performance.read", "portal.learning.read", "portal.expense.read",
@@ -1016,14 +1025,18 @@ public sealed class DatabaseSeeder
                 "labor_relations.read", "labor_relations.manage",
                 "compliance.read", "compliance.manage",
                 "helpdesk.read", "helpdesk.manage",
-                "engagement.announce.manage"
+                "engagement.announce.manage",
+                "workforce.read", "workforce.manage",
+                "contingent.read", "contingent.manage",
+                "learning.compliance.manage"
             ],
             ["ACCOUNTING"] = [
                 "portal.performance.read", "portal.learning.read", "portal.expense.read",
                 "portal.asset.read", "portal.engagement.read", "portal.calendar.read",
                 "portal.welfare.read",
                 "expense.manage", "analytics.executive.read", "compensation.manage",
-                "offboarding.read", "helpdesk.read"
+                "offboarding.read", "helpdesk.read",
+                "contingent.read", "contingent.manage"
             ],
             ["ADMIN"] = [
                 "portal.performance.read", "portal.learning.read", "portal.expense.read",
@@ -1037,7 +1050,10 @@ public sealed class DatabaseSeeder
                 "labor_relations.read", "labor_relations.manage",
                 "compliance.read", "compliance.manage",
                 "helpdesk.read", "helpdesk.manage",
-                "engagement.announce.manage"
+                "engagement.announce.manage",
+                "workforce.read", "workforce.manage",
+                "contingent.read", "contingent.manage",
+                "learning.compliance.manage"
             ],
             ["IT"] = [
                 "portal.performance.read", "portal.learning.read", "portal.expense.read",
@@ -1641,6 +1657,90 @@ public sealed class DatabaseSeeder
             dbContext.PulseSurveyResponses.AddRange(
                 PulseSurveyResponse.Create(DemoTenantId, DemoCompanyId, survey.Id, null, 9, "ทีมงานช่วยเหลือกันดีมากและระบบ HRM ใช้งานสะดวก", now.AddDays(-5)),
                 PulseSurveyResponse.Create(DemoTenantId, DemoCompanyId, survey.Id, null, 8, "สวัสดิการดี อยากให้เพิ่มคอร์สเรียนออนไลน์ด้าน AI", now.AddDays(-2)));
+        }
+    }
+
+    private static async Task EnsurePhase3SeedAsync(
+        AppDbContext dbContext,
+        List<Employee> employees,
+        CancellationToken cancellationToken)
+    {
+        DateTimeOffset now = DateTimeOffset.UtcNow;
+        Employee leadEmp = employees[0];
+        Employee hrEmp = employees.Count > 1 ? employees[1] : employees[0];
+        Employee targetEmp = employees[employees.Count - 1];
+
+        // 1. Workforce & Succession
+        bool hasBudgets = await dbContext.HeadcountBudgets
+            .IgnoreQueryFilters()
+            .AnyAsync(x => x.CompanyId == DemoCompanyId && !x.IsDeleted, cancellationToken);
+
+        if (!hasBudgets)
+        {
+            List<Department> departments = await dbContext.Departments
+                .IgnoreQueryFilters()
+                .Where(d => d.CompanyId == DemoCompanyId && !d.IsDeleted)
+                .ToListAsync(cancellationToken);
+            List<Position> positions = await dbContext.Positions
+                .IgnoreQueryFilters()
+                .Where(p => p.CompanyId == DemoCompanyId && !p.IsDeleted)
+                .ToListAsync(cancellationToken);
+
+            if (departments.Count > 0 && positions.Count > 0)
+            {
+                var hb1 = HeadcountBudget.Create(DemoTenantId, DemoCompanyId, 2026, departments[0].Id, positions[0].Id, 12, 10, 7200000m, "THB", "แผนอัตรากำลังคนประจำปี 2026");
+                hb1.Approve(now.AddDays(-20));
+                dbContext.HeadcountBudgets.Add(hb1);
+
+                var kp = KeyPosition.Create(DemoTenantId, DemoCompanyId, "KP-OPS-LEAD", positions[0].Id, departments[0].Id, leadEmp.Id, KeyPositionCriticality.Critical, VacancyRiskLevel.Medium);
+                dbContext.KeyPositions.Add(kp);
+
+                var sc = SuccessionCandidate.Create(DemoTenantId, DemoCompanyId, kp.Id, hrEmp.Id, SuccessionReadiness.ReadyNow, 1, "พร้อมรับตำแหน่งทันที ผ่านการประเมินภาวะผู้นำแล้ว");
+                dbContext.SuccessionCandidates.Add(sc);
+            }
+
+            dbContext.TalentNineBoxAssessments.AddRange(
+                TalentNineBoxAssessment.Create(DemoTenantId, DemoCompanyId, "2026-H2", leadEmp.Id, 4.75m, 4.60m, NineBoxTier.High, NineBoxTier.High, "Star (High Perf / High Pot)", leadEmp.Id, now.AddDays(-10)),
+                TalentNineBoxAssessment.Create(DemoTenantId, DemoCompanyId, "2026-H2", hrEmp.Id, 4.20m, 4.50m, NineBoxTier.High, NineBoxTier.High, "Star (High Perf / High Pot)", leadEmp.Id, now.AddDays(-10)),
+                TalentNineBoxAssessment.Create(DemoTenantId, DemoCompanyId, "2026-H2", targetEmp.Id, 3.60m, 3.80m, NineBoxTier.Moderate, NineBoxTier.Moderate, "Core Player", leadEmp.Id, now.AddDays(-10)));
+
+            JobPosting? posting = await dbContext.JobPostings
+                .IgnoreQueryFilters()
+                .FirstOrDefaultAsync(p => p.CompanyId == DemoCompanyId && !p.IsDeleted, cancellationToken);
+            if (posting is not null)
+            {
+                dbContext.InternalJobApplications.Add(InternalJobApplication.Create(DemoTenantId, DemoCompanyId, posting.Id, targetEmp.Id, "สนใจขอย้ายสายงานเพื่อพัฒนาทักษะ Full-Stack", now.AddDays(-3)));
+            }
+        }
+
+        // 2. Contingent & Foreign Workforce
+        bool hasContractors = await dbContext.ContractorContracts
+            .IgnoreQueryFilters()
+            .AnyAsync(x => x.CompanyId == DemoCompanyId && !x.IsDeleted, cancellationToken);
+
+        if (!hasContractors)
+        {
+            var c1 = ContractorContract.Create(DemoTenantId, DemoCompanyId, "CTR-2026-0001", "ธนพล ปรีชา (UX Consultant)", ContractorType.Consultant, "thanapol.ux@example.com", "3100900123456", null, new DateOnly(2026, 1, 1), new DateOnly(2026, 12, 31), 1500m, ContractorRateUnit.Hourly, "THB", 3.00m);
+            dbContext.ContractorContracts.Add(c1);
+
+            dbContext.WithholdingTaxCertificates.Add(WithholdingTaxCertificate.Create(DemoTenantId, DemoCompanyId, "WHT-2026-0001", c1.Id, TaxFormType.Pnd3, 2026, new DateOnly(2026, 11, 30), 60000m, 1800m, now.AddDays(-5)));
+
+            dbContext.ForeignWorkPermits.Add(ForeignWorkPermit.Create(DemoTenantId, DemoCompanyId, targetEmp.Id, "P88991234", "Singapore", "NON_IMMIGRANT_B", "VISA-2026-8812", new DateOnly(2027, 6, 30), "WP-2026-4410", new DateOnly(2027, 6, 30), new DateOnly(2027, 1, 15)));
+
+            var ts = ProjectTimesheet.Create(DemoTenantId, DemoCompanyId, c1.Id, "PRJ-HRM-UX", "ออกแบบระบบ HRM Model 01", new DateOnly(2026, 12, 1), 40.00m, 60000m, "ออกแบบ UI/UX และ Design System Token");
+            ts.Approve(now.AddDays(-2));
+            dbContext.ProjectTimesheets.Add(ts);
+        }
+
+        // 3. Learning Budgets & Thai Skill Dev Compliance
+        bool hasTrainingBudgets = await dbContext.TrainingBudgets
+            .IgnoreQueryFilters()
+            .AnyAsync(x => x.CompanyId == DemoCompanyId && !x.IsDeleted, cancellationToken);
+
+        if (!hasTrainingBudgets)
+        {
+            dbContext.TrainingBudgets.Add(TrainingBudget.Create(DemoTenantId, DemoCompanyId, 2026, null, "TRN-BUD-2026", "งบประมาณอบรมและพัฒนาบุคลากรประจำปี 2026", 500000m, 120000m, 185000m));
+            dbContext.TrainingComplianceReports.Add(TrainingComplianceReport.Create(DemoTenantId, DemoCompanyId, "DSD-2026-001", 2026, 120, 96, 1152m, 185000m, "รายงานสรุปผลฝึกอบรมตาม พ.ร.บ. ส่งเสริมการพัฒนาฝีมือแรงงาน พ.ศ. 2545"));
         }
     }
 

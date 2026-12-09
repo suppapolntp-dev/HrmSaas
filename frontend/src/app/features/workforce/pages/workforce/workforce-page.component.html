@@ -1,0 +1,584 @@
+<section class="page-stack">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">วางแผนกำลังคนและผู้สืบทอดตำแหน่ง</h1>
+      <p class="page-subtitle">บริหารงบอัตรากำลังคน ตำแหน่งสำคัญ แผนผู้สืบทอด 9-Box Talent Grid และการย้ายสายงานภายใน</p>
+    </div>
+
+    <div class="header-actions">
+      @if (canManage()) {
+        @if (activeTab() === 'headcount') {
+          <button type="button" class="btn-primary focus-ring" (click)="openBudgetDrawer()">
+            + เพิ่มแผนอัตรากำลังคน
+          </button>
+        } @else if (activeTab() === 'succession') {
+          <button type="button" class="btn-secondary focus-ring" (click)="openKeyPositionDrawer()">
+            + เพิ่มตำแหน่งสำคัญ
+          </button>
+          <button type="button" class="btn-primary focus-ring" (click)="openCandidateDrawer()">
+            + เสนอชื่อผู้สืบทอด
+          </button>
+        } @else if (activeTab() === 'nine-box') {
+          <button type="button" class="btn-primary focus-ring" (click)="openNineBoxDrawer()">
+            + ประเมิน 9-Box
+          </button>
+        } @else {
+          <button type="button" class="btn-primary focus-ring" (click)="openApplicationDrawer()">
+            + สมัครย้ายสายงานภายใน
+          </button>
+        }
+      }
+      <button type="button" class="btn-secondary focus-ring" (click)="loadData()">รีเฟรช</button>
+    </div>
+  </header>
+
+  @if (feedbackMessage(); as msg) {
+    <div class="feedback-banner" role="status">
+      <app-status-indicator [label]="msg" tone="success" />
+      <button type="button" class="btn-secondary focus-ring" (click)="feedbackMessage.set(null)">ปิด</button>
+    </div>
+  }
+
+  @if (!isLoading() && !errorMessage()) {
+    <section class="ux-kpi-grid-4" aria-label="สรุปภาพรวมวางแผนกำลังคน">
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <span class="ux-kpi-label">อัตรากำลังตามแผน</span>
+          </div>
+          <span class="ux-kpi-tag">Headcount</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ totalPlannedHeadcount() }}</strong>
+          <span class="ux-kpi-sub tabular-nums">ตำแหน่งว่าง {{ totalOpenHeadcount() }} อัตรา</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </span>
+            <span class="ux-kpi-label">ผู้สืบทอดพร้อมทันที</span>
+          </div>
+          <span class="ux-kpi-tag">Succession</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ readyNowCount() }}</strong>
+          <span class="ux-kpi-sub tabular-nums">จาก {{ keyPositions().length }} ตำแหน่งสำคัญ</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            </span>
+            <span class="ux-kpi-label">กลุ่ม Star (9-Box)</span>
+          </div>
+          <span class="ux-kpi-tag">Talent</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ starTalentCount() }}</strong>
+          <span class="ux-kpi-sub tabular-nums">ประเมินแล้ว {{ nineBoxAssessments().length }} คน</span>
+        </div>
+      </article>
+
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head">
+            <span class="ux-kpi-icon" aria-hidden="true">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            </span>
+            <span class="ux-kpi-label">ย้ายสายงานภายใน</span>
+          </div>
+          <span class="ux-kpi-tag">Mobility</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ activeApplicationsCount() }}</strong>
+          <span class="ux-kpi-sub tabular-nums">ทั้งหมด {{ internalApplications().length }} ใบสมัคร</span>
+        </div>
+      </article>
+    </section>
+  }
+
+  <nav class="ux-tabs has-divider" role="tablist" aria-label="หมวดหมู่การวางแผนกำลังคน">
+    <button
+      type="button"
+      role="tab"
+      class="ux-tab focus-ring"
+      [class.is-active]="activeTab() === 'headcount'"
+      (click)="activeTab.set('headcount')"
+    >
+      แผนอัตรากำลังคน <span class="ux-tab-count tabular-nums">({{ budgets().length }})</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="ux-tab focus-ring"
+      [class.is-active]="activeTab() === 'succession'"
+      (click)="activeTab.set('succession')"
+    >
+      ตำแหน่งสำคัญและผู้สืบทอด <span class="ux-tab-count tabular-nums">({{ keyPositions().length }})</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="ux-tab focus-ring"
+      [class.is-active]="activeTab() === 'nine-box'"
+      (click)="activeTab.set('nine-box')"
+    >
+      9-Box Talent Grid <span class="ux-tab-count tabular-nums">({{ nineBoxAssessments().length }})</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="ux-tab focus-ring"
+      [class.is-active]="activeTab() === 'mobility'"
+      (click)="activeTab.set('mobility')"
+    >
+      ย้ายสายงานภายใน <span class="ux-tab-count tabular-nums">({{ internalApplications().length }})</span>
+    </button>
+  </nav>
+
+  <app-state-container
+    [isLoading]="isLoading()"
+    [isEmpty]="isEmptyCurrentTab()"
+    [errorMessage]="errorMessage()"
+    errorTitle="ไม่สามารถโหลดข้อมูลวางแผนกำลังคนได้"
+    emptyTitle="ยังไม่มีข้อมูลในหมวดนี้"
+    emptyDescription="ข้อมูลจะแสดงเมื่อมีการสร้างแผนอัตรากำลัง ตำแหน่งสำคัญ หรือประเมิน 9-Box"
+    [skeletonRows]="4"
+    (retry)="loadData()"
+  >
+    <div class="section-toolbar-row">
+      <h2 class="section-title">
+        @if (activeTab() === 'headcount') {
+          งบประมาณและแผนอัตรากำลังคนรายแผนก
+        } @else if (activeTab() === 'succession') {
+          ตำแหน่งสำคัญและรายชื่อผู้สืบทอดตำแหน่ง
+        } @else if (activeTab() === 'nine-box') {
+          ตารางประเมินศักยภาพและผลงาน (9-Box Grid)
+        } @else {
+          ใบสมัครย้ายสายงานภายในองค์กร
+        }
+      </h2>
+      <div class="view-switch" role="group" aria-label="รูปแบบการแสดงผล">
+        <button
+          type="button"
+          class="view-switch-btn focus-ring"
+          [class.is-active]="viewMode() === 'CARDS'"
+          (click)="viewMode.set('CARDS')"
+        >
+          @if (activeTab() === 'nine-box') {
+            กริด 3x3
+          } @else {
+            การ์ด
+          }
+        </button>
+        <button
+          type="button"
+          class="view-switch-btn focus-ring"
+          [class.is-active]="viewMode() === 'TABLE'"
+          (click)="viewMode.set('TABLE')"
+        >
+          ตาราง
+        </button>
+      </div>
+    </div>
+
+    @if (activeTab() === 'headcount') {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (item of budgets(); track item.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono tabular-nums">FY {{ item.fiscalYear }}</span>
+                  <app-status-indicator [label]="getStatusLabel(item.status)" [tone]="getStatusTone(item.status)" />
+                </div>
+                <div class="m01-head">
+                  <h3 class="m01-title">{{ item.departmentName }}</h3>
+                  <p class="m01-subtitle">{{ item.positionTitle || 'ทุกตำแหน่งในแผนก' }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">กำลังคน (บรรจุ / เป้าหมาย)</span>
+                    <span class="m01-meta-val tabular-nums">{{ item.filledHeadcount }} / {{ item.plannedHeadcount }} คน</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">งบประมาณรายปี</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatCurrency(item.annualPayrollBudget) }}</span>
+                  </div>
+                </div>
+                @if (canManage() && item.status === 'DRAFT') {
+                  <div class="m01-actions">
+                    <button type="button" class="btn-primary focus-ring m01-cta-full" (click)="approveBudget(item)">
+                      อนุมัติแผนอัตรากำลัง
+                    </button>
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="งบประมาณอัตรากำลังคน"
+          [columns]="budgetColumns"
+          [rows]="budgets()"
+          [page]="budgetsPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="budgets().length"
+          [cellTemplates]="{ annualPayrollBudget: currencyCell, status: statusCell }"
+          (pageChange)="budgetsPage.set($event)"
+          (pageSizeChange)="pageSize.set($event); budgetsPage.set(1)"
+        />
+      }
+    } @else if (activeTab() === 'succession') {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (kp of keyPositions(); track kp.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono tabular-nums">{{ kp.code }}</span>
+                  <app-status-indicator [label]="getStatusLabel(kp.criticalityLevel)" [tone]="getStatusTone(kp.criticalityLevel)" />
+                </div>
+                <div class="m01-head">
+                  <h3 class="m01-title">{{ kp.positionTitle }}</h3>
+                  <p class="m01-subtitle">{{ kp.departmentName }} · ผู้ดำรงตำแหน่ง: {{ kp.incumbentEmployeeName || 'ว่าง' }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">ความเสี่ยงตำแหน่งว่าง</span>
+                    <span class="m01-meta-val">{{ getStatusLabel(kp.vacancyRisk) }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">จำนวนผู้สืบทอด</span>
+                    <span class="m01-meta-val tabular-nums">{{ kp.candidateCount }} คน</span>
+                  </div>
+                </div>
+                @if (getCandidatesForKeyPosition(kp.id).length > 0) {
+                  <div class="candidate-list">
+                    @for (cand of getCandidatesForKeyPosition(kp.id); track cand.id) {
+                      <div class="candidate-row">
+                        <span class="candidate-name">#{{ cand.rankingOrder }} {{ cand.candidateEmployeeName }}</span>
+                        <app-status-indicator [label]="getStatusLabel(cand.readinessLevel)" [tone]="getStatusTone(cand.readinessLevel)" />
+                      </div>
+                    }
+                  </div>
+                }
+                @if (canManage()) {
+                  <div class="m01-actions">
+                    <button type="button" class="btn-secondary focus-ring m01-cta-full" (click)="openCandidateDrawer(kp.id)">
+                      + เสนอชื่อผู้สืบทอด
+                    </button>
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="ตำแหน่งสำคัญ (Key Positions)"
+          [columns]="keyPositionColumns"
+          [rows]="keyPositions()"
+          [page]="keyPositionsPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="keyPositions().length"
+          [cellTemplates]="{ vacancyRisk: statusCell }"
+          (pageChange)="keyPositionsPage.set($event)"
+          (pageSizeChange)="pageSize.set($event); keyPositionsPage.set(1)"
+        />
+      }
+    } @else if (activeTab() === 'nine-box') {
+      @if (viewMode() === 'CARDS') {
+        <div class="nine-box-wrapper">
+          <div class="nine-box-grid" role="region" aria-label="9-Box Talent Matrix">
+            @for (cell of nineBoxCells; track cell.potentialTier + '-' + cell.performanceTier) {
+              <article class="nine-box-cell">
+                <header class="nine-box-cell-head">
+                  <div>
+                    <h3 class="nine-box-cell-title">{{ cell.title }}</h3>
+                    <p class="nine-box-cell-sub">{{ cell.subtitle }}</p>
+                  </div>
+                  <app-status-indicator [label]="getNineBoxCellItems(cell.potentialTier, cell.performanceTier).length + ' คน'" [tone]="cell.tone" />
+                </header>
+                <div class="nine-box-people">
+                  @for (person of getNineBoxCellItems(cell.potentialTier, cell.performanceTier); track person.id) {
+                    <div class="nine-box-person">
+                      <span class="nine-box-person-name">{{ person.employeeName }}</span>
+                      <span class="nine-box-person-meta tabular-nums">{{ person.employeeCode }} · {{ person.performanceScore }} / {{ person.potentialScore }}</span>
+                    </div>
+                  } @empty {
+                    <p class="nine-box-empty">ไม่มีพนักงานในกลุ่มนี้</p>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+        </div>
+      } @else {
+        <app-data-table
+          title="ผลประเมิน 9-Box Talent Grid"
+          [columns]="nineBoxColumns"
+          [rows]="nineBoxAssessments()"
+          [page]="nineBoxPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="nineBoxAssessments().length"
+          (pageChange)="nineBoxPage.set($event)"
+          (pageSizeChange)="pageSize.set($event); nineBoxPage.set(1)"
+        />
+      }
+    } @else {
+      @if (viewMode() === 'CARDS') {
+        <div class="m01-grid">
+          @for (app of internalApplications(); track app.id) {
+            <article class="m01-card">
+              <div class="m01-body">
+                <div class="m01-stage-top">
+                  <span class="m01-stage-code font-mono tabular-nums">{{ app.jobPostingCode }}</span>
+                  <app-status-indicator [label]="getStatusLabel(app.status)" [tone]="getStatusTone(app.status)" />
+                </div>
+                <div class="m01-head">
+                  <h3 class="m01-title">{{ app.jobPostingTitle }}</h3>
+                  <p class="m01-subtitle">{{ app.applicantEmployeeCode }} · {{ app.applicantEmployeeName }}</p>
+                </div>
+                <div class="m01-meta-list">
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">แผนก</span>
+                    <span class="m01-meta-val">{{ app.departmentName }}</span>
+                  </div>
+                  <div class="m01-meta-row">
+                    <span class="m01-meta-key">วันที่สมัคร</span>
+                    <span class="m01-meta-val tabular-nums">{{ formatDate(app.appliedAt) }}</span>
+                  </div>
+                </div>
+                @if (canManage() && (app.status === 'SUBMITTED' || app.status === 'SHORTLISTED' || app.status === 'INTERVIEWING')) {
+                  <div class="m01-actions action-row">
+                    @if (app.status === 'SUBMITTED') {
+                      <button type="button" class="btn-secondary focus-ring" (click)="updateApplicationStatus(app, 'SHORTLISTED')">
+                        คัดกรองผ่าน
+                      </button>
+                    } @else if (app.status === 'SHORTLISTED') {
+                      <button type="button" class="btn-secondary focus-ring" (click)="updateApplicationStatus(app, 'INTERVIEWING')">
+                        นัดสัมภาษณ์
+                      </button>
+                    } @else {
+                      <button type="button" class="btn-primary focus-ring" (click)="updateApplicationStatus(app, 'SELECTED')">
+                        อนุมัติย้ายงาน
+                      </button>
+                    }
+                    <button type="button" class="btn-secondary focus-ring" (click)="updateApplicationStatus(app, 'REJECTED')">
+                      ไม่ผ่าน
+                    </button>
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-data-table
+          title="ใบสมัครย้ายสายงานภายใน"
+          [columns]="applicationColumns"
+          [rows]="internalApplications()"
+          [page]="applicationsPage()"
+          [pageSize]="pageSize()"
+          [totalCount]="internalApplications().length"
+          [cellTemplates]="{ appliedAt: dateCell, status: statusCell }"
+          (pageChange)="applicationsPage.set($event)"
+          (pageSizeChange)="pageSize.set($event); applicationsPage.set(1)"
+        />
+      }
+    }
+  </app-state-container>
+
+  <ng-template #dateCell let-value="value">
+    <span class="tabular-nums">{{ formatDate(value) }}</span>
+  </ng-template>
+
+  <ng-template #currencyCell let-value="value">
+    <span class="tabular-nums">{{ formatCurrency(value) }}</span>
+  </ng-template>
+
+  <ng-template #statusCell let-value="value">
+    <app-status-indicator [label]="getStatusLabel(value)" [tone]="getStatusTone(value)" />
+  </ng-template>
+</section>
+
+<app-slide-drawer
+  [isOpen]="isBudgetDrawerOpen()"
+  title="เพิ่มแผนอัตรากำลังคน"
+  subtitle="กำหนดจำนวนพนักงานเป้าหมายและงบประมาณเงินเดือนประจำปี"
+  (closed)="isBudgetDrawerOpen.set(false)"
+>
+  <form [formGroup]="budgetForm" class="section-stack" (ngSubmit)="submitBudget()">
+    @if (formError(); as err) {
+      <app-status-indicator [label]="err" tone="danger" />
+    }
+    <app-form-field label="ปีงบประมาณ" [required]="true">
+      <input type="number" class="input-control focus-ring" formControlName="fiscalYear" />
+    </app-form-field>
+    <app-form-field label="แผนก" [required]="true">
+      <app-select-dropdown [options]="departmentDropdownOptions()" formControlName="departmentId" placeholder="เลือกแผนก" />
+    </app-form-field>
+    <app-form-field label="ตำแหน่ง (ถ้ามี)">
+      <app-select-dropdown [options]="positionDropdownOptions()" formControlName="positionId" placeholder="ทุกตำแหน่งในแผนก" />
+    </app-form-field>
+    <app-form-field label="จำนวนพนักงานเป้าหมาย" [required]="true">
+      <input type="number" class="input-control focus-ring" formControlName="plannedHeadcount" />
+    </app-form-field>
+    <app-form-field label="จำนวนที่บรรจุแล้ว" [required]="true">
+      <input type="number" class="input-control focus-ring" formControlName="filledHeadcount" />
+    </app-form-field>
+    <app-form-field label="งบประมาณรายปี (บาท)" [required]="true">
+      <input type="number" class="input-control focus-ring" formControlName="annualPayrollBudget" />
+    </app-form-field>
+    <app-form-field label="หมายเหตุ">
+      <textarea class="input-control focus-ring" rows="2" formControlName="notes"></textarea>
+    </app-form-field>
+    <div class="drawer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="isBudgetDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึก</button>
+    </div>
+  </form>
+</app-slide-drawer>
+
+<app-slide-drawer
+  [isOpen]="isKeyPositionDrawerOpen()"
+  title="เพิ่มตำแหน่งสำคัญ (Key Position)"
+  subtitle="ระบุตำแหน่งหลักที่ต้องวางแผนผู้สืบทอดตำแหน่ง"
+  (closed)="isKeyPositionDrawerOpen.set(false)"
+>
+  <form [formGroup]="keyPositionForm" class="section-stack" (ngSubmit)="submitKeyPosition()">
+    @if (formError(); as err) {
+      <app-status-indicator [label]="err" tone="danger" />
+    }
+    <app-form-field label="รหัสตำแหน่งสำคัญ" [required]="true">
+      <input type="text" class="input-control focus-ring" formControlName="code" placeholder="เช่น KP-ENG-LEAD" />
+    </app-form-field>
+    <app-form-field label="ตำแหน่งงาน" [required]="true">
+      <app-select-dropdown [options]="positionDropdownOptions()" formControlName="positionId" placeholder="เลือกตำแหน่ง" />
+    </app-form-field>
+    <app-form-field label="แผนก" [required]="true">
+      <app-select-dropdown [options]="departmentDropdownOptions()" formControlName="departmentId" placeholder="เลือกแผนก" />
+    </app-form-field>
+    <app-form-field label="ผู้ดำรงตำแหน่งปัจจุบัน">
+      <app-select-dropdown [options]="employeeDropdownOptions()" formControlName="incumbentEmployeeId" placeholder="ไม่ระบุ" />
+    </app-form-field>
+    <app-form-field label="ระดับความสำคัญ" [required]="true">
+      <app-select-dropdown [options]="criticalityOptions" formControlName="criticalityLevel" />
+    </app-form-field>
+    <app-form-field label="ความเสี่ยงตำแหน่งว่าง" [required]="true">
+      <app-select-dropdown [options]="vacancyRiskOptions" formControlName="vacancyRisk" />
+    </app-form-field>
+    <div class="drawer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="isKeyPositionDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึก</button>
+    </div>
+  </form>
+</app-slide-drawer>
+
+<app-slide-drawer
+  [isOpen]="isCandidateDrawerOpen()"
+  title="เสนอชื่อผู้สืบทอดตำแหน่ง"
+  subtitle="จับคู่พนักงานที่มีศักยภาพเข้าสู่แผนสืบทอดตำแหน่ง"
+  (closed)="isCandidateDrawerOpen.set(false)"
+>
+  <form [formGroup]="candidateForm" class="section-stack" (ngSubmit)="submitCandidate()">
+    @if (formError(); as err) {
+      <app-status-indicator [label]="err" tone="danger" />
+    }
+    <app-form-field label="ตำแหน่งสำคัญ" [required]="true">
+      <app-select-dropdown [options]="keyPositionDropdownOptions()" formControlName="keyPositionId" placeholder="เลือกตำแหน่งสำคัญ" />
+    </app-form-field>
+    <app-form-field label="พนักงานผู้สืบทอด" [required]="true">
+      <app-select-dropdown [options]="employeeDropdownOptions()" formControlName="candidateEmployeeId" placeholder="เลือกพนักงาน" />
+    </app-form-field>
+    <app-form-field label="ความพร้อม" [required]="true">
+      <app-select-dropdown [options]="readinessOptions" formControlName="readinessLevel" />
+    </app-form-field>
+    <app-form-field label="ลำดับความสำคัญ" [required]="true">
+      <input type="number" class="input-control focus-ring" formControlName="rankingOrder" />
+    </app-form-field>
+    <app-form-field label="แผนพัฒนาเพิ่มเติม">
+      <textarea class="input-control focus-ring" rows="2" formControlName="developmentNotes"></textarea>
+    </app-form-field>
+    <div class="drawer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="isCandidateDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึก</button>
+    </div>
+  </form>
+</app-slide-drawer>
+
+<app-slide-drawer
+  [isOpen]="isNineBoxDrawerOpen()"
+  title="ประเมิน 9-Box Talent Grid"
+  subtitle="บันทึกคะแนนผลงาน (Performance) และศักยภาพ (Potential)"
+  (closed)="isNineBoxDrawerOpen.set(false)"
+>
+  <form [formGroup]="nineBoxForm" class="section-stack" (ngSubmit)="submitNineBox()">
+    @if (formError(); as err) {
+      <app-status-indicator [label]="err" tone="danger" />
+    }
+    <app-form-field label="รอบการประเมิน" [required]="true">
+      <input type="text" class="input-control focus-ring" formControlName="cycleCode" placeholder="2026-H2" />
+    </app-form-field>
+    <app-form-field label="พนักงาน" [required]="true">
+      <app-select-dropdown [options]="employeeDropdownOptions()" formControlName="employeeId" placeholder="เลือกพนักงาน" />
+    </app-form-field>
+    <app-form-field label="ระดับผลงาน (Performance)" [required]="true">
+      <app-select-dropdown [options]="tierOptions" formControlName="performanceTier" />
+    </app-form-field>
+    <app-form-field label="คะแนนผลงาน (1.0 - 5.0)" [required]="true">
+      <input type="number" step="0.1" class="input-control focus-ring" formControlName="performanceScore" />
+    </app-form-field>
+    <app-form-field label="ระดับศักยภาพ (Potential)" [required]="true">
+      <app-select-dropdown [options]="tierOptions" formControlName="potentialTier" />
+    </app-form-field>
+    <app-form-field label="คะแนนศักยภาพ (1.0 - 5.0)" [required]="true">
+      <input type="number" step="0.1" class="input-control focus-ring" formControlName="potentialScore" />
+    </app-form-field>
+    <app-form-field label="บันทึกเพิ่มเติม">
+      <textarea class="input-control focus-ring" rows="2" formControlName="notes"></textarea>
+    </app-form-field>
+    <div class="drawer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="isNineBoxDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึก</button>
+    </div>
+  </form>
+</app-slide-drawer>
+
+<app-slide-drawer
+  [isOpen]="isApplicationDrawerOpen()"
+  title="สมัครย้ายสายงานภายใน"
+  subtitle="ยื่นใบสมัครตำแหน่งงานที่เปิดรับภายในองค์กร"
+  (closed)="isApplicationDrawerOpen.set(false)"
+>
+  <form [formGroup]="applicationForm" class="section-stack" (ngSubmit)="submitApplication()">
+    @if (formError(); as err) {
+      <app-status-indicator [label]="err" tone="danger" />
+    }
+    <app-form-field label="ตำแหน่งงานที่เปิดรับ" [required]="true">
+      <app-select-dropdown [options]="jobPostingDropdownOptions()" formControlName="jobPostingId" placeholder="เลือกประกาศงาน" />
+    </app-form-field>
+    <app-form-field label="พนักงานผู้สมัคร" [required]="true">
+      <app-select-dropdown [options]="employeeDropdownOptions()" formControlName="applicantEmployeeId" placeholder="เลือกพนักงาน" />
+    </app-form-field>
+    <app-form-field label="เหตุผลและความสนใจ">
+      <textarea class="input-control focus-ring" rows="3" formControlName="coverNote"></textarea>
+    </app-form-field>
+    <div class="drawer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="isApplicationDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">ส่งใบสมัคร</button>
+    </div>
+  </form>
+</app-slide-drawer>

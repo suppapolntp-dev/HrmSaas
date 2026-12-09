@@ -368,6 +368,239 @@ public sealed class LearningService
             enrollment.CompletedAt);
     }
 
+    public async Task<IReadOnlyList<TrainingBudgetDto>> GetBudgetsAsync(
+        int? fiscalYear,
+        CancellationToken cancellationToken = default)
+    {
+        IQueryable<TrainingBudget> query = _dbContext.TrainingBudgets.AsNoTracking();
+        if (fiscalYear.HasValue)
+        {
+            query = query.Where(b => b.FiscalYear == fiscalYear.Value);
+        }
+
+        List<TrainingBudget> budgets = await query
+            .OrderByDescending(b => b.FiscalYear)
+            .ThenBy(b => b.Code)
+            .ToListAsync(cancellationToken);
+
+        Dictionary<Guid, string> departments = await _dbContext.Departments
+            .AsNoTracking()
+            .ToDictionaryAsync(d => d.Id, d => d.Name, cancellationToken);
+
+        var result = new List<TrainingBudgetDto>(budgets.Count);
+        foreach (TrainingBudget budget in budgets)
+        {
+            string? deptName = null;
+            if (budget.DepartmentId.HasValue && departments.TryGetValue(budget.DepartmentId.Value, out string? foundName))
+            {
+                deptName = foundName;
+            }
+
+            decimal remaining = budget.AllocatedAmount - budget.CommittedAmount - budget.SpentAmount;
+            result.Add(new TrainingBudgetDto(
+                budget.Id,
+                budget.FiscalYear,
+                budget.DepartmentId,
+                deptName,
+                budget.Code,
+                budget.Name,
+                budget.AllocatedAmount,
+                budget.CommittedAmount,
+                budget.SpentAmount,
+                remaining,
+                budget.Currency,
+                budget.IsActive));
+        }
+
+        return result;
+    }
+
+    public async Task<TrainingBudgetDto> CreateBudgetAsync(
+        CreateTrainingBudgetRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        (Guid tenantId, Guid companyId) = RequireTenantAndCompany();
+
+        if (request.FiscalYear < 2000 || request.FiscalYear > 2100)
+        {
+            throw new ConflictException("FiscalYear must be between 2000 and 2100.");
+        }
+
+        if (string.IsNullOrWhiteSpace(request.Code) || string.IsNullOrWhiteSpace(request.Name))
+        {
+            throw new ConflictException("Budget code and name are required.");
+        }
+
+        string normalizedCode = request.Code.Trim().ToUpperInvariant();
+        bool duplicate = await _dbContext.TrainingBudgets
+            .AnyAsync(b => b.Code == normalizedCode, cancellationToken);
+
+        if (duplicate)
+        {
+            throw new ConflictException($"Training budget code '{normalizedCode}' already exists.");
+        }
+
+        string? deptName = null;
+        if (request.DepartmentId.HasValue)
+        {
+            var dept = await _dbContext.Departments
+                .AsNoTracking()
+                .FirstOrDefaultAsync(d => d.Id == request.DepartmentId.Value, cancellationToken)
+                ?? throw new NotFoundException("Department not found.");
+            deptName = dept.Name;
+        }
+
+        var budget = TrainingBudget.Create(
+            tenantId,
+            companyId,
+            request.FiscalYear,
+            request.DepartmentId,
+            normalizedCode,
+            request.Name,
+            request.AllocatedAmount,
+            request.CommittedAmount,
+            request.SpentAmount,
+            string.IsNullOrWhiteSpace(request.Currency) ? "THB" : request.Currency);
+
+        _dbContext.TrainingBudgets.Add(budget);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        decimal remaining = budget.AllocatedAmount - budget.CommittedAmount - budget.SpentAmount;
+        return new TrainingBudgetDto(
+            budget.Id,
+            budget.FiscalYear,
+            budget.DepartmentId,
+            deptName,
+            budget.Code,
+            budget.Name,
+            budget.AllocatedAmount,
+            budget.CommittedAmount,
+            budget.SpentAmount,
+            remaining,
+            budget.Currency,
+            budget.IsActive);
+    }
+
+    public async Task<IReadOnlyList<TrainingComplianceReportDto>> GetThaiSkillDevReportsAsync(
+        int? reportingYear,
+        CancellationToken cancellationToken = default)
+    {
+        IQueryable<TrainingComplianceReport> query = _dbContext.TrainingComplianceReports.AsNoTracking();
+        if (reportingYear.HasValue)
+        {
+            query = query.Where(r => r.ReportingYear == reportingYear.Value);
+        }
+
+        List<TrainingComplianceReport> reports = await query
+            .OrderByDescending(r => r.ReportingYear)
+            .ThenByDescending(r => r.CreatedAt)
+            .ToListAsync(cancellationToken);
+
+        var result = new List<TrainingComplianceReportDto>(reports.Count);
+        foreach (TrainingComplianceReport report in reports)
+        {
+            result.Add(new TrainingComplianceReportDto(
+                report.Id,
+                report.ReportNumber,
+                report.ReportingYear,
+                report.TotalEmployeesCount,
+                report.TrainedEmployeesCount,
+                report.TotalTrainingHours,
+                report.TotalTrainingSpend,
+                report.ComplianceRatePercent,
+                report.SubmissionStatus,
+                report.SubmittedAt,
+                report.Notes));
+        }
+
+        return result;
+    }
+
+    public async Task<TrainingComplianceReportDto> GenerateThaiSkillDevReportAsync(
+        GenerateThaiSkillDevReportRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        (Guid tenantId, Guid companyId) = RequireTenantAndCompany();
+
+        if (request.ReportingYear < 2000 || request.ReportingYear > 2100)
+        {
+            throw new ConflictException("ReportingYear must be between 2000 and 2100.");
+        }
+
+        int totalEmployeesCount = await _dbContext.Employees
+            .AsNoTracking()
+            .CountAsync(
+                e => e.EmploymentStatus == EmploymentStatus.Active || e.EmploymentStatus == EmploymentStatus.Probation,
+                cancellationToken);
+
+        List<CourseEnrollment> completedEnrollments = await _dbContext.CourseEnrollments
+            .AsNoTracking()
+            .Where(e => e.Status == EnrollmentStatus.Completed)
+            .ToListAsync(cancellationToken);
+
+        Dictionary<Guid, int> courseDurationMap = await _dbContext.LearningCourses
+            .AsNoTracking()
+            .ToDictionaryAsync(c => c.Id, c => c.DurationMinutes, cancellationToken);
+
+        var trainedEmployeeIds = new HashSet<Guid>();
+        int totalMinutes = 0;
+
+        foreach (CourseEnrollment enrollment in completedEnrollments)
+        {
+            DateTimeOffset effectiveDate = enrollment.CompletedAt ?? enrollment.EnrolledAt;
+            if (effectiveDate.Year != request.ReportingYear)
+            {
+                continue;
+            }
+
+            trainedEmployeeIds.Add(enrollment.EmployeeId);
+            if (courseDurationMap.TryGetValue(enrollment.CourseId, out int durationMinutes))
+            {
+                totalMinutes += durationMinutes;
+            }
+        }
+
+        decimal totalTrainingHours = Math.Round((decimal)totalMinutes / 60m, 2);
+
+        decimal totalTrainingSpend = await _dbContext.TrainingBudgets
+            .AsNoTracking()
+            .Where(b => b.FiscalYear == request.ReportingYear && b.IsActive)
+            .SumAsync(b => (decimal?)b.SpentAmount, cancellationToken) ?? 0m;
+
+        int existingYearCount = await _dbContext.TrainingComplianceReports
+            .AsNoTracking()
+            .CountAsync(r => r.ReportingYear == request.ReportingYear, cancellationToken);
+
+        string reportNumber = $"TSD-{request.ReportingYear}-{(existingYearCount + 1):D3}";
+
+        var report = TrainingComplianceReport.Create(
+            tenantId,
+            companyId,
+            reportNumber,
+            request.ReportingYear,
+            totalEmployeesCount,
+            trainedEmployeeIds.Count,
+            totalTrainingHours,
+            totalTrainingSpend,
+            request.Notes);
+
+        _dbContext.TrainingComplianceReports.Add(report);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return new TrainingComplianceReportDto(
+            report.Id,
+            report.ReportNumber,
+            report.ReportingYear,
+            report.TotalEmployeesCount,
+            report.TrainedEmployeesCount,
+            report.TotalTrainingHours,
+            report.TotalTrainingSpend,
+            report.ComplianceRatePercent,
+            report.SubmissionStatus,
+            report.SubmittedAt,
+            report.Notes);
+    }
+
     private async Task<Employee> RequireCurrentEmployeeAsync(CancellationToken cancellationToken)
     {
         Guid userId = _tenantContext.CurrentUserId

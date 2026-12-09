@@ -77,3 +77,44 @@ public sealed record EnrollCourseRequest(Guid CourseId);
 public sealed record UpdateEnrollmentProgressRequest(
     decimal ProgressPercent,
     decimal? AssessmentScore);
+
+public sealed record TrainingBudgetDto(
+    Guid Id,
+    int FiscalYear,
+    Guid? DepartmentId,
+    string? DepartmentName,
+    string Code,
+    string Name,
+    decimal AllocatedAmount,
+    decimal CommittedAmount,
+    decimal SpentAmount,
+    decimal RemainingAmount,
+    string Currency,
+    bool IsActive);
+
+public sealed record CreateTrainingBudgetRequest(
+    int FiscalYear,
+    Guid? DepartmentId,
+    string Code,
+    string Name,
+    decimal AllocatedAmount,
+    decimal CommittedAmount,
+    decimal SpentAmount,
+    string Currency);
+
+public sealed record TrainingComplianceReportDto(
+    Guid Id,
+    string ReportNumber,
+    int ReportingYear,
+    int TotalEmployeesCount,
+    int TrainedEmployeesCount,
+    decimal TotalTrainingHours,
+    decimal TotalTrainingSpend,
+    decimal ComplianceRatePercent,
+    string SubmissionStatus,
+    DateTimeOffset? SubmittedAt,
+    string? Notes);
+
+public sealed record GenerateThaiSkillDevReportRequest(
+    int ReportingYear,
+    string? Notes);

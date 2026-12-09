@@ -5,6 +5,7 @@ using HrmSaas.Domain.Audit;
 using HrmSaas.Domain.Common;
 using HrmSaas.Domain.Compensation;
 using HrmSaas.Domain.Compliance;
+using HrmSaas.Domain.Contingent;
 using HrmSaas.Domain.Employees;
 using HrmSaas.Domain.Engagement;
 using HrmSaas.Domain.Expenses;
@@ -18,6 +19,7 @@ using HrmSaas.Domain.Payroll;
 using HrmSaas.Domain.Performance;
 using HrmSaas.Domain.Recruitment;
 using HrmSaas.Domain.Workflows;
+using HrmSaas.Domain.Workforce;
 using Microsoft.EntityFrameworkCore;
 
 namespace HrmSaas.Infrastructure.Persistence;
@@ -95,6 +97,8 @@ public sealed class AppDbContext : DbContext, IAppDbContext
     public DbSet<EmployeeSkill> EmployeeSkills => Set<EmployeeSkill>();
     public DbSet<LearningCourse> LearningCourses => Set<LearningCourse>();
     public DbSet<CourseEnrollment> CourseEnrollments => Set<CourseEnrollment>();
+    public DbSet<TrainingBudget> TrainingBudgets => Set<TrainingBudget>();
+    public DbSet<TrainingComplianceReport> TrainingComplianceReports => Set<TrainingComplianceReport>();
 
     public DbSet<ExpenseCategory> ExpenseCategories => Set<ExpenseCategory>();
     public DbSet<ExpenseClaim> ExpenseClaims => Set<ExpenseClaim>();
@@ -139,6 +143,17 @@ public sealed class AppDbContext : DbContext, IAppDbContext
     public DbSet<HrTicketComment> HrTicketComments => Set<HrTicketComment>();
     public DbSet<KnowledgeArticle> KnowledgeArticles => Set<KnowledgeArticle>();
     public DbSet<GeneratedHrLetter> GeneratedHrLetters => Set<GeneratedHrLetter>();
+
+    public DbSet<HeadcountBudget> HeadcountBudgets => Set<HeadcountBudget>();
+    public DbSet<KeyPosition> KeyPositions => Set<KeyPosition>();
+    public DbSet<SuccessionCandidate> SuccessionCandidates => Set<SuccessionCandidate>();
+    public DbSet<TalentNineBoxAssessment> TalentNineBoxAssessments => Set<TalentNineBoxAssessment>();
+    public DbSet<InternalJobApplication> InternalJobApplications => Set<InternalJobApplication>();
+
+    public DbSet<ContractorContract> ContractorContracts => Set<ContractorContract>();
+    public DbSet<WithholdingTaxCertificate> WithholdingTaxCertificates => Set<WithholdingTaxCertificate>();
+    public DbSet<ForeignWorkPermit> ForeignWorkPermits => Set<ForeignWorkPermit>();
+    public DbSet<ProjectTimesheet> ProjectTimesheets => Set<ProjectTimesheet>();
 
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
@@ -281,6 +296,20 @@ public sealed class AppDbContext : DbContext, IAppDbContext
         ApplyTenantCompanySoftDeleteFilter<HrTicketComment>(modelBuilder);
         ApplyTenantCompanySoftDeleteFilter<KnowledgeArticle>(modelBuilder);
         ApplyTenantCompanySoftDeleteFilter<GeneratedHrLetter>(modelBuilder);
+
+        ApplyTenantCompanySoftDeleteFilter<TrainingBudget>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<TrainingComplianceReport>(modelBuilder);
+
+        ApplyTenantCompanySoftDeleteFilter<HeadcountBudget>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<KeyPosition>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<SuccessionCandidate>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<TalentNineBoxAssessment>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<InternalJobApplication>(modelBuilder);
+
+        ApplyTenantCompanySoftDeleteFilter<ContractorContract>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<WithholdingTaxCertificate>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<ForeignWorkPermit>(modelBuilder);
+        ApplyTenantCompanySoftDeleteFilter<ProjectTimesheet>(modelBuilder);
     }
 
     private void ApplyTenantOnlyFilter<TEntity>(ModelBuilder modelBuilder)

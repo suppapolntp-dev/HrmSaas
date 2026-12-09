@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { forkJoin } from 'rxjs';
 import { APP_CONFIG } from '../../../../core/config/app-config.token';
 import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
 import { DataTableColumn } from '../../../../shared/ui/data-table/data-table.models';
@@ -15,7 +16,14 @@ import { StateContainerComponent } from '../../../../shared/ui/state-container/s
 import { formatCurrencyAmount, formatPercentValue } from '../../../../shared/utils/format.helper';
 import { extractProblemDetailsMessage } from '../../../../shared/utils/http-error.helper';
 import { AnalyticsService } from '../../data-access/analytics.service';
-import { ExecutiveAnalyticsSummaryDto } from '../../models/analytics.models';
+import {
+  AbsenteeismAnalyticsDto,
+  ExecutiveAnalyticsSummaryDto,
+  PayrollForecastDto,
+  TurnoverAnalyticsDto,
+} from '../../models/analytics.models';
+
+type AnalyticsTab = 'people' | 'finance' | 'workforce_cost';
 
 @Component({
   selector: 'app-analytics-page',
@@ -31,7 +39,10 @@ export class AnalyticsPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly summary = signal<ExecutiveAnalyticsSummaryDto | null>(null);
-  readonly activeTab = signal<'people' | 'finance'>('people');
+  readonly turnover = signal<TurnoverAnalyticsDto | null>(null);
+  readonly absenteeism = signal<AbsenteeismAnalyticsDto | null>(null);
+  readonly payrollForecast = signal<PayrollForecastDto | null>(null);
+  readonly activeTab = signal<AnalyticsTab>('people');
   readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
@@ -50,6 +61,32 @@ export class AnalyticsPageComponent implements OnInit {
     { key: 'metric', label: 'รายการ' },
     { key: 'value', label: 'มูลค่า / จำนวน', align: 'right', isNumeric: true },
     { key: 'detail', label: 'รายละเอียดเพิ่มเติม' },
+  ];
+
+  readonly turnoverColumns: DataTableColumn[] = [
+    { key: 'departmentName', label: 'แผนก' },
+    { key: 'activeHeadcount', label: 'พนักงานปัจจุบัน', align: 'right', isNumeric: true },
+    { key: 'hiresCount', label: 'รับใหม่ (12 เดือน)', align: 'right', isNumeric: true },
+    { key: 'separationsCount', label: 'ลาออก (12 เดือน)', align: 'right', isNumeric: true },
+    { key: 'turnoverRatePercent', label: 'อัตราลาออก (%)', align: 'right', isNumeric: true },
+  ];
+
+  readonly attendanceTrendColumns: DataTableColumn[] = [
+    { key: 'monthLabel', label: 'เดือน' },
+    { key: 'totalRecords', label: 'รายการทั้งหมด', align: 'right', isNumeric: true },
+    { key: 'lateCount', label: 'มาสาย', align: 'right', isNumeric: true },
+    { key: 'earlyOutCount', label: 'ออกก่อน', align: 'right', isNumeric: true },
+    { key: 'absentCount', label: 'ขาดงาน', align: 'right', isNumeric: true },
+    { key: 'missingPunchCount', label: 'ลืมลงเวลา', align: 'right', isNumeric: true },
+    { key: 'otHours', label: 'ชั่วโมง OT', align: 'right', isNumeric: true },
+  ];
+
+  readonly payrollForecastColumns: DataTableColumn[] = [
+    { key: 'departmentName', label: 'แผนก' },
+    { key: 'activeHeadcount', label: 'พนักงาน', align: 'right', isNumeric: true },
+    { key: 'monthlyBasePayroll', label: 'เงินเดือนฐาน/เดือน', align: 'right', isNumeric: true },
+    { key: 'monthlyBudgetShare', label: 'งบประมาณ/เดือน', align: 'right', isNumeric: true },
+    { key: 'annualHeadcountBudget', label: 'งบประมาณทั้งปี', align: 'right', isNumeric: true },
   ];
 
   readonly financeRows = computed(() => {
@@ -93,16 +130,26 @@ export class AnalyticsPageComponent implements OnInit {
     this.isLoading.set(true);
     this.errorMessage.set(null);
 
-    this.analyticsService
-      .getExecutiveSummary()
+    forkJoin({
+      summary: this.analyticsService.getExecutiveSummary(),
+      turnover: this.analyticsService.getTurnover(),
+      absenteeism: this.analyticsService.getAbsenteeism(),
+      payrollForecast: this.analyticsService.getPayrollForecast(),
+    })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (data) => {
-          this.summary.set(data);
+        next: (res) => {
+          this.summary.set(res.summary);
+          this.turnover.set(res.turnover);
+          this.absenteeism.set(res.absenteeism);
+          this.payrollForecast.set(res.payrollForecast);
           this.isLoading.set(false);
         },
         error: (err: unknown) => {
           this.summary.set(null);
+          this.turnover.set(null);
+          this.absenteeism.set(null);
+          this.payrollForecast.set(null);
           this.errorMessage.set(
             extractProblemDetailsMessage(err, 'ไม่สามารถโหลดข้อมูลวิเคราะห์ผู้บริหารได้'),
           );
@@ -111,7 +158,7 @@ export class AnalyticsPageComponent implements OnInit {
       });
   }
 
-  selectTab(tab: 'people' | 'finance'): void {
+  selectTab(tab: AnalyticsTab): void {
     this.activeTab.set(tab);
   }
 

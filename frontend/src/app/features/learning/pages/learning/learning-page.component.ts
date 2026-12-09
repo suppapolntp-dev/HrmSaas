@@ -25,7 +25,7 @@ import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-d
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
 import { applyProblemDetailsErrors } from '../../../../shared/utils/form-error.helper';
-import { formatPercentValue, formatThaiDate } from '../../../../shared/utils/format.helper';
+import { formatCurrencyAmount, formatPercentValue, formatThaiDate } from '../../../../shared/utils/format.helper';
 import { extractProblemDetailsMessage } from '../../../../shared/utils/http-error.helper';
 import { LearningService } from '../../data-access/learning.service';
 import {
@@ -33,10 +33,12 @@ import {
   EmployeeSkillDto,
   LearningCourseDto,
   SkillDefinitionDto,
+  TrainingBudgetDto,
+  TrainingComplianceReportDto,
 } from '../../models/learning.models';
 
-type LearningTab = 'courses' | 'enrollments' | 'skills';
-type DrawerKind = 'course' | 'skill' | 'progress' | null;
+type LearningTab = 'courses' | 'enrollments' | 'skills' | 'budgets' | 'compliance';
+type DrawerKind = 'course' | 'skill' | 'progress' | 'budget' | 'compliance' | null;
 
 @Component({
   selector: 'app-learning-page',
@@ -72,6 +74,8 @@ export class LearningPageComponent implements OnInit {
   readonly enrollments = signal<CourseEnrollmentDto[]>([]);
   readonly skills = signal<SkillDefinitionDto[]>([]);
   readonly employeeSkills = signal<EmployeeSkillDto[]>([]);
+  readonly budgets = signal<TrainingBudgetDto[]>([]);
+  readonly complianceReports = signal<TrainingComplianceReportDto[]>([]);
 
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
@@ -87,6 +91,9 @@ export class LearningPageComponent implements OnInit {
   readonly formError = signal<string | null>(null);
 
   readonly canManage = computed(() => this.authSessionStore.hasPermission('learning.manage'));
+  readonly canManageCompliance = computed(() =>
+    this.authSessionStore.hasPermission('learning.compliance.manage'),
+  );
 
   readonly publishedCoursesCount = computed(() => {
     let count = 0;
@@ -136,6 +143,21 @@ export class LearningPageComponent implements OnInit {
     assessmentScore: [''],
   });
 
+  readonly budgetForm = this.formBuilder.nonNullable.group({
+    fiscalYear: [new Date().getFullYear(), [Validators.required, Validators.min(2000), Validators.max(2100)]],
+    code: ['', [Validators.required, Validators.maxLength(40)]],
+    name: ['', [Validators.required, Validators.maxLength(200)]],
+    allocatedAmount: [100000, [Validators.required, Validators.min(0)]],
+    committedAmount: [0, [Validators.required, Validators.min(0)]],
+    spentAmount: [0, [Validators.required, Validators.min(0)]],
+    currency: ['THB', [Validators.required, Validators.maxLength(10)]],
+  });
+
+  readonly complianceForm = this.formBuilder.nonNullable.group({
+    reportingYear: [new Date().getFullYear(), [Validators.required, Validators.min(2000), Validators.max(2100)]],
+    notes: [''],
+  });
+
   readonly courseColumns: DataTableColumn[] = [
     { key: 'code', label: 'รหัสวิชา' },
     { key: 'title', label: 'ชื่อหลักสูตร' },
@@ -160,6 +182,26 @@ export class LearningPageComponent implements OnInit {
     { key: 'category', label: 'หมวดหมู่' },
     { key: 'proficiencyLevel', label: 'ระดับปัจจุบัน', align: 'right', isNumeric: true },
     { key: 'targetLevel', label: 'ระดับเป้าหมาย', align: 'right', isNumeric: true },
+  ];
+
+  readonly budgetColumns: DataTableColumn[] = [
+    { key: 'code', label: 'รหัสงบประมาณ' },
+    { key: 'name', label: 'ชื่องบประมาณ' },
+    { key: 'fiscalYear', label: 'ปีงบประมาณ', align: 'right', isNumeric: true },
+    { key: 'allocatedAmount', label: 'งบที่จัดสรร', align: 'right', isNumeric: true },
+    { key: 'spentAmount', label: 'ใช้ไปแล้ว', align: 'right', isNumeric: true },
+    { key: 'remainingAmount', label: 'คงเหลือ', align: 'right', isNumeric: true },
+    { key: 'isActive', label: 'สถานะ' },
+  ];
+
+  readonly complianceColumns: DataTableColumn[] = [
+    { key: 'reportNumber', label: 'เลขที่รายงาน' },
+    { key: 'reportingYear', label: 'ปีที่รายงาน', align: 'right', isNumeric: true },
+    { key: 'trainedEmployeesCount', label: 'ผ่านอบรม (คน)', align: 'right', isNumeric: true },
+    { key: 'totalEmployeesCount', label: 'พนักงานทั้งหมด', align: 'right', isNumeric: true },
+    { key: 'totalTrainingHours', label: 'ชั่วโมงอบรมรวม', align: 'right', isNumeric: true },
+    { key: 'complianceRatePercent', label: 'อัตราผ่านเกณฑ์', align: 'right', isNumeric: true },
+    { key: 'submissionStatus', label: 'สถานะ' },
   ];
 
   readonly courseActions: DataTableAction<LearningCourseDto>[] = [
@@ -199,6 +241,26 @@ export class LearningPageComponent implements OnInit {
     );
   });
 
+  readonly filteredBudgets = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    if (!q) {
+      return this.budgets();
+    }
+    return this.budgets().filter(
+      (b) => b.code.toLowerCase().includes(q) || b.name.toLowerCase().includes(q),
+    );
+  });
+
+  readonly filteredComplianceReports = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    if (!q) {
+      return this.complianceReports();
+    }
+    return this.complianceReports().filter(
+      (r) => r.reportNumber.toLowerCase().includes(q) || String(r.reportingYear).includes(q),
+    );
+  });
+
   readonly activeCount = computed(() => {
     const tab = this.activeTab();
     if (tab === 'courses') {
@@ -206,6 +268,12 @@ export class LearningPageComponent implements OnInit {
     }
     if (tab === 'enrollments') {
       return this.enrollments().length;
+    }
+    if (tab === 'budgets') {
+      return this.budgets().length;
+    }
+    if (tab === 'compliance') {
+      return this.complianceReports().length;
     }
     return this.employeeSkills().length;
   });
@@ -223,6 +291,8 @@ export class LearningPageComponent implements OnInit {
       enrollments: this.learningService.getMyEnrollments(),
       skills: this.learningService.getSkills(),
       employeeSkills: this.learningService.getEmployeeSkills(),
+      budgets: this.learningService.getBudgets(),
+      complianceReports: this.learningService.getThaiSkillDevReports(),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -231,6 +301,8 @@ export class LearningPageComponent implements OnInit {
           this.enrollments.set(res.enrollments);
           this.skills.set(res.skills);
           this.employeeSkills.set(res.employeeSkills);
+          this.budgets.set(res.budgets);
+          this.complianceReports.set(res.complianceReports);
           this.isLoading.set(false);
         },
         error: (err: unknown) => {
@@ -266,6 +338,29 @@ export class LearningPageComponent implements OnInit {
     this.formError.set(null);
     this.skillForm.reset({ code: '', name: '', category: 'CORE', description: '' });
     this.activeDrawer.set('skill');
+  }
+
+  openBudgetDrawer(): void {
+    this.formError.set(null);
+    this.budgetForm.reset({
+      fiscalYear: new Date().getFullYear(),
+      code: '',
+      name: '',
+      allocatedAmount: 100000,
+      committedAmount: 0,
+      spentAmount: 0,
+      currency: 'THB',
+    });
+    this.activeDrawer.set('budget');
+  }
+
+  openComplianceDrawer(): void {
+    this.formError.set(null);
+    this.complianceForm.reset({
+      reportingYear: new Date().getFullYear(),
+      notes: '',
+    });
+    this.activeDrawer.set('compliance');
   }
 
   handleCourseAction(row: LearningCourseDto): void {
@@ -391,6 +486,74 @@ export class LearningPageComponent implements OnInit {
       });
   }
 
+  submitBudget(): void {
+    if (this.budgetForm.invalid) {
+      this.budgetForm.markAllAsTouched();
+      return;
+    }
+    this.isSubmitting.set(true);
+    this.formError.set(null);
+
+    const raw = this.budgetForm.getRawValue();
+    this.learningService
+      .createBudget({
+        fiscalYear: Number(raw.fiscalYear),
+        departmentId: null,
+        code: raw.code.trim(),
+        name: raw.name.trim(),
+        allocatedAmount: Number(raw.allocatedAmount),
+        committedAmount: Number(raw.committedAmount),
+        spentAmount: Number(raw.spentAmount),
+        currency: raw.currency.trim() || 'THB',
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isSubmitting.set(false);
+          this.activeDrawer.set(null);
+          this.feedbackSuccess.set('สร้างงบประมาณอบรมเรียบร้อยแล้ว');
+          this.loadData();
+        },
+        error: (err: unknown) => {
+          this.isSubmitting.set(false);
+          this.handleFormError(err, this.budgetForm);
+        },
+      });
+  }
+
+  submitCompliance(): void {
+    if (this.complianceForm.invalid) {
+      this.complianceForm.markAllAsTouched();
+      return;
+    }
+    this.isSubmitting.set(true);
+    this.formError.set(null);
+
+    const raw = this.complianceForm.getRawValue();
+    this.learningService
+      .generateThaiSkillDevReport({
+        reportingYear: Number(raw.reportingYear),
+        notes: raw.notes.trim() || null,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isSubmitting.set(false);
+          this.activeDrawer.set(null);
+          this.feedbackSuccess.set('สร้างรายงาน พ.ร.บ. ฝีมือแรงงานเรียบร้อยแล้ว');
+          this.loadData();
+        },
+        error: (err: unknown) => {
+          this.isSubmitting.set(false);
+          this.handleFormError(err, this.complianceForm);
+        },
+      });
+  }
+
+  formatMoney(value: number | null, currency = 'THB'): string {
+    return formatCurrencyAmount(value, currency);
+  }
+
   formatPercent(value: number | null): string {
     return formatPercentValue(value);
   }
@@ -418,9 +581,11 @@ export class LearningPageComponent implements OnInit {
     switch (status) {
       case 'PUBLISHED':
       case 'COMPLETED':
+      case 'APPROVED':
         return 'success';
       case 'IN_PROGRESS':
       case 'ENROLLED':
+      case 'SUBMITTED':
         return 'info';
       case 'DRAFT':
         return 'warning';

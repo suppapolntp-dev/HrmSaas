@@ -40,6 +40,15 @@
           >
             การเงิน ทรัพย์สิน และวัฒนธรรม
           </button>
+          <button
+            type="button"
+            role="tab"
+            class="ux-tab focus-ring"
+            [class.is-active]="activeTab() === 'workforce_cost'"
+            (click)="selectTab('workforce_cost')"
+          >
+            Turnover และคาดการณ์ต้นทุน
+          </button>
         </nav>
 
         <div class="view-switch" role="group" aria-label="รูปแบบการแสดงผล">
@@ -131,7 +140,7 @@
             </div>
           </article>
         </section>
-      } @else {
+      } @else if (activeTab() === 'finance') {
         <section class="ux-kpi-grid-4" aria-label="ตัวชี้วัดด้านการเงิน ทรัพย์สิน และวัฒนธรรม">
           <article class="ux-kpi-card">
             <div class="ux-kpi-top">
@@ -244,7 +253,7 @@
             (pageSizeChange)="pageSize.set($event); page.set(1)"
           />
         }
-      } @else {
+      } @else if (activeTab() === 'finance') {
         @if (viewMode() === 'CARDS') {
           <div class="m01-grid">
             @for (item of financeRows(); track item.category) {
@@ -285,7 +294,177 @@
             [totalCount]="financeRows().length"
           />
         }
+      } @else {
+        @if (turnover(); as t) {
+          @if (absenteeism(); as a) {
+            @if (payrollForecast(); as pf) {
+              <section class="ux-kpi-grid-4" aria-label="ตัวชี้วัด Turnover การขาดงาน และคาดการณ์ต้นทุน">
+                <article class="ux-kpi-card">
+                  <div class="ux-kpi-top">
+                    <div class="ux-kpi-head">
+                      <span class="ux-kpi-icon" aria-hidden="true">
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="18" y1="8" x2="23" y2="13"/><line x1="23" y1="8" x2="18" y2="13"/></svg>
+                      </span>
+                      <span class="ux-kpi-label">อัตราการลาออก (12 เดือน)</span>
+                    </div>
+                    <span class="ux-kpi-tag">Turnover</span>
+                  </div>
+                  <div class="ux-kpi-body">
+                    <strong class="ux-kpi-val tabular-nums">{{ formatPercent(t.turnoverRatePercent) }}</strong>
+                    <span class="ux-kpi-sub tabular-nums">รับใหม่ {{ t.totalHiresLast12Months }} · ลาออก {{ t.totalResignationsLast12Months }} คน</span>
+                  </div>
+                </article>
+
+                <article class="ux-kpi-card">
+                  <div class="ux-kpi-top">
+                    <div class="ux-kpi-head">
+                      <span class="ux-kpi-icon" aria-hidden="true">
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                      </span>
+                      <span class="ux-kpi-label">อัตราขาดงาน / ลงเวลาไม่ครบ</span>
+                    </div>
+                    <span class="ux-kpi-tag">Attendance</span>
+                  </div>
+                  <div class="ux-kpi-body">
+                    <strong class="ux-kpi-val tabular-nums">{{ formatPercent(a.absenteeismRatePercent) }}</strong>
+                    <span class="ux-kpi-sub tabular-nums">สาย {{ a.lateCount }} · ขาด {{ a.absentCount }} · ลืมลงเวลา {{ a.missingPunchCount }}</span>
+                  </div>
+                </article>
+
+                <article class="ux-kpi-card">
+                  <div class="ux-kpi-top">
+                    <div class="ux-kpi-head">
+                      <span class="ux-kpi-icon" aria-hidden="true">
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                      </span>
+                      <span class="ux-kpi-label">ชั่วโมง OT สะสม</span>
+                    </div>
+                    <span class="ux-kpi-tag">Overtime</span>
+                  </div>
+                  <div class="ux-kpi-body">
+                    <strong class="ux-kpi-val tabular-nums">{{ a.totalOtHours }} ชม.</strong>
+                    <span class="ux-kpi-sub tabular-nums">จากบันทึกเวลา {{ a.totalAttendanceRecords }} รายการ</span>
+                  </div>
+                </article>
+
+                <article class="ux-kpi-card">
+                  <div class="ux-kpi-top">
+                    <div class="ux-kpi-head">
+                      <span class="ux-kpi-icon" aria-hidden="true">
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                      </span>
+                      <span class="ux-kpi-label">คาดการณ์ต้นทุนบุคลากร/เดือน</span>
+                    </div>
+                    <span class="ux-kpi-tag">Forecast</span>
+                  </div>
+                  <div class="ux-kpi-body">
+                    <strong class="ux-kpi-val tabular-nums">{{ formatMoney(pf.totalProjectedMonthlyCost) }}</strong>
+                    <span class="ux-kpi-sub tabular-nums">เงินเดือนฐาน {{ formatMoney(pf.projectedMonthlyBasePayroll) }} · สัญญา {{ pf.activeContractsCount }} ฉบับ</span>
+                  </div>
+                </article>
+              </section>
+
+              @if (viewMode() === 'CARDS') {
+                <div class="m01-grid">
+                  @for (band of t.byTenureBand; track band.bandLabel) {
+                    <article class="m01-card">
+                      <div class="m01-stage">
+                        <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                          <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+                          <path d="M36 80V54m16 26V42m16 38V58m16 22V36" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+                        </svg>
+                      </div>
+                      <div class="m01-body">
+                        <div class="m01-stage-top">
+                          <span class="m01-stage-code tabular-nums">อายุงาน {{ band.bandLabel }}</span>
+                          <span class="m01-stage-code tabular-nums">{{ formatPercent(band.percentage) }}</span>
+                        </div>
+                        <div class="m01-head">
+                          <h2 class="m01-title">{{ band.employeeCount }} คน</h2>
+                          <p class="m01-subtitle">สัดส่วนพนักงานตามอายุงาน</p>
+                        </div>
+                        <div class="ux-progress-track">
+                          <div class="ux-progress-fill is-success" [style.width.%]="clampPercent(band.percentage)"></div>
+                        </div>
+                      </div>
+                    </article>
+                  }
+
+                  @for (dept of pf.departmentForecasts; track dept.departmentId) {
+                    <article class="m01-card">
+                      <div class="m01-stage">
+                        <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                          <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
+                          <path d="M60 34v52m12-40H54a8 8 0 0 0 0 16h12a8 8 0 0 1 0 16H46" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                        </svg>
+                      </div>
+                      <div class="m01-body">
+                        <div class="m01-stage-top">
+                          <span class="m01-stage-code tabular-nums">{{ dept.activeHeadcount }} คน</span>
+                        </div>
+                        <div class="m01-head">
+                          <h2 class="m01-title">{{ dept.departmentName }}</h2>
+                          <p class="m01-subtitle">คาดการณ์เงินเดือนฐานและงบประมาณ</p>
+                        </div>
+                        <div class="m01-meta-list">
+                          <div class="m01-meta-row">
+                            <span class="m01-meta-key">เงินเดือนฐาน/เดือน</span>
+                            <span class="m01-meta-val font-mono tabular-nums">{{ formatMoney(dept.monthlyBasePayroll) }}</span>
+                          </div>
+                          <div class="m01-meta-row">
+                            <span class="m01-meta-key">งบประมาณ/เดือน</span>
+                            <span class="m01-meta-val font-mono tabular-nums">{{ formatMoney(dept.monthlyBudgetShare) }}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  }
+                </div>
+              } @else {
+                <app-data-table
+                  title="อัตราการลาออกแยกตามแผนก"
+                  [searchable]="false"
+                  [columns]="turnoverColumns"
+                  [rows]="t.byDepartment"
+                  [showSortDropdown]="false"
+                  [page]="1"
+                  [pageSize]="10"
+                  [totalCount]="t.byDepartment.length"
+                  [cellTemplates]="{ turnoverRatePercent: turnoverPctCell }"
+                />
+
+                <app-data-table
+                  title="แนวโน้มการลงเวลาและ OT รายเดือน"
+                  [searchable]="false"
+                  [columns]="attendanceTrendColumns"
+                  [rows]="a.monthlyTrends"
+                  [showSortDropdown]="false"
+                  [page]="1"
+                  [pageSize]="12"
+                  [totalCount]="a.monthlyTrends.length"
+                />
+
+                <app-data-table
+                  title="คาดการณ์ต้นทุนเงินเดือนแยกตามแผนก"
+                  [searchable]="false"
+                  [columns]="payrollForecastColumns"
+                  [rows]="pf.departmentForecasts"
+                  [showSortDropdown]="false"
+                  [page]="1"
+                  [pageSize]="10"
+                  [totalCount]="pf.departmentForecasts.length"
+                  [cellTemplates]="{ monthlyBasePayroll: forecastMoneyCell, monthlyBudgetShare: forecastBudgetCell, annualHeadcountBudget: forecastAnnualCell }"
+                />
+              }
+            }
+          }
+        }
       }
+
+      <ng-template #turnoverPctCell let-row><span class="tabular-nums">{{ formatPercent(row.turnoverRatePercent) }}</span></ng-template>
+      <ng-template #forecastMoneyCell let-row><span class="font-mono tabular-nums">{{ formatMoney(row.monthlyBasePayroll) }}</span></ng-template>
+      <ng-template #forecastBudgetCell let-row><span class="font-mono tabular-nums">{{ formatMoney(row.monthlyBudgetShare) }}</span></ng-template>
+      <ng-template #forecastAnnualCell let-row><span class="font-mono tabular-nums">{{ formatMoney(row.annualHeadcountBudget) }}</span></ng-template>
 
       <ng-template #pctCell let-row>
         <div class="dept-pct-inline">

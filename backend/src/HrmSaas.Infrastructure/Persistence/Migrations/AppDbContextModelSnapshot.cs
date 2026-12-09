@@ -1680,6 +1680,444 @@ namespace HrmSaas.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("HrmSaas.Domain.Contingent.ContractorContract", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("BillingRate")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("billing_rate");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<string>("ContractNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("contract_number");
+
+                    b.Property<string>("ContractorName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("contractor_name");
+
+                    b.Property<string>("ContractorType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("contractor_type");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DepartmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("department_id");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("email");
+
+                    b.Property<DateOnly>("EndDate")
+                        .HasColumnType("date")
+                        .HasColumnName("end_date");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("RateUnit")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("rate_unit");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date")
+                        .HasColumnName("start_date");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("TaxId")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("tax_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<decimal>("WithholdingTaxRatePercent")
+                        .HasColumnType("numeric(7,4)")
+                        .HasColumnName("withholding_tax_rate_percent");
+
+                    b.HasKey("Id")
+                        .HasName("pk_contractor_contracts");
+
+                    b.HasIndex("CompanyId", "ContractNumber")
+                        .IsUnique()
+                        .HasDatabaseName("uq_contractor_contracts_company_number");
+
+                    b.ToTable("contractor_contracts", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_contractor_contracts_rate_unit", "rate_unit IN ('HOURLY', 'DAILY', 'MONTHLY', 'FIXED')");
+
+                            t.HasCheckConstraint("ck_contractor_contracts_status", "status IN ('DRAFT', 'ACTIVE', 'EXPIRED', 'TERMINATED')");
+
+                            t.HasCheckConstraint("ck_contractor_contracts_type", "contractor_type IN ('FREELANCE', 'OUTSOURCE', 'CONSULTANT')");
+                        });
+                });
+
+            modelBuilder.Entity("HrmSaas.Domain.Contingent.ForeignWorkPermit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("employee_id");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+
+                    b.Property<DateOnly?>("LastNinetyDayReportedAt")
+                        .HasColumnType("date")
+                        .HasColumnName("last_ninety_day_reported_at");
+
+                    b.Property<string>("Nationality")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("nationality");
+
+                    b.Property<DateOnly>("NinetyDayReportDueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("ninety_day_report_due_date");
+
+                    b.Property<string>("PassportNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("passport_number");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<DateOnly>("VisaExpiryDate")
+                        .HasColumnType("date")
+                        .HasColumnName("visa_expiry_date");
+
+                    b.Property<string>("VisaNumber")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("visa_number");
+
+                    b.Property<string>("VisaType")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("visa_type");
+
+                    b.Property<DateOnly>("WorkPermitExpiryDate")
+                        .HasColumnType("date")
+                        .HasColumnName("work_permit_expiry_date");
+
+                    b.Property<string>("WorkPermitNumber")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("work_permit_number");
+
+                    b.HasKey("Id")
+                        .HasName("pk_foreign_work_permits");
+
+                    b.HasIndex("CompanyId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("TenantId", "CompanyId", "WorkPermitExpiryDate")
+                        .HasDatabaseName("ix_foreign_work_permits_expiry");
+
+                    b.ToTable("foreign_work_permits", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_foreign_work_permits_status", "status IN ('ACTIVE', 'EXPIRING_SOON', 'EXPIRED', 'RENEWING', 'CANCELLED')");
+                        });
+                });
+
+            modelBuilder.Entity("HrmSaas.Domain.Contingent.ProjectTimesheet", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("ApprovedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("approved_at");
+
+                    b.Property<decimal>("BillableAmount")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("billable_amount");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<Guid>("ContractorContractId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("contractor_contract_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("description");
+
+                    b.Property<decimal>("HoursWorked")
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("hours_worked");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("ProjectCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("project_code");
+
+                    b.Property<string>("ProjectName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("project_name");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<DateOnly>("WorkDate")
+                        .HasColumnType("date")
+                        .HasColumnName("work_date");
+
+                    b.HasKey("Id")
+                        .HasName("pk_project_timesheets");
+
+                    b.HasIndex("CompanyId");
+
+                    b.HasIndex("ContractorContractId");
+
+                    b.HasIndex("TenantId", "CompanyId", "WorkDate")
+                        .HasDatabaseName("ix_project_timesheets_date");
+
+                    b.ToTable("project_timesheets", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_project_timesheets_status", "status IN ('SUBMITTED', 'APPROVED', 'INVOICED', 'REJECTED')");
+                        });
+                });
+
+            modelBuilder.Entity("HrmSaas.Domain.Contingent.WithholdingTaxCertificate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CertificateNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("certificate_number");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<Guid>("ContractorContractId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("contractor_contract_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<decimal>("GrossAmount")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("gross_amount");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+
+                    b.Property<DateTimeOffset?>("IssuedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("issued_at");
+
+                    b.Property<decimal>("NetPaidAmount")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("net_paid_amount");
+
+                    b.Property<DateOnly>("PaymentDate")
+                        .HasColumnType("date")
+                        .HasColumnName("payment_date");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("TaxFormType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("tax_form_type");
+
+                    b.Property<decimal>("TaxWithheldAmount")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("tax_withheld_amount");
+
+                    b.Property<int>("TaxYear")
+                        .HasColumnType("integer")
+                        .HasColumnName("tax_year");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_withholding_tax_certificates");
+
+                    b.HasIndex("ContractorContractId");
+
+                    b.HasIndex("CompanyId", "CertificateNumber")
+                        .IsUnique()
+                        .HasDatabaseName("uq_withholding_tax_certs_company_number");
+
+                    b.ToTable("withholding_tax_certificates", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_withholding_tax_certificates_form", "tax_form_type IN ('PND3', 'PND53', 'FIFTY_TAWI')");
+
+                            t.HasCheckConstraint("ck_withholding_tax_certificates_status", "status IN ('DRAFT', 'ISSUED', 'CANCELLED')");
+                        });
+                });
+
             modelBuilder.Entity("HrmSaas.Domain.Employees.Employee", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4573,6 +5011,195 @@ namespace HrmSaas.Infrastructure.Persistence.Migrations
                     b.ToTable("skill_definitions", null, t =>
                         {
                             t.HasCheckConstraint("ck_skill_definitions_category", "category IN ('TECHNICAL', 'LEADERSHIP', 'COMPLIANCE', 'OPERATION', 'SOFT_SKILL')");
+                        });
+                });
+
+            modelBuilder.Entity("HrmSaas.Domain.Learning.TrainingBudget", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("AllocatedAmount")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("allocated_amount");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("code");
+
+                    b.Property<decimal>("CommittedAmount")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("committed_amount");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DepartmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("department_id");
+
+                    b.Property<int>("FiscalYear")
+                        .HasColumnType("integer")
+                        .HasColumnName("fiscal_year");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("name");
+
+                    b.Property<decimal>("SpentAmount")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("spent_amount");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_training_budgets");
+
+                    b.HasIndex("CompanyId", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("uq_training_budgets_company_code");
+
+                    b.ToTable("training_budgets", (string)null);
+                });
+
+            modelBuilder.Entity("HrmSaas.Domain.Learning.TrainingComplianceReport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<decimal>("ComplianceRatePercent")
+                        .HasColumnType("numeric(7,4)")
+                        .HasColumnName("compliance_rate_percent");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text")
+                        .HasColumnName("notes");
+
+                    b.Property<string>("ReportNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("report_number");
+
+                    b.Property<int>("ReportingYear")
+                        .HasColumnType("integer")
+                        .HasColumnName("reporting_year");
+
+                    b.Property<string>("SubmissionStatus")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("submission_status");
+
+                    b.Property<DateTimeOffset?>("SubmittedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("submitted_at");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<int>("TotalEmployeesCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("total_employees_count");
+
+                    b.Property<decimal>("TotalTrainingHours")
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("total_training_hours");
+
+                    b.Property<decimal>("TotalTrainingSpend")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("total_training_spend");
+
+                    b.Property<int>("TrainedEmployeesCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("trained_employees_count");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_training_compliance_reports");
+
+                    b.HasIndex("CompanyId", "ReportNumber")
+                        .IsUnique()
+                        .HasDatabaseName("uq_training_compliance_reports_company_number");
+
+                    b.ToTable("training_compliance_reports", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_training_compliance_reports_status", "submission_status IN ('DRAFT', 'SUBMITTED', 'APPROVED')");
                         });
                 });
 
@@ -7850,6 +8477,473 @@ namespace HrmSaas.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("HrmSaas.Domain.Workforce.HeadcountBudget", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("AnnualPayrollBudget")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("annual_payroll_budget");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid>("DepartmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("department_id");
+
+                    b.Property<int>("FilledHeadcount")
+                        .HasColumnType("integer")
+                        .HasColumnName("filled_headcount");
+
+                    b.Property<int>("FiscalYear")
+                        .HasColumnType("integer")
+                        .HasColumnName("fiscal_year");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text")
+                        .HasColumnName("notes");
+
+                    b.Property<int>("PlannedHeadcount")
+                        .HasColumnType("integer")
+                        .HasColumnName("planned_headcount");
+
+                    b.Property<Guid?>("PositionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("position_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_headcount_budgets");
+
+                    b.HasIndex("CompanyId");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.HasIndex("TenantId", "CompanyId", "FiscalYear", "DepartmentId")
+                        .HasDatabaseName("ix_headcount_budgets_year_dept");
+
+                    b.ToTable("headcount_budgets", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_headcount_budgets_status", "status IN ('DRAFT', 'APPROVED', 'LOCKED')");
+                        });
+                });
+
+            modelBuilder.Entity("HrmSaas.Domain.Workforce.InternalJobApplication", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ApplicantEmployeeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("applicant_employee_id");
+
+                    b.Property<DateTimeOffset>("AppliedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("applied_at");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<string>("CoverNote")
+                        .HasColumnType("text")
+                        .HasColumnName("cover_note");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+
+                    b.Property<Guid>("JobPostingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("job_posting_id");
+
+                    b.Property<DateTimeOffset?>("ReviewedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("reviewed_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_internal_job_applications");
+
+                    b.HasIndex("ApplicantEmployeeId");
+
+                    b.HasIndex("CompanyId");
+
+                    b.HasIndex("JobPostingId");
+
+                    b.HasIndex("TenantId", "CompanyId", "JobPostingId")
+                        .HasDatabaseName("ix_internal_job_applications_posting");
+
+                    b.ToTable("internal_job_applications", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_internal_job_applications_status", "status IN ('SUBMITTED', 'SHORTLISTED', 'INTERVIEWING', 'SELECTED', 'WITHDRAWN', 'REJECTED')");
+                        });
+                });
+
+            modelBuilder.Entity("HrmSaas.Domain.Workforce.KeyPosition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("code");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("CriticalityLevel")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("criticality_level");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid>("DepartmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("department_id");
+
+                    b.Property<Guid?>("IncumbentEmployeeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("incumbent_employee_id");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+
+                    b.Property<Guid>("PositionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("position_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<string>("VacancyRisk")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("vacancy_risk");
+
+                    b.HasKey("Id")
+                        .HasName("pk_key_positions");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.HasIndex("PositionId");
+
+                    b.HasIndex("CompanyId", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("uq_key_positions_company_code");
+
+                    b.ToTable("key_positions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_key_positions_criticality", "criticality_level IN ('CRITICAL', 'HIGH', 'MEDIUM')");
+
+                            t.HasCheckConstraint("ck_key_positions_risk", "vacancy_risk IN ('LOW', 'MEDIUM', 'HIGH')");
+                        });
+                });
+
+            modelBuilder.Entity("HrmSaas.Domain.Workforce.SuccessionCandidate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CandidateEmployeeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("candidate_employee_id");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<string>("DevelopmentNotes")
+                        .HasColumnType("text")
+                        .HasColumnName("development_notes");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+
+                    b.Property<Guid>("KeyPositionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("key_position_id");
+
+                    b.Property<int>("RankingOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("ranking_order");
+
+                    b.Property<string>("ReadinessLevel")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("readiness_level");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_succession_candidates");
+
+                    b.HasIndex("CandidateEmployeeId");
+
+                    b.HasIndex("CompanyId");
+
+                    b.HasIndex("KeyPositionId");
+
+                    b.HasIndex("TenantId", "CompanyId", "KeyPositionId")
+                        .HasDatabaseName("ix_succession_candidates_key_pos");
+
+                    b.ToTable("succession_candidates", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_succession_candidates_readiness", "readiness_level IN ('READY_NOW', 'ONE_TO_TWO_YEARS', 'THREE_PLUS_YEARS')");
+
+                            t.HasCheckConstraint("ck_succession_candidates_status", "status IN ('NOMINATED', 'DEVELOPING', 'READY', 'PROMOTED', 'REMOVED')");
+                        });
+                });
+
+            modelBuilder.Entity("HrmSaas.Domain.Workforce.TalentNineBoxAssessment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("AssessedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("assessed_at");
+
+                    b.Property<Guid?>("AssessedByEmployeeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("assessed_by_employee_id");
+
+                    b.Property<string>("BoxLabel")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("box_label");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("CycleCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("cycle_code");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("employee_id");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text")
+                        .HasColumnName("notes");
+
+                    b.Property<decimal>("PerformanceScore")
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("performance_score");
+
+                    b.Property<string>("PerformanceTier")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("performance_tier");
+
+                    b.Property<decimal>("PotentialScore")
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("potential_score");
+
+                    b.Property<string>("PotentialTier")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("potential_tier");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_talent_nine_box_assessments");
+
+                    b.HasIndex("CompanyId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("TenantId", "CompanyId", "CycleCode")
+                        .HasDatabaseName("ix_talent_nine_box_cycle");
+
+                    b.ToTable("talent_nine_box_assessments", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_talent_nine_box_perf_tier", "performance_tier IN ('LOW', 'MODERATE', 'HIGH')");
+
+                            t.HasCheckConstraint("ck_talent_nine_box_pot_tier", "potential_tier IN ('LOW', 'MODERATE', 'HIGH')");
+                        });
+                });
+
             modelBuilder.Entity("HrmSaas.Domain.Assets.AssetAssignment", b =>
                 {
                     b.HasOne("HrmSaas.Domain.Assets.CompanyAsset", null)
@@ -8105,6 +9199,67 @@ namespace HrmSaas.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_pdpa_consent_versions_companies");
+                });
+
+            modelBuilder.Entity("HrmSaas.Domain.Contingent.ContractorContract", b =>
+                {
+                    b.HasOne("HrmSaas.Domain.Organizations.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_contractor_contracts_companies");
+                });
+
+            modelBuilder.Entity("HrmSaas.Domain.Contingent.ForeignWorkPermit", b =>
+                {
+                    b.HasOne("HrmSaas.Domain.Organizations.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_foreign_work_permits_companies");
+
+                    b.HasOne("HrmSaas.Domain.Employees.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_foreign_work_permits_employees");
+                });
+
+            modelBuilder.Entity("HrmSaas.Domain.Contingent.ProjectTimesheet", b =>
+                {
+                    b.HasOne("HrmSaas.Domain.Organizations.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_project_timesheets_companies");
+
+                    b.HasOne("HrmSaas.Domain.Contingent.ContractorContract", null)
+                        .WithMany()
+                        .HasForeignKey("ContractorContractId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_project_timesheets_contracts");
+                });
+
+            modelBuilder.Entity("HrmSaas.Domain.Contingent.WithholdingTaxCertificate", b =>
+                {
+                    b.HasOne("HrmSaas.Domain.Organizations.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_withholding_tax_certs_companies");
+
+                    b.HasOne("HrmSaas.Domain.Contingent.ContractorContract", null)
+                        .WithMany()
+                        .HasForeignKey("ContractorContractId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_withholding_tax_certs_contracts");
                 });
 
             modelBuilder.Entity("HrmSaas.Domain.Employees.Employee", b =>
@@ -8643,6 +9798,26 @@ namespace HrmSaas.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_skill_definitions_companies");
+                });
+
+            modelBuilder.Entity("HrmSaas.Domain.Learning.TrainingBudget", b =>
+                {
+                    b.HasOne("HrmSaas.Domain.Organizations.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_training_budgets_companies");
+                });
+
+            modelBuilder.Entity("HrmSaas.Domain.Learning.TrainingComplianceReport", b =>
+                {
+                    b.HasOne("HrmSaas.Domain.Organizations.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_training_compliance_reports_companies");
                 });
 
             modelBuilder.Entity("HrmSaas.Domain.Offboarding.OffboardingCase", b =>
@@ -9221,6 +10396,112 @@ namespace HrmSaas.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_workflow_steps_definitions");
+                });
+
+            modelBuilder.Entity("HrmSaas.Domain.Workforce.HeadcountBudget", b =>
+                {
+                    b.HasOne("HrmSaas.Domain.Organizations.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_headcount_budgets_companies");
+
+                    b.HasOne("HrmSaas.Domain.Organizations.Department", null)
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_headcount_budgets_departments");
+                });
+
+            modelBuilder.Entity("HrmSaas.Domain.Workforce.InternalJobApplication", b =>
+                {
+                    b.HasOne("HrmSaas.Domain.Employees.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("ApplicantEmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_internal_job_applications_employees");
+
+                    b.HasOne("HrmSaas.Domain.Organizations.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_internal_job_applications_companies");
+
+                    b.HasOne("HrmSaas.Domain.Recruitment.JobPosting", null)
+                        .WithMany()
+                        .HasForeignKey("JobPostingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_internal_job_applications_postings");
+                });
+
+            modelBuilder.Entity("HrmSaas.Domain.Workforce.KeyPosition", b =>
+                {
+                    b.HasOne("HrmSaas.Domain.Organizations.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_key_positions_companies");
+
+                    b.HasOne("HrmSaas.Domain.Organizations.Department", null)
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_key_positions_departments");
+
+                    b.HasOne("HrmSaas.Domain.Organizations.Position", null)
+                        .WithMany()
+                        .HasForeignKey("PositionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_key_positions_positions");
+                });
+
+            modelBuilder.Entity("HrmSaas.Domain.Workforce.SuccessionCandidate", b =>
+                {
+                    b.HasOne("HrmSaas.Domain.Employees.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("CandidateEmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_succession_candidates_employees");
+
+                    b.HasOne("HrmSaas.Domain.Organizations.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_succession_candidates_companies");
+
+                    b.HasOne("HrmSaas.Domain.Workforce.KeyPosition", null)
+                        .WithMany()
+                        .HasForeignKey("KeyPositionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_succession_candidates_key_positions");
+                });
+
+            modelBuilder.Entity("HrmSaas.Domain.Workforce.TalentNineBoxAssessment", b =>
+                {
+                    b.HasOne("HrmSaas.Domain.Organizations.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_talent_nine_box_companies");
+
+                    b.HasOne("HrmSaas.Domain.Employees.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_talent_nine_box_employees");
                 });
 #pragma warning restore 612, 618
         }

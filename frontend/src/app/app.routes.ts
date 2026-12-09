@@ -102,6 +102,16 @@ export const routes: Routes = [
           import('./features/helpdesk/helpdesk.routes').then((m) => m.HELPDESK_ROUTES),
       },
       {
+        path: 'workforce',
+        loadChildren: () =>
+          import('./features/workforce/workforce.routes').then((m) => m.WORKFORCE_ROUTES),
+      },
+      {
+        path: 'contingent',
+        loadChildren: () =>
+          import('./features/contingent/contingent.routes').then((m) => m.CONTINGENT_ROUTES),
+      },
+      {
         path: 'settings',
         loadChildren: () =>
           import('./features/settings/settings.routes').then((m) => m.SETTINGS_ROUTES),

@@ -6,10 +6,14 @@ import {
   CourseEnrollmentDto,
   CreateLearningCourseRequest,
   CreateSkillDefinitionRequest,
+  CreateTrainingBudgetRequest,
   EmployeeSkillDto,
   EnrollCourseRequest,
+  GenerateThaiSkillDevReportRequest,
   LearningCourseDto,
   SkillDefinitionDto,
+  TrainingBudgetDto,
+  TrainingComplianceReportDto,
   UpdateEnrollmentProgressRequest,
   UpsertEmployeeSkillRequest,
 } from '../models/learning.models';
@@ -81,6 +85,43 @@ export class LearningService {
   ): Observable<CourseEnrollmentDto> {
     return this.http.put<CourseEnrollmentDto>(
       `${this.appConfig.apiBaseUrl}/learning/enrollments/${id}/progress`,
+      request,
+    );
+  }
+
+  getBudgets(fiscalYear?: number): Observable<TrainingBudgetDto[]> {
+    let params = new HttpParams();
+    if (fiscalYear !== undefined) {
+      params = params.set('fiscalYear', String(fiscalYear));
+    }
+    return this.http.get<TrainingBudgetDto[]>(`${this.appConfig.apiBaseUrl}/learning/budgets`, {
+      params,
+    });
+  }
+
+  createBudget(request: CreateTrainingBudgetRequest): Observable<TrainingBudgetDto> {
+    return this.http.post<TrainingBudgetDto>(
+      `${this.appConfig.apiBaseUrl}/learning/budgets`,
+      request,
+    );
+  }
+
+  getThaiSkillDevReports(reportingYear?: number): Observable<TrainingComplianceReportDto[]> {
+    let params = new HttpParams();
+    if (reportingYear !== undefined) {
+      params = params.set('reportingYear', String(reportingYear));
+    }
+    return this.http.get<TrainingComplianceReportDto[]>(
+      `${this.appConfig.apiBaseUrl}/learning/compliance-reports/thai-skill-dev`,
+      { params },
+    );
+  }
+
+  generateThaiSkillDevReport(
+    request: GenerateThaiSkillDevReportRequest,
+  ): Observable<TrainingComplianceReportDto> {
+    return this.http.post<TrainingComplianceReportDto>(
+      `${this.appConfig.apiBaseUrl}/learning/compliance-reports/thai-skill-dev`,
       request,
     );
   }

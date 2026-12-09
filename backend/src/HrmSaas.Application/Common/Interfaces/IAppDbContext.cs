@@ -3,6 +3,7 @@ using HrmSaas.Domain.Attendance;
 using HrmSaas.Domain.Audit;
 using HrmSaas.Domain.Compensation;
 using HrmSaas.Domain.Compliance;
+using HrmSaas.Domain.Contingent;
 using HrmSaas.Domain.Employees;
 using HrmSaas.Domain.Engagement;
 using HrmSaas.Domain.Expenses;
@@ -16,6 +17,7 @@ using HrmSaas.Domain.Payroll;
 using HrmSaas.Domain.Performance;
 using HrmSaas.Domain.Recruitment;
 using HrmSaas.Domain.Workflows;
+using HrmSaas.Domain.Workforce;
 using Microsoft.EntityFrameworkCore;
 
 namespace HrmSaas.Application.Common.Interfaces;
@@ -82,6 +84,8 @@ public interface IAppDbContext
     DbSet<EmployeeSkill> EmployeeSkills { get; }
     DbSet<LearningCourse> LearningCourses { get; }
     DbSet<CourseEnrollment> CourseEnrollments { get; }
+    DbSet<TrainingBudget> TrainingBudgets { get; }
+    DbSet<TrainingComplianceReport> TrainingComplianceReports { get; }
 
     DbSet<ExpenseCategory> ExpenseCategories { get; }
     DbSet<ExpenseClaim> ExpenseClaims { get; }
@@ -126,6 +130,17 @@ public interface IAppDbContext
     DbSet<HrTicketComment> HrTicketComments { get; }
     DbSet<KnowledgeArticle> KnowledgeArticles { get; }
     DbSet<GeneratedHrLetter> GeneratedHrLetters { get; }
+
+    DbSet<HeadcountBudget> HeadcountBudgets { get; }
+    DbSet<KeyPosition> KeyPositions { get; }
+    DbSet<SuccessionCandidate> SuccessionCandidates { get; }
+    DbSet<TalentNineBoxAssessment> TalentNineBoxAssessments { get; }
+    DbSet<InternalJobApplication> InternalJobApplications { get; }
+
+    DbSet<ContractorContract> ContractorContracts { get; }
+    DbSet<WithholdingTaxCertificate> WithholdingTaxCertificates { get; }
+    DbSet<ForeignWorkPermit> ForeignWorkPermits { get; }
+    DbSet<ProjectTimesheet> ProjectTimesheets { get; }
 
     DbSet<AuditLog> AuditLogs { get; }
 

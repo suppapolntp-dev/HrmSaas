@@ -35,6 +35,8 @@ import { OffboardingPageComponent } from './offboarding/pages/offboarding/offboa
 import { LaborRelationsPageComponent } from './labor-relations/pages/labor-relations/labor-relations-page.component';
 import { CompliancePageComponent } from './compliance/pages/compliance/compliance-page.component';
 import { HelpdeskPageComponent } from './helpdesk/pages/helpdesk/helpdesk-page.component';
+import { WorkforcePageComponent } from './workforce/pages/workforce/workforce-page.component';
+import { ContingentPageComponent } from './contingent/pages/contingent/contingent-page.component';
 
 interface KillSwitchTarget {
   name: string;
@@ -72,6 +74,8 @@ const ALL_NEW_PAGES: readonly KillSwitchTarget[] = [
   { name: 'LaborRelationsPageComponent', component: LaborRelationsPageComponent },
   { name: 'CompliancePageComponent', component: CompliancePageComponent },
   { name: 'HelpdeskPageComponent', component: HelpdeskPageComponent },
+  { name: 'WorkforcePageComponent', component: WorkforcePageComponent },
+  { name: 'ContingentPageComponent', component: ContingentPageComponent },
 ];
 
 describe('All 18 New Pages — API: OFF Kill-Switch Verification', () => {

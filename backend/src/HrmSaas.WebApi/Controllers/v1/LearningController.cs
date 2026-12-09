@@ -101,4 +101,42 @@ public sealed class LearningController : ControllerBase
     {
         return Ok(await _learningService.UpdateEnrollmentProgressAsync(id, request, cancellationToken));
     }
+
+    [HttpGet("budgets")]
+    [RequirePermission("portal.learning.read")]
+    public async Task<ActionResult<IReadOnlyList<TrainingBudgetDto>>> GetBudgets(
+        [FromQuery] int? fiscalYear,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await _learningService.GetBudgetsAsync(fiscalYear, cancellationToken));
+    }
+
+    [HttpPost("budgets")]
+    [RequirePermission("learning.compliance.manage")]
+    public async Task<ActionResult<TrainingBudgetDto>> CreateBudget(
+        [FromBody] CreateTrainingBudgetRequest request,
+        CancellationToken cancellationToken)
+    {
+        TrainingBudgetDto created = await _learningService.CreateBudgetAsync(request, cancellationToken);
+        return CreatedAtAction(nameof(GetBudgets), new { id = created.Id }, created);
+    }
+
+    [HttpGet("compliance-reports/thai-skill-dev")]
+    [RequirePermission("portal.learning.read")]
+    public async Task<ActionResult<IReadOnlyList<TrainingComplianceReportDto>>> GetThaiSkillDevReports(
+        [FromQuery] int? reportingYear,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await _learningService.GetThaiSkillDevReportsAsync(reportingYear, cancellationToken));
+    }
+
+    [HttpPost("compliance-reports/thai-skill-dev")]
+    [RequirePermission("learning.compliance.manage")]
+    public async Task<ActionResult<TrainingComplianceReportDto>> GenerateThaiSkillDevReport(
+        [FromBody] GenerateThaiSkillDevReportRequest request,
+        CancellationToken cancellationToken)
+    {
+        TrainingComplianceReportDto created = await _learningService.GenerateThaiSkillDevReportAsync(request, cancellationToken);
+        return CreatedAtAction(nameof(GetThaiSkillDevReports), new { id = created.Id }, created);
+    }
 }
