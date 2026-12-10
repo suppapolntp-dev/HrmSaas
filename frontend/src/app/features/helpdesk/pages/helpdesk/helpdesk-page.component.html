@@ -36,7 +36,6 @@
             </span>
             <span class="ux-kpi-label">คำร้องทั้งหมด</span>
           </div>
-          <span class="ux-kpi-tag">Tickets</span>
         </div>
         <div class="ux-kpi-body">
           <strong class="ux-kpi-val tabular-nums">{{ tickets().length }}</strong>
@@ -52,7 +51,6 @@
             </span>
             <span class="ux-kpi-label">หนังสือรับรอง</span>
           </div>
-          <span class="ux-kpi-tag">Letters</span>
         </div>
         <div class="ux-kpi-body">
           <strong class="ux-kpi-val tabular-nums">{{ letters().length }}</strong>
@@ -68,7 +66,6 @@
             </span>
             <span class="ux-kpi-label">คลังความรู้ FAQ</span>
           </div>
-          <span class="ux-kpi-tag">Articles</span>
         </div>
         <div class="ux-kpi-body">
           <strong class="ux-kpi-val tabular-nums">{{ articles().length }}</strong>
@@ -84,7 +81,6 @@
             </span>
             <span class="ux-kpi-label">นโยบาย SLA</span>
           </div>
-          <span class="ux-kpi-tag">SLA</span>
         </div>
         <div class="ux-kpi-body">
           <strong class="ux-kpi-val tabular-nums">{{ slaPolicies().length }}</strong>
@@ -95,17 +91,17 @@
   }
 
   <nav class="ux-tabs has-divider" role="tablist" aria-label="หมวดหมู่ศูนย์บริการ HR">
-    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'tickets'" (click)="selectTab('tickets')">
+    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'tickets'" (click)="selectTab('tickets'); searchQuery.set('')">
       คำร้อง HR <span class="ux-tab-count tabular-nums">({{ tickets().length }})</span>
     </button>
-    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'letters'" (click)="selectTab('letters')">
+    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'letters'" (click)="selectTab('letters'); searchQuery.set('')">
       หนังสือรับรอง <span class="ux-tab-count tabular-nums">({{ letters().length }})</span>
     </button>
-    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'knowledge'" (click)="selectTab('knowledge')">
+    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'knowledge'" (click)="selectTab('knowledge'); searchQuery.set('')">
       คลังความรู้ FAQ <span class="ux-tab-count tabular-nums">({{ articles().length }})</span>
     </button>
     @if (canManage()) {
-      <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'sla'" (click)="selectTab('sla')">
+      <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'sla'" (click)="selectTab('sla'); searchQuery.set('')">
         นโยบาย SLA <span class="ux-tab-count tabular-nums">({{ slaPolicies().length }})</span>
       </button>
     }
@@ -119,63 +115,139 @@
     emptyDescription="สามารถเปิดคำร้อง HR ขอหนังสือรับรอง หรือดูบทความ FAQ ได้จากปุ่มด้านบน"
     (retry)="loadData()"
   >
-    <div class="ux-toolbar">
-      <span class="ux-inset-key">มุมมองแสดงผล</span>
+    <div class="hd-toolbar">
+      <div class="hd-toolbar-group">
+        <input
+          type="search"
+          class="hd-search focus-ring"
+          [value]="searchQuery()"
+          (input)="searchQuery.set($any($event.target).value)"
+          placeholder="ค้นหาเลขที่ หัวข้อ หรือหมวดหมู่..."
+          aria-label="ค้นหาในศูนย์บริการ HR"
+        />
+        @if (activeTab() === 'tickets') {
+          <div class="ux-view-switch" role="group" aria-label="กรองสถานะคำร้อง">
+            <button type="button" class="ux-view-btn focus-ring" [class.is-active]="ticketStatusFilter() === 'ALL'" (click)="ticketStatusFilter.set('ALL')">ทั้งหมด</button>
+            <button type="button" class="ux-view-btn focus-ring" [class.is-active]="ticketStatusFilter() === 'OPEN'" (click)="ticketStatusFilter.set('OPEN')">กำลังดำเนินการ</button>
+            <button type="button" class="ux-view-btn focus-ring" [class.is-active]="ticketStatusFilter() === 'RESOLVED'" (click)="ticketStatusFilter.set('RESOLVED')">เสร็จสิ้น</button>
+          </div>
+        }
+      </div>
+
       <div class="ux-view-switch" role="group" aria-label="สลับมุมมอง">
-        <button type="button" class="ux-view-btn focus-ring" [class.is-active]="viewMode() === 'CARDS'" (click)="viewMode.set('CARDS')">การ์ด</button>
+        <button type="button" class="ux-view-btn focus-ring" [class.is-active]="viewMode() === 'CARDS'" (click)="viewMode.set('CARDS')">
+          {{ activeTab() === 'tickets' ? 'คิว + รายละเอียด' : 'การ์ด' }}
+        </button>
         <button type="button" class="ux-view-btn focus-ring" [class.is-active]="viewMode() === 'TABLE'" (click)="viewMode.set('TABLE')">ตาราง</button>
       </div>
     </div>
 
     @if (activeTab() === 'tickets') {
       @if (viewMode() === 'CARDS') {
-        <div class="m01-grid">
-          @for (t of tickets(); track t.id) {
-            <article class="m01-card">
-              <div class="m01-body">
-                <div class="m01-stage-top">
-                  <span class="m01-stage-code font-mono">{{ t.ticketNumber }} · {{ t.priority }}</span>
+        <div class="hd-split">
+          <div class="hd-queue" role="list" aria-label="คิวคำร้อง HR">
+            @for (t of filteredTickets(); track t.id) {
+              <button
+                type="button"
+                class="hd-queue-item focus-ring"
+                [class.is-selected]="selectedTicket()?.id === t.id"
+                (click)="selectTicketInline(t)"
+              >
+                <div class="hd-queue-top">
+                  <span class="hd-queue-code font-mono">{{ t.ticketNumber }} · {{ t.priority }}</span>
                   <app-status-indicator [label]="t.status" [tone]="getStatusTone(t.status)" />
                 </div>
-                <div class="m01-head">
-                  <h2 class="m01-title">{{ t.subject }}</h2>
-                  <p class="m01-subtitle">{{ t.requesterEmployeeName }} · {{ t.category }}</p>
+                <h2 class="hd-queue-title">{{ t.subject }}</h2>
+                <p class="hd-queue-sub">{{ t.requesterEmployeeName }} · {{ t.category }}</p>
+              </button>
+            } @empty {
+              <div class="hd-empty-detail">ไม่พบคำร้องที่ตรงกับตัวกรอง</div>
+            }
+          </div>
+
+          @if (selectedTicket(); as t) {
+            <article class="hd-detail-pane">
+              <div class="hd-detail-head">
+                <span class="hd-queue-code font-mono">{{ t.ticketNumber }} · {{ t.category }} · {{ t.priority }}</span>
+                <app-status-indicator [label]="t.status" [tone]="getStatusTone(t.status)" />
+              </div>
+
+              <h2 class="hd-detail-title">{{ t.subject }}</h2>
+              <p class="hd-detail-desc">{{ t.description }}</p>
+
+              <div class="hd-meta-strip">
+                <div class="hd-meta-cell">
+                  <span class="hd-meta-label">ผู้แจ้ง</span>
+                  <span class="hd-meta-value">{{ t.requesterEmployeeName }}</span>
                 </div>
-                <div class="m01-meta-list">
-                  <div class="m01-meta-row">
-                    <span class="m01-meta-key">ผู้รับผิดชอบ</span>
-                    <span class="m01-meta-val">{{ t.assignedToEmployeeName || 'รอมอบหมาย' }}</span>
-                  </div>
-                  @if (t.slaDueAt) {
-                    <div class="m01-meta-row">
-                      <span class="m01-meta-key">กำหนด SLA</span>
-                      <span class="m01-meta-val tabular-nums">{{ formatDate(t.slaDueAt) }}</span>
-                    </div>
-                  }
+                <div class="hd-meta-cell">
+                  <span class="hd-meta-label">ผู้รับผิดชอบ</span>
+                  <span class="hd-meta-value">{{ t.assignedToEmployeeName || 'รอมอบหมาย' }}</span>
                 </div>
-                <div class="card-actions">
-                  <button type="button" class="btn-secondary focus-ring" (click)="openTicketDetail(t)">ดูรายละเอียด / ตอบกลับ</button>
+                <div class="hd-meta-cell">
+                  <span class="hd-meta-label">กำหนด SLA</span>
+                  <span class="hd-meta-value tabular-nums">{{ t.slaDueAt ? formatDate(t.slaDueAt) : '-' }}</span>
                 </div>
               </div>
+
+              @if (canManage()) {
+                <div class="card-actions">
+                  <button type="button" class="btn-secondary focus-ring" (click)="assignTicketToMe(t)">รับเรื่องนี้</button>
+                  <button type="button" class="btn-primary focus-ring" (click)="updateTicketStatus(t, 'RESOLVED')">แก้ไขเสร็จสิ้น</button>
+                  <button type="button" class="btn-secondary focus-ring" (click)="updateTicketStatus(t, 'CLOSED')">ปิดคำร้อง</button>
+                </div>
+              }
+
+              <div class="comment-list">
+                @for (c of ticketComments(); track c.id) {
+                  <div class="comment-item">
+                    <div class="comment-meta">
+                      <strong>{{ c.authorEmployeeName }} {{ c.isInternalNote ? '(บันทึกภายใน)' : '' }}</strong>
+                      <span class="tabular-nums">{{ formatDate(c.postedAt) }}</span>
+                    </div>
+                    <p class="comment-body">{{ c.commentText }}</p>
+                  </div>
+                }
+              </div>
+
+              <form class="drawer-form" [formGroup]="commentForm" (ngSubmit)="submitCommentForm()">
+                @if (drawerError(); as err) {
+                  <app-status-indicator [label]="err" tone="danger" />
+                }
+                <app-form-field label="ตอบกลับคำร้อง" forId="hd-inline-cmt" [required]="true">
+                  <textarea id="hd-inline-cmt" rows="3" class="form-control" formControlName="commentText" placeholder="พิมพ์ข้อความตอบกลับ..."></textarea>
+                </app-form-field>
+                @if (canManage()) {
+                  <label class="checkbox-row">
+                    <input type="checkbox" formControlName="isInternalNote" />
+                    <span>บันทึกภายในสำหรับทีม HR เท่านั้น</span>
+                  </label>
+                }
+                <div class="drawer-footer">
+                  <button type="submit" class="btn-primary focus-ring" [disabled]="isSaving()">{{ isSaving() ? 'กำลังส่ง...' : 'ส่งข้อความ' }}</button>
+                </div>
+              </form>
             </article>
+          } @else {
+            <div class="hd-empty-detail">เลือกคำร้องจากรายการทางซ้าย เพื่อดูรายละเอียดและสนทนา</div>
           }
         </div>
       } @else {
         <app-data-table
           title="รายการคำร้อง HR (Tickets)"
-          [rows]="tickets()"
+          [rows]="filteredTickets()"
           [columns]="ticketColumns"
           [showSortDropdown]="false"
           [page]="ticketPage()"
           [pageSize]="pageSize()"
-          [totalCount]="tickets().length"
+          [totalCount]="filteredTickets().length"
           (pageChange)="ticketPage.set($event)"
         />
       }
     } @else if (activeTab() === 'letters') {
       @if (viewMode() === 'CARDS') {
         <div class="m01-grid">
-          @for (l of letters(); track l.id) {
+          @for (l of filteredLetters(); track l.id) {
             <article class="m01-card">
               <div class="m01-body">
                 <div class="m01-stage-top">
@@ -210,19 +282,19 @@
       } @else {
         <app-data-table
           title="หนังสือรับรองพนักงาน (HR Letters)"
-          [rows]="letters()"
+          [rows]="filteredLetters()"
           [columns]="letterColumns"
           [showSortDropdown]="false"
           [page]="letterPage()"
           [pageSize]="pageSize()"
-          [totalCount]="letters().length"
+          [totalCount]="filteredLetters().length"
           (pageChange)="letterPage.set($event)"
         />
       }
     } @else if (activeTab() === 'knowledge') {
       @if (viewMode() === 'CARDS') {
         <div class="m01-grid">
-          @for (a of articles(); track a.id) {
+          @for (a of filteredArticles(); track a.id) {
             <article class="m01-card">
               <div class="m01-body">
                 <div class="m01-stage-top">
@@ -243,19 +315,19 @@
       } @else {
         <app-data-table
           title="คลังความรู้และคำถามที่พบบ่อย (FAQ)"
-          [rows]="articles()"
+          [rows]="filteredArticles()"
           [columns]="articleColumns"
           [showSortDropdown]="false"
           [page]="articlePage()"
           [pageSize]="pageSize()"
-          [totalCount]="articles().length"
+          [totalCount]="filteredArticles().length"
           (pageChange)="articlePage.set($event)"
         />
       }
     } @else {
       @if (viewMode() === 'CARDS') {
         <div class="m01-grid">
-          @for (s of slaPolicies(); track s.id) {
+          @for (s of filteredSlaPolicies(); track s.id) {
             <article class="m01-card">
               <div class="m01-body">
                 <div class="m01-stage-top">
@@ -283,12 +355,12 @@
       } @else {
         <app-data-table
           title="นโยบาย SLA ศูนย์บริการ HR"
-          [rows]="slaPolicies()"
+          [rows]="filteredSlaPolicies()"
           [columns]="slaColumns"
           [showSortDropdown]="false"
           [page]="slaPage()"
           [pageSize]="pageSize()"
-          [totalCount]="slaPolicies().length"
+          [totalCount]="filteredSlaPolicies().length"
           (pageChange)="slaPage.set($event)"
         />
       }

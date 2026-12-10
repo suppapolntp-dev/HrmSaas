@@ -66,6 +66,8 @@ export class IntegrationsPageComponent implements OnInit {
 
   readonly activeTab = signal<IntegrationsTab>('sso');
   readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
+  readonly glSubView = signal<'mappings' | 'history'>('mappings');
+  readonly searchQuery = signal('');
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly feedbackMessage = signal<string | null>(null);
@@ -110,6 +112,66 @@ export class IntegrationsPageComponent implements OnInit {
     this.glMappings().filter((x) => x.isActive).length,
   );
 
+  readonly filteredSsoConfigs = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    const list = this.ssoConfigs();
+    if (!q) {
+      return list;
+    }
+    return list.filter(
+      (item) =>
+        item.displayName.toLowerCase().includes(q) ||
+        item.providerType.toLowerCase().includes(q) ||
+        item.clientId.toLowerCase().includes(q) ||
+        item.issuerUrl.toLowerCase().includes(q),
+    );
+  });
+
+  readonly filteredBiometricDevices = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    const list = this.biometricDevices();
+    if (!q) {
+      return list;
+    }
+    return list.filter(
+      (d) =>
+        d.deviceName.toLowerCase().includes(q) ||
+        d.deviceCode.toLowerCase().includes(q) ||
+        d.vendor.toLowerCase().includes(q) ||
+        (d.branchName ?? '').toLowerCase().includes(q) ||
+        (d.ipAddress ?? '').toLowerCase().includes(q),
+    );
+  });
+
+  readonly filteredGlMappings = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    const list = this.glMappings();
+    if (!q) {
+      return list;
+    }
+    return list.filter(
+      (m) =>
+        m.glAccountCode.toLowerCase().includes(q) ||
+        m.glAccountName.toLowerCase().includes(q) ||
+        m.payrollComponentCode.toLowerCase().includes(q) ||
+        m.targetSystem.toLowerCase().includes(q),
+    );
+  });
+
+  readonly filteredExportLogs = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    const list = this.exportLogs();
+    if (!q) {
+      return list;
+    }
+    return list.filter(
+      (l) =>
+        l.targetSystem.toLowerCase().includes(q) ||
+        l.periodCode.toLowerCase().includes(q) ||
+        l.status.toLowerCase().includes(q),
+    );
+  });
+
   readonly isEmptyCurrentTab = computed(() => {
     const tab = this.activeTab();
     if (tab === 'sso') {
@@ -119,7 +181,10 @@ export class IntegrationsPageComponent implements OnInit {
       return this.biometricDevices().length === 0;
     }
     if (tab === 'gl') {
-      return this.glMappings().length === 0 && this.exportLogs().length === 0;
+      if (this.glSubView() === 'mappings') {
+        return this.glMappings().length === 0;
+      }
+      return this.exportLogs().length === 0;
     }
     return false;
   });

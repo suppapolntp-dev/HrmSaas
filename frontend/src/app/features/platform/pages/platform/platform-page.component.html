@@ -46,7 +46,6 @@
             </span>
             <span class="ux-kpi-label">แพ็กเกจ SaaS</span>
           </div>
-          <span class="ux-kpi-tag">Plans</span>
         </div>
         <div class="ux-kpi-body">
           <strong class="ux-kpi-val tabular-nums">{{ activePlansCount() }}</strong>
@@ -62,7 +61,6 @@
             </span>
             <span class="ux-kpi-label">องค์กรลูกค้า</span>
           </div>
-          <span class="ux-kpi-tag">Tenants</span>
         </div>
         <div class="ux-kpi-body">
           <strong class="ux-kpi-val tabular-nums">{{ subscriptions().length }}</strong>
@@ -78,7 +76,6 @@
             </span>
             <span class="ux-kpi-label">พนักงาน Active รวม</span>
           </div>
-          <span class="ux-kpi-tag">Seats</span>
         </div>
         <div class="ux-kpi-body">
           <strong class="ux-kpi-val tabular-nums">{{ totalActiveEmployees() }}</strong>
@@ -94,7 +91,6 @@
             </span>
             <span class="ux-kpi-label">มูลค่าบิลรวม</span>
           </div>
-          <span class="ux-kpi-tag">Billing</span>
         </div>
         <div class="ux-kpi-body">
           <strong class="ux-kpi-val tabular-nums">{{ formatCurrency(totalBillingAmount()) }}</strong>
@@ -200,50 +196,46 @@
 
     @if (activeTab() === 'plans') {
       @if (viewMode() === 'CARDS') {
-        <div class="m01-grid">
+        <div class="pl-tier-grid">
           @for (plan of plans(); track plan.id) {
-            <article class="m01-card">
-              <div class="m01-body">
-                <div class="m01-stage-top">
-                  <span class="m01-stage-code font-mono">{{ plan.code }}</span>
+            <article class="pl-tier-card">
+              <div class="section-stack">
+                <div class="pl-tier-top">
+                  <span class="pl-tier-code font-mono">{{ plan.code }}</span>
                   <app-status-indicator
                     [label]="plan.isActive ? 'เปิดใช้งาน' : 'ปิดใช้งาน'"
                     [tone]="plan.isActive ? 'success' : 'danger'"
                   />
                 </div>
-                <div class="m01-head">
-                  <h3 class="m01-title">{{ plan.name }}</h3>
-                  <p class="m01-subtitle tabular-nums">
-                    พื้นฐาน {{ formatCurrency(plan.baseMonthlyFee) }} + {{ formatCurrency(plan.monthlyPricePerSeat) }} / ที่นั่ง / เดือน
-                  </p>
+                <h3 class="pl-tier-name">{{ plan.name }}</h3>
+                <div class="pl-tier-price-row">
+                  <strong class="pl-tier-price tabular-nums">{{ formatCurrency(plan.baseMonthlyFee) }}</strong>
+                  <span class="pl-tier-unit tabular-nums">/ เดือน + {{ formatCurrency(plan.monthlyPricePerSeat) }} / ที่นั่ง</span>
                 </div>
                 <div class="m01-meta-list">
                   <div class="m01-meta-row">
                     <span class="m01-meta-key">โควตาพนักงานสูงสุด</span>
                     <span class="m01-meta-val tabular-nums">{{ plan.maxEmployees }} คน</span>
                   </div>
-                  <div class="m01-meta-row">
-                    <span class="m01-meta-key">โมดูลที่รวม</span>
-                    <span class="m01-meta-val tabular-nums">{{ splitModules(plan.includedModulesCsv).length }} โมดูล</span>
-                  </div>
                 </div>
-                <div class="module-list">
+                <ul class="pl-feature-list" aria-label="โมดูลที่รวมในแพ็กเกจ">
                   @for (mod of splitModules(plan.includedModulesCsv); track mod) {
-                    <span class="module-chip font-mono">{{ mod }}</span>
+                    <li class="pl-feature-item font-mono">
+                      <svg class="pl-feature-check" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                      <span>{{ mod }}</span>
+                    </li>
                   }
-                </div>
-                @if (canManage()) {
-                  <div class="m01-actions">
-                    <button
-                      type="button"
-                      class="btn-secondary focus-ring"
-                      (click)="openEditPlanDrawer(plan)"
-                    >
-                      แก้ไขแพ็กเกจ
-                    </button>
-                  </div>
-                }
+                </ul>
               </div>
+              @if (canManage()) {
+                <button
+                  type="button"
+                  class="btn-secondary focus-ring"
+                  (click)="openEditPlanDrawer(plan)"
+                >
+                  แก้ไขแพ็กเกจ
+                </button>
+              }
             </article>
           }
         </div>
@@ -309,47 +301,38 @@
       }
     } @else if (activeTab() === 'flags') {
       @if (viewMode() === 'CARDS') {
-        <div class="m01-grid">
+        <div class="pl-flag-list" role="list" aria-label="Feature Flags รายองค์กร">
           @for (flag of filteredFeatureFlags(); track flag.id) {
-            <article class="m01-card">
-              <div class="m01-body">
-                <div class="m01-stage-top">
-                  <span class="m01-stage-code font-mono">{{ flag.tenantCode }}</span>
+            <div class="pl-flag-row" role="listitem">
+              <div class="pl-flag-info">
+                <div class="pl-flag-head">
+                  <span class="pl-flag-key font-mono">{{ flag.moduleKey }}</span>
                   <app-status-indicator
                     [label]="flag.isEnabled ? 'เปิดใช้งาน' : 'ปิดใช้งาน'"
                     [tone]="flag.isEnabled ? 'success' : 'danger'"
                   />
                 </div>
-                <div class="m01-head">
-                  <h3 class="m01-title font-mono">{{ flag.moduleKey }}</h3>
-                  <p class="m01-subtitle">{{ flag.tenantName }}</p>
-                </div>
-                <div class="m01-meta-list">
-                  <div class="m01-meta-row">
-                    <span class="m01-meta-key">เหตุผล</span>
-                    <span class="m01-meta-val">{{ flag.updatedReason || '-' }}</span>
-                  </div>
-                </div>
-                @if (canManage()) {
-                  <div class="m01-actions action-row">
-                    <button
-                      type="button"
-                      class="btn-secondary focus-ring"
-                      (click)="toggleFeatureFlag(flag)"
-                    >
-                      {{ flag.isEnabled ? 'ปิดโมดูล' : 'เปิดโมดูล' }}
-                    </button>
-                    <button
-                      type="button"
-                      class="btn-secondary focus-ring"
-                      (click)="openFlagDrawer(flag)"
-                    >
-                      แก้ไขเหตุผล
-                    </button>
-                  </div>
-                }
+                <span class="pl-flag-sub">{{ flag.tenantName }} ({{ flag.tenantCode }}) · {{ flag.updatedReason || 'ไม่มีหมายเหตุ' }}</span>
               </div>
-            </article>
+              @if (canManage()) {
+                <div class="pl-flag-actions">
+                  <button
+                    type="button"
+                    class="btn-secondary focus-ring"
+                    (click)="openFlagDrawer(flag)"
+                  >
+                    แก้ไขเหตุผล
+                  </button>
+                  <button
+                    type="button"
+                    [class]="flag.isEnabled ? 'btn-secondary focus-ring' : 'btn-primary focus-ring'"
+                    (click)="toggleFeatureFlag(flag)"
+                  >
+                    {{ flag.isEnabled ? 'ปิดโมดูล' : 'เปิดโมดูล' }}
+                  </button>
+                </div>
+              }
+            </div>
           }
         </div>
       } @else {

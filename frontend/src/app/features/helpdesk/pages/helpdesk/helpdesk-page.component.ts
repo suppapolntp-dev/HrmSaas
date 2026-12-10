@@ -63,6 +63,8 @@ export class HelpdeskPageComponent implements OnInit {
 
   readonly activeTab = signal<HelpdeskTab>('tickets');
   readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
+  readonly searchQuery = signal('');
+  readonly ticketStatusFilter = signal<'ALL' | 'OPEN' | 'RESOLVED'>('ALL');
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly feedbackSuccess = signal<string | null>(null);
@@ -108,6 +110,62 @@ export class HelpdeskPageComponent implements OnInit {
     if (tab === 'letters') return this.letters().length === 0;
     if (tab === 'knowledge') return this.articles().length === 0;
     return this.slaPolicies().length === 0;
+  });
+
+  readonly filteredTickets = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    const statusFilter = this.ticketStatusFilter();
+    return this.tickets().filter((t) => {
+      const s = t.status.toUpperCase();
+      if (statusFilter === 'OPEN' && s !== 'OPEN' && s !== 'IN_PROGRESS' && s !== 'WAITING_EMPLOYEE') {
+        return false;
+      }
+      if (statusFilter === 'RESOLVED' && s !== 'RESOLVED' && s !== 'CLOSED') {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        t.ticketNumber.toLowerCase().includes(q) ||
+        t.subject.toLowerCase().includes(q) ||
+        t.requesterEmployeeName.toLowerCase().includes(q) ||
+        t.category.toLowerCase().includes(q)
+      );
+    });
+  });
+
+  readonly filteredLetters = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    if (!q) return this.letters();
+    return this.letters().filter(
+      (l) =>
+        l.letterNumber.toLowerCase().includes(q) ||
+        l.letterType.toLowerCase().includes(q) ||
+        l.employeeName.toLowerCase().includes(q) ||
+        l.purpose.toLowerCase().includes(q),
+    );
+  });
+
+  readonly filteredArticles = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    if (!q) return this.articles();
+    return this.articles().filter(
+      (a) =>
+        a.code.toLowerCase().includes(q) ||
+        a.title.toLowerCase().includes(q) ||
+        a.category.toLowerCase().includes(q) ||
+        a.summary.toLowerCase().includes(q),
+    );
+  });
+
+  readonly filteredSlaPolicies = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    if (!q) return this.slaPolicies();
+    return this.slaPolicies().filter(
+      (s) =>
+        s.code.toLowerCase().includes(q) ||
+        s.name.toLowerCase().includes(q) ||
+        s.category.toLowerCase().includes(q),
+    );
   });
 
   readonly categoryOptions: readonly SelectDropdownOption[] = [
@@ -330,12 +388,21 @@ export class HelpdeskPageComponent implements OnInit {
       });
   }
 
+  selectTicketInline(ticket: HrTicketDto): void {
+    this.loadTicketDetailData(ticket);
+    this.isTicketDetailOpen.set(false);
+  }
+
   openTicketDetail(ticket: HrTicketDto): void {
+    this.loadTicketDetailData(ticket);
+    this.isTicketDetailOpen.set(true);
+  }
+
+  private loadTicketDetailData(ticket: HrTicketDto): void {
     this.selectedTicket.set(ticket);
     this.ticketComments.set([]);
     this.drawerError.set(null);
     this.commentForm.reset({ commentText: '', isInternalNote: false });
-    this.isTicketDetailOpen.set(true);
 
     this.helpdeskService
       .getTicketComments(ticket.id)

@@ -72,6 +72,8 @@ export class CustomizationPageComponent implements OnInit {
 
   readonly isCustomFieldDrawerOpen = signal(false);
   readonly isWebhookDrawerOpen = signal(false);
+  readonly isLogDrawerOpen = signal(false);
+  readonly selectedDeliveryLog = signal<WebhookDeliveryLogDto | null>(null);
   readonly isSubmitting = signal(false);
   readonly testingWebhookId = signal<string | null>(null);
   readonly formError = signal<string | null>(null);
@@ -84,6 +86,19 @@ export class CustomizationPageComponent implements OnInit {
   readonly canManage = computed(() =>
     this.authSessionStore.hasPermission('settings.customization.manage'),
   );
+
+  openDeliveryLogDrawer(log: WebhookDeliveryLogDto): void {
+    this.selectedDeliveryLog.set(log);
+    this.isLogDrawerOpen.set(true);
+  }
+
+  formatPayloadJson(raw: string): string {
+    try {
+      return JSON.stringify(JSON.parse(raw), null, 2);
+    } catch {
+      return raw;
+    }
+  }
 
   readonly entityFilterOptions: readonly SelectDropdownOption[] = [
     { value: '', label: 'ทุกเอนทิตี (All Entities)' },

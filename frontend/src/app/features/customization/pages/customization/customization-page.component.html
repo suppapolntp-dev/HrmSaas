@@ -38,7 +38,6 @@
             </span>
             <span class="ux-kpi-label">ฟิลด์เสริมทั้งหมด</span>
           </div>
-          <span class="ux-kpi-tag">Schema</span>
         </div>
         <div class="ux-kpi-body">
           <strong class="ux-kpi-val tabular-nums">{{ customFields().length }}</strong>
@@ -54,7 +53,6 @@
             </span>
             <span class="ux-kpi-label">Webhooks ที่เปิดใช้งาน</span>
           </div>
-          <span class="ux-kpi-tag">Endpoints</span>
         </div>
         <div class="ux-kpi-body">
           <strong class="ux-kpi-val tabular-nums">{{ activeWebhookCount() }}</strong>
@@ -70,7 +68,6 @@
             </span>
             <span class="ux-kpi-label">ประวัติการส่งล่าสุด</span>
           </div>
-          <span class="ux-kpi-tag">Delivery</span>
         </div>
         <div class="ux-kpi-body">
           <strong class="ux-kpi-val tabular-nums">{{ deliveryLogs().length }}</strong>
@@ -86,7 +83,6 @@
             </span>
             <span class="ux-kpi-label">อัตราการส่งสำเร็จ</span>
           </div>
-          <span class="ux-kpi-tag">Health</span>
         </div>
         <div class="ux-kpi-body">
           <strong class="ux-kpi-val tabular-nums">{{ successfulDeliveryRate() }}%</strong>
@@ -181,59 +177,44 @@
 
     @if (activeTab() === 'custom-fields') {
       @if (viewMode() === 'CARDS') {
-        <div class="m01-grid">
+        <div class="cs-list-panel" role="list" aria-label="รายการฟิลด์เสริม">
           @for (item of filteredCustomFields(); track item.id) {
-            <article class="m01-card">
-              <div class="m01-body">
-                <div class="m01-stage-top">
-                  <span class="m01-stage-code font-mono">{{ item.entityName }}</span>
+            <div class="cs-list-row" role="listitem">
+              <div class="cs-row-main">
+                <div class="cs-row-top">
+                  <span class="cs-row-title">{{ item.displayLabel }}</span>
+                  <span class="cs-row-code font-mono">{{ item.fieldKey }}</span>
                   <app-status-indicator
                     [label]="getActiveLabel(item.isActive)"
                     [tone]="getActiveTone(item.isActive)"
                   />
                 </div>
-                <div class="m01-head">
-                  <h3 class="m01-title">{{ item.displayLabel }}</h3>
-                  <p class="m01-subtitle font-mono">{{ item.fieldKey }}</p>
+                <div class="cs-row-sub">
+                  <span class="font-mono">{{ item.entityName }}</span> ·
+                  <span class="font-mono">{{ item.dataType }}</span> ·
+                  <span>{{ item.isRequired ? 'บังคับกรอก' : 'ไม่บังคับ' }}</span> ·
+                  <span class="tabular-nums">ลำดับ {{ item.sortOrder }}</span>
                 </div>
-                <div class="m01-meta-list">
-                  <div class="m01-meta-row">
-                    <span class="m01-meta-key">ชนิดข้อมูล</span>
-                    <span class="m01-meta-val font-mono">{{ item.dataType }}</span>
-                  </div>
-                  <div class="m01-meta-row">
-                    <span class="m01-meta-key">บังคับกรอก</span>
-                    <span class="m01-meta-val">{{ item.isRequired ? 'บังคับ' : 'ไม่บังคับ' }}</span>
-                  </div>
-                  <div class="m01-meta-row">
-                    <span class="m01-meta-key">ลำดับการแสดงผล</span>
-                    <span class="m01-meta-val tabular-nums">{{ item.sortOrder }}</span>
-                  </div>
-                  <div class="m01-meta-row">
-                    <span class="m01-meta-key">Validation Schema</span>
-                    <span class="m01-meta-val font-mono schema-preview">{{ item.validationSchemaJson }}</span>
-                  </div>
-                </div>
-                @if (canManage()) {
-                  <div class="m01-actions action-row">
-                    <button
-                      type="button"
-                      class="btn-secondary focus-ring"
-                      (click)="toggleCustomField(item)"
-                    >
-                      {{ item.isActive ? 'ปิดใช้งาน' : 'เปิดใช้งาน' }}
-                    </button>
-                    <button
-                      type="button"
-                      class="btn-secondary focus-ring"
-                      (click)="deleteCustomField(item)"
-                    >
-                      ลบฟิลด์
-                    </button>
-                  </div>
-                }
               </div>
-            </article>
+              @if (canManage()) {
+                <div class="cs-row-right">
+                  <button
+                    type="button"
+                    class="btn-secondary focus-ring"
+                    (click)="toggleCustomField(item)"
+                  >
+                    {{ item.isActive ? 'ปิดใช้งาน' : 'เปิดใช้งาน' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-secondary focus-ring"
+                    (click)="deleteCustomField(item)"
+                  >
+                    ลบฟิลด์
+                  </button>
+                </div>
+              }
+            </div>
           }
         </div>
       } @else {
@@ -248,7 +229,7 @@
       }
     } @else if (activeTab() === 'webhooks') {
       @if (viewMode() === 'CARDS') {
-        <div class="m01-grid">
+        <div class="cs-endpoint-grid">
           @for (item of webhooks(); track item.id) {
             <article class="m01-card">
               <div class="m01-body">
@@ -308,33 +289,33 @@
       }
     } @else {
       @if (viewMode() === 'CARDS') {
-        <div class="m01-grid">
+        <div class="cs-list-panel" role="list" aria-label="ประวัติการส่ง Webhook">
           @for (log of deliveryLogs(); track log.id) {
-            <article class="m01-card">
-              <div class="m01-body">
-                <div class="m01-stage-top">
-                  <span class="m01-stage-code font-mono tabular-nums">HTTP {{ log.httpStatusCode }}</span>
+            <div class="cs-list-row" role="listitem">
+              <div class="cs-row-main">
+                <div class="cs-row-top">
+                  <span class="cs-row-title">{{ log.webhookName }}</span>
+                  <span class="cs-row-code font-mono">{{ log.eventType }}</span>
                   <app-status-indicator
                     [label]="getDeliveryLabel(log.isSuccess)"
                     [tone]="getDeliveryTone(log.isSuccess)"
                   />
                 </div>
-                <div class="m01-head">
-                  <h3 class="m01-title">{{ log.webhookName }}</h3>
-                  <p class="m01-subtitle font-mono">{{ log.eventType }}</p>
-                </div>
-                <div class="m01-meta-list">
-                  <div class="m01-meta-row">
-                    <span class="m01-meta-key">เวลาที่ส่ง</span>
-                    <span class="m01-meta-val tabular-nums">{{ formatDateTime(log.attemptedAtUtc) }}</span>
-                  </div>
-                  <div class="m01-meta-row">
-                    <span class="m01-meta-key">Payload</span>
-                    <span class="m01-meta-val font-mono schema-preview">{{ log.payloadJson }}</span>
-                  </div>
+                <div class="cs-row-sub tabular-nums">
+                  <span class="font-mono">HTTP {{ log.httpStatusCode }}</span> ·
+                  <span>{{ formatDateTime(log.attemptedAtUtc) }}</span>
                 </div>
               </div>
-            </article>
+              <div class="cs-row-right">
+                <button
+                  type="button"
+                  class="btn-secondary focus-ring"
+                  (click)="openDeliveryLogDrawer(log)"
+                >
+                  ดู Payload JSON
+                </button>
+              </div>
+            </div>
           }
         </div>
       } @else {
@@ -501,5 +482,26 @@
         </button>
       </div>
     </form>
+  </app-slide-drawer>
+
+  <app-slide-drawer
+    [isOpen]="isLogDrawerOpen()"
+    [title]="selectedDeliveryLog()?.webhookName || 'รายละเอียด Webhook Payload'"
+    [subtitle]="selectedDeliveryLog()?.eventType || ''"
+    (closed)="isLogDrawerOpen.set(false)"
+  >
+    @if (selectedDeliveryLog(); as log) {
+      <div class="drawer-form">
+        <div class="cs-row-top">
+          <span class="cs-row-code font-mono tabular-nums">HTTP {{ log.httpStatusCode }}</span>
+          <app-status-indicator
+            [label]="getDeliveryLabel(log.isSuccess)"
+            [tone]="getDeliveryTone(log.isSuccess)"
+          />
+          <span class="cs-row-code tabular-nums">{{ formatDateTime(log.attemptedAtUtc) }}</span>
+        </div>
+        <pre class="cs-json-pre font-mono">{{ formatPayloadJson(log.payloadJson) }}</pre>
+      </div>
+    }
   </app-slide-drawer>
 </section>
