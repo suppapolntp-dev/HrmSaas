@@ -434,117 +434,159 @@
     <ng-template #activeCell let-row><app-status-indicator [label]="row.isActive ? 'ใช้งาน' : 'ปิด'" [tone]="row.isActive ? 'success' : 'neutral'" /></ng-template>
   </app-state-container>
 
-  <app-slide-drawer [isOpen]="activeDrawer() === 'claim'" title="ยื่นคำขอเบิกค่าใช้จ่าย" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="claimForm" (ngSubmit)="submitClaim()">
+  <app-slide-drawer [isOpen]="activeDrawer() === 'claim'" title="ยื่นคำขอเบิกค่าใช้จ่าย" size="sm" (closed)="activeDrawer.set(null)">
+    <form id="exp-claim-form" class="drawer-form" [formGroup]="claimForm" (ngSubmit)="submitClaim()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="หมวดหมู่ค่าใช้จ่าย" [required]="true" [control]="claimForm.controls.expenseCategoryId">
-        <app-select-dropdown ariaLabel="หมวดหมู่ค่าใช้จ่าย" [options]="categoryOptions()" formControlName="expenseCategoryId" />
+      <app-form-field label="หมวดหมู่ค่าใช้จ่าย" forId="exp-cat" [required]="true" [control]="claimForm.controls.expenseCategoryId">
+        <app-select-dropdown inputId="exp-cat" ariaLabel="หมวดหมู่ค่าใช้จ่าย" [options]="categoryOptions()" formControlName="expenseCategoryId" />
       </app-form-field>
-      <app-form-field label="วันที่เกิดค่าใช้จ่าย" [required]="true" [control]="claimForm.controls.expenseDate">
-        <input type="date" class="field-input focus-ring" formControlName="expenseDate" />
-      </app-form-field>
-      <app-form-field label="จำนวนเงิน (บาท)" [required]="true" [control]="claimForm.controls.amount">
-        <input type="number" step="0.01" class="field-input focus-ring" formControlName="amount" />
-      </app-form-field>
-      <app-form-field label="รายละเอียด" [required]="true" [control]="claimForm.controls.description">
-        <textarea rows="3" class="field-input focus-ring" formControlName="description"></textarea>
-      </app-form-field>
-      <app-form-field label="เลขที่ใบเสร็จ / อ้างอิง" [control]="claimForm.controls.receiptReference">
-        <input class="field-input focus-ring" formControlName="receiptReference" />
-      </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">ส่งคำขอเบิก</button>
+      <div class="form-grid-2">
+        <app-form-field label="วันที่เกิดค่าใช้จ่าย" forId="exp-date" [required]="true" [control]="claimForm.controls.expenseDate">
+          <input id="exp-date" type="date" class="form-control tabular-nums focus-ring" formControlName="expenseDate" />
+        </app-form-field>
+        <app-form-field label="สกุลเงิน" forId="exp-cur" [required]="true" [control]="claimForm.controls.currency">
+          <input id="exp-cur" type="text" maxlength="8" class="form-control font-mono focus-ring" formControlName="currency" placeholder="THB" />
+        </app-form-field>
       </div>
+      <div class="form-grid-2">
+        <app-form-field label="จำนวนเงิน" forId="exp-amt" [required]="true" [control]="claimForm.controls.amount">
+          <input id="exp-amt" type="number" min="0.01" step="0.01" class="form-control tabular-nums focus-ring" formControlName="amount" />
+        </app-form-field>
+        <app-form-field label="เลขที่ใบเสร็จ / อ้างอิง" forId="exp-ref" [control]="claimForm.controls.receiptReference">
+          <input id="exp-ref" class="form-control font-mono focus-ring" formControlName="receiptReference" />
+        </app-form-field>
+      </div>
+      <app-form-field label="รายละเอียด" forId="exp-desc" [required]="true" [control]="claimForm.controls.description">
+        <textarea id="exp-desc" rows="3" class="form-control focus-ring" formControlName="description"></textarea>
+      </app-form-field>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="exp-claim-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">ส่งคำขอเบิก</button>
+    </div>
   </app-slide-drawer>
 
-  <app-slide-drawer [isOpen]="activeDrawer() === 'category'" title="เพิ่มหมวดหมู่ค่าใช้จ่าย" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="categoryForm" (ngSubmit)="submitCategory()">
+  <app-slide-drawer [isOpen]="activeDrawer() === 'category'" title="เพิ่มหมวดหมู่ค่าใช้จ่าย" size="sm" (closed)="activeDrawer.set(null)">
+    <form id="exp-cat-form" class="drawer-form" [formGroup]="categoryForm" (ngSubmit)="submitCategory()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="รหัสหมวดหมู่" [required]="true" [control]="categoryForm.controls.code">
-        <input class="field-input focus-ring" formControlName="code" placeholder="TRAVEL" />
+      <app-form-field label="รหัสหมวดหมู่" forId="ecat-code" [required]="true" [control]="categoryForm.controls.code">
+        <input id="ecat-code" class="form-control font-mono focus-ring" formControlName="code" placeholder="TRAVEL" />
       </app-form-field>
-      <app-form-field label="ชื่อหมวดหมู่" [required]="true" [control]="categoryForm.controls.name">
-        <input class="field-input focus-ring" formControlName="name" />
+      <app-form-field label="ชื่อหมวดหมู่" forId="ecat-name" [required]="true" [control]="categoryForm.controls.name">
+        <input id="ecat-name" class="form-control focus-ring" formControlName="name" />
       </app-form-field>
-      <app-form-field label="เพดานต่อครั้ง (ไม่บังคับ)" [control]="categoryForm.controls.maxAmountPerClaim">
-        <input type="number" class="field-input focus-ring" formControlName="maxAmountPerClaim" />
+      <app-form-field label="เพดานต่อครั้ง (ไม่บังคับ)" forId="ecat-max" [control]="categoryForm.controls.maxAmountPerClaim">
+        <input id="ecat-max" type="number" min="0" class="form-control tabular-nums focus-ring" formControlName="maxAmountPerClaim" />
       </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกหมวดหมู่</button>
-      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" formControlName="requiresReceipt" />
+        <span>ต้องแนบใบเสร็จรับเงิน</span>
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" formControlName="isActive" />
+        <span>เปิดใช้งานหมวดหมู่นี้ทันที</span>
+      </label>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="exp-cat-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกหมวดหมู่</button>
+    </div>
   </app-slide-drawer>
 
-  <app-slide-drawer [isOpen]="activeDrawer() === 'rate'" title="เพิ่มอัตราค่าน้ำมัน/เบี้ยเลี้ยง" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="rateForm" (ngSubmit)="submitRate()">
+  <app-slide-drawer [isOpen]="activeDrawer() === 'rate'" title="เพิ่มอัตราค่าน้ำมัน/เบี้ยเลี้ยง" size="sm" (closed)="activeDrawer.set(null)">
+    <form id="exp-rate-form" class="drawer-form" [formGroup]="rateForm" (ngSubmit)="submitRate()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="รหัสเรต" [required]="true" [control]="rateForm.controls.code">
-        <input class="field-input focus-ring" formControlName="code" placeholder="MILE-CAR" />
-      </app-form-field>
-      <app-form-field label="ชื่ออัตรา" [required]="true" [control]="rateForm.controls.name">
-        <input class="field-input focus-ring" formControlName="name" />
-      </app-form-field>
-      <app-form-field label="ประเภท" [required]="true" [control]="rateForm.controls.rateType">
-        <app-select-dropdown ariaLabel="ประเภท" [options]="rateTypeOptions" formControlName="rateType" />
-      </app-form-field>
-      <app-form-field label="อัตรา (บาท)" [required]="true" [control]="rateForm.controls.rateAmount">
-        <input type="number" step="0.5" class="field-input focus-ring" formControlName="rateAmount" />
-      </app-form-field>
-      <app-form-field label="มีผลตั้งแต่วันที่" [required]="true" [control]="rateForm.controls.effectiveFrom">
-        <input type="date" class="field-input focus-ring" formControlName="effectiveFrom" />
-      </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกเรต</button>
+      <div class="form-grid-2">
+        <app-form-field label="รหัสเรต" forId="rate-code" [required]="true" [control]="rateForm.controls.code">
+          <input id="rate-code" class="form-control font-mono focus-ring" formControlName="code" placeholder="MILE-CAR" />
+        </app-form-field>
+        <app-form-field label="ประเภท" forId="rate-type" [required]="true" [control]="rateForm.controls.rateType">
+          <app-select-dropdown inputId="rate-type" ariaLabel="ประเภท" [options]="rateTypeOptions" formControlName="rateType" />
+        </app-form-field>
       </div>
+      <app-form-field label="ชื่ออัตรา" forId="rate-name" [required]="true" [control]="rateForm.controls.name">
+        <input id="rate-name" class="form-control focus-ring" formControlName="name" />
+      </app-form-field>
+      <div class="form-grid-2">
+        <app-form-field label="อัตรา" forId="rate-amt" [required]="true" [control]="rateForm.controls.rateAmount">
+          <input id="rate-amt" type="number" min="0" step="0.5" class="form-control tabular-nums focus-ring" formControlName="rateAmount" />
+        </app-form-field>
+        <app-form-field label="สกุลเงิน" forId="rate-cur" [required]="true" [control]="rateForm.controls.currency">
+          <input id="rate-cur" type="text" maxlength="8" class="form-control font-mono focus-ring" formControlName="currency" placeholder="THB" />
+        </app-form-field>
+      </div>
+      <div class="form-grid-2">
+        <app-form-field label="มีผลตั้งแต่วันที่" forId="rate-from" [required]="true" [control]="rateForm.controls.effectiveFrom">
+          <input id="rate-from" type="date" class="form-control tabular-nums focus-ring" formControlName="effectiveFrom" />
+        </app-form-field>
+        <app-form-field label="วันสิ้นสุด (ถ้ามี)" forId="rate-to" [control]="rateForm.controls.effectiveTo">
+          <input id="rate-to" type="date" class="form-control tabular-nums focus-ring" formControlName="effectiveTo" />
+        </app-form-field>
+      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" formControlName="isActive" />
+        <span>เปิดใช้งานอัตรานี้ทันที</span>
+      </label>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="exp-rate-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกเรต</button>
+    </div>
   </app-slide-drawer>
 
-  <app-slide-drawer [isOpen]="activeDrawer() === 'advance'" title="ขอเบิกเงินทดรองจ่าย (Cash Advance)" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="advanceForm" (ngSubmit)="submitAdvance()">
+  <app-slide-drawer [isOpen]="activeDrawer() === 'advance'" title="ขอเบิกเงินทดรองจ่าย (Cash Advance)" size="sm" (closed)="activeDrawer.set(null)">
+    <form id="exp-adv-form" class="drawer-form" [formGroup]="advanceForm" (ngSubmit)="submitAdvance()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="วัตถุประสงค์" [required]="true" [control]="advanceForm.controls.purpose">
-        <textarea rows="3" class="field-input focus-ring" formControlName="purpose"></textarea>
+      <app-form-field label="วัตถุประสงค์" forId="adv-purp" [required]="true" [control]="advanceForm.controls.purpose">
+        <textarea id="adv-purp" rows="3" class="form-control focus-ring" formControlName="purpose"></textarea>
       </app-form-field>
-      <app-form-field label="จำนวนเงินที่ขอ (บาท)" [required]="true" [control]="advanceForm.controls.requestedAmount">
-        <input type="number" step="100" class="field-input focus-ring" formControlName="requestedAmount" />
-      </app-form-field>
-      <app-form-field label="วันที่ต้องใช้เงิน" [required]="true" [control]="advanceForm.controls.neededByDate">
-        <input type="date" class="field-input focus-ring" formControlName="neededByDate" />
-      </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">ส่งคำขอ</button>
+      <div class="form-grid-2">
+        <app-form-field label="จำนวนเงินที่ขอ" forId="adv-amt" [required]="true" [control]="advanceForm.controls.requestedAmount">
+          <input id="adv-amt" type="number" min="1" step="100" class="form-control tabular-nums focus-ring" formControlName="requestedAmount" />
+        </app-form-field>
+        <app-form-field label="สกุลเงิน" forId="adv-cur" [required]="true" [control]="advanceForm.controls.currency">
+          <input id="adv-cur" type="text" maxlength="8" class="form-control font-mono focus-ring" formControlName="currency" placeholder="THB" />
+        </app-form-field>
       </div>
+      <app-form-field label="วันที่ต้องใช้เงิน" forId="adv-date" [required]="true" [control]="advanceForm.controls.neededByDate">
+        <input id="adv-date" type="date" class="form-control tabular-nums focus-ring" formControlName="neededByDate" />
+      </app-form-field>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="exp-adv-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">ส่งคำขอ</button>
+    </div>
   </app-slide-drawer>
 
-  <app-slide-drawer [isOpen]="activeDrawer() === 'settle'" title="เคลียร์บิลเงินทดรองจ่าย" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="settleForm" (ngSubmit)="submitSettle()">
+  <app-slide-drawer [isOpen]="activeDrawer() === 'settle'" title="เคลียร์บิลเงินทดรองจ่าย" size="sm" (closed)="activeDrawer.set(null)">
+    <form id="exp-settle-form" class="drawer-form" [formGroup]="settleForm" (ngSubmit)="submitSettle()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="ยอดใช้จ่ายจริงตามใบเสร็จ (บาท)" [required]="true" [control]="settleForm.controls.totalSpentAmount">
-        <input type="number" step="0.01" class="field-input focus-ring" formControlName="totalSpentAmount" />
+      @if (selectedAdvance(); as adv) {
+        <div class="drawer-context-card">
+          <strong class="drawer-context-title font-mono tabular-nums">{{ adv.advanceNumber }} · {{ formatMoney(adv.requestedAmount, adv.currency) }}</strong>
+          <span class="drawer-context-meta">{{ adv.purpose }}</span>
+        </div>
+      }
+      <app-form-field label="ยอดใช้จ่ายจริงตามใบเสร็จ" forId="settle-amt" [required]="true" [control]="settleForm.controls.totalSpentAmount">
+        <input id="settle-amt" type="number" min="0" step="0.01" class="form-control tabular-nums focus-ring" formControlName="totalSpentAmount" />
       </app-form-field>
-      <app-form-field label="หมายเหตุ" [control]="settleForm.controls.notes">
-        <textarea rows="3" class="field-input focus-ring" formControlName="notes"></textarea>
+      <app-form-field label="หมายเหตุ" forId="settle-notes" [control]="settleForm.controls.notes">
+        <textarea id="settle-notes" rows="3" class="form-control focus-ring" formControlName="notes"></textarea>
       </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">ยืนยันเคลียร์บิล</button>
-      </div>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="exp-settle-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">ยืนยันเคลียร์บิล</button>
+    </div>
   </app-slide-drawer>
 </div>

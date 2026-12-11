@@ -15,6 +15,8 @@ public sealed record EmployeeListItemDto(
     string EmployeeCode,
     string FirstName,
     string LastName,
+    string? Email,
+    string? Phone,
     Guid BranchId,
     string BranchName,
     Guid DepartmentId,
@@ -71,6 +73,8 @@ public sealed record Employee360Dto(
     string EmployeeCode,
     string FirstName,
     string LastName,
+    string? Email,
+    string? Phone,
     DateOnly HireDate,
     DateOnly? ProbationEndDate,
     string EmploymentStatus,
@@ -94,7 +98,8 @@ public sealed record OnboardEmployeeRequest(
     string PaymentCycle,
     string? Email,
     string? InitialPassword,
-    Guid? RoleId);
+    Guid? RoleId,
+    string? Phone = null);
 
 public sealed record UpdateEmployeeRequest(
     Guid BranchId,
@@ -103,7 +108,9 @@ public sealed record UpdateEmployeeRequest(
     Guid JobGradeId,
     string FirstName,
     string LastName,
-    string EmploymentStatus);
+    string EmploymentStatus,
+    string? Email = null,
+    string? Phone = null);
 
 public sealed record ReportingLineItemRequest(
     Guid ManagerEmployeeId,

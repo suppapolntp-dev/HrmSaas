@@ -234,8 +234,8 @@
   </app-state-container>
 
   <app-slide-drawer
-    [isOpen]="decidingItem() !== null"
-    [title]="drawerMode() === 'INSPECT' ? 'รายละเอียดคำขออนุมัติ' : (decidingAction() === 'APPROVE' ? 'ยืนยันการอนุมัติคำขอ' : 'ปฏิเสธคำขอ')"
+    [isOpen]="decidingItem() !== null && drawerMode() === 'INSPECT'"
+    title="รายละเอียดคำขออนุมัติ"
     [subtitle]="decidingItem() ? decidingItem()!.requesterFullName + ' · ' + formatType(decidingItem()!.requestType) : null"
     (closed)="decidingItem.set(null)"
   >
@@ -272,6 +272,18 @@
             <dt>รหัสคำขอ</dt>
             <dd class="font-mono tabular-nums">{{ target.id.slice(0, 8) }}</dd>
           </div>
+          @if (target.referenceId) {
+            <div class="fintech-kv-row">
+              <dt>รหัสอ้างอิง</dt>
+              <dd class="font-mono tabular-nums">{{ target.referenceId }}</dd>
+            </div>
+          }
+          @if (target.completedAt) {
+            <div class="fintech-kv-row">
+              <dt>วันที่ดำเนินการเสร็จสิ้น</dt>
+              <dd class="tabular-nums">{{ formatDateTime(target.completedAt) }}</dd>
+            </div>
+          }
         </dl>
 
         <!-- Approval Step Timeline -->
@@ -294,7 +306,7 @@
         </section>
 
         @if (target.status === 'PENDING') {
-          <form class="drawer-form" [formGroup]="decideForm" (ngSubmit)="submitDecision()">
+          <form id="approval-decide-form" class="drawer-form" [formGroup]="decideForm" (ngSubmit)="submitDecision()">
             @if (decideError(); as errMsg) {
               <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
             }
@@ -302,6 +314,7 @@
               label="ความเห็น / เหตุผลประกอบการพิจารณา"
               forId="dec-comment"
               [required]="decidingAction() === 'REJECT'"
+              [hint]="decidingAction() === 'REJECT' ? 'กรุณาระบุเหตุผลเมื่อปฏิเสธคำขอ' : null"
               [control]="decideForm.controls.comment"
             >
               <textarea
@@ -312,41 +325,115 @@
                 placeholder="ระบุหมายเหตุเพิ่มเติม (บังคับเมื่อปฏิเสธ)..."
               ></textarea>
             </app-form-field>
-
-            @if (drawerMode() === 'INSPECT') {
-              <div class="drawer-actions">
-                <button
-                  type="button"
-                  class="btn-danger focus-ring"
-                  [disabled]="isSubmitting()"
-                  (click)="submitDecisionWithAction('REJECT')"
-                >
-                  ปฏิเสธคำขอ
-                </button>
-                <button
-                  type="button"
-                  class="btn-primary focus-ring"
-                  [disabled]="isSubmitting()"
-                  (click)="submitDecisionWithAction('APPROVE')"
-                >
-                  {{ isSubmitting() ? 'กำลังบันทึก...' : 'อนุมัติคำขอ' }}
-                </button>
-              </div>
-            } @else {
-              <div class="drawer-actions">
-                <button type="button" class="btn-secondary focus-ring" (click)="decidingItem.set(null)">ยกเลิก</button>
-                <button
-                  type="submit"
-                  [class]="decidingAction() === 'REJECT' ? 'btn-danger focus-ring' : 'btn-primary focus-ring'"
-                  [disabled]="isSubmitting()"
-                >
-                  {{ decidingAction() === 'APPROVE' ? 'ยืนยันอนุมัติ' : 'ยืนยันปฏิเสธ' }}
-                </button>
-              </div>
-            }
           </form>
         }
       </div>
     }
+
+    @if (decidingItem(); as target) {
+      <div slot-footer class="drawer-footer-actions">
+        @if (target.status === 'PENDING') {
+          @if (drawerMode() === 'INSPECT') {
+            <button
+              type="button"
+              class="btn-danger focus-ring"
+              [disabled]="isSubmitting()"
+              (click)="submitDecisionWithAction('REJECT')"
+            >
+              ปฏิเสธคำขอ
+            </button>
+            <button
+              type="button"
+              class="btn-primary focus-ring"
+              [disabled]="isSubmitting()"
+              (click)="submitDecisionWithAction('APPROVE')"
+            >
+              {{ isSubmitting() ? 'กำลังบันทึก...' : 'อนุมัติคำขอ' }}
+            </button>
+          } @else {
+            <button type="button" class="btn-secondary focus-ring" (click)="decidingItem.set(null)">ยกเลิก</button>
+            <button
+              type="submit"
+              form="approval-decide-form"
+              [class]="decidingAction() === 'REJECT' ? 'btn-danger focus-ring' : 'btn-primary focus-ring'"
+              [disabled]="isSubmitting()"
+            >
+              {{ decidingAction() === 'APPROVE' ? 'ยืนยันอนุมัติ' : 'ยืนยันปฏิเสธ' }}
+            </button>
+          }
+        } @else {
+          <button type="button" class="btn-secondary focus-ring" (click)="decidingItem.set(null)">ปิด</button>
+        }
+      </div>
+    }
   </app-slide-drawer>
+
+  <app-modal-dialog
+    [isOpen]="decidingItem() !== null && drawerMode() !== 'INSPECT'"
+    size="sm"
+    [title]="decidingAction() === 'APPROVE' ? 'ยืนยันการอนุมัติคำขอ' : 'ยืนยันการปฏิเสธคำขอ'"
+    [subtitle]="decidingItem() ? decidingItem()!.requesterFullName + ' · ' + formatType(decidingItem()!.requestType) : null"
+    (closed)="decidingItem.set(null)"
+  >
+    @if (decidingItem(); as target) {
+      <dl class="decision-summary-card">
+        <div class="decision-summary-row">
+          <dt>ผู้ยื่นคำขอ</dt>
+          <dd>{{ target.requesterFullName }} ({{ target.requesterEmployeeCode }})</dd>
+        </div>
+        <div class="decision-summary-row">
+          <dt>ประเภทคำขอ</dt>
+          <dd>{{ formatType(target.requestType) }}</dd>
+        </div>
+        <div class="decision-summary-row">
+          <dt>รายละเอียด</dt>
+          <dd>{{ formatPayload(target.payloadSummary) }}</dd>
+        </div>
+        <div class="decision-summary-row">
+          <dt>ขั้นตอนปัจจุบัน</dt>
+          <dd class="tabular-nums">ขั้นที่ {{ target.currentStepOrder }}</dd>
+        </div>
+        <div class="decision-summary-row">
+          <dt>วันที่ยื่น</dt>
+          <dd class="tabular-nums">{{ formatDateTime(target.submittedAt) }}</dd>
+        </div>
+      </dl>
+
+      <form id="approval-modal-decide-form" class="drawer-form" [formGroup]="decideForm" (ngSubmit)="submitDecision()">
+        @if (decideError(); as errMsg) {
+          <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
+        }
+        <app-form-field
+          label="ความเห็น / เหตุผลประกอบการพิจารณา"
+          forId="modal-dec-comment"
+          [required]="decidingAction() === 'REJECT'"
+          [hint]="decidingAction() === 'REJECT' ? 'กรุณาระบุเหตุผลเมื่อปฏิเสธคำขอ' : null"
+          [control]="decideForm.controls.comment"
+        >
+          <textarea
+            id="modal-dec-comment"
+            rows="3"
+            class="form-control focus-ring"
+            formControlName="comment"
+            placeholder="ระบุหมายเหตุเพิ่มเติม (บังคับเมื่อปฏิเสธ)..."
+          ></textarea>
+        </app-form-field>
+      </form>
+    }
+
+    <button slot-footer type="button" class="btn-secondary focus-ring" (click)="decidingItem.set(null)">ยกเลิก</button>
+    <button
+      slot-footer
+      type="submit"
+      form="approval-modal-decide-form"
+      [class]="decidingAction() === 'REJECT' ? 'btn-danger focus-ring' : 'btn-primary focus-ring'"
+      [disabled]="isSubmitting()"
+    >
+      @if (isSubmitting()) {
+        กำลังบันทึก...
+      } @else {
+        {{ decidingAction() === 'APPROVE' ? 'ยืนยันการอนุมัติ' : 'ยืนยันการปฏิเสธ' }}
+      }
+    </button>
+  </app-modal-dialog>
 </div>

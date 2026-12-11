@@ -150,6 +150,13 @@ export class RecruitmentPageComponent implements OnInit {
     { value: 'STRONG_NO_HIRE', label: 'STRONG_NO_HIRE' },
   ];
 
+  readonly employmentTypeOptions: readonly SelectDropdownOption[] = [
+    { value: 'FULL_TIME', label: 'พนักงานประจำ (FULL_TIME)' },
+    { value: 'CONTRACT', label: 'สัญญาจ้าง (CONTRACT)' },
+    { value: 'PART_TIME', label: 'พาร์ทไทม์ (PART_TIME)' },
+    { value: 'INTERN', label: 'นักศึกษาฝึกงาน (INTERN)' },
+  ];
+
   readonly employeeOptions = computed<SelectDropdownOption[]>(() => [
     { value: '', label: 'เลือกพนักงาน' },
     ...this.employees().map((e) => ({
@@ -260,12 +267,15 @@ export class RecruitmentPageComponent implements OnInit {
 
   readonly stageForm = this.formBuilder.nonNullable.group({
     stage: ['SCREENING', [Validators.required]],
+    interviewAt: [''],
+    interviewerEmployeeId: [''],
     evaluationScore: [''],
     evaluationNotes: [''],
   });
 
   readonly onboardingForm = this.formBuilder.nonNullable.group({
     employeeId: ['', [Validators.required]],
+    assigneeEmployeeId: [''],
     title: ['', [Validators.required, Validators.maxLength(150)]],
     category: ['IT_SETUP', [Validators.required]],
     dueDate: ['', [Validators.required]],
@@ -279,6 +289,7 @@ export class RecruitmentPageComponent implements OnInit {
     employmentType: ['FULL_TIME', [Validators.required]],
     justification: ['', [Validators.required, Validators.maxLength(500)]],
     targetStartDate: ['', [Validators.required]],
+    submitImmediately: [true],
   });
 
   readonly interviewForm = this.formBuilder.nonNullable.group({
@@ -288,6 +299,7 @@ export class RecruitmentPageComponent implements OnInit {
     scheduledAtLocal: ['', [Validators.required]],
     durationMinutes: [45, [Validators.required, Validators.min(15)]],
     locationOrLink: ['', [Validators.required, Validators.maxLength(300)]],
+    interviewerEmployeeId: [''],
     notes: [''],
   });
 
@@ -672,7 +684,7 @@ export class RecruitmentPageComponent implements OnInit {
         employmentType: v.employmentType,
         justification: v.justification.trim(),
         targetStartDate: v.targetStartDate,
-        submitImmediately: true,
+        submitImmediately: v.submitImmediately,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -718,7 +730,7 @@ export class RecruitmentPageComponent implements OnInit {
         scheduledAtUtc: new Date(v.scheduledAtLocal).toISOString(),
         durationMinutes: Number(v.durationMinutes),
         locationOrLink: v.locationOrLink.trim(),
-        interviewerEmployeeIds: [],
+        interviewerEmployeeIds: v.interviewerEmployeeId ? [v.interviewerEmployeeId] : [],
         notes: v.notes.trim() || null,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -959,8 +971,8 @@ export class RecruitmentPageComponent implements OnInit {
     this.recruitmentService
       .updateApplicationStage(app.id, {
         stage: raw.stage,
-        interviewAt: app.interviewAt,
-        interviewerEmployeeId: app.interviewerEmployeeId,
+        interviewAt: raw.interviewAt ? new Date(raw.interviewAt).toISOString() : app.interviewAt,
+        interviewerEmployeeId: raw.interviewerEmployeeId || app.interviewerEmployeeId,
         evaluationScore: raw.evaluationScore ? Number(raw.evaluationScore) : null,
         evaluationNotes: raw.evaluationNotes.trim() || null,
         hiredEmployeeId: app.hiredEmployeeId,
@@ -992,7 +1004,7 @@ export class RecruitmentPageComponent implements OnInit {
     this.recruitmentService
       .createOnboardingTask({
         employeeId: raw.employeeId,
-        assigneeEmployeeId: null,
+        assigneeEmployeeId: raw.assigneeEmployeeId || null,
         title: raw.title.trim(),
         category: raw.category,
         dueDate: raw.dueDate,

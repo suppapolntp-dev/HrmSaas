@@ -4,9 +4,14 @@ namespace HrmSaas.Domain.Employees;
 
 public static class EmploymentStatus
 {
-    public const string Probation = "PROBATION";
     public const string Active = "ACTIVE";
+    public const string OnLeave = "ON_LEAVE";
+    public const string Probation = "PROBATION";
+    public const string Intern = "INTERN";
+    public const string FailedProbation = "FAILED_PROBATION";
     public const string Resigned = "RESIGNED";
+    public const string Retired = "RETIRED";
+    public const string Suspended = "SUSPENDED";
     public const string Terminated = "TERMINATED";
 }
 
@@ -24,6 +29,8 @@ public sealed class Employee : TenantCompanyEntity
     public string EmployeeCode { get; private set; } = string.Empty;
     public string FirstName { get; private set; } = string.Empty;
     public string LastName { get; private set; } = string.Empty;
+    public string? Email { get; private set; }
+    public string? Phone { get; private set; }
     public DateOnly HireDate { get; private set; }
     public DateOnly? ProbationEndDate { get; private set; }
     public string EmploymentStatus { get; private set; } = Employees.EmploymentStatus.Probation;
@@ -42,7 +49,9 @@ public sealed class Employee : TenantCompanyEntity
         DateOnly hireDate,
         DateOnly? probationEndDate,
         string employmentStatus = Employees.EmploymentStatus.Probation,
-        Guid? id = null)
+        Guid? id = null,
+        string? email = null,
+        string? phone = null)
     {
         if (tenantId == Guid.Empty || companyId == Guid.Empty)
         {
@@ -66,6 +75,8 @@ public sealed class Employee : TenantCompanyEntity
             EmployeeCode = employeeCode.Trim().ToUpperInvariant(),
             FirstName = firstName.Trim(),
             LastName = lastName.Trim(),
+            Email = string.IsNullOrWhiteSpace(email) ? null : email.Trim().ToLowerInvariant(),
+            Phone = string.IsNullOrWhiteSpace(phone) ? null : phone.Trim(),
             HireDate = hireDate,
             ProbationEndDate = probationEndDate,
             EmploymentStatus = employmentStatus.Trim().ToUpperInvariant()
@@ -86,7 +97,9 @@ public sealed class Employee : TenantCompanyEntity
         Guid jobGradeId,
         string firstName,
         string lastName,
-        string employmentStatus)
+        string employmentStatus,
+        string? email = null,
+        string? phone = null)
     {
         BranchId = branchId;
         DepartmentId = departmentId;
@@ -95,6 +108,29 @@ public sealed class Employee : TenantCompanyEntity
         FirstName = firstName.Trim();
         LastName = lastName.Trim();
         EmploymentStatus = employmentStatus.Trim().ToUpperInvariant();
+        if (email is not null)
+        {
+            Email = string.IsNullOrWhiteSpace(email) ? null : email.Trim().ToLowerInvariant();
+        }
+        if (phone is not null)
+        {
+            Phone = string.IsNullOrWhiteSpace(phone) ? null : phone.Trim();
+        }
+        UpdatedAt = DateTimeOffset.UtcNow;
+    }
+
+    public void SetContactInfo(string? email, string? phone)
+    {
+        if (!string.IsNullOrWhiteSpace(email))
+        {
+            Email = email.Trim().ToLowerInvariant();
+        }
+
+        if (!string.IsNullOrWhiteSpace(phone))
+        {
+            Phone = phone.Trim();
+        }
+
         UpdatedAt = DateTimeOffset.UtcNow;
     }
 }

@@ -40,6 +40,7 @@ import {
 } from '../../../portal/models/portal-dashboard.models';
 import { EmployeesService } from '../../data-access/employees.service';
 import {
+  EMPLOYMENT_STATUS_OPTIONS,
   Employee360Dto,
   EmployeeContractDto,
   EmployeeLeaveBalanceSummaryDto,
@@ -80,13 +81,7 @@ export class EmployeeDetailPageComponent implements OnInit {
   readonly jobGrades = signal<JobGradeDto[]>([]);
   readonly allEmployees = signal<EmployeeListItemDto[]>([]);
 
-  readonly employmentStatusOptions: readonly SelectDropdownOption[] = [
-    { value: 'ACTIVE', label: 'ปฏิบัติงาน' },
-    { value: 'PROBATION', label: 'ทดลองงาน' },
-    { value: 'SUSPENDED', label: 'พักงาน' },
-    { value: 'RESIGNED', label: 'ลาออก' },
-    { value: 'TERMINATED', label: 'พ้นสภาพ' },
-  ];
+  readonly employmentStatusOptions: readonly SelectDropdownOption[] = EMPLOYMENT_STATUS_OPTIONS;
 
   readonly contractTypeOptions: readonly SelectDropdownOption[] = [
     { value: 'PERMANENT', label: 'พนักงานประจำ' },
@@ -145,6 +140,8 @@ export class EmployeeDetailPageComponent implements OnInit {
   readonly editForm = this.formBuilder.nonNullable.group({
     firstName: ['', [Validators.required]],
     lastName: ['', [Validators.required]],
+    email: ['', [Validators.email]],
+    phone: [''],
     branchId: ['', [Validators.required]],
     departmentId: ['', [Validators.required]],
     positionId: ['', [Validators.required]],
@@ -165,6 +162,7 @@ export class EmployeeDetailPageComponent implements OnInit {
     lineType: ['DIRECT', [Validators.required]],
     priorityOrder: [1, [Validators.required, Validators.min(1)]],
     effectiveFrom: [this.todayIso(), [Validators.required]],
+    effectiveTo: [''],
   });
 
   readonly contractColumns: readonly DataTableColumn[] = [
@@ -242,6 +240,8 @@ export class EmployeeDetailPageComponent implements OnInit {
     this.editForm.reset({
       firstName: emp.firstName,
       lastName: emp.lastName,
+      email: emp.email ?? '',
+      phone: emp.phone ?? '',
       branchId: emp.branchId,
       departmentId: emp.departmentId,
       positionId: emp.positionId,
@@ -265,6 +265,8 @@ export class EmployeeDetailPageComponent implements OnInit {
       .updateEmployee(emp.id, {
         firstName: raw.firstName.trim(),
         lastName: raw.lastName.trim(),
+        email: raw.email.trim() || null,
+        phone: raw.phone.trim() || null,
         branchId: raw.branchId,
         departmentId: raw.departmentId,
         positionId: raw.positionId,
@@ -340,6 +342,7 @@ export class EmployeeDetailPageComponent implements OnInit {
       lineType: existing ? existing.lineType : 'DIRECT',
       priorityOrder: existing ? existing.priorityOrder : 1,
       effectiveFrom: existing ? existing.effectiveFrom : this.todayIso(),
+      effectiveTo: existing?.effectiveTo ?? '',
     });
     this.isReportingDrawerOpen.set(true);
   }
@@ -354,6 +357,14 @@ export class EmployeeDetailPageComponent implements OnInit {
     this.isSubmitting.set(true);
     this.formError.set(null);
 
+    const preservedLines = emp.reportingLines.slice(1).map((line) => ({
+      managerEmployeeId: line.managerEmployeeId,
+      lineType: line.lineType,
+      priorityOrder: line.priorityOrder,
+      effectiveFrom: line.effectiveFrom,
+      effectiveTo: line.effectiveTo,
+    }));
+
     this.employeesService
       .updateReportingLines(emp.id, {
         lines: [
@@ -362,8 +373,9 @@ export class EmployeeDetailPageComponent implements OnInit {
             lineType: raw.lineType,
             priorityOrder: Number(raw.priorityOrder),
             effectiveFrom: raw.effectiveFrom,
-            effectiveTo: null,
+            effectiveTo: raw.effectiveTo.trim() || null,
           },
+          ...preservedLines,
         ],
       })
       .pipe(takeUntilDestroyed(this.destroyRef))

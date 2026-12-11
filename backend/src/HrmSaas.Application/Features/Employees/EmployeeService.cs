@@ -55,7 +55,9 @@ public sealed class EmployeeService
             baseQuery = baseQuery.Where(e =>
                 e.EmployeeCode.ToLower().Contains(term) ||
                 e.FirstName.ToLower().Contains(term) ||
-                e.LastName.ToLower().Contains(term));
+                e.LastName.ToLower().Contains(term) ||
+                (e.Email != null && e.Email.ToLower().Contains(term)) ||
+                (e.Phone != null && e.Phone.ToLower().Contains(term)));
         }
 
         int totalCount = await baseQuery.CountAsync(cancellationToken);
@@ -102,14 +104,33 @@ public sealed class EmployeeService
             .AsNoTracking()
             .ToDictionaryAsync(g => g.Id, g => g.Name, cancellationToken);
 
+        List<Guid> userIds = pagedEmployees
+            .Where(e => e.UserId.HasValue)
+            .Select(e => e.UserId!.Value)
+            .Distinct()
+            .ToList();
+
+        Dictionary<Guid, string> userEmails = userIds.Count == 0
+            ? new Dictionary<Guid, string>()
+            : await _dbContext.Users
+                .AsNoTracking()
+                .Where(u => userIds.Contains(u.Id))
+                .ToDictionaryAsync(u => u.Id, u => u.Email, cancellationToken);
+
         var items = new List<EmployeeListItemDto>();
         foreach (Employee emp in pagedEmployees)
         {
+            string? resolvedEmail = !string.IsNullOrWhiteSpace(emp.Email)
+                ? emp.Email
+                : (emp.UserId.HasValue ? userEmails.GetValueOrDefault(emp.UserId.Value) : null);
+
             items.Add(new EmployeeListItemDto(
                 emp.Id,
                 emp.EmployeeCode,
                 emp.FirstName,
                 emp.LastName,
+                resolvedEmail,
+                emp.Phone,
                 emp.BranchId,
                 branchNames.GetValueOrDefault(emp.BranchId, string.Empty),
                 emp.DepartmentId,
@@ -230,6 +251,16 @@ public sealed class EmployeeService
                 bal.RemainingDays));
         }
 
+        string? resolvedEmail = !string.IsNullOrWhiteSpace(employee.Email)
+            ? employee.Email
+            : (employee.UserId.HasValue
+                ? await _dbContext.Users
+                    .AsNoTracking()
+                    .Where(u => u.Id == employee.UserId.Value)
+                    .Select(u => u.Email)
+                    .FirstOrDefaultAsync(cancellationToken)
+                : null);
+
         return new Employee360Dto(
             employee.Id,
             employee.CompanyId,
@@ -245,6 +276,8 @@ public sealed class EmployeeService
             employee.EmployeeCode,
             employee.FirstName,
             employee.LastName,
+            resolvedEmail,
+            employee.Phone,
             employee.HireDate,
             employee.ProbationEndDate,
             employee.EmploymentStatus,
@@ -309,7 +342,9 @@ public sealed class EmployeeService
             request.LastName,
             request.HireDate,
             request.ProbationEndDate,
-            request.EmploymentStatus);
+            request.EmploymentStatus,
+            email: request.Email,
+            phone: request.Phone);
 
         _dbContext.Employees.Add(employee);
 
@@ -370,7 +405,9 @@ public sealed class EmployeeService
             request.JobGradeId,
             request.FirstName,
             request.LastName,
-            request.EmploymentStatus);
+            request.EmploymentStatus,
+            request.Email,
+            request.Phone);
 
         await _dbContext.SaveChangesAsync(cancellationToken);
         return await GetEmployeeByIdAsync(employee.Id, cancellationToken);

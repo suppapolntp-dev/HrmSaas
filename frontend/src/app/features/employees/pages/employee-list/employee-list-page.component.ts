@@ -31,6 +31,7 @@ import { BranchDto, DepartmentDto } from '../../../organization/models/organizat
 import { formatDateOnlyThai } from '../../../portal/models/portal-dashboard.models';
 import { EmployeesService } from '../../data-access/employees.service';
 import {
+  EMPLOYMENT_STATUS_FILTER_OPTIONS,
   EmployeeListItemDto,
   mapEmploymentStatusLabel,
   mapEmploymentStatusTone,
@@ -74,14 +75,7 @@ export class EmployeeListPageComponent implements OnInit {
   readonly statusFilter = signal('');
   readonly searchQuery = signal('');
 
-  readonly statusOptions: readonly SelectDropdownOption[] = [
-    { value: '', label: 'ทุกสถานะ' },
-    { value: 'ACTIVE', label: 'ปฏิบัติงาน' },
-    { value: 'PROBATION', label: 'ทดลองงาน' },
-    { value: 'SUSPENDED', label: 'พักงาน' },
-    { value: 'RESIGNED', label: 'ลาออก' },
-    { value: 'TERMINATED', label: 'พ้นสภาพ' },
-  ];
+  readonly statusOptions: readonly SelectDropdownOption[] = EMPLOYMENT_STATUS_FILTER_OPTIONS;
 
   readonly branchOptions = computed<SelectDropdownOption[]>(() => [
     { value: '', label: 'ทุกสาขา' },
@@ -103,6 +97,8 @@ export class EmployeeListPageComponent implements OnInit {
     { key: 'branchName', label: 'สาขา' },
     { key: 'departmentName', label: 'แผนก' },
     { key: 'positionTitle', label: 'ตำแหน่ง' },
+    { key: 'email', label: 'อีเมล' },
+    { key: 'phone', label: 'เบอร์โทร', isMono: true },
     { key: 'hireDate', label: 'วันเริ่มงาน', sortable: true, isMono: true },
     { key: 'employmentStatus', label: 'สถานะ' },
   ];

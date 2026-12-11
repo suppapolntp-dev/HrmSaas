@@ -439,114 +439,164 @@
     </ng-template>
   </app-state-container>
 
-  <app-slide-drawer [isOpen]="activeDrawer() === 'course'" title="สร้างหลักสูตรอบรมใหม่" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="courseForm" (ngSubmit)="submitCourse()">
+  <app-slide-drawer [isOpen]="activeDrawer() === 'course'" title="สร้างหลักสูตรอบรมใหม่" size="sm" (closed)="activeDrawer.set(null)">
+    <form id="lrn-course-form" class="drawer-form" [formGroup]="courseForm" (ngSubmit)="submitCourse()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="รหัสวิชา" [required]="true" [control]="courseForm.controls.code">
-        <input class="field-input focus-ring" formControlName="code" placeholder="SEC-101" />
-      </app-form-field>
-      <app-form-field label="ชื่อหลักสูตร" [required]="true" [control]="courseForm.controls.title">
-        <input class="field-input focus-ring" formControlName="title" />
-      </app-form-field>
-      <app-form-field label="หมวดหมู่" [required]="true" [control]="courseForm.controls.category">
-        <app-select-dropdown ariaLabel="หมวดหมู่" [options]="courseCategoryOptions" formControlName="category" />
-      </app-form-field>
-      <app-form-field label="ระยะเวลา (นาที)" [required]="true" [control]="courseForm.controls.durationMinutes">
-        <input type="number" class="field-input focus-ring" formControlName="durationMinutes" />
-      </app-form-field>
-      <app-form-field label="เกณฑ์คะแนนผ่าน" [required]="true" [control]="courseForm.controls.passingScore">
-        <input type="number" class="field-input focus-ring" formControlName="passingScore" />
-      </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกหลักสูตร</button>
+      <div class="form-grid-2">
+        <app-form-field label="รหัสวิชา" forId="crs-code" [required]="true" [control]="courseForm.controls.code">
+          <input id="crs-code" class="form-control font-mono focus-ring" formControlName="code" placeholder="SEC-101" />
+        </app-form-field>
+        <app-form-field label="หมวดหมู่" forId="crs-cat" [required]="true" [control]="courseForm.controls.category">
+          <app-select-dropdown inputId="crs-cat" ariaLabel="หมวดหมู่" [options]="courseCategoryOptions" formControlName="category" />
+        </app-form-field>
       </div>
+      <app-form-field label="ชื่อหลักสูตร" forId="crs-title" [required]="true" [control]="courseForm.controls.title">
+        <input id="crs-title" class="form-control focus-ring" formControlName="title" />
+      </app-form-field>
+      <app-form-field label="ทักษะที่เกี่ยวข้อง (ไม่บังคับ)" forId="crs-skill" [control]="courseForm.controls.skillDefinitionId">
+        <app-select-dropdown inputId="crs-skill" ariaLabel="ทักษะที่เกี่ยวข้อง" [searchable]="true" [options]="skillOptions()" formControlName="skillDefinitionId" />
+      </app-form-field>
+      <div class="form-grid-2">
+        <app-form-field label="ระยะเวลา (นาที)" forId="crs-dur" [required]="true" [control]="courseForm.controls.durationMinutes">
+          <input id="crs-dur" type="number" min="5" class="form-control tabular-nums focus-ring" formControlName="durationMinutes" />
+        </app-form-field>
+        <app-form-field label="เกณฑ์คะแนนผ่าน (%)" forId="crs-pass" [required]="true" [control]="courseForm.controls.passingScore">
+          <input id="crs-pass" type="number" min="0" max="100" class="form-control tabular-nums focus-ring" formControlName="passingScore" />
+        </app-form-field>
+      </div>
+      <app-form-field label="ลิงก์เนื้อหา / วิดีโอ (ไม่บังคับ)" forId="crs-url" [control]="courseForm.controls.contentUrl">
+        <input id="crs-url" type="url" class="form-control font-mono focus-ring" formControlName="contentUrl" placeholder="https://..." />
+      </app-form-field>
+      <label class="checkbox-row">
+        <input type="checkbox" formControlName="isMandatory" />
+        <span>หลักสูตรบังคับ (Mandatory)</span>
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" formControlName="publishImmediately" />
+        <span>เผยแพร่หลักสูตรทันที</span>
+      </label>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="lrn-course-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกหลักสูตร</button>
+    </div>
   </app-slide-drawer>
 
-  <app-slide-drawer [isOpen]="activeDrawer() === 'skill'" title="เพิ่มนิยามทักษะ" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="skillForm" (ngSubmit)="submitSkill()">
+  <app-slide-drawer [isOpen]="activeDrawer() === 'skill'" title="เพิ่มนิยามทักษะ" size="sm" (closed)="activeDrawer.set(null)">
+    <form id="lrn-skill-form" class="drawer-form" [formGroup]="skillForm" (ngSubmit)="submitSkill()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="รหัสทักษะ" [required]="true" [control]="skillForm.controls.code">
-        <input class="field-input focus-ring" formControlName="code" placeholder="SKL-ANGULAR" />
-      </app-form-field>
-      <app-form-field label="ชื่อทักษะ" [required]="true" [control]="skillForm.controls.name">
-        <input class="field-input focus-ring" formControlName="name" />
-      </app-form-field>
-      <app-form-field label="หมวดหมู่" [required]="true" [control]="skillForm.controls.category">
-        <input class="field-input focus-ring" formControlName="category" />
-      </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกทักษะ</button>
+      <div class="form-grid-2">
+        <app-form-field label="รหัสทักษะ" forId="skl-code" [required]="true" [control]="skillForm.controls.code">
+          <input id="skl-code" class="form-control font-mono focus-ring" formControlName="code" placeholder="SKL-ANGULAR" />
+        </app-form-field>
+        <app-form-field label="หมวดหมู่" forId="skl-cat" [required]="true" [control]="skillForm.controls.category">
+          <input id="skl-cat" class="form-control focus-ring" formControlName="category" />
+        </app-form-field>
       </div>
+      <app-form-field label="ชื่อทักษะ" forId="skl-name" [required]="true" [control]="skillForm.controls.name">
+        <input id="skl-name" class="form-control focus-ring" formControlName="name" />
+      </app-form-field>
+      <app-form-field label="คำอธิบายทักษะ (ไม่บังคับ)" forId="skl-desc" [control]="skillForm.controls.description">
+        <textarea id="skl-desc" rows="2" class="form-control focus-ring" formControlName="description"></textarea>
+      </app-form-field>
+      <label class="checkbox-row">
+        <input type="checkbox" formControlName="isActive" />
+        <span>เปิดใช้งานทักษะนี้ทันที</span>
+      </label>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="lrn-skill-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกทักษะ</button>
+    </div>
   </app-slide-drawer>
 
-  <app-slide-drawer [isOpen]="activeDrawer() === 'progress'" title="อัปเดตความคืบหน้าการเรียน" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="progressForm" (ngSubmit)="submitProgress()">
+  <app-slide-drawer [isOpen]="activeDrawer() === 'progress'" title="อัปเดตความคืบหน้าการเรียน" size="sm" (closed)="activeDrawer.set(null)">
+    <form id="lrn-progress-form" class="drawer-form" [formGroup]="progressForm" (ngSubmit)="submitProgress()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="ความคืบหน้า (%)" [required]="true" [control]="progressForm.controls.progressPercent">
-        <input type="number" class="field-input focus-ring" formControlName="progressPercent" />
-      </app-form-field>
-      <app-form-field label="คะแนนประเมิน (ถ้ามี)" [control]="progressForm.controls.assessmentScore">
-        <input type="number" class="field-input focus-ring" formControlName="assessmentScore" />
-      </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกความคืบหน้า</button>
+      @if (selectedEnrollment(); as enr) {
+        <div class="drawer-context-card">
+          <strong class="drawer-context-title">{{ enr.courseTitle }}</strong>
+          <span class="drawer-context-meta">ผู้เรียน: {{ enr.employeeName }}</span>
+        </div>
+      }
+      <div class="form-grid-2">
+        <app-form-field label="ความคืบหน้า (%)" forId="prg-pct" [required]="true" [control]="progressForm.controls.progressPercent">
+          <input id="prg-pct" type="number" min="0" max="100" class="form-control tabular-nums focus-ring" formControlName="progressPercent" />
+        </app-form-field>
+        <app-form-field label="คะแนนประเมิน (ถ้ามี)" forId="prg-score" [control]="progressForm.controls.assessmentScore">
+          <input id="prg-score" type="number" min="0" max="100" class="form-control tabular-nums focus-ring" formControlName="assessmentScore" />
+        </app-form-field>
       </div>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="lrn-progress-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกความคืบหน้า</button>
+    </div>
   </app-slide-drawer>
 
-  <app-slide-drawer [isOpen]="activeDrawer() === 'budget'" title="สร้างงบประมาณการฝึกอบรม" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="budgetForm" (ngSubmit)="submitBudget()">
+  <app-slide-drawer [isOpen]="activeDrawer() === 'budget'" title="สร้างงบประมาณการฝึกอบรม" size="sm" (closed)="activeDrawer.set(null)">
+    <form id="lrn-budget-form" class="drawer-form" [formGroup]="budgetForm" (ngSubmit)="submitBudget()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="ปีงบประมาณ (ค.ศ.)" [required]="true" [control]="budgetForm.controls.fiscalYear">
-        <input type="number" class="field-input focus-ring" formControlName="fiscalYear" />
-      </app-form-field>
-      <app-form-field label="รหัสงบประมาณ" [required]="true" [control]="budgetForm.controls.code">
-        <input class="field-input focus-ring" formControlName="code" placeholder="TRG-2026-CORP" />
-      </app-form-field>
-      <app-form-field label="ชื่องบประมาณ" [required]="true" [control]="budgetForm.controls.name">
-        <input class="field-input focus-ring" formControlName="name" />
-      </app-form-field>
-      <app-form-field label="วงเงินที่จัดสรร (บาท)" [required]="true" [control]="budgetForm.controls.allocatedAmount">
-        <input type="number" class="field-input focus-ring" formControlName="allocatedAmount" />
-      </app-form-field>
-      <app-form-field label="ใช้ไปแล้ว (บาท)" [control]="budgetForm.controls.spentAmount">
-        <input type="number" class="field-input focus-ring" formControlName="spentAmount" />
-      </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกงบประมาณ</button>
+      <div class="form-grid-2">
+        <app-form-field label="ปีงบประมาณ (ค.ศ.)" forId="bdg-year" [required]="true" [control]="budgetForm.controls.fiscalYear">
+          <input id="bdg-year" type="number" min="2000" max="2100" class="form-control tabular-nums focus-ring" formControlName="fiscalYear" />
+        </app-form-field>
+        <app-form-field label="รหัสงบประมาณ" forId="bdg-code" [required]="true" [control]="budgetForm.controls.code">
+          <input id="bdg-code" class="form-control font-mono focus-ring" formControlName="code" placeholder="TRG-2026-CORP" />
+        </app-form-field>
       </div>
+      <app-form-field label="ชื่องบประมาณ" forId="bdg-name" [required]="true" [control]="budgetForm.controls.name">
+        <input id="bdg-name" class="form-control focus-ring" formControlName="name" />
+      </app-form-field>
+      <div class="form-grid-2">
+        <app-form-field label="แผนก (ไม่บังคับ)" forId="bdg-dept" [control]="budgetForm.controls.departmentId">
+          <app-select-dropdown inputId="bdg-dept" ariaLabel="แผนก" [searchable]="true" [options]="departmentOptions()" formControlName="departmentId" />
+        </app-form-field>
+        <app-form-field label="สกุลเงิน" forId="bdg-cur" [required]="true" [control]="budgetForm.controls.currency">
+          <input id="bdg-cur" type="text" maxlength="10" class="form-control font-mono focus-ring" formControlName="currency" placeholder="THB" />
+        </app-form-field>
+      </div>
+      <div class="form-grid-2">
+        <app-form-field label="วงเงินที่จัดสรร" forId="bdg-alloc" [required]="true" [control]="budgetForm.controls.allocatedAmount">
+          <input id="bdg-alloc" type="number" min="0" class="form-control tabular-nums focus-ring" formControlName="allocatedAmount" />
+        </app-form-field>
+        <app-form-field label="ผูกพันงบแล้ว (Committed)" forId="bdg-comm" [control]="budgetForm.controls.committedAmount">
+          <input id="bdg-comm" type="number" min="0" class="form-control tabular-nums focus-ring" formControlName="committedAmount" />
+        </app-form-field>
+      </div>
+      <app-form-field label="ใช้ไปแล้ว (Spent)" forId="bdg-spent" [control]="budgetForm.controls.spentAmount">
+        <input id="bdg-spent" type="number" min="0" class="form-control tabular-nums focus-ring" formControlName="spentAmount" />
+      </app-form-field>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="lrn-budget-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกงบประมาณ</button>
+    </div>
   </app-slide-drawer>
 
-  <app-slide-drawer [isOpen]="activeDrawer() === 'compliance'" title="สร้างรายงาน พ.ร.บ. ฝีมือแรงงาน" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="complianceForm" (ngSubmit)="submitCompliance()">
+  <app-slide-drawer [isOpen]="activeDrawer() === 'compliance'" title="สร้างรายงาน พ.ร.บ. ฝีมือแรงงาน" size="sm" (closed)="activeDrawer.set(null)">
+    <form id="lrn-comp-form" class="drawer-form" [formGroup]="complianceForm" (ngSubmit)="submitCompliance()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="ปีที่รายงาน (ค.ศ.)" [required]="true" [control]="complianceForm.controls.reportingYear">
-        <input type="number" class="field-input focus-ring" formControlName="reportingYear" />
+      <app-form-field label="ปีที่รายงาน (ค.ศ.)" forId="lcmp-year" [required]="true" [control]="complianceForm.controls.reportingYear">
+        <input id="lcmp-year" type="number" min="2000" max="2100" class="form-control tabular-nums focus-ring" formControlName="reportingYear" />
       </app-form-field>
-      <app-form-field label="หมายเหตุ" [control]="complianceForm.controls.notes">
-        <input class="field-input focus-ring" formControlName="notes" placeholder="คำนวณอัตโนมัติจากข้อมูลอบรมและงบประมาณจริง" />
+      <app-form-field label="หมายเหตุ" forId="lcmp-notes" [control]="complianceForm.controls.notes">
+        <textarea id="lcmp-notes" rows="3" class="form-control focus-ring" formControlName="notes" placeholder="คำนวณอัตโนมัติจากข้อมูลอบรมและงบประมาณจริง"></textarea>
       </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">สร้างรายงาน</button>
-      </div>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="lrn-comp-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">สร้างรายงาน</button>
+    </div>
   </app-slide-drawer>
 </div>

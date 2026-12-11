@@ -334,60 +334,69 @@
   <app-slide-drawer
     [isOpen]="isCustomFieldDrawerOpen()"
     title="เพิ่มฟิลด์เสริม (Custom Field)"
-    (close)="isCustomFieldDrawerOpen.set(false)"
+    size="sm"
+    (closed)="isCustomFieldDrawerOpen.set(false)"
   >
-    <form class="drawer-form" [formGroup]="customFieldForm" (ngSubmit)="submitCustomField()">
+    <form id="custom-field-form" class="drawer-form" [formGroup]="customFieldForm" (ngSubmit)="submitCustomField()">
       @if (formError(); as err) {
-        <div class="form-error-box" role="alert">{{ err }}</div>
+        <div class="feedback-banner is-error" role="alert">{{ err }}</div>
       }
 
-      <app-form-field label="เอนทิตี" [required]="true">
-        <app-select-dropdown
-          [options]="entityNameOptions"
-          [value]="customFieldForm.controls.entityName.value"
-          (valueChange)="customFieldForm.controls.entityName.setValue($event)"
-        />
-      </app-form-field>
+      <div class="form-grid-2">
+        <app-form-field label="เอนทิตี" forId="cf-entity" [required]="true" [control]="customFieldForm.controls.entityName">
+          <app-select-dropdown
+            inputId="cf-entity"
+            ariaLabel="เอนทิตี"
+            [options]="entityNameOptions"
+            formControlName="entityName"
+          />
+        </app-form-field>
 
-      <app-form-field label="รหัสฟิลด์ (Field Key)" [required]="true">
+        <app-form-field label="ชนิดข้อมูล (Data Type)" forId="cf-type" [required]="true" [control]="customFieldForm.controls.dataType">
+          <app-select-dropdown
+            inputId="cf-type"
+            ariaLabel="ชนิดข้อมูล"
+            [options]="dataTypeOptions"
+            formControlName="dataType"
+          />
+        </app-form-field>
+      </div>
+
+      <app-form-field label="รหัสฟิลด์ (Field Key)" forId="cf-key" [required]="true" [control]="customFieldForm.controls.fieldKey">
         <input
+          id="cf-key"
           type="text"
-          class="form-input focus-ring font-mono"
+          class="form-control focus-ring font-mono"
           formControlName="fieldKey"
           placeholder="เช่น shirt_size"
         />
       </app-form-field>
 
-      <app-form-field label="ชื่อแสดงผล (Display Label)" [required]="true">
+      <app-form-field label="ชื่อแสดงผล (Display Label)" forId="cf-label" [required]="true" [control]="customFieldForm.controls.displayLabel">
         <input
+          id="cf-label"
           type="text"
-          class="form-input focus-ring"
+          class="form-control focus-ring"
           formControlName="displayLabel"
           placeholder="เช่น ไซส์เสื้อยูนิฟอร์ม"
         />
       </app-form-field>
 
-      <app-form-field label="ชนิดข้อมูล (Data Type)" [required]="true">
-        <app-select-dropdown
-          [options]="dataTypeOptions"
-          [value]="customFieldForm.controls.dataType.value"
-          (valueChange)="customFieldForm.controls.dataType.setValue($event)"
-        />
-      </app-form-field>
-
-      <app-form-field label="Validation Schema (JSON)" [required]="true">
+      <app-form-field label="Validation Schema (JSON)" forId="cf-schema" [required]="true" [control]="customFieldForm.controls.validationSchemaJson">
         <textarea
+          id="cf-schema"
           rows="3"
-          class="form-input focus-ring font-mono"
+          class="form-control focus-ring font-mono"
           formControlName="validationSchemaJson"
           placeholder="{}"
         ></textarea>
       </app-form-field>
 
-      <app-form-field label="ลำดับการแสดงผล" [required]="true">
+      <app-form-field label="ลำดับการแสดงผล" forId="cf-order" [required]="true" [control]="customFieldForm.controls.sortOrder">
         <input
+          id="cf-order"
           type="number"
-          class="form-input focus-ring tabular-nums"
+          class="form-control focus-ring tabular-nums"
           formControlName="sortOrder"
           min="0"
         />
@@ -402,63 +411,68 @@
         <input type="checkbox" formControlName="isActive" />
         <span>เปิดใช้งานทันที</span>
       </label>
-
-      <div class="drawer-actions">
-        <button
-          type="button"
-          class="btn-secondary focus-ring"
-          (click)="isCustomFieldDrawerOpen.set(false)"
-        >
-          ยกเลิก
-        </button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">
-          {{ isSubmitting() ? 'กำลังบันทึก...' : 'บันทึกฟิลด์เสริม' }}
-        </button>
-      </div>
     </form>
+
+    <div slot-footer class="drawer-footer-actions">
+      <button
+        type="button"
+        class="btn-secondary focus-ring"
+        (click)="isCustomFieldDrawerOpen.set(false)"
+      >
+        ยกเลิก
+      </button>
+      <button type="submit" form="custom-field-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'กำลังบันทึก...' : 'บันทึกฟิลด์เสริม' }}
+      </button>
+    </div>
   </app-slide-drawer>
 
   <app-slide-drawer
     [isOpen]="isWebhookDrawerOpen()"
     title="เพิ่ม Tenant Webhook"
-    (close)="isWebhookDrawerOpen.set(false)"
+    size="sm"
+    (closed)="isWebhookDrawerOpen.set(false)"
   >
-    <form class="drawer-form" [formGroup]="webhookForm" (ngSubmit)="submitWebhook()">
+    <form id="webhook-form" class="drawer-form" [formGroup]="webhookForm" (ngSubmit)="submitWebhook()">
       @if (formError(); as err) {
-        <div class="form-error-box" role="alert">{{ err }}</div>
+        <div class="feedback-banner is-error" role="alert">{{ err }}</div>
       }
 
-      <app-form-field label="ชื่อ Webhook" [required]="true">
+      <app-form-field label="ชื่อ Webhook" forId="wh-name" [required]="true" [control]="webhookForm.controls.name">
         <input
+          id="wh-name"
           type="text"
-          class="form-input focus-ring"
+          class="form-control focus-ring"
           formControlName="name"
           placeholder="เช่น Slack HR Notifications"
         />
       </app-form-field>
 
-      <app-form-field label="Target URL (HTTPS)" [required]="true">
+      <app-form-field label="Target URL (HTTPS)" forId="wh-url" [required]="true" [control]="webhookForm.controls.targetUrl">
         <input
+          id="wh-url"
           type="url"
-          class="form-input focus-ring font-mono"
+          class="form-control focus-ring font-mono"
           formControlName="targetUrl"
           placeholder="https://example.com/webhooks/hrm"
         />
       </app-form-field>
 
-      <app-form-field label="เหตุการณ์ที่รับฟัง (คั่นด้วยจุลภาค)" [required]="true">
+      <app-form-field label="เหตุการณ์ที่รับฟัง (คั่นด้วยจุลภาค)" forId="wh-events" [required]="true" [control]="webhookForm.controls.eventTypesCsv">
         <input
+          id="wh-events"
           type="text"
-          class="form-input focus-ring font-mono"
+          class="form-control focus-ring font-mono"
           formControlName="eventTypesCsv"
           placeholder="employee.created,leave.approved"
         />
       </app-form-field>
 
-      <app-form-field label="Signing Secret (เว้นว่างเพื่อสุ่มอัตโนมัติ)">
+      <app-form-field label="Signing Secret (เว้นว่างเพื่อสุ่มอัตโนมัติ)" forId="wh-secret" [control]="webhookForm.controls.secret">
         <input
+          id="wh-secret"
           type="password"
-          class="form-input focus-ring font-mono"
+          class="form-control focus-ring font-mono"
           formControlName="secret"
           placeholder="Optional secret key"
         />
@@ -468,40 +482,64 @@
         <input type="checkbox" formControlName="isActive" />
         <span>เปิดใช้งานทันที</span>
       </label>
-
-      <div class="drawer-actions">
-        <button
-          type="button"
-          class="btn-secondary focus-ring"
-          (click)="isWebhookDrawerOpen.set(false)"
-        >
-          ยกเลิก
-        </button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">
-          {{ isSubmitting() ? 'กำลังบันทึก...' : 'บันทึก Webhook' }}
-        </button>
-      </div>
     </form>
+
+    <div slot-footer class="drawer-footer-actions">
+      <button
+        type="button"
+        class="btn-secondary focus-ring"
+        (click)="isWebhookDrawerOpen.set(false)"
+      >
+        ยกเลิก
+      </button>
+      <button type="submit" form="webhook-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'กำลังบันทึก...' : 'บันทึก Webhook' }}
+      </button>
+    </div>
   </app-slide-drawer>
 
   <app-slide-drawer
     [isOpen]="isLogDrawerOpen()"
     [title]="selectedDeliveryLog()?.webhookName || 'รายละเอียด Webhook Payload'"
     [subtitle]="selectedDeliveryLog()?.eventType || ''"
+    size="lg"
     (closed)="isLogDrawerOpen.set(false)"
   >
     @if (selectedDeliveryLog(); as log) {
       <div class="drawer-form">
-        <div class="cs-row-top">
-          <span class="cs-row-code font-mono tabular-nums">HTTP {{ log.httpStatusCode }}</span>
-          <app-status-indicator
-            [label]="getDeliveryLabel(log.isSuccess)"
-            [tone]="getDeliveryTone(log.isSuccess)"
-          />
-          <span class="cs-row-code tabular-nums">{{ formatDateTime(log.attemptedAtUtc) }}</span>
+        <div class="kv-list">
+          <div class="kv-row">
+            <span class="kv-label">สถานะการจัดส่ง</span>
+            <span class="kv-value">
+              <app-status-indicator
+                [label]="getDeliveryLabel(log.isSuccess)"
+                [tone]="getDeliveryTone(log.isSuccess)"
+              />
+            </span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">HTTP Status</span>
+            <span class="kv-value font-mono tabular-nums">{{ log.httpStatusCode }}</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">เวลาที่ส่ง</span>
+            <span class="kv-value tabular-nums">{{ formatDateTime(log.attemptedAtUtc) }}</span>
+          </div>
         </div>
-        <pre class="cs-json-pre font-mono">{{ formatPayloadJson(log.payloadJson) }}</pre>
+        <div>
+          <p class="detail-label">Request Payload</p>
+          <pre class="mono-pre">{{ formatPayloadJson(log.payloadJson) }}</pre>
+        </div>
+        @if (log.responseBody) {
+          <div>
+            <p class="detail-label">Response Body</p>
+            <pre class="mono-pre">{{ formatPayloadJson(log.responseBody) }}</pre>
+          </div>
+        }
       </div>
     }
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="isLogDrawerOpen.set(false)">ปิด</button>
+    </div>
   </app-slide-drawer>
 </section>

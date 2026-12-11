@@ -82,6 +82,7 @@ export class ApprovalRoutesPageComponent implements OnInit {
     { value: 'LEAVE', label: 'คำขอลา (LEAVE)' },
     { value: 'OVERTIME', label: 'คำขอทำ OT (OVERTIME)' },
     { value: 'TIME_ADJUSTMENT', label: 'คำขอแก้ไขเวลา (TIME_ADJUSTMENT)' },
+    { value: 'EXPENSE', label: 'เบิกค่าใช้จ่าย (EXPENSE)' },
   ];
 
   readonly approverStrategyOptions: readonly SelectDropdownOption[] = [
@@ -271,24 +272,6 @@ export class ApprovalRoutesPageComponent implements OnInit {
     );
   }
 
-  updateStepStrategy(index: number, event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-    this.draftSteps.update((steps) =>
-      steps.map((s, idx) =>
-        idx === index
-          ? { ...s, approverStrategy: value, specificRoleId: null, specificEmployeeId: null }
-          : s,
-      ),
-    );
-  }
-
-  updateStepRole(index: number, event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-    this.draftSteps.update((steps) =>
-      steps.map((s, idx) => (idx === index ? { ...s, specificRoleId: value || null } : s)),
-    );
-  }
-
   updateStepStrategyValue(index: number, value: string): void {
     this.draftSteps.update((steps) =>
       steps.map((s, idx) =>
@@ -311,13 +294,6 @@ export class ApprovalRoutesPageComponent implements OnInit {
     );
   }
 
-  updateStepEmployee(index: number, event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-    this.draftSteps.update((steps) =>
-      steps.map((s, idx) => (idx === index ? { ...s, specificEmployeeId: value || null } : s)),
-    );
-  }
-
   submitRoute(): void {
     if (this.routeForm.invalid) {
       this.routeForm.markAllAsTouched();
@@ -326,6 +302,16 @@ export class ApprovalRoutesPageComponent implements OnInit {
     if (this.draftSteps().length === 0) {
       this.formError.set('ต้องกำหนดขั้นตอนการอนุมัติอย่างน้อย 1 ขั้นตอน');
       return;
+    }
+    for (const step of this.draftSteps()) {
+      if (step.approverStrategy === 'SPECIFIC_ROLE' && !step.specificRoleId) {
+        this.formError.set(`ขั้นที่ ${step.stepOrder}: กรุณาระบุบทบาทผู้อนุมัติ`);
+        return;
+      }
+      if (step.approverStrategy === 'SPECIFIC_EMPLOYEE' && !step.specificEmployeeId) {
+        this.formError.set(`ขั้นที่ ${step.stepOrder}: กรุณาระบุพนักงานผู้อนุมัติ`);
+        return;
+      }
     }
 
     const raw = this.routeForm.getRawValue();

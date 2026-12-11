@@ -91,6 +91,18 @@ export class ShiftPatternsPageComponent implements OnInit {
     { value: 'FLEXIBLE', label: 'FLEXIBLE (กะยืดหยุ่น)' },
   ];
 
+  readonly dayTypeOptions: readonly SelectDropdownOption[] = [
+    { value: 'WORKDAY', label: 'วันทำงาน (WORKDAY)' },
+    { value: 'OFFDAY', label: 'วันหยุดประจำสัปดาห์ (OFFDAY)' },
+    { value: 'HOLIDAY', label: 'วันหยุดนักขัตฤกษ์ (HOLIDAY)' },
+  ];
+
+  readonly assigningDepartmentCount = computed(() => {
+    const dept = this.assigningDepartment();
+    if (!dept) return 0;
+    return this.employees().filter((e) => e.departmentId === dept.id).length;
+  });
+
   readonly shiftOptions = computed<SelectDropdownOption[]>(() =>
     this.shifts().map((s) => ({
       value: s.id,
@@ -104,6 +116,7 @@ export class ShiftPatternsPageComponent implements OnInit {
   readonly assigningDepartment = signal<DepartmentDto | null>(null);
   readonly assignForm = this.formBuilder.nonNullable.group({
     shiftDefinitionId: ['', [Validators.required]],
+    dayType: ['WORKDAY', [Validators.required]],
     startDate: [this.getCurrentMondayIso(), [Validators.required]],
     endDate: [this.addDaysIso(this.getCurrentMondayIso(), 4), [Validators.required]],
   });
@@ -130,6 +143,7 @@ export class ShiftPatternsPageComponent implements OnInit {
     breakStart: ['12:00'],
     breakEnd: ['13:00'],
     breakDurationMinutes: [60],
+    breakIsPaid: [false],
   });
 
   readonly columns: readonly DataTableColumn[] = [
@@ -275,7 +289,7 @@ export class ShiftPatternsPageComponent implements OnInit {
         startDate: raw.startDate,
         endDate: raw.endDate,
         shiftDefinitionId: raw.shiftDefinitionId,
-        dayType: 'WORKDAY',
+        dayType: raw.dayType,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -311,6 +325,7 @@ export class ShiftPatternsPageComponent implements OnInit {
         breakStart: firstBreak ? formatTimeOnly(firstBreak.breakStart) : '',
         breakEnd: firstBreak ? formatTimeOnly(firstBreak.breakEnd) : '',
         breakDurationMinutes: firstBreak ? firstBreak.durationMinutes : 0,
+        breakIsPaid: firstBreak ? firstBreak.isPaid : false,
       });
     } else {
       this.shiftForm.controls.code.enable();
@@ -327,6 +342,7 @@ export class ShiftPatternsPageComponent implements OnInit {
         breakStart: '12:00',
         breakEnd: '13:00',
         breakDurationMinutes: 60,
+        breakIsPaid: false,
       });
     }
     this.isDrawerOpen.set(true);
@@ -340,6 +356,12 @@ export class ShiftPatternsPageComponent implements OnInit {
 
     const raw = this.shiftForm.getRawValue();
     const editing = this.editingShift();
+    const extraBreaks = editing ? editing.breakRules.slice(1).map((b) => ({
+      breakStart: b.breakStart,
+      breakEnd: b.breakEnd,
+      durationMinutes: b.durationMinutes,
+      isPaid: b.isPaid,
+    })) : [];
     const breakRules =
       raw.breakStart && raw.breakEnd && Number(raw.breakDurationMinutes) > 0
         ? [
@@ -347,10 +369,11 @@ export class ShiftPatternsPageComponent implements OnInit {
               breakStart: this.toTimeOnly(raw.breakStart),
               breakEnd: this.toTimeOnly(raw.breakEnd),
               durationMinutes: Number(raw.breakDurationMinutes),
-              isPaid: false,
+              isPaid: raw.breakIsPaid,
             },
+            ...extraBreaks,
           ]
-        : [];
+        : extraBreaks;
 
     this.isSubmitting.set(true);
     this.formError.set(null);

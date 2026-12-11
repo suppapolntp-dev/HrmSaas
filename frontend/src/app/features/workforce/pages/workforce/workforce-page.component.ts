@@ -75,6 +75,9 @@ export class WorkforcePageComponent implements OnInit {
 
   readonly activeTab = signal<WorkforceTab>('headcount');
   readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
+  readonly searchQuery = signal('');
+  readonly statusFilter = signal('ALL');
+  readonly selectedKeyPositionId = signal<string | null>(null);
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly feedbackMessage = signal<string | null>(null);
@@ -212,6 +215,56 @@ export class WorkforcePageComponent implements OnInit {
       ).length,
   );
 
+  readonly filteredBudgets = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    const st = this.statusFilter();
+    return this.budgets().filter((b) => {
+      if (st !== 'ALL' && b.status !== st) return false;
+      if (!q) return true;
+      return (
+        b.departmentName.toLowerCase().includes(q) ||
+        (b.positionTitle ?? '').toLowerCase().includes(q)
+      );
+    });
+  });
+
+  readonly filteredKeyPositions = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    const st = this.statusFilter();
+    return this.keyPositions().filter((k) => {
+      if (st !== 'ALL' && k.vacancyRisk !== st) return false;
+      if (!q) return true;
+      return (
+        k.code.toLowerCase().includes(q) ||
+        k.positionTitle.toLowerCase().includes(q) ||
+        k.departmentName.toLowerCase().includes(q) ||
+        (k.incumbentEmployeeName ?? '').toLowerCase().includes(q)
+      );
+    });
+  });
+
+  readonly activeKeyPosition = computed<KeyPositionDto | null>(() => {
+    const list = this.filteredKeyPositions();
+    if (list.length === 0) return null;
+    const id = this.selectedKeyPositionId();
+    return list.find((k) => k.id === id) ?? list[0];
+  });
+
+  readonly filteredApplications = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    const st = this.statusFilter();
+    return this.internalApplications().filter((a) => {
+      if (st !== 'ALL' && a.status !== st) return false;
+      if (!q) return true;
+      return (
+        a.jobPostingCode.toLowerCase().includes(q) ||
+        a.jobPostingTitle.toLowerCase().includes(q) ||
+        a.applicantEmployeeName.toLowerCase().includes(q) ||
+        a.departmentName.toLowerCase().includes(q)
+      );
+    });
+  });
+
   readonly isEmptyCurrentTab = computed(() => {
     const tab = this.activeTab();
     if (tab === 'headcount') {
@@ -263,6 +316,7 @@ export class WorkforcePageComponent implements OnInit {
 
   readonly budgetForm = this.formBuilder.group({
     fiscalYear: [2026, [Validators.required, Validators.min(2020), Validators.max(2100)]],
+    currency: ['THB', [Validators.required, Validators.maxLength(8)]],
     departmentId: ['', Validators.required],
     positionId: [''],
     plannedHeadcount: [5, [Validators.required, Validators.min(1)]],
@@ -278,6 +332,7 @@ export class WorkforcePageComponent implements OnInit {
     incumbentEmployeeId: [''],
     criticalityLevel: ['CRITICAL', Validators.required],
     vacancyRisk: ['MEDIUM', Validators.required],
+    isActive: [true],
   });
 
   readonly candidateForm = this.formBuilder.group({
@@ -295,6 +350,8 @@ export class WorkforcePageComponent implements OnInit {
     potentialScore: [4.5, [Validators.required, Validators.min(1), Validators.max(5)]],
     performanceTier: ['HIGH', Validators.required],
     potentialTier: ['HIGH', Validators.required],
+    assessedByEmployeeId: [''],
+    boxLabel: [''],
     notes: [''],
   });
 
@@ -392,7 +449,7 @@ export class WorkforcePageComponent implements OnInit {
         plannedHeadcount: Number(raw.plannedHeadcount),
         filledHeadcount: Number(raw.filledHeadcount),
         annualPayrollBudget: Number(raw.annualPayrollBudget),
-        currency: 'THB',
+        currency: raw.currency?.trim() || 'THB',
         notes: raw.notes || null,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -455,7 +512,7 @@ export class WorkforcePageComponent implements OnInit {
         incumbentEmployeeId: raw.incumbentEmployeeId || null,
         criticalityLevel: raw.criticalityLevel!,
         vacancyRisk: raw.vacancyRisk!,
-        isActive: true,
+        isActive: raw.isActive ?? true,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -525,6 +582,8 @@ export class WorkforcePageComponent implements OnInit {
       potentialScore: 4.5,
       performanceTier: 'HIGH',
       potentialTier: 'HIGH',
+      assessedByEmployeeId: '',
+      boxLabel: '',
       notes: '',
     });
     this.isNineBoxDrawerOpen.set(true);
@@ -547,8 +606,8 @@ export class WorkforcePageComponent implements OnInit {
         potentialScore: Number(raw.potentialScore),
         performanceTier: raw.performanceTier!,
         potentialTier: raw.potentialTier!,
-        boxLabel: null,
-        assessedByEmployeeId: null,
+        boxLabel: raw.boxLabel?.trim() || null,
+        assessedByEmployeeId: raw.assessedByEmployeeId || null,
         notes: raw.notes || null,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -683,6 +742,21 @@ export class WorkforcePageComponent implements OnInit {
       default:
         return 'neutral';
     }
+  }
+
+  selectTab(tab: WorkforceTab): void {
+    this.activeTab.set(tab);
+    this.searchQuery.set('');
+    this.statusFilter.set('ALL');
+  }
+
+  selectKeyPosition(kp: KeyPositionDto): void {
+    this.selectedKeyPositionId.set(kp.id);
+  }
+
+  getBudgetFillPercent(b: HeadcountBudgetDto): number {
+    if (b.plannedHeadcount <= 0) return 0;
+    return Math.min(100, Math.round((b.filledHeadcount / b.plannedHeadcount) * 100));
   }
 
   formatDate(value: string | null): string {

@@ -14,6 +14,8 @@ export interface EmployeeListItemDto {
   employeeCode: string;
   firstName: string;
   lastName: string;
+  email: string | null;
+  phone: string | null;
   branchId: string;
   branchName: string;
   departmentId: string;
@@ -74,6 +76,8 @@ export interface Employee360Dto {
   employeeCode: string;
   firstName: string;
   lastName: string;
+  email: string | null;
+  phone: string | null;
   hireDate: string;
   probationEndDate: string | null;
   employmentStatus: string;
@@ -99,6 +103,7 @@ export interface OnboardEmployeeRequest {
   email: string | null;
   initialPassword: string | null;
   roleId: string | null;
+  phone?: string | null;
 }
 
 export interface UpdateEmployeeRequest {
@@ -109,6 +114,8 @@ export interface UpdateEmployeeRequest {
   firstName: string;
   lastName: string;
   employmentStatus: string;
+  email?: string | null;
+  phone?: string | null;
 }
 
 export interface ReportingLineItemRequest {
@@ -131,4 +138,9 @@ export interface CreateContractRequest {
   paymentCycle: string;
 }
 
-export { mapEmploymentStatusLabel, mapEmploymentStatusTone } from '../../../shared/utils/status.helper';
+export {
+  EMPLOYMENT_STATUS_FILTER_OPTIONS,
+  EMPLOYMENT_STATUS_OPTIONS,
+  mapEmploymentStatusLabel,
+  mapEmploymentStatusTone,
+} from '../../../shared/utils/status.helper';

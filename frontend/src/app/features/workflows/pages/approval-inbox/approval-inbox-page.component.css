@@ -76,6 +76,19 @@
 .timeline-body { display: flex; flex-direction: column; gap: 2px; }
 .timeline-label { font-size: var(--text-xs); font-weight: var(--font-weight-medium); color: var(--text-primary); }
 .timeline-time { font-size: 11px; color: var(--text-muted); }
+.decision-summary-card {
+  margin: 0; padding: var(--space-3) var(--space-4);
+  background: var(--surface-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+  display: flex; flex-direction: column;
+}
+.decision-summary-row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3);
+  padding: var(--space-2) 0; border-bottom: 1px solid var(--border-subtle); font-size: var(--text-xs);
+}
+.decision-summary-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.decision-summary-row:first-child { padding-top: 0; }
+.decision-summary-row dt { color: var(--text-muted); flex-shrink: 0; }
+.decision-summary-row dd { margin: 0; color: var(--text-primary); font-weight: var(--font-weight-medium); text-align: right; }
 @media (max-width: 768px) {
   .inbox-kpi-strip { grid-template-columns: 1fr; }
 }

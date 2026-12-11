@@ -107,6 +107,20 @@ export class OrgChartViewComponent {
     return `${first}${last}` || 'EM';
   }
 
+  getDeptInitials(name: string): string {
+    const trimmed = name.trim();
+    if (!trimmed) return 'DP';
+    const parts = trimmed.split(/\s+/);
+    if (parts.length >= 2) {
+      return `${parts[0].charAt(0)}${parts[1].charAt(0)}`.toUpperCase();
+    }
+    return trimmed.slice(0, 2).toUpperCase();
+  }
+
+  getNodeChildCount(node: DepartmentTreeNodeDto): number {
+    return node.children.length + this.getDirectEmployees(node.id).length;
+  }
+
   isExpanded(nodeId: string): boolean {
     if (this.searchQuery().trim().length > 0) {
       return true;

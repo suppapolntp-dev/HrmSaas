@@ -545,24 +545,24 @@
   [subtitle]="i18n.t('กำหนดค่า OIDC หรือ SAML 2.0 สำหรับการเข้าสู่ระบบองค์กร', 'Configure OIDC or SAML 2.0 enterprise sign-in')"
   (closed)="isSsoDrawerOpen.set(false)"
 >
-  <form [formGroup]="ssoForm" class="section-stack" (ngSubmit)="submitSsoConfig()">
+  <form id="int-sso-form" [formGroup]="ssoForm" class="drawer-form" (ngSubmit)="submitSsoConfig()">
     @if (formError(); as err) {
-      <app-status-indicator [label]="err" tone="danger" />
+      <div class="feedback-banner is-error" role="alert">{{ err }}</div>
     }
-    <app-form-field label="โปรโตคอล (Provider Type)" [required]="true">
-      <app-select-dropdown [options]="ssoTypeOptions()" formControlName="providerType" placeholder="เลือกโปรโตคอล" />
+    <app-form-field label="โปรโตคอล (Provider Type)" forId="sso-type" [required]="true" [control]="ssoForm.controls.providerType">
+      <app-select-dropdown inputId="sso-type" ariaLabel="โปรโตคอล" [disabled]="editingSsoId() !== null" [options]="ssoTypeOptions()" formControlName="providerType" placeholder="เลือกโปรโตคอล" />
     </app-form-field>
-    <app-form-field label="ชื่อผู้ให้บริการ (Display Name)" [required]="true">
-      <input type="text" class="input-control focus-ring" formControlName="displayName" placeholder="เช่น Microsoft Entra ID" />
+    <app-form-field label="ชื่อผู้ให้บริการ (Display Name)" forId="sso-name" [required]="true" [control]="ssoForm.controls.displayName">
+      <input id="sso-name" type="text" class="form-control focus-ring" formControlName="displayName" placeholder="เช่น Microsoft Entra ID" />
     </app-form-field>
-    <app-form-field label="Issuer URL" [required]="true">
-      <input type="url" class="input-control focus-ring" formControlName="issuerUrl" placeholder="https://login.microsoftonline.com/..." />
+    <app-form-field label="Issuer URL" forId="sso-issuer" [required]="true" [control]="ssoForm.controls.issuerUrl">
+      <input id="sso-issuer" type="url" class="form-control font-mono focus-ring" formControlName="issuerUrl" placeholder="https://login.microsoftonline.com/..." />
     </app-form-field>
-    <app-form-field label="Client ID" [required]="true">
-      <input type="text" class="input-control focus-ring" formControlName="clientId" />
+    <app-form-field label="Client ID" forId="sso-client" [required]="true" [control]="ssoForm.controls.clientId">
+      <input id="sso-client" type="text" class="form-control font-mono focus-ring" formControlName="clientId" />
     </app-form-field>
-    <app-form-field label="Metadata URL">
-      <input type="url" class="input-control focus-ring" formControlName="metadataUrl" />
+    <app-form-field label="Metadata URL" forId="sso-meta" [control]="ssoForm.controls.metadataUrl">
+      <input id="sso-meta" type="url" class="form-control font-mono focus-ring" formControlName="metadataUrl" />
     </app-form-field>
     <label class="checkbox-row">
       <input type="checkbox" formControlName="isEnabled" />
@@ -572,15 +572,15 @@
       <input type="checkbox" formControlName="autoProvisionUsers" />
       <span>{{ i18n.t('สร้างบัญชีผู้ใช้อัตโนมัติ (JIT Provisioning)', 'Auto-provision users (JIT)') }}</span>
     </label>
-    <div class="drawer-actions">
-      <button type="button" class="btn-secondary focus-ring" (click)="isSsoDrawerOpen.set(false)">
-        {{ i18n.t('ยกเลิก', 'Cancel') }}
-      </button>
-      <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">
-        {{ i18n.t('บันทึก', 'Save') }}
-      </button>
-    </div>
   </form>
+  <div slot-footer class="drawer-footer-actions">
+    <button type="button" class="btn-secondary focus-ring" (click)="isSsoDrawerOpen.set(false)">
+      {{ i18n.t('ยกเลิก', 'Cancel') }}
+    </button>
+    <button type="submit" form="int-sso-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">
+      {{ i18n.t('บันทึก', 'Save') }}
+    </button>
+  </div>
 </app-slide-drawer>
 
 <app-slide-drawer
@@ -589,41 +589,45 @@
   [subtitle]="i18n.t('เชื่อมโยงเครื่องสแกนนิ้ว/ใบหน้ากับสาขาในระบบ', 'Connect a ZKTeco, HIP, or custom biometric device to a branch')"
   (closed)="isDeviceDrawerOpen.set(false)"
 >
-  <form [formGroup]="deviceForm" class="section-stack" (ngSubmit)="submitDevice()">
+  <form id="int-device-form" [formGroup]="deviceForm" class="drawer-form" (ngSubmit)="submitDevice()">
     @if (formError(); as err) {
-      <app-status-indicator [label]="err" tone="danger" />
+      <div class="feedback-banner is-error" role="alert">{{ err }}</div>
     }
-    <app-form-field label="รหัสเครื่อง (Device Code)" [required]="true">
-      <input type="text" class="input-control focus-ring" formControlName="deviceCode" placeholder="BIO-HQ-02" />
+    <div class="form-grid-2">
+      <app-form-field label="รหัสเครื่อง (Device Code)" forId="dev-code" [required]="true" [control]="deviceForm.controls.deviceCode">
+        <input id="dev-code" type="text" class="form-control font-mono focus-ring" formControlName="deviceCode" placeholder="BIO-HQ-02" />
+      </app-form-field>
+      <app-form-field label="ผู้ผลิต (Vendor)" forId="dev-vendor" [required]="true" [control]="deviceForm.controls.vendor">
+        <app-select-dropdown inputId="dev-vendor" ariaLabel="ผู้ผลิต" [options]="vendorOptions()" formControlName="vendor" placeholder="เลือกผู้ผลิต" />
+      </app-form-field>
+    </div>
+    <app-form-field label="ชื่อเครื่อง (Device Name)" forId="dev-name" [required]="true" [control]="deviceForm.controls.deviceName">
+      <input id="dev-name" type="text" class="form-control focus-ring" formControlName="deviceName" />
     </app-form-field>
-    <app-form-field label="ชื่อเครื่อง (Device Name)" [required]="true">
-      <input type="text" class="input-control focus-ring" formControlName="deviceName" />
-    </app-form-field>
-    <app-form-field label="ผู้ผลิต (Vendor)" [required]="true">
-      <app-select-dropdown [options]="vendorOptions()" formControlName="vendor" placeholder="เลือกผู้ผลิต" />
-    </app-form-field>
-    <app-form-field label="สาขา (Branch)">
-      <app-select-dropdown [options]="branchOptions()" formControlName="branchId" placeholder="เลือกสาขา (ถ้ามี)" />
-    </app-form-field>
-    <app-form-field label="IP Address">
-      <input type="text" class="input-control focus-ring" formControlName="ipAddress" placeholder="192.168.10.202" />
-    </app-form-field>
-    <app-form-field label="Webhook Secret (ไม่ระบุจะสุ่มให้อัตโนมัติ)">
-      <input type="password" class="input-control focus-ring" formControlName="webhookSecret" />
+    <div class="form-grid-2">
+      <app-form-field label="สาขา (Branch)" forId="dev-branch" [control]="deviceForm.controls.branchId">
+        <app-select-dropdown inputId="dev-branch" ariaLabel="สาขา" [options]="branchOptions()" formControlName="branchId" placeholder="เลือกสาขา (ถ้ามี)" />
+      </app-form-field>
+      <app-form-field label="IP Address" forId="dev-ip" [control]="deviceForm.controls.ipAddress">
+        <input id="dev-ip" type="text" class="form-control font-mono focus-ring" formControlName="ipAddress" placeholder="192.168.10.202" />
+      </app-form-field>
+    </div>
+    <app-form-field label="Webhook Secret (ไม่ระบุจะสุ่มให้อัตโนมัติ)" forId="dev-secret" [control]="deviceForm.controls.webhookSecret">
+      <input id="dev-secret" type="password" class="form-control font-mono focus-ring" formControlName="webhookSecret" />
     </app-form-field>
     <label class="checkbox-row">
       <input type="checkbox" formControlName="isActive" />
       <span>{{ i18n.t('เปิดใช้งานเครื่องทันที', 'Activate device immediately') }}</span>
     </label>
-    <div class="drawer-actions">
-      <button type="button" class="btn-secondary focus-ring" (click)="isDeviceDrawerOpen.set(false)">
-        {{ i18n.t('ยกเลิก', 'Cancel') }}
-      </button>
-      <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">
-        {{ i18n.t('บันทึก', 'Save') }}
-      </button>
-    </div>
   </form>
+  <div slot-footer class="drawer-footer-actions">
+    <button type="button" class="btn-secondary focus-ring" (click)="isDeviceDrawerOpen.set(false)">
+      {{ i18n.t('ยกเลิก', 'Cancel') }}
+    </button>
+    <button type="submit" form="int-device-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">
+      {{ i18n.t('บันทึก', 'Save') }}
+    </button>
+  </div>
 </app-slide-drawer>
 
 <app-slide-drawer
@@ -632,66 +636,71 @@
   [subtitle]="i18n.t('จับคู่รายการเงินเดือนกับรหัสบัญชีแยกประเภท (GL)', 'Map payroll components to general ledger accounts')"
   (closed)="isGlMappingDrawerOpen.set(false)"
 >
-  <form [formGroup]="glMappingForm" class="section-stack" (ngSubmit)="submitGlMapping()">
+  <form id="int-gl-map-form" [formGroup]="glMappingForm" class="drawer-form" (ngSubmit)="submitGlMapping()">
     @if (formError(); as err) {
-      <app-status-indicator [label]="err" tone="danger" />
+      <div class="feedback-banner is-error" role="alert">{{ err }}</div>
     }
-    <app-form-field label="ระบบบัญชีปลายทาง (Target System)" [required]="true">
-      <app-select-dropdown [options]="targetSystemOptions()" formControlName="targetSystem" placeholder="เลือกระบบบัญชี" />
+    <div class="form-grid-2">
+      <app-form-field label="ระบบบัญชีปลายทาง (Target System)" forId="gl-sys" [required]="true" [control]="glMappingForm.controls.targetSystem">
+        <app-select-dropdown inputId="gl-sys" ariaLabel="ระบบบัญชีปลายทาง" [options]="targetSystemOptions()" formControlName="targetSystem" placeholder="เลือกระบบบัญชี" />
+      </app-form-field>
+      <app-form-field label="ฝั่งบัญชี (Entry Side)" forId="gl-side" [required]="true" [control]="glMappingForm.controls.entrySide">
+        <app-select-dropdown inputId="gl-side" ariaLabel="ฝั่งบัญชี" [options]="entrySideOptions()" formControlName="entrySide" placeholder="เลือกฝั่งบัญชี" />
+      </app-form-field>
+    </div>
+    <app-form-field label="รหัสรายการเงินเดือน (Payroll Component)" forId="gl-comp" [required]="true" [control]="glMappingForm.controls.payrollComponentCode">
+      <input id="gl-comp" type="text" class="form-control font-mono focus-ring" formControlName="payrollComponentCode" placeholder="BASE_SALARY, NET_PAY_PAYABLE" />
     </app-form-field>
-    <app-form-field label="รหัสรายการเงินเดือน (Payroll Component)" [required]="true">
-      <input type="text" class="input-control focus-ring" formControlName="payrollComponentCode" placeholder="BASE_SALARY, NET_PAY_PAYABLE" />
-    </app-form-field>
-    <app-form-field label="รหัสบัญชี GL (GL Account Code)" [required]="true">
-      <input type="text" class="input-control focus-ring" formControlName="glAccountCode" placeholder="5100-01" />
-    </app-form-field>
-    <app-form-field label="ชื่อบัญชี GL (GL Account Name)" [required]="true">
-      <input type="text" class="input-control focus-ring" formControlName="glAccountName" />
-    </app-form-field>
-    <app-form-field label="ฝั่งบัญชี (Entry Side)" [required]="true">
-      <app-select-dropdown [options]="entrySideOptions()" formControlName="entrySide" placeholder="เลือกฝั่งบัญชี" />
-    </app-form-field>
-    <app-form-field label="Cost Center">
-      <input type="text" class="input-control focus-ring" formControlName="costCenterCode" placeholder="CC-HQ-01" />
+    <div class="form-grid-2">
+      <app-form-field label="รหัสบัญชี GL (GL Account Code)" forId="gl-code" [required]="true" [control]="glMappingForm.controls.glAccountCode">
+        <input id="gl-code" type="text" class="form-control font-mono focus-ring" formControlName="glAccountCode" placeholder="5100-01" />
+      </app-form-field>
+      <app-form-field label="Cost Center" forId="gl-cc" [control]="glMappingForm.controls.costCenterCode">
+        <input id="gl-cc" type="text" class="form-control font-mono focus-ring" formControlName="costCenterCode" placeholder="CC-HQ-01" />
+      </app-form-field>
+    </div>
+    <app-form-field label="ชื่อบัญชี GL (GL Account Name)" forId="gl-name" [required]="true" [control]="glMappingForm.controls.glAccountName">
+      <input id="gl-name" type="text" class="form-control focus-ring" formControlName="glAccountName" />
     </app-form-field>
     <label class="checkbox-row">
       <input type="checkbox" formControlName="isActive" />
       <span>{{ i18n.t('เปิดใช้งานผังบัญชีนี้', 'Enable this GL mapping') }}</span>
     </label>
-    <div class="drawer-actions">
-      <button type="button" class="btn-secondary focus-ring" (click)="isGlMappingDrawerOpen.set(false)">
-        {{ i18n.t('ยกเลิก', 'Cancel') }}
-      </button>
-      <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">
-        {{ i18n.t('บันทึก', 'Save') }}
-      </button>
-    </div>
   </form>
+  <div slot-footer class="drawer-footer-actions">
+    <button type="button" class="btn-secondary focus-ring" (click)="isGlMappingDrawerOpen.set(false)">
+      {{ i18n.t('ยกเลิก', 'Cancel') }}
+    </button>
+    <button type="submit" form="int-gl-map-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">
+      {{ i18n.t('บันทึก', 'Save') }}
+    </button>
+  </div>
 </app-slide-drawer>
 
 <app-slide-drawer
   [isOpen]="isGlExportDrawerOpen()"
   [title]="i18n.t('ส่งออกข้อมูลบัญชี GL', 'Run Accounting GL Export')"
   [subtitle]="i18n.t('คำนวณยอดเดบิต/เครดิตจากสลิปเงินเดือนจริงและบันทึกประวัติการส่งออก', 'Compute debit/credit totals from real payslips and record export log')"
+  size="sm"
   (closed)="isGlExportDrawerOpen.set(false)"
 >
-  <form [formGroup]="glExportForm" class="section-stack" (ngSubmit)="submitGlExport()">
+  <form id="int-gl-exp-form" [formGroup]="glExportForm" class="drawer-form" (ngSubmit)="submitGlExport()">
     @if (formError(); as err) {
-      <app-status-indicator [label]="err" tone="danger" />
+      <div class="feedback-banner is-error" role="alert">{{ err }}</div>
     }
-    <app-form-field label="งวดเงินเดือน (Payroll Period)" [required]="true">
-      <app-select-dropdown [options]="payrollPeriodOptions()" formControlName="payrollPeriodId" placeholder="เลือกงวดเงินเดือน" />
+    <app-form-field label="งวดเงินเดือน (Payroll Period)" forId="glexp-period" [required]="true" [control]="glExportForm.controls.payrollPeriodId">
+      <app-select-dropdown inputId="glexp-period" ariaLabel="งวดเงินเดือน" [options]="payrollPeriodOptions()" formControlName="payrollPeriodId" placeholder="เลือกงวดเงินเดือน" />
     </app-form-field>
-    <app-form-field label="ระบบบัญชีปลายทาง (Target System)" [required]="true">
-      <app-select-dropdown [options]="targetSystemOptions()" formControlName="targetSystem" placeholder="เลือกระบบบัญชี" />
+    <app-form-field label="ระบบบัญชีปลายทาง (Target System)" forId="glexp-sys" [required]="true" [control]="glExportForm.controls.targetSystem">
+      <app-select-dropdown inputId="glexp-sys" ariaLabel="ระบบบัญชีปลายทาง" [options]="targetSystemOptions()" formControlName="targetSystem" placeholder="เลือกระบบบัญชี" />
     </app-form-field>
-    <div class="drawer-actions">
-      <button type="button" class="btn-secondary focus-ring" (click)="isGlExportDrawerOpen.set(false)">
-        {{ i18n.t('ยกเลิก', 'Cancel') }}
-      </button>
-      <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">
-        {{ i18n.t('เริ่มส่งออก GL', 'Run Export') }}
-      </button>
-    </div>
   </form>
+  <div slot-footer class="drawer-footer-actions">
+    <button type="button" class="btn-secondary focus-ring" (click)="isGlExportDrawerOpen.set(false)">
+      {{ i18n.t('ยกเลิก', 'Cancel') }}
+    </button>
+    <button type="submit" form="int-gl-exp-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">
+      {{ i18n.t('เริ่มส่งออก GL', 'Run Export') }}
+    </button>
+  </div>
 </app-slide-drawer>

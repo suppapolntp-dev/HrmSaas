@@ -143,6 +143,17 @@ export class CompaniesBranchesPageComponent implements OnInit {
     );
   });
 
+  readonly branchesWithIpCount = computed(
+    () => this.branches().filter((b) => b.allowedIps.length > 0).length,
+  );
+
+  readonly averageGeofenceMeters = computed(() => {
+    const list = this.branches();
+    if (list.length === 0) return 0;
+    const sum = list.reduce((acc, b) => acc + b.geofenceRadiusMeters, 0);
+    return Math.round(sum / list.length);
+  });
+
   ngOnInit(): void {
     this.loadData();
   }

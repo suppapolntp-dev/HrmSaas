@@ -435,44 +435,58 @@
   subtitle="กำหนดราคาต่อที่นั่ง โควตาพนักงาน และโมดูลที่รวมในแพ็กเกจ"
   (closed)="isPlanDrawerOpen.set(false)"
 >
-  <form class="section-stack" [formGroup]="planForm" (ngSubmit)="submitPlan()">
+  <form id="pl-plan-form" class="drawer-form" [formGroup]="planForm" (ngSubmit)="submitPlan()">
     @if (formError(); as err) {
-      <app-status-indicator [label]="err" tone="danger" />
+      <div class="feedback-banner is-error" role="alert">{{ err }}</div>
     }
-    <app-select-dropdown
-      label="รหัสแพ็กเกจ"
-      [options]="planCodeOptions"
-      [value]="planForm.controls.code.value ?? 'GROWTH'"
-      (valueChange)="planForm.controls.code.setValue($event)"
-    />
-    <app-form-field label="ชื่อแพ็กเกจ" [required]="true">
-      <input type="text" class="input-base focus-ring" formControlName="name" placeholder="เช่น Growth Plan" />
-    </app-form-field>
-    <app-form-field label="ค่าบริการพื้นฐานต่อเดือน (THB)" [required]="true">
-      <input type="number" class="input-base focus-ring tabular-nums" formControlName="baseMonthlyFee" />
-    </app-form-field>
-    <app-form-field label="ราคาต่อพนักงาน Active / เดือน (THB)" [required]="true">
-      <input type="number" class="input-base focus-ring tabular-nums" formControlName="monthlyPricePerSeat" />
-    </app-form-field>
-    <app-form-field label="โควตาพนักงานสูงสุด" [required]="true">
-      <input type="number" class="input-base focus-ring tabular-nums" formControlName="maxEmployees" />
-    </app-form-field>
-    <app-form-field label="Included Modules (CSV)" [required]="true">
-      <input type="text" class="input-base focus-ring font-mono" formControlName="includedModulesCsv" />
-    </app-form-field>
-    <app-select-dropdown
-      label="สถานะ"
-      [options]="booleanOptions"
-      [value]="planForm.controls.isActive.value ?? 'true'"
-      (valueChange)="planForm.controls.isActive.setValue($event)"
-    />
-    <div class="drawer-actions">
-      <button type="button" class="btn-secondary focus-ring" (click)="isPlanDrawerOpen.set(false)">ยกเลิก</button>
-      <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">
-        {{ isSubmitting() ? 'กำลังบันทึก...' : 'บันทึกแพ็กเกจ' }}
-      </button>
+    <div class="form-grid-2">
+      <app-form-field label="รหัสแพ็กเกจ" forId="pl-code" [required]="true" [control]="planForm.controls.code">
+        <app-select-dropdown
+          inputId="pl-code"
+          ariaLabel="รหัสแพ็กเกจ"
+          [disabled]="editingPlanId() !== null"
+          [options]="planCodeOptions"
+          formControlName="code"
+        />
+      </app-form-field>
+      <app-form-field label="สกุลเงิน" forId="pl-cur" [required]="true" [control]="planForm.controls.currency">
+        <input id="pl-cur" type="text" maxlength="8" class="form-control font-mono focus-ring" formControlName="currency" placeholder="THB" />
+      </app-form-field>
     </div>
+    <app-form-field label="ชื่อแพ็กเกจ" forId="pl-name" [required]="true" [control]="planForm.controls.name">
+      <input id="pl-name" type="text" class="form-control focus-ring" formControlName="name" placeholder="เช่น Growth Plan" />
+    </app-form-field>
+    <div class="form-grid-2">
+      <app-form-field label="ค่าบริการพื้นฐาน/เดือน" forId="pl-base" [required]="true" [control]="planForm.controls.baseMonthlyFee">
+        <input id="pl-base" type="number" min="0" class="form-control focus-ring tabular-nums" formControlName="baseMonthlyFee" />
+      </app-form-field>
+      <app-form-field label="ราคาต่อพนักงาน/เดือน" forId="pl-seat" [required]="true" [control]="planForm.controls.monthlyPricePerSeat">
+        <input id="pl-seat" type="number" min="0" class="form-control focus-ring tabular-nums" formControlName="monthlyPricePerSeat" />
+      </app-form-field>
+    </div>
+    <div class="form-grid-2">
+      <app-form-field label="โควตาพนักงานสูงสุด" forId="pl-max" [required]="true" [control]="planForm.controls.maxEmployees">
+        <input id="pl-max" type="number" min="1" class="form-control focus-ring tabular-nums" formControlName="maxEmployees" />
+      </app-form-field>
+      <app-form-field label="สถานะ" forId="pl-active" [required]="true" [control]="planForm.controls.isActive">
+        <app-select-dropdown
+          inputId="pl-active"
+          ariaLabel="สถานะ"
+          [options]="booleanOptions"
+          formControlName="isActive"
+        />
+      </app-form-field>
+    </div>
+    <app-form-field label="Included Modules (CSV)" forId="pl-mod" [required]="true" [control]="planForm.controls.includedModulesCsv">
+      <input id="pl-mod" type="text" class="form-control focus-ring font-mono" formControlName="includedModulesCsv" />
+    </app-form-field>
   </form>
+  <div slot-footer class="drawer-footer-actions">
+    <button type="button" class="btn-secondary focus-ring" (click)="isPlanDrawerOpen.set(false)">ยกเลิก</button>
+    <button type="submit" form="pl-plan-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">
+      {{ isSubmitting() ? 'กำลังบันทึก...' : 'บันทึกแพ็กเกจ' }}
+    </button>
+  </div>
 </app-slide-drawer>
 
 <app-slide-drawer
@@ -481,113 +495,138 @@
   subtitle="สร้าง Tenant, บริษัทเริ่มต้น, Subscription และ Feature Flags ใน Transaction เดียว"
   (closed)="isProvisionDrawerOpen.set(false)"
 >
-  <form class="section-stack" [formGroup]="provisionForm" (ngSubmit)="submitProvisionTenant()">
+  <form id="pl-provision-form" class="drawer-form" [formGroup]="provisionForm" (ngSubmit)="submitProvisionTenant()">
     @if (formError(); as err) {
-      <app-status-indicator [label]="err" tone="danger" />
+      <div class="feedback-banner is-error" role="alert">{{ err }}</div>
     }
-    <app-form-field label="รหัส Tenant" [required]="true">
-      <input type="text" class="input-base focus-ring font-mono" formControlName="tenantCode" placeholder="ACME" />
+    <div class="form-grid-2">
+      <app-form-field label="รหัส Tenant" forId="pv-tcode" [required]="true" [control]="provisionForm.controls.tenantCode">
+        <input id="pv-tcode" type="text" class="form-control focus-ring font-mono" formControlName="tenantCode" placeholder="ACME" />
+      </app-form-field>
+      <app-form-field label="รหัสบริษัทเริ่มต้น" forId="pv-ccode" [required]="true" [control]="provisionForm.controls.companyCode">
+        <input id="pv-ccode" type="text" class="form-control focus-ring font-mono" formControlName="companyCode" placeholder="ACME-HQ" />
+      </app-form-field>
+    </div>
+    <app-form-field label="ชื่อองค์กร (Tenant Name)" forId="pv-tname" [required]="true" [control]="provisionForm.controls.tenantName">
+      <input id="pv-tname" type="text" class="form-control focus-ring" formControlName="tenantName" placeholder="บริษัท เอซีมี จำกัด" />
     </app-form-field>
-    <app-form-field label="ชื่อองค์กร (Tenant Name)" [required]="true">
-      <input type="text" class="input-base focus-ring" formControlName="tenantName" placeholder="บริษัท เอซีมี จำกัด" />
+    <app-form-field label="ชื่อนิติบุคคล (Legal Name)" forId="pv-cname" [required]="true" [control]="provisionForm.controls.companyLegalName">
+      <input id="pv-cname" type="text" class="form-control focus-ring" formControlName="companyLegalName" placeholder="บริษัท เอซีมี (ประเทศไทย) จำกัด" />
     </app-form-field>
-    <app-form-field label="รหัสบริษัทเริ่มต้น" [required]="true">
-      <input type="text" class="input-base focus-ring font-mono" formControlName="companyCode" placeholder="ACME-HQ" />
+    <div class="form-grid-2">
+      <app-form-field label="เลขประจำตัวผู้เสียภาษี (Tax ID)" forId="pv-tax" [control]="provisionForm.controls.taxId">
+        <input id="pv-tax" type="text" class="form-control focus-ring font-mono tabular-nums" formControlName="taxId" />
+      </app-form-field>
+      <app-form-field label="รหัสประกันสังคมนายจ้าง" forId="pv-sso" [control]="provisionForm.controls.ssoEmployerCode">
+        <input id="pv-sso" type="text" class="form-control focus-ring font-mono tabular-nums" formControlName="ssoEmployerCode" />
+      </app-form-field>
+    </div>
+    <app-form-field label="แพ็กเกจ SaaS" forId="pv-plan" [required]="true" [control]="provisionForm.controls.saasPlanId">
+      <app-select-dropdown
+        inputId="pv-plan"
+        ariaLabel="แพ็กเกจ SaaS"
+        [options]="planDropdownOptions()"
+        formControlName="saasPlanId"
+      />
     </app-form-field>
-    <app-form-field label="ชื่อนิติบุคคล (Legal Name)" [required]="true">
-      <input type="text" class="input-base focus-ring" formControlName="companyLegalName" placeholder="บริษัท เอซีมี (ประเทศไทย) จำกัด" />
-    </app-form-field>
-    <app-form-field label="เลขประจำตัวผู้เสียภาษี (Tax ID)">
-      <input type="text" class="input-base focus-ring font-mono" formControlName="taxId" />
-    </app-form-field>
-    <app-select-dropdown
-      label="แพ็กเกจ SaaS"
-      [options]="planDropdownOptions()"
-      [value]="provisionForm.controls.saasPlanId.value ?? ''"
-      (valueChange)="provisionForm.controls.saasPlanId.setValue($event)"
-    />
-    <app-select-dropdown
-      label="รอบการเรียกเก็บเงิน"
-      [options]="billingCycleOptions"
-      [value]="provisionForm.controls.billingCycle.value ?? 'MONTHLY'"
-      (valueChange)="provisionForm.controls.billingCycle.setValue($event)"
-    />
-    <app-select-dropdown
-      label="สถานะเริ่มต้น"
-      [options]="subscriptionStatusOptions"
-      [value]="provisionForm.controls.subscriptionStatus.value ?? 'ACTIVE'"
-      (valueChange)="provisionForm.controls.subscriptionStatus.setValue($event)"
-    />
-    <div class="drawer-actions">
-      <button type="button" class="btn-secondary focus-ring" (click)="isProvisionDrawerOpen.set(false)">ยกเลิก</button>
-      <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">
-        {{ isSubmitting() ? 'กำลัง Provision...' : 'ยืนยัน Provision องค์กร' }}
-      </button>
+    <div class="form-grid-2">
+      <app-form-field label="รอบการเรียกเก็บเงิน" forId="pv-cycle" [required]="true" [control]="provisionForm.controls.billingCycle">
+        <app-select-dropdown
+          inputId="pv-cycle"
+          ariaLabel="รอบการเรียกเก็บเงิน"
+          [options]="billingCycleOptions"
+          formControlName="billingCycle"
+        />
+      </app-form-field>
+      <app-form-field label="สถานะเริ่มต้น" forId="pv-status" [required]="true" [control]="provisionForm.controls.subscriptionStatus">
+        <app-select-dropdown
+          inputId="pv-status"
+          ariaLabel="สถานะเริ่มต้น"
+          [options]="subscriptionStatusOptions"
+          formControlName="subscriptionStatus"
+        />
+      </app-form-field>
     </div>
   </form>
+  <div slot-footer class="drawer-footer-actions">
+    <button type="button" class="btn-secondary focus-ring" (click)="isProvisionDrawerOpen.set(false)">ยกเลิก</button>
+    <button type="submit" form="pl-provision-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">
+      {{ isSubmitting() ? 'กำลัง Provision...' : 'ยืนยัน Provision องค์กร' }}
+    </button>
+  </div>
 </app-slide-drawer>
 
 <app-slide-drawer
   [isOpen]="isFlagDrawerOpen()"
   title="ตั้งค่า Feature Flag"
   subtitle="เปิดหรือปิดสิทธิ์การใช้งานโมดูลเฉพาะองค์กรพร้อมบันทึกเหตุผล"
+  size="sm"
   (closed)="isFlagDrawerOpen.set(false)"
 >
-  <form class="section-stack" [formGroup]="flagForm" (ngSubmit)="submitFlag()">
+  <form id="pl-flag-form" class="drawer-form" [formGroup]="flagForm" (ngSubmit)="submitFlag()">
     @if (formError(); as err) {
-      <app-status-indicator [label]="err" tone="danger" />
+      <div class="feedback-banner is-error" role="alert">{{ err }}</div>
     }
-    <app-select-dropdown
-      label="องค์กร (Tenant)"
-      [options]="tenantDropdownOptions()"
-      [value]="flagForm.controls.tenantId.value ?? ''"
-      (valueChange)="flagForm.controls.tenantId.setValue($event)"
-    />
-    <app-form-field label="Module Key" [required]="true">
-      <input type="text" class="input-base focus-ring font-mono" formControlName="moduleKey" placeholder="เช่น sso, webhooks, biometric_sync" />
+    <app-form-field label="องค์กร (Tenant)" forId="flg-tenant" [required]="true" [control]="flagForm.controls.tenantId">
+      <app-select-dropdown
+        inputId="flg-tenant"
+        ariaLabel="องค์กร"
+        [searchable]="true"
+        [options]="tenantDropdownOptions()"
+        formControlName="tenantId"
+      />
     </app-form-field>
-    <app-select-dropdown
-      label="สถานะโมดูล"
-      [options]="booleanOptions"
-      [value]="flagForm.controls.isEnabled.value ?? 'true'"
-      (valueChange)="flagForm.controls.isEnabled.setValue($event)"
-    />
-    <app-form-field label="เหตุผลในการเปลี่ยนสิทธิ์">
-      <input type="text" class="input-base focus-ring" formControlName="updatedReason" placeholder="เช่น Enterprise add-on activated" />
+    <app-form-field label="Module Key" forId="flg-key" [required]="true" [control]="flagForm.controls.moduleKey">
+      <input id="flg-key" type="text" class="form-control focus-ring font-mono" formControlName="moduleKey" placeholder="เช่น sso, webhooks, biometric_sync" />
     </app-form-field>
-    <div class="drawer-actions">
-      <button type="button" class="btn-secondary focus-ring" (click)="isFlagDrawerOpen.set(false)">ยกเลิก</button>
-      <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">
-        {{ isSubmitting() ? 'กำลังบันทึก...' : 'บันทึก Feature Flag' }}
-      </button>
-    </div>
+    <app-form-field label="สถานะโมดูล" forId="flg-enabled" [required]="true" [control]="flagForm.controls.isEnabled">
+      <app-select-dropdown
+        inputId="flg-enabled"
+        ariaLabel="สถานะโมดูล"
+        [options]="booleanOptions"
+        formControlName="isEnabled"
+      />
+    </app-form-field>
+    <app-form-field label="เหตุผลในการเปลี่ยนสิทธิ์" forId="flg-reason" [control]="flagForm.controls.updatedReason">
+      <input id="flg-reason" type="text" class="form-control focus-ring" formControlName="updatedReason" placeholder="เช่น Enterprise add-on activated" />
+    </app-form-field>
   </form>
+  <div slot-footer class="drawer-footer-actions">
+    <button type="button" class="btn-secondary focus-ring" (click)="isFlagDrawerOpen.set(false)">ยกเลิก</button>
+    <button type="submit" form="pl-flag-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">
+      {{ isSubmitting() ? 'กำลังบันทึก...' : 'บันทึก Feature Flag' }}
+    </button>
+  </div>
 </app-slide-drawer>
 
 <app-slide-drawer
   [isOpen]="isBillingDrawerOpen()"
   title="สร้างบิลรายหัว (Generate Seat Billing)"
   subtitle="ระบบจะนับจำนวนพนักงาน Active จริงใน PostgreSQL และคำนวณ BaseFee + (ActiveCount × PricePerSeat)"
+  size="sm"
   (closed)="isBillingDrawerOpen.set(false)"
 >
-  <form class="section-stack" [formGroup]="billingForm" (ngSubmit)="submitGenerateBilling()">
+  <form id="pl-billing-form" class="drawer-form" [formGroup]="billingForm" (ngSubmit)="submitGenerateBilling()">
     @if (formError(); as err) {
-      <app-status-indicator [label]="err" tone="danger" />
+      <div class="feedback-banner is-error" role="alert">{{ err }}</div>
     }
-    <app-select-dropdown
-      label="องค์กร (Tenant)"
-      [options]="tenantDropdownOptions()"
-      [value]="billingForm.controls.tenantId.value ?? ''"
-      (valueChange)="billingForm.controls.tenantId.setValue($event)"
-    />
-    <app-form-field label="รอบเดือน (YYYY-MM)" [required]="true">
-      <input type="text" class="input-base focus-ring font-mono" formControlName="billingMonth" placeholder="2026-12" />
+    <app-form-field label="องค์กร (Tenant)" forId="bil-tenant" [required]="true" [control]="billingForm.controls.tenantId">
+      <app-select-dropdown
+        inputId="bil-tenant"
+        ariaLabel="องค์กร"
+        [searchable]="true"
+        [options]="tenantDropdownOptions()"
+        formControlName="tenantId"
+      />
     </app-form-field>
-    <div class="drawer-actions">
-      <button type="button" class="btn-secondary focus-ring" (click)="isBillingDrawerOpen.set(false)">ยกเลิก</button>
-      <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">
-        {{ isSubmitting() ? 'กำลังคำนวณบิล...' : 'คำนวณและสร้างบิล' }}
-      </button>
-    </div>
+    <app-form-field label="รอบเดือน (YYYY-MM)" forId="bil-month" [required]="true" [control]="billingForm.controls.billingMonth">
+      <input id="bil-month" type="text" class="form-control focus-ring font-mono tabular-nums" formControlName="billingMonth" placeholder="2026-12" />
+    </app-form-field>
   </form>
+  <div slot-footer class="drawer-footer-actions">
+    <button type="button" class="btn-secondary focus-ring" (click)="isBillingDrawerOpen.set(false)">ยกเลิก</button>
+    <button type="submit" form="pl-billing-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">
+      {{ isSubmitting() ? 'กำลังคำนวณบิล...' : 'คำนวณและสร้างบิล' }}
+    </button>
+  </div>
 </app-slide-drawer>

@@ -27,6 +27,8 @@ import { LOOKUP_PAGE_SIZE } from '../../../../shared/utils/pagination.helper';
 import { extractProblemDetailsMessage } from '../../../../shared/utils/http-error.helper';
 import { EmployeesService } from '../../../employees/data-access/employees.service';
 import { EmployeeListItemDto } from '../../../employees/models/employee.models';
+import { OrganizationService } from '../../../organization/data-access/organization.service';
+import { BranchDto } from '../../../organization/models/organization.models';
 import { EngagementService } from '../../data-access/engagement.service';
 import {
   CompanyAnnouncementDto,
@@ -57,6 +59,7 @@ type DrawerKind = 'send' | 'badge' | 'announcement' | 'survey' | 'respond' | nul
 export class EngagementPageComponent implements OnInit {
   private readonly engagementService = inject(EngagementService);
   private readonly employeesService = inject(EmployeesService);
+  private readonly organizationService = inject(OrganizationService);
   private readonly authSessionStore = inject(AuthSessionStore);
   private readonly formBuilder = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
@@ -161,6 +164,12 @@ export class EngagementPageComponent implements OnInit {
       .map((r) => ({ ...r, initials: this.getInitials(r.name) }));
   });
 
+  readonly branches = signal<BranchDto[]>([]);
+  readonly branchOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'ทุกสาขา (All Branches)' },
+    ...this.branches().map((b) => ({ value: b.id, label: b.name })),
+  ]);
+
   readonly sendForm = this.formBuilder.nonNullable.group({
     recipientEmployeeId: ['', [Validators.required]],
     badgeId: ['', [Validators.required]],
@@ -174,12 +183,16 @@ export class EngagementPageComponent implements OnInit {
     coreValue: ['', [Validators.required, Validators.maxLength(100)]],
     description: ['', [Validators.required, Validators.maxLength(300)]],
     pointsReward: [50, [Validators.required, Validators.min(1)]],
+    isActive: [true],
   });
 
   readonly announcementForm = this.formBuilder.nonNullable.group({
     code: ['', [Validators.required, Validators.maxLength(40)]],
     title: ['', [Validators.required, Validators.maxLength(200)]],
     category: ['GENERAL', [Validators.required]],
+    targetBranchId: [''],
+    publishedAt: [''],
+    expiresAt: [''],
     contentMarkdown: ['', [Validators.required, Validators.maxLength(4000)]],
     isPinned: [false],
     requiresAcknowledgement: [true],
@@ -256,6 +269,7 @@ export class EngagementPageComponent implements OnInit {
       coreValue: '',
       description: '',
       pointsReward: 50,
+      isActive: true,
     });
     this.activeDrawer.set('badge');
   }
@@ -266,10 +280,22 @@ export class EngagementPageComponent implements OnInit {
       code: '',
       title: '',
       category: 'GENERAL',
+      targetBranchId: '',
+      publishedAt: '',
+      expiresAt: '',
       contentMarkdown: '',
       isPinned: false,
       requiresAcknowledgement: true,
     });
+    if (this.branches().length === 0) {
+      this.organizationService
+        .getBranches()
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (list) => this.branches.set(list),
+          error: () => this.branches.set([]),
+        });
+    }
     this.activeDrawer.set('announcement');
   }
 
@@ -352,6 +378,9 @@ export class EngagementPageComponent implements OnInit {
         contentMarkdown: raw.contentMarkdown.trim(),
         isPinned: raw.isPinned,
         requiresAcknowledgement: raw.requiresAcknowledgement,
+        targetBranchId: raw.targetBranchId || null,
+        publishedAt: raw.publishedAt ? new Date(raw.publishedAt).toISOString() : null,
+        expiresAt: raw.expiresAt ? new Date(raw.expiresAt).toISOString() : null,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -486,7 +515,7 @@ export class EngagementPageComponent implements OnInit {
         coreValue: raw.coreValue.trim(),
         description: raw.description.trim(),
         pointsReward: Number(raw.pointsReward),
-        isActive: true,
+        isActive: raw.isActive,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

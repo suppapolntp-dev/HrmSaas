@@ -368,37 +368,39 @@
   </app-state-container>
 </section>
 
-<app-slide-drawer [isOpen]="isTicketDrawerOpen()" title="เปิดคำร้อง HR ใหม่" (closed)="isTicketDrawerOpen.set(false)">
-  <form class="drawer-form" [formGroup]="ticketForm" (ngSubmit)="submitTicketForm()">
+<app-slide-drawer [isOpen]="isTicketDrawerOpen()" title="เปิดคำร้อง HR ใหม่" size="sm" (closed)="isTicketDrawerOpen.set(false)">
+  <form id="hd-ticket-form" class="drawer-form" [formGroup]="ticketForm" (ngSubmit)="submitTicketForm()">
     @if (drawerError(); as err) {
-      <app-status-indicator [label]="err" tone="danger" />
+      <div class="feedback-banner is-error" role="alert">{{ err }}</div>
     }
-    <app-form-field label="หมวดหมู่คำร้อง" forId="tk-cat" [required]="true">
-      <app-select-dropdown inputId="tk-cat" [options]="categoryOptions" [value]="ticketForm.controls.category.value" (valueChange)="ticketForm.controls.category.setValue($event)" />
-    </app-form-field>
-    <app-form-field label="ระดับความเร่งด่วน" forId="tk-pri" [required]="true">
-      <app-select-dropdown inputId="tk-pri" [options]="priorityOptions" [value]="ticketForm.controls.priority.value" (valueChange)="ticketForm.controls.priority.setValue($event)" />
-    </app-form-field>
-    <app-form-field label="หัวข้อคำร้อง" forId="tk-sub" [required]="true">
-      <input id="tk-sub" type="text" class="form-control" formControlName="subject" />
-    </app-form-field>
-    <app-form-field label="รายละเอียด" forId="tk-desc" [required]="true">
-      <textarea id="tk-desc" rows="4" class="form-control" formControlName="description"></textarea>
-    </app-form-field>
-    <div class="drawer-footer">
-      <button type="button" class="btn-secondary focus-ring" (click)="isTicketDrawerOpen.set(false)">ยกเลิก</button>
-      <button type="submit" class="btn-primary focus-ring" [disabled]="isSaving()">{{ isSaving() ? 'กำลังส่ง...' : 'ส่งคำร้อง' }}</button>
+    <div class="form-grid-2">
+      <app-form-field label="หมวดหมู่คำร้อง" forId="tk-cat" [required]="true" [control]="ticketForm.controls.category">
+        <app-select-dropdown inputId="tk-cat" ariaLabel="หมวดหมู่คำร้อง" [options]="categoryOptions" formControlName="category" />
+      </app-form-field>
+      <app-form-field label="ระดับความเร่งด่วน" forId="tk-pri" [required]="true" [control]="ticketForm.controls.priority">
+        <app-select-dropdown inputId="tk-pri" ariaLabel="ระดับความเร่งด่วน" [options]="priorityOptions" formControlName="priority" />
+      </app-form-field>
     </div>
+    <app-form-field label="หัวข้อคำร้อง" forId="tk-sub" [required]="true" [control]="ticketForm.controls.subject">
+      <input id="tk-sub" type="text" class="form-control focus-ring" formControlName="subject" />
+    </app-form-field>
+    <app-form-field label="รายละเอียด" forId="tk-desc" [required]="true" [control]="ticketForm.controls.description">
+      <textarea id="tk-desc" rows="4" class="form-control focus-ring" formControlName="description"></textarea>
+    </app-form-field>
   </form>
+  <div slot-footer class="drawer-footer-actions">
+    <button type="button" class="btn-secondary focus-ring" (click)="isTicketDrawerOpen.set(false)">ยกเลิก</button>
+    <button type="submit" form="hd-ticket-form" class="btn-primary focus-ring" [disabled]="isSaving()">{{ isSaving() ? 'กำลังส่ง...' : 'ส่งคำร้อง' }}</button>
+  </div>
 </app-slide-drawer>
 
 <app-slide-drawer [isOpen]="isTicketDetailOpen()" [title]="selectedTicket()?.ticketNumber || 'รายละเอียดคำร้อง'" (closed)="isTicketDetailOpen.set(false)">
   @if (selectedTicket(); as t) {
     <div class="drawer-form">
-      <div>
+      <div class="drawer-context-card">
         <app-status-indicator [label]="t.status" [tone]="getStatusTone(t.status)" />
-        <h3 class="m01-title">{{ t.subject }}</h3>
-        <p class="m01-subtitle">{{ t.description }}</p>
+        <strong class="drawer-context-title">{{ t.subject }}</strong>
+        <span class="drawer-context-meta">{{ t.description }}</span>
       </div>
 
       @if (canManage()) {
@@ -421,12 +423,12 @@
         }
       </div>
 
-      <form class="drawer-form" [formGroup]="commentForm" (ngSubmit)="submitCommentForm()">
+      <form id="hd-comment-form" class="drawer-form" [formGroup]="commentForm" (ngSubmit)="submitCommentForm()">
         @if (drawerError(); as err) {
-          <app-status-indicator [label]="err" tone="danger" />
+          <div class="feedback-banner is-error" role="alert">{{ err }}</div>
         }
-        <app-form-field label="เพิ่มข้อความตอบกลับ" forId="tk-cmt" [required]="true">
-          <textarea id="tk-cmt" rows="3" class="form-control" formControlName="commentText"></textarea>
+        <app-form-field label="เพิ่มข้อความตอบกลับ" forId="tk-cmt" [required]="true" [control]="commentForm.controls.commentText">
+          <textarea id="tk-cmt" rows="3" class="form-control focus-ring" formControlName="commentText"></textarea>
         </app-form-field>
         @if (canManage()) {
           <label class="checkbox-row">
@@ -434,27 +436,35 @@
             <span>บันทึกภายในสำหรับทีม HR เท่านั้น</span>
           </label>
         }
-        <div class="drawer-footer">
-          <button type="submit" class="btn-primary focus-ring" [disabled]="isSaving()">{{ isSaving() ? 'กำลังส่ง...' : 'ส่งข้อความ' }}</button>
-        </div>
       </form>
     </div>
   }
+  <div slot-footer class="drawer-footer-actions">
+    <button type="button" class="btn-secondary focus-ring" (click)="isTicketDetailOpen.set(false)">ปิด</button>
+    <button type="submit" form="hd-comment-form" class="btn-primary focus-ring" [disabled]="isSaving()">{{ isSaving() ? 'กำลังส่ง...' : 'ส่งข้อความ' }}</button>
+  </div>
 </app-slide-drawer>
 
-<app-slide-drawer [isOpen]="isLetterDrawerOpen()" title="ขอหนังสือรับรองพนักงาน" (closed)="isLetterDrawerOpen.set(false)">
-  <form class="drawer-form" [formGroup]="letterForm" (ngSubmit)="submitLetterForm()">
+<app-slide-drawer [isOpen]="isLetterDrawerOpen()" title="ขอหนังสือรับรองพนักงาน" size="sm" (closed)="isLetterDrawerOpen.set(false)">
+  <form id="hd-letter-form" class="drawer-form" [formGroup]="letterForm" (ngSubmit)="submitLetterForm()">
     @if (drawerError(); as err) {
-      <app-status-indicator [label]="err" tone="danger" />
+      <div class="feedback-banner is-error" role="alert">{{ err }}</div>
     }
-    <app-form-field label="ประเภทหนังสือรับรอง" forId="lt-type" [required]="true">
-      <app-select-dropdown inputId="lt-type" [options]="letterTypeOptions" [value]="letterForm.controls.letterType.value" (valueChange)="letterForm.controls.letterType.setValue($event)" />
-    </app-form-field>
-    <app-form-field label="ภาษาเอกสาร" forId="lt-lang" [required]="true">
-      <app-select-dropdown inputId="lt-lang" [options]="languageOptions" [value]="letterForm.controls.languageCode.value" (valueChange)="letterForm.controls.languageCode.setValue($event)" />
-    </app-form-field>
-    <app-form-field label="วัตถุประสงค์ในการนำไปใช้" forId="lt-purp" [required]="true">
-      <input id="lt-purp" type="text" class="form-control" placeholder="เช่น ยื่นขอสินเชื่อธนาคาร / ทำวีซ่า" formControlName="purpose" />
+    @if (canManage()) {
+      <app-form-field label="พนักงานที่ต้องการออกเอกสาร (เว้นว่าง = ตัวเอง)" forId="lt-emp" [control]="letterForm.controls.employeeId">
+        <app-select-dropdown inputId="lt-emp" ariaLabel="พนักงาน" [searchable]="true" [options]="employeeOptions()" formControlName="employeeId" />
+      </app-form-field>
+    }
+    <div class="form-grid-2">
+      <app-form-field label="ประเภทหนังสือรับรอง" forId="lt-type" [required]="true" [control]="letterForm.controls.letterType">
+        <app-select-dropdown inputId="lt-type" ariaLabel="ประเภทหนังสือรับรอง" [options]="letterTypeOptions" formControlName="letterType" />
+      </app-form-field>
+      <app-form-field label="ภาษาเอกสาร" forId="lt-lang" [required]="true" [control]="letterForm.controls.languageCode">
+        <app-select-dropdown inputId="lt-lang" ariaLabel="ภาษาเอกสาร" [options]="languageOptions" formControlName="languageCode" />
+      </app-form-field>
+    </div>
+    <app-form-field label="วัตถุประสงค์ในการนำไปใช้" forId="lt-purp" [required]="true" [control]="letterForm.controls.purpose">
+      <input id="lt-purp" type="text" class="form-control focus-ring" placeholder="เช่น ยื่นขอสินเชื่อธนาคาร / ทำวีซ่า" formControlName="purpose" />
     </app-form-field>
     @if (canManage()) {
       <label class="checkbox-row">
@@ -462,82 +472,93 @@
         <span>อนุมัติและลงนามดิจิทัลอัตโนมัติทันที</span>
       </label>
     }
-    <div class="drawer-footer">
-      <button type="button" class="btn-secondary focus-ring" (click)="isLetterDrawerOpen.set(false)">ยกเลิก</button>
-      <button type="submit" class="btn-primary focus-ring" [disabled]="isSaving()">{{ isSaving() ? 'กำลังสร้าง...' : 'สร้างหนังสือรับรอง' }}</button>
-    </div>
   </form>
+  <div slot-footer class="drawer-footer-actions">
+    <button type="button" class="btn-secondary focus-ring" (click)="isLetterDrawerOpen.set(false)">ยกเลิก</button>
+    <button type="submit" form="hd-letter-form" class="btn-primary focus-ring" [disabled]="isSaving()">{{ isSaving() ? 'กำลังสร้าง...' : 'สร้างหนังสือรับรอง' }}</button>
+  </div>
 </app-slide-drawer>
 
-<app-slide-drawer [isOpen]="isArticleViewOpen()" [title]="selectedArticle()?.title || 'บทความคลังความรู้'" (closed)="isArticleViewOpen.set(false)">
+<app-slide-drawer [isOpen]="isArticleViewOpen()" [title]="selectedArticle()?.title || 'บทความคลังความรู้'" size="lg" (closed)="isArticleViewOpen.set(false)">
   @if (selectedArticle(); as a) {
     <div class="drawer-form">
       <span class="m01-stage-code font-mono">{{ a.code }} · {{ a.category }} · เข้าชม {{ a.viewCount }} ครั้ง</span>
       <p class="m01-subtitle">{{ a.summary }}</p>
-      <div class="comment-item">
-        <p class="comment-body">{{ a.contentMarkdown }}</p>
-      </div>
+      <pre class="mono-pre">{{ a.contentMarkdown }}</pre>
     </div>
   }
+  <div slot-footer class="drawer-footer-actions">
+    <button type="button" class="btn-secondary focus-ring" (click)="isArticleViewOpen.set(false)">ปิด</button>
+  </div>
 </app-slide-drawer>
 
 <app-slide-drawer [isOpen]="isArticleDrawerOpen()" title="เพิ่มบทความคลังความรู้ FAQ" (closed)="isArticleDrawerOpen.set(false)">
-  <form class="drawer-form" [formGroup]="articleForm" (ngSubmit)="submitArticleForm()">
+  <form id="hd-article-form" class="drawer-form" [formGroup]="articleForm" (ngSubmit)="submitArticleForm()">
     @if (drawerError(); as err) {
-      <app-status-indicator [label]="err" tone="danger" />
+      <div class="feedback-banner is-error" role="alert">{{ err }}</div>
     }
-    <app-form-field label="รหัสบทความ" forId="kb-code" [required]="true">
-      <input id="kb-code" type="text" class="form-control" placeholder="เช่น KB-LEAVE-01" formControlName="code" />
+    <div class="form-grid-2">
+      <app-form-field label="รหัสบทความ" forId="kb-code" [required]="true" [control]="articleForm.controls.code">
+        <input id="kb-code" type="text" class="form-control font-mono focus-ring" placeholder="เช่น KB-LEAVE-01" formControlName="code" />
+      </app-form-field>
+      <app-form-field label="หมวดหมู่" forId="kb-cat" [required]="true" [control]="articleForm.controls.category">
+        <app-select-dropdown inputId="kb-cat" ariaLabel="หมวดหมู่" [options]="categoryOptions" formControlName="category" />
+      </app-form-field>
+    </div>
+    <app-form-field label="หัวข้อบทความ" forId="kb-title" [required]="true" [control]="articleForm.controls.title">
+      <input id="kb-title" type="text" class="form-control focus-ring" formControlName="title" />
     </app-form-field>
-    <app-form-field label="หมวดหมู่" forId="kb-cat" [required]="true">
-      <app-select-dropdown inputId="kb-cat" [options]="categoryOptions" [value]="articleForm.controls.category.value" (valueChange)="articleForm.controls.category.setValue($event)" />
+    <app-form-field label="สรุปย่อ" forId="kb-sum" [required]="true" [control]="articleForm.controls.summary">
+      <input id="kb-sum" type="text" class="form-control focus-ring" formControlName="summary" />
     </app-form-field>
-    <app-form-field label="หัวข้อบทความ" forId="kb-title" [required]="true">
-      <input id="kb-title" type="text" class="form-control" formControlName="title" />
-    </app-form-field>
-    <app-form-field label="สรุปย่อ" forId="kb-sum" [required]="true">
-      <input id="kb-sum" type="text" class="form-control" formControlName="summary" />
-    </app-form-field>
-    <app-form-field label="เนื้อหา (Markdown)" forId="kb-body" [required]="true">
-      <textarea id="kb-body" rows="5" class="form-control" formControlName="contentMarkdown"></textarea>
+    <app-form-field label="เนื้อหา (Markdown)" forId="kb-body" [required]="true" [control]="articleForm.controls.contentMarkdown">
+      <textarea id="kb-body" rows="5" class="form-control focus-ring" formControlName="contentMarkdown"></textarea>
     </app-form-field>
     <label class="checkbox-row">
       <input type="checkbox" formControlName="isPublished" />
       <span>เผยแพร่บทความทันที</span>
     </label>
-    <div class="drawer-footer">
-      <button type="button" class="btn-secondary focus-ring" (click)="isArticleDrawerOpen.set(false)">ยกเลิก</button>
-      <button type="submit" class="btn-primary focus-ring" [disabled]="isSaving()">{{ isSaving() ? 'กำลังบันทึก...' : 'บันทึกบทความ' }}</button>
-    </div>
   </form>
+  <div slot-footer class="drawer-footer-actions">
+    <button type="button" class="btn-secondary focus-ring" (click)="isArticleDrawerOpen.set(false)">ยกเลิก</button>
+    <button type="submit" form="hd-article-form" class="btn-primary focus-ring" [disabled]="isSaving()">{{ isSaving() ? 'กำลังบันทึก...' : 'บันทึกบทความ' }}</button>
+  </div>
 </app-slide-drawer>
 
-<app-slide-drawer [isOpen]="isSlaDrawerOpen()" title="เพิ่มนโยบาย SLA" (closed)="isSlaDrawerOpen.set(false)">
-  <form class="drawer-form" [formGroup]="slaForm" (ngSubmit)="submitSlaForm()">
+<app-slide-drawer [isOpen]="isSlaDrawerOpen()" title="เพิ่มนโยบาย SLA" size="sm" (closed)="isSlaDrawerOpen.set(false)">
+  <form id="hd-sla-form" class="drawer-form" [formGroup]="slaForm" (ngSubmit)="submitSlaForm()">
     @if (drawerError(); as err) {
-      <app-status-indicator [label]="err" tone="danger" />
+      <div class="feedback-banner is-error" role="alert">{{ err }}</div>
     }
-    <app-form-field label="รหัส SLA" forId="sla-code" [required]="true">
-      <input id="sla-code" type="text" class="form-control" placeholder="เช่น SLA-PAY-URG" formControlName="code" />
+    <app-form-field label="รหัส SLA" forId="sla-code" [required]="true" [control]="slaForm.controls.code">
+      <input id="sla-code" type="text" class="form-control font-mono focus-ring" placeholder="เช่น SLA-PAY-URG" formControlName="code" />
     </app-form-field>
-    <app-form-field label="ชื่อนโยบาย SLA" forId="sla-name" [required]="true">
-      <input id="sla-name" type="text" class="form-control" formControlName="name" />
+    <app-form-field label="ชื่อนโยบาย SLA" forId="sla-name" [required]="true" [control]="slaForm.controls.name">
+      <input id="sla-name" type="text" class="form-control focus-ring" formControlName="name" />
     </app-form-field>
-    <app-form-field label="หมวดหมู่" forId="sla-cat" [required]="true">
-      <app-select-dropdown inputId="sla-cat" [options]="categoryOptions" [value]="slaForm.controls.category.value" (valueChange)="slaForm.controls.category.setValue($event)" />
-    </app-form-field>
-    <app-form-field label="ระดับความเร่งด่วน" forId="sla-pri" [required]="true">
-      <app-select-dropdown inputId="sla-pri" [options]="priorityOptions" [value]="slaForm.controls.priority.value" (valueChange)="slaForm.controls.priority.setValue($event)" />
-    </app-form-field>
-    <app-form-field label="เวลาตอบกลับครั้งแรก (ชั่วโมง)" forId="sla-fr" [required]="true">
-      <input id="sla-fr" type="number" min="1" class="form-control tabular-nums" formControlName="firstResponseHours" />
-    </app-form-field>
-    <app-form-field label="เวลาแก้ไขเสร็จสิ้น (ชั่วโมง)" forId="sla-res" [required]="true">
-      <input id="sla-res" type="number" min="1" class="form-control tabular-nums" formControlName="resolutionHours" />
-    </app-form-field>
-    <div class="drawer-footer">
-      <button type="button" class="btn-secondary focus-ring" (click)="isSlaDrawerOpen.set(false)">ยกเลิก</button>
-      <button type="submit" class="btn-primary focus-ring" [disabled]="isSaving()">{{ isSaving() ? 'กำลังบันทึก...' : 'บันทึกนโยบาย SLA' }}</button>
+    <div class="form-grid-2">
+      <app-form-field label="หมวดหมู่" forId="sla-cat" [required]="true" [control]="slaForm.controls.category">
+        <app-select-dropdown inputId="sla-cat" ariaLabel="หมวดหมู่" [options]="categoryOptions" formControlName="category" />
+      </app-form-field>
+      <app-form-field label="ระดับความเร่งด่วน" forId="sla-pri" [required]="true" [control]="slaForm.controls.priority">
+        <app-select-dropdown inputId="sla-pri" ariaLabel="ระดับความเร่งด่วน" [options]="priorityOptions" formControlName="priority" />
+      </app-form-field>
     </div>
+    <div class="form-grid-2">
+      <app-form-field label="เวลาตอบกลับ (ชม.)" forId="sla-fr" [required]="true" [control]="slaForm.controls.firstResponseHours">
+        <input id="sla-fr" type="number" min="1" class="form-control tabular-nums focus-ring" formControlName="firstResponseHours" />
+      </app-form-field>
+      <app-form-field label="เวลาแก้ไขเสร็จ (ชม.)" forId="sla-res" [required]="true" [control]="slaForm.controls.resolutionHours">
+        <input id="sla-res" type="number" min="1" class="form-control tabular-nums focus-ring" formControlName="resolutionHours" />
+      </app-form-field>
+    </div>
+    <label class="checkbox-row">
+      <input type="checkbox" formControlName="isActive" />
+      <span>เปิดใช้งานนโยบาย SLA นี้ทันที</span>
+    </label>
   </form>
+  <div slot-footer class="drawer-footer-actions">
+    <button type="button" class="btn-secondary focus-ring" (click)="isSlaDrawerOpen.set(false)">ยกเลิก</button>
+    <button type="submit" form="hd-sla-form" class="btn-primary focus-ring" [disabled]="isSaving()">{{ isSaving() ? 'กำลังบันทึก...' : 'บันทึกนโยบาย SLA' }}</button>
+  </div>
 </app-slide-drawer>

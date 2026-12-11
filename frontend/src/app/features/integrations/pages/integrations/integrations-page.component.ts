@@ -197,9 +197,10 @@ export class IntegrationsPageComponent implements OnInit {
     this.biometricVendors().map((item) => ({ value: item, label: item })),
   );
 
-  readonly branchOptions = computed<SelectDropdownOption[]>(() =>
-    this.branches().map((b) => ({ value: b.id, label: `${b.code} — ${b.name}` })),
-  );
+  readonly branchOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'ไม่ระบุสาขา' },
+    ...this.branches().map((b) => ({ value: b.id, label: `${b.code} — ${b.name}` })),
+  ]);
 
   readonly targetSystemOptions = computed<SelectDropdownOption[]>(() =>
     this.accountingTargetSystems().map((item) => ({ value: item, label: item })),

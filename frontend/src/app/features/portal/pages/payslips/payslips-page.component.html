@@ -406,7 +406,7 @@
         </div>
 
         <div class="surface-card kpi-card">
-          <span class="kpi-label">ยอดรับสุทธิ (Net Pay)</span>
+          <span class="kpi-label">ยอดรับสุทธิ (Net Pay) · {{ slip.isLocked ? 'ปิดงวดแล้ว' : 'รอตรวจสอบ' }}</span>
           <strong class="kpi-value tabular-nums">{{ formatMoney(slip.netPay) }}</strong>
         </div>
 
@@ -426,20 +426,23 @@
                   <td class="align-right tabular-nums">{{ item.units ?? '—' }}</td>
                   <td class="align-right tabular-nums">{{ formatMoney(item.amount) }}</td>
                 </tr>
+              } @empty {
+                <tr>
+                  <td colspan="3" class="text-muted">ไม่มีรายการย่อยในสลิปงวดนี้</td>
+                </tr>
               }
             </tbody>
           </table>
         </div>
-
-        <div class="drawer-actions">
-          <button type="button" class="btn-secondary focus-ring" (click)="selectedPayslip.set(null)">
-            ปิด
-          </button>
-          <button type="button" class="btn-primary focus-ring" (click)="printPayslip()">
-            พิมพ์ / บันทึก PDF
-          </button>
-        </div>
       </div>
     }
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="selectedPayslip.set(null)">
+        ปิด
+      </button>
+      <button type="button" class="btn-primary focus-ring" (click)="printPayslip()">
+        พิมพ์ / บันทึก PDF
+      </button>
+    </div>
   </app-slide-drawer>
 </div>

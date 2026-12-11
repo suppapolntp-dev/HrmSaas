@@ -28,6 +28,8 @@ import {
 import { formatCurrencyAmount, formatThaiDate } from '../../../../shared/utils/format.helper';
 import { extractProblemDetailsMessage } from '../../../../shared/utils/http-error.helper';
 import { CompensationService } from '../../data-access/compensation.service';
+import { OrganizationService } from '../../../organization/data-access/organization.service';
+import { JobGradeDto } from '../../../organization/models/organization.models';
 import {
   EmployeeLoanDto,
   GroupInsurancePolicyDto,
@@ -57,6 +59,7 @@ type ManageSubTab = 'structures' | 'claims' | 'insurance' | 'loans';
 })
 export class CompensationPageComponent implements OnInit {
   private readonly compensationService = inject(CompensationService);
+  private readonly organizationService = inject(OrganizationService);
   private readonly authSessionStore = inject(AuthSessionStore);
   private readonly appConfig = inject(APP_CONFIG);
   private readonly destroyRef = inject(DestroyRef);
@@ -76,11 +79,18 @@ export class CompensationPageComponent implements OnInit {
     { value: 'OTHER', label: 'สวัสดิการอื่นๆ' },
   ];
 
+  readonly jobGrades = signal<JobGradeDto[]>([]);
+  readonly jobGradeOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'ทุกระดับพนักงาน' },
+    ...this.jobGrades().map((g) => ({ value: g.id, label: `${g.code} · ${g.name}` })),
+  ]);
+
   readonly policyForm = this.formBuilder.nonNullable.group({
     code: ['', [Validators.required, Validators.maxLength(32)]],
     name: ['', [Validators.required, Validators.maxLength(160)]],
     category: ['MEDICAL', [Validators.required]],
-    annualLimitAmount: [5000, [Validators.required, Validators.min(0)]],
+    jobGradeId: [''],
+    annualLimitAmount: [5000, [Validators.required, Validators.min(1)]],
     minTenureMonths: [0, [Validators.required, Validators.min(0)]],
     requiresReceipt: [true],
     isActive: [true],
@@ -243,11 +253,21 @@ export class CompensationPageComponent implements OnInit {
       code: '',
       name: '',
       category: 'MEDICAL',
+      jobGradeId: '',
       annualLimitAmount: 5000,
       minTenureMonths: 0,
       requiresReceipt: true,
       isActive: true,
     });
+    if (this.jobGrades().length === 0) {
+      this.organizationService
+        .getJobGrades()
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (grades) => this.jobGrades.set(grades),
+          error: () => this.jobGrades.set([]),
+        });
+    }
     this.isPolicyDrawerOpen.set(true);
   }
 
@@ -273,7 +293,7 @@ export class CompensationPageComponent implements OnInit {
         name: raw.name.trim(),
         category: raw.category,
         annualLimitAmount: Number(raw.annualLimitAmount),
-        jobGradeId: null,
+        jobGradeId: raw.jobGradeId || null,
         minTenureMonths: Number(raw.minTenureMonths),
         requiresReceipt: raw.requiresReceipt,
         isActive: raw.isActive,

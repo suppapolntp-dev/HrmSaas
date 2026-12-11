@@ -113,34 +113,29 @@
     </div>
 
     @if (viewMode() === 'CARDS') {
-      <div class="m01-grid">
+      <div class="dl-grid">
         @for (row of pagedLogs(); track row.id) {
-          <article class="m01-card">
-            <div class="m01-stage">
-              <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
-                <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
-                <circle cx="60" cy="60" r="24" stroke="currentColor" stroke-width="4" />
-                <path d="M60 46v14l9 6" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
-              </svg>
+          <article class="surface-card dl-card">
+            <div class="dl-card-top">
+              <span class="font-mono tabular-nums dl-code">{{ row.employeeCode }}</span>
+              <app-status-indicator [label]="getStatusLabel(row.attendanceStatus)" [tone]="getStatusTone(row.attendanceStatus)" />
             </div>
-            <div class="m01-body">
-              <div class="m01-stage-top">
-                <span class="m01-stage-code font-mono tabular-nums">{{ row.employeeCode }}</span>
-                <app-status-indicator [label]="getStatusLabel(row.attendanceStatus)" [tone]="getStatusTone(row.attendanceStatus)" />
+            <div class="dl-card-head">
+              <h2 class="dl-card-title">{{ row.employeeName }}</h2>
+              <p class="dl-card-date tabular-nums">{{ formatDate(row.workDate) }}</p>
+            </div>
+            <div class="dl-time-strip">
+              <div class="dl-time-cell">
+                <span class="dl-time-label">เข้างาน</span>
+                <strong class="dl-time-val font-mono tabular-nums">{{ formatTime(row.actualInUtc) }}</strong>
               </div>
-              <div class="m01-head">
-                <h2 class="m01-title">{{ row.employeeName }}</h2>
-                <p class="m01-subtitle tabular-nums">{{ formatDate(row.workDate) }}</p>
+              <div class="dl-time-cell">
+                <span class="dl-time-label">ออกงาน</span>
+                <strong class="dl-time-val font-mono tabular-nums">{{ formatTime(row.actualOutUtc) }}</strong>
               </div>
-              <div class="m01-meta-list">
-                <div class="m01-meta-row">
-                  <span class="m01-meta-key">เข้า – ออก</span>
-                  <span class="m01-meta-val font-mono tabular-nums">{{ formatTime(row.actualInUtc) }} – {{ formatTime(row.actualOutUtc) }}</span>
-                </div>
-                <div class="m01-meta-row">
-                  <span class="m01-meta-key">ชั่วโมงทำงาน</span>
-                  <span class="m01-meta-val tabular-nums">{{ formatDuration(row.workedMinutes) }}</span>
-                </div>
+              <div class="dl-time-cell">
+                <span class="dl-time-label">รวมเวลา</span>
+                <strong class="dl-time-val tabular-nums">{{ formatDuration(row.workedMinutes) }}</strong>
               </div>
             </div>
           </article>

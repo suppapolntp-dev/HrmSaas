@@ -155,6 +155,10 @@
             <span class="detail-label">Action</span>
             <app-status-indicator [label]="log.action" [tone]="getActionTone(log.action)" />
           </div>
+          <div class="detail-item">
+            <span class="detail-label">Actor User ID</span>
+            <span class="detail-value font-mono">{{ log.actorUserId || '-' }}</span>
+          </div>
         </div>
         <div class="diff-grid">
           <div>
@@ -168,5 +172,8 @@
         </div>
       </div>
     }
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="selectedLog.set(null)">ปิด</button>
+    </div>
   </app-slide-drawer>
 </div>

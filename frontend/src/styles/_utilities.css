@@ -230,6 +230,18 @@
   background-color: var(--surface-subtle);
 }
 
+textarea.form-control,
+textarea.field-input {
+  min-height: 88px;
+  padding: 10px 14px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
 select.form-control,
 select.field-input {
   appearance: none;
@@ -331,4 +343,13 @@ select option {
 .focus-ring:focus-visible {
   outline: 2px solid var(--border-focus);
   outline-offset: 2px;
+}
+
+.checkbox-row input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--action-primary-bg);
+  cursor: pointer;
+  flex-shrink: 0;
 }

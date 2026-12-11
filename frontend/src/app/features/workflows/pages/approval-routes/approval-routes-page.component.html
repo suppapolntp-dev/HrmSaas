@@ -173,7 +173,7 @@
     size="lg"
     (closed)="isDrawerOpen.set(false)"
   >
-    <form class="drawer-form" [formGroup]="routeForm" (ngSubmit)="submitRoute()">
+    <form id="approval-route-form" class="drawer-form" [formGroup]="routeForm" (ngSubmit)="submitRoute()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
@@ -206,35 +206,45 @@
               <button type="button" class="btn-secondary focus-ring" (click)="removeStep($index)">ลบขั้น</button>
             }
           </div>
-          <app-select-dropdown
-            ariaLabel="กลยุทธ์ผู้อนุมัติ"
-            [options]="approverStrategyOptions"
-            [value]="step.approverStrategy"
-            (valueChange)="updateStepStrategyValue($index, $event)"
-          />
-          @if (step.approverStrategy === 'SPECIFIC_ROLE') {
+          <app-form-field label="กลยุทธ์ผู้อนุมัติ" [forId]="'wf-step-strategy-' + $index" [required]="true">
             <app-select-dropdown
-              ariaLabel="ระบุบทบาท"
-              [options]="roleOptions()"
-              [value]="step.specificRoleId ?? ''"
-              (valueChange)="updateStepRoleValue($index, $event)"
+              [inputId]="'wf-step-strategy-' + $index"
+              ariaLabel="กลยุทธ์ผู้อนุมัติ"
+              [options]="approverStrategyOptions"
+              [value]="step.approverStrategy"
+              (valueChange)="updateStepStrategyValue($index, $event)"
             />
+          </app-form-field>
+          @if (step.approverStrategy === 'SPECIFIC_ROLE') {
+            <app-form-field label="ระบุบทบาท" [forId]="'wf-step-role-' + $index" [required]="true">
+              <app-select-dropdown
+                [inputId]="'wf-step-role-' + $index"
+                ariaLabel="ระบุบทบาท"
+                [options]="roleOptions()"
+                [value]="step.specificRoleId ?? ''"
+                (valueChange)="updateStepRoleValue($index, $event)"
+              />
+            </app-form-field>
           }
           @if (step.approverStrategy === 'SPECIFIC_EMPLOYEE') {
-            <app-select-dropdown
-              ariaLabel="ระบุพนักงาน"
-              [options]="employeeOptions()"
-              [value]="step.specificEmployeeId ?? ''"
-              (valueChange)="updateStepEmployeeValue($index, $event)"
-            />
+            <app-form-field label="ระบุพนักงาน" [forId]="'wf-step-emp-' + $index" [required]="true">
+              <app-select-dropdown
+                [inputId]="'wf-step-emp-' + $index"
+                ariaLabel="ระบุพนักงาน"
+                [searchable]="true"
+                [options]="employeeOptions()"
+                [value]="step.specificEmployeeId ?? ''"
+                (valueChange)="updateStepEmployeeValue($index, $event)"
+              />
+            </app-form-field>
           }
         </div>
       }
-
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="isDrawerOpen.set(false)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกสายอนุมัติ</button>
-      </div>
     </form>
+
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="isDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" form="approval-route-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกสายอนุมัติ</button>
+    </div>
   </app-slide-drawer>
 </div>

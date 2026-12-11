@@ -2411,6 +2411,11 @@ namespace HrmSaas.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("department_id");
 
+                    b.Property<string>("Email")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("email");
+
                     b.Property<string>("EmployeeCode")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -2448,6 +2453,11 @@ namespace HrmSaas.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")
                         .HasColumnName("last_name");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("phone");
 
                     b.Property<Guid>("PositionId")
                         .HasColumnType("uuid")
@@ -2495,7 +2505,7 @@ namespace HrmSaas.Infrastructure.Persistence.Migrations
 
                     b.ToTable("employees", null, t =>
                         {
-                            t.HasCheckConstraint("ck_employees_status", "employment_status IN ('PROBATION', 'ACTIVE', 'RESIGNED', 'TERMINATED')");
+                            t.HasCheckConstraint("ck_employees_status", "employment_status IN ('ACTIVE', 'ON_LEAVE', 'PROBATION', 'INTERN', 'FAILED_PROBATION', 'RESIGNED', 'RETIRED', 'SUSPENDED', 'TERMINATED')");
                         });
                 });
 

@@ -467,7 +467,7 @@
   </app-state-container>
 
   <app-slide-drawer [isOpen]="isEditDrawerOpen()" title="แก้ไขข้อมูลพนักงาน" (closed)="isEditDrawerOpen.set(false)">
-    <form class="drawer-form" [formGroup]="editForm" (ngSubmit)="submitEdit()">
+    <form id="emp-edit-form" class="drawer-form" [formGroup]="editForm" (ngSubmit)="submitEdit()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
@@ -479,6 +479,14 @@
           <input id="ed-ln" type="text" class="form-control focus-ring" formControlName="lastName" />
         </app-form-field>
       </div>
+      <div class="form-grid-2">
+        <app-form-field label="อีเมล" forId="ed-email" [control]="editForm.controls.email">
+          <input id="ed-email" type="email" class="form-control focus-ring" formControlName="email" />
+        </app-form-field>
+        <app-form-field label="เบอร์โทรศัพท์" forId="ed-phone" [control]="editForm.controls.phone">
+          <input id="ed-phone" type="tel" class="form-control tabular-nums focus-ring" formControlName="phone" />
+        </app-form-field>
+      </div>
       <app-form-field label="สาขา" forId="ed-br" [required]="true" [control]="editForm.controls.branchId">
         <app-select-dropdown inputId="ed-br" ariaLabel="สาขา" [options]="branchOptions()" formControlName="branchId" />
       </app-form-field>
@@ -488,21 +496,23 @@
       <app-form-field label="ตำแหน่ง" forId="ed-pos" [required]="true" [control]="editForm.controls.positionId">
         <app-select-dropdown inputId="ed-pos" ariaLabel="ตำแหน่ง" [options]="positionOptions()" formControlName="positionId" />
       </app-form-field>
-      <app-form-field label="ระดับพนักงาน" forId="ed-grade" [required]="true" [control]="editForm.controls.jobGradeId">
-        <app-select-dropdown inputId="ed-grade" ariaLabel="ระดับพนักงาน" [options]="jobGradeOptions()" formControlName="jobGradeId" />
-      </app-form-field>
-      <app-form-field label="สถานะการทำงาน" forId="ed-status" [required]="true" [control]="editForm.controls.employmentStatus">
-        <app-select-dropdown inputId="ed-status" ariaLabel="สถานะการทำงาน" [options]="employmentStatusOptions" formControlName="employmentStatus" />
-      </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="isEditDrawerOpen.set(false)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกการเปลี่ยนแปลง</button>
+      <div class="form-grid-2">
+        <app-form-field label="ระดับพนักงาน" forId="ed-grade" [required]="true" [control]="editForm.controls.jobGradeId">
+          <app-select-dropdown inputId="ed-grade" ariaLabel="ระดับพนักงาน" [options]="jobGradeOptions()" formControlName="jobGradeId" />
+        </app-form-field>
+        <app-form-field label="สถานะการทำงาน" forId="ed-status" [required]="true" [control]="editForm.controls.employmentStatus">
+          <app-select-dropdown inputId="ed-status" ariaLabel="สถานะการทำงาน" [options]="employmentStatusOptions" formControlName="employmentStatus" />
+        </app-form-field>
       </div>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="isEditDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" form="emp-edit-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกการเปลี่ยนแปลง</button>
+    </div>
   </app-slide-drawer>
 
-  <app-slide-drawer [isOpen]="isContractDrawerOpen()" title="สร้างสัญญาจ้างใหม่" (closed)="isContractDrawerOpen.set(false)">
-    <form class="drawer-form" [formGroup]="contractForm" (ngSubmit)="submitContract()">
+  <app-slide-drawer [isOpen]="isContractDrawerOpen()" title="สร้างสัญญาจ้างใหม่" size="sm" (closed)="isContractDrawerOpen.set(false)">
+    <form id="emp-contract-form" class="drawer-form" [formGroup]="contractForm" (ngSubmit)="submitContract()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
@@ -511,29 +521,29 @@
       </app-form-field>
       <div class="form-grid-2">
         <app-form-field label="วันที่มีผล" forId="ct-from" [required]="true" [control]="contractForm.controls.effectiveFrom">
-          <input id="ct-from" type="date" class="form-control focus-ring" formControlName="effectiveFrom" />
+          <input id="ct-from" type="date" class="form-control tabular-nums focus-ring" formControlName="effectiveFrom" />
         </app-form-field>
         <app-form-field label="วันสิ้นสุด (ถ้ามี)" forId="ct-to" [control]="contractForm.controls.effectiveTo">
-          <input id="ct-to" type="date" class="form-control focus-ring" formControlName="effectiveTo" />
+          <input id="ct-to" type="date" class="form-control tabular-nums focus-ring" formControlName="effectiveTo" />
         </app-form-field>
       </div>
       <div class="form-grid-2">
         <app-form-field label="ฐานเงินเดือน (บาท)" forId="ct-sal" [required]="true" [control]="contractForm.controls.baseSalary">
-          <input id="ct-sal" type="number" class="form-control focus-ring" formControlName="baseSalary" />
+          <input id="ct-sal" type="number" min="1" class="form-control tabular-nums focus-ring" formControlName="baseSalary" />
         </app-form-field>
         <app-form-field label="รอบจ่าย" forId="ct-cycle" [required]="true" [control]="contractForm.controls.paymentCycle">
           <app-select-dropdown inputId="ct-cycle" ariaLabel="รอบจ่าย" [options]="paymentCycleOptions" formControlName="paymentCycle" />
         </app-form-field>
       </div>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="isContractDrawerOpen.set(false)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกสัญญาจ้าง</button>
-      </div>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="isContractDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" form="emp-contract-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกสัญญาจ้าง</button>
+    </div>
   </app-slide-drawer>
 
-  <app-slide-drawer [isOpen]="isReportingDrawerOpen()" title="กำหนดสายบังคับบัญชา" (closed)="isReportingDrawerOpen.set(false)">
-    <form class="drawer-form" [formGroup]="reportingForm" (ngSubmit)="submitReporting()">
+  <app-slide-drawer [isOpen]="isReportingDrawerOpen()" title="กำหนดสายบังคับบัญชา" size="sm" (closed)="isReportingDrawerOpen.set(false)">
+    <form id="emp-reporting-form" class="drawer-form" [formGroup]="reportingForm" (ngSubmit)="submitReporting()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
@@ -542,6 +552,7 @@
           inputId="rep-mgr"
           ariaLabel="หัวหน้างาน"
           placeholder="เลือกหัวหน้างาน"
+          [searchable]="true"
           [options]="managerOptions()"
           formControlName="managerEmployeeId"
         />
@@ -550,14 +561,22 @@
         <app-form-field label="ประเภทสายงาน" forId="rep-type" [required]="true" [control]="reportingForm.controls.lineType">
           <app-select-dropdown inputId="rep-type" ariaLabel="ประเภทสายงาน" [options]="lineTypeOptions" formControlName="lineType" />
         </app-form-field>
-        <app-form-field label="วันที่มีผล" forId="rep-from" [required]="true" [control]="reportingForm.controls.effectiveFrom">
-          <input id="rep-from" type="date" class="form-control focus-ring" formControlName="effectiveFrom" />
+        <app-form-field label="ลำดับความสำคัญ" forId="rep-prio" [required]="true" [control]="reportingForm.controls.priorityOrder">
+          <input id="rep-prio" type="number" min="1" class="form-control tabular-nums focus-ring" formControlName="priorityOrder" />
         </app-form-field>
       </div>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="isReportingDrawerOpen.set(false)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกสายบังคับบัญชา</button>
+      <div class="form-grid-2">
+        <app-form-field label="วันที่มีผล" forId="rep-from" [required]="true" [control]="reportingForm.controls.effectiveFrom">
+          <input id="rep-from" type="date" class="form-control tabular-nums focus-ring" formControlName="effectiveFrom" />
+        </app-form-field>
+        <app-form-field label="วันสิ้นสุด (ถ้ามี)" forId="rep-to" [control]="reportingForm.controls.effectiveTo">
+          <input id="rep-to" type="date" class="form-control tabular-nums focus-ring" formControlName="effectiveTo" />
+        </app-form-field>
       </div>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="isReportingDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" form="emp-reporting-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกสายบังคับบัญชา</button>
+    </div>
   </app-slide-drawer>
 </div>

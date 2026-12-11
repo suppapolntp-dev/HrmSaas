@@ -108,40 +108,16 @@
   }
 
   <nav class="ux-tabs has-divider" role="tablist" aria-label="หมวดหมู่การวางแผนกำลังคน">
-    <button
-      type="button"
-      role="tab"
-      class="ux-tab focus-ring"
-      [class.is-active]="activeTab() === 'headcount'"
-      (click)="activeTab.set('headcount')"
-    >
+    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'headcount'" (click)="selectTab('headcount')">
       แผนอัตรากำลังคน <span class="ux-tab-count tabular-nums">({{ budgets().length }})</span>
     </button>
-    <button
-      type="button"
-      role="tab"
-      class="ux-tab focus-ring"
-      [class.is-active]="activeTab() === 'succession'"
-      (click)="activeTab.set('succession')"
-    >
+    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'succession'" (click)="selectTab('succession')">
       ตำแหน่งสำคัญและผู้สืบทอด <span class="ux-tab-count tabular-nums">({{ keyPositions().length }})</span>
     </button>
-    <button
-      type="button"
-      role="tab"
-      class="ux-tab focus-ring"
-      [class.is-active]="activeTab() === 'nine-box'"
-      (click)="activeTab.set('nine-box')"
-    >
+    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'nine-box'" (click)="selectTab('nine-box')">
       9-Box Talent Grid <span class="ux-tab-count tabular-nums">({{ nineBoxAssessments().length }})</span>
     </button>
-    <button
-      type="button"
-      role="tab"
-      class="ux-tab focus-ring"
-      [class.is-active]="activeTab() === 'mobility'"
-      (click)="activeTab.set('mobility')"
-    >
+    <button type="button" role="tab" class="ux-tab focus-ring" [class.is-active]="activeTab() === 'mobility'" (click)="selectTab('mobility')">
       ย้ายสายงานภายใน <span class="ux-tab-count tabular-nums">({{ internalApplications().length }})</span>
     </button>
   </nav>
@@ -156,85 +132,89 @@
     [skeletonRows]="4"
     (retry)="loadData()"
   >
-    <div class="section-toolbar-row">
-      <h2 class="section-title">
+    <div class="wf-toolbar">
+      <div class="filter-controls">
+        <input
+          type="search"
+          class="filter-input wf-search focus-ring"
+          placeholder="ค้นหาแผนก ตำแหน่ง หรือชื่อพนักงาน..."
+          [value]="searchQuery()"
+          (input)="searchQuery.set($any($event.target).value)"
+          aria-label="ค้นหาข้อมูลวางแผนกำลังคน"
+        />
         @if (activeTab() === 'headcount') {
-          งบประมาณและแผนอัตรากำลังคนรายแผนก
+          <select class="filter-input focus-ring" [value]="statusFilter()" (change)="statusFilter.set($any($event.target).value)" aria-label="กรองสถานะงบประมาณ">
+            <option value="ALL">ทุกสถานะ</option>
+            <option value="DRAFT">ฉบับร่าง</option>
+            <option value="APPROVED">อนุมัติแล้ว</option>
+          </select>
         } @else if (activeTab() === 'succession') {
-          ตำแหน่งสำคัญและรายชื่อผู้สืบทอดตำแหน่ง
-        } @else if (activeTab() === 'nine-box') {
-          ตารางประเมินศักยภาพและผลงาน (9-Box Grid)
-        } @else {
-          ใบสมัครย้ายสายงานภายในองค์กร
+          <select class="filter-input focus-ring" [value]="statusFilter()" (change)="statusFilter.set($any($event.target).value)" aria-label="กรองความเสี่ยง">
+            <option value="ALL">ทุกระดับความเสี่ยง</option>
+            <option value="HIGH">ความเสี่ยงสูง</option>
+            <option value="MEDIUM">ความเสี่ยงปานกลาง</option>
+            <option value="LOW">ความเสี่ยงต่ำ</option>
+          </select>
+        } @else if (activeTab() === 'mobility') {
+          <select class="filter-input focus-ring" [value]="statusFilter()" (change)="statusFilter.set($any($event.target).value)" aria-label="กรองสถานะใบสมัคร">
+            <option value="ALL">ทุกสถานะ</option>
+            <option value="SUBMITTED">ยื่นใบสมัครแล้ว</option>
+            <option value="SHORTLISTED">ผ่านคัดกรอง</option>
+            <option value="INTERVIEWING">กำลังสัมภาษณ์</option>
+            <option value="SELECTED">ได้รับคัดเลือก</option>
+          </select>
         }
-      </h2>
+      </div>
       <div class="view-switch" role="group" aria-label="รูปแบบการแสดงผล">
-        <button
-          type="button"
-          class="view-switch-btn focus-ring"
-          [class.is-active]="viewMode() === 'CARDS'"
-          (click)="viewMode.set('CARDS')"
-        >
-          @if (activeTab() === 'nine-box') {
-            กริด 3x3
-          } @else {
-            การ์ด
-          }
+        <button type="button" class="view-switch-btn focus-ring" [class.is-active]="viewMode() === 'CARDS'" (click)="viewMode.set('CARDS')">
+          @if (activeTab() === 'nine-box') { กริด 3x3 } @else { มุมมองงาน }
         </button>
-        <button
-          type="button"
-          class="view-switch-btn focus-ring"
-          [class.is-active]="viewMode() === 'TABLE'"
-          (click)="viewMode.set('TABLE')"
-        >
-          ตาราง
-        </button>
+        <button type="button" class="view-switch-btn focus-ring" [class.is-active]="viewMode() === 'TABLE'" (click)="viewMode.set('TABLE')">ตาราง</button>
       </div>
     </div>
 
     @if (activeTab() === 'headcount') {
       @if (viewMode() === 'CARDS') {
-        <div class="m01-grid">
-          @for (item of budgets(); track item.id) {
-            <article class="m01-card">
-              <div class="m01-body">
-                <div class="m01-stage-top">
-                  <span class="m01-stage-code font-mono tabular-nums">FY {{ item.fiscalYear }}</span>
-                  <app-status-indicator [label]="getStatusLabel(item.status)" [tone]="getStatusTone(item.status)" />
-                </div>
-                <div class="m01-head">
-                  <h3 class="m01-title">{{ item.departmentName }}</h3>
-                  <p class="m01-subtitle">{{ item.positionTitle || 'ทุกตำแหน่งในแผนก' }}</p>
-                </div>
-                <div class="m01-meta-list">
-                  <div class="m01-meta-row">
-                    <span class="m01-meta-key">กำลังคน (บรรจุ / เป้าหมาย)</span>
-                    <span class="m01-meta-val tabular-nums">{{ item.filledHeadcount }} / {{ item.plannedHeadcount }} คน</span>
-                  </div>
-                  <div class="m01-meta-row">
-                    <span class="m01-meta-key">งบประมาณรายปี</span>
-                    <span class="m01-meta-val tabular-nums">{{ formatCurrency(item.annualPayrollBudget) }}</span>
-                  </div>
-                </div>
-                @if (canManage() && item.status === 'DRAFT') {
-                  <div class="m01-actions">
-                    <button type="button" class="btn-primary focus-ring m01-cta-full" (click)="approveBudget(item)">
-                      อนุมัติแผนอัตรากำลัง
-                    </button>
-                  </div>
-                }
+        <div class="wf-card-grid">
+          @for (item of filteredBudgets(); track item.id) {
+            <article class="surface-card wf-card">
+              <div class="wf-card-top">
+                <span class="font-mono tabular-nums wf-code">FY {{ item.fiscalYear }}</span>
+                <app-status-indicator [label]="getStatusLabel(item.status)" [tone]="getStatusTone(item.status)" />
               </div>
+              <div class="wf-card-head">
+                <h3 class="wf-card-title">{{ item.departmentName }}</h3>
+                <p class="wf-card-sub">{{ item.positionTitle || 'ทุกตำแหน่งในแผนก' }}</p>
+              </div>
+              <div class="wf-fill-box">
+                <div class="wf-fill-head">
+                  <span class="wf-fill-label">บรรจุแล้ว {{ item.filledHeadcount }} / {{ item.plannedHeadcount }} คน</span>
+                  <strong class="wf-fill-pct tabular-nums">{{ getBudgetFillPercent(item) }}%</strong>
+                </div>
+                <div class="wf-progress-track" aria-hidden="true">
+                  <div class="wf-progress-fill" [style.width.%]="getBudgetFillPercent(item)"></div>
+                </div>
+              </div>
+              <div class="wf-meta-box">
+                <div class="m01-meta-row"><span class="m01-meta-key">ตำแหน่งว่าง</span><span class="m01-meta-val tabular-nums">{{ item.openHeadcount }} อัตรา</span></div>
+                <div class="m01-meta-row"><span class="m01-meta-key">งบประมาณรายปี</span><span class="m01-meta-val tabular-nums">{{ formatCurrency(item.annualPayrollBudget) }}</span></div>
+              </div>
+              @if (canManage() && item.status === 'DRAFT') {
+                <button type="button" class="btn-primary focus-ring wf-cta" (click)="approveBudget(item)">อนุมัติแผนอัตรากำลัง</button>
+              }
             </article>
+          } @empty {
+            <div class="surface-card wf-empty-filter">ไม่พบแผนอัตรากำลังที่ตรงกับเงื่อนไข</div>
           }
         </div>
       } @else {
         <app-data-table
           title="งบประมาณอัตรากำลังคน"
           [columns]="budgetColumns"
-          [rows]="budgets()"
+          [rows]="filteredBudgets()"
           [page]="budgetsPage()"
           [pageSize]="pageSize()"
-          [totalCount]="budgets().length"
+          [totalCount]="filteredBudgets().length"
           [cellTemplates]="{ annualPayrollBudget: currencyCell, status: statusCell }"
           (pageChange)="budgetsPage.set($event)"
           (pageSizeChange)="pageSize.set($event); budgetsPage.set(1)"
@@ -242,57 +222,85 @@
       }
     } @else if (activeTab() === 'succession') {
       @if (viewMode() === 'CARDS') {
-        <div class="m01-grid">
-          @for (kp of keyPositions(); track kp.id) {
-            <article class="m01-card">
-              <div class="m01-body">
-                <div class="m01-stage-top">
-                  <span class="m01-stage-code font-mono tabular-nums">{{ kp.code }}</span>
-                  <app-status-indicator [label]="getStatusLabel(kp.criticalityLevel)" [tone]="getStatusTone(kp.criticalityLevel)" />
-                </div>
-                <div class="m01-head">
-                  <h3 class="m01-title">{{ kp.positionTitle }}</h3>
-                  <p class="m01-subtitle">{{ kp.departmentName }} · ผู้ดำรงตำแหน่ง: {{ kp.incumbentEmployeeName || 'ว่าง' }}</p>
-                </div>
-                <div class="m01-meta-list">
-                  <div class="m01-meta-row">
-                    <span class="m01-meta-key">ความเสี่ยงตำแหน่งว่าง</span>
-                    <span class="m01-meta-val">{{ getStatusLabel(kp.vacancyRisk) }}</span>
+        @if (filteredKeyPositions().length === 0) {
+          <div class="surface-card wf-empty-filter">ไม่พบตำแหน่งสำคัญที่ตรงกับเงื่อนไข</div>
+        } @else {
+          <div class="wf-split">
+            <div class="surface-card wf-queue" role="listbox" aria-label="รายการตำแหน่งสำคัญ">
+              @for (kp of filteredKeyPositions(); track kp.id) {
+                <button
+                  type="button"
+                  class="wf-queue-item focus-ring"
+                  [class.is-selected]="activeKeyPosition()?.id === kp.id"
+                  (click)="selectKeyPosition(kp)"
+                >
+                  <div class="wf-card-top">
+                    <span class="font-mono tabular-nums wf-code">{{ kp.code }}</span>
+                    <app-status-indicator [label]="getStatusLabel(kp.vacancyRisk)" [tone]="getStatusTone(kp.vacancyRisk)" />
                   </div>
-                  <div class="m01-meta-row">
-                    <span class="m01-meta-key">จำนวนผู้สืบทอด</span>
-                    <span class="m01-meta-val tabular-nums">{{ kp.candidateCount }} คน</span>
+                  <strong class="wf-card-title">{{ kp.positionTitle }}</strong>
+                  <p class="wf-card-sub">{{ kp.departmentName }} · ผู้สืบทอด {{ kp.candidateCount }} คน</p>
+                </button>
+              }
+            </div>
+
+            @if (activeKeyPosition(); as kp) {
+              <article class="surface-card wf-detail">
+                <div class="wf-detail-head">
+                  <div>
+                    <div class="wf-detail-eyebrow">
+                      <span class="font-mono tabular-nums wf-code">{{ kp.code }}</span>
+                      <app-status-indicator [label]="getStatusLabel(kp.criticalityLevel)" [tone]="getStatusTone(kp.criticalityLevel)" />
+                    </div>
+                    <h2 class="wf-detail-title">{{ kp.positionTitle }}</h2>
+                    <p class="wf-card-sub">{{ kp.departmentName }} · ผู้ดำรงตำแหน่งปัจจุบัน: {{ kp.incumbentEmployeeName || 'ตำแหน่งว่าง' }}</p>
                   </div>
+                  @if (canManage()) {
+                    <button type="button" class="btn-primary focus-ring" (click)="openCandidateDrawer(kp.id)">+ เสนอชื่อผู้สืบทอด</button>
+                  }
                 </div>
-                @if (getCandidatesForKeyPosition(kp.id).length > 0) {
-                  <div class="candidate-list">
+
+                <div class="detail-grid">
+                  <div class="detail-item"><span class="detail-label">ความสำคัญตำแหน่ง</span><span class="detail-value">{{ getStatusLabel(kp.criticalityLevel) }}</span></div>
+                  <div class="detail-item"><span class="detail-label">ความเสี่ยงตำแหน่งว่าง</span><span class="detail-value">{{ getStatusLabel(kp.vacancyRisk) }}</span></div>
+                </div>
+
+                <div class="wf-pipeline-box">
+                  <div class="wf-pipeline-head">
+                    <h3 class="wf-pipeline-title">รายชื่อผู้สืบทอดตำแหน่ง (Successor Pipeline)</h3>
+                    <span class="wf-code tabular-nums">{{ getCandidatesForKeyPosition(kp.id).length }} คน</span>
+                  </div>
+                  <div class="wf-pipeline-rows">
                     @for (cand of getCandidatesForKeyPosition(kp.id); track cand.id) {
-                      <div class="candidate-row">
-                        <span class="candidate-name">#{{ cand.rankingOrder }} {{ cand.candidateEmployeeName }}</span>
+                      <div class="wf-pipeline-row">
+                        <div class="wf-pipeline-info">
+                          <span class="font-mono tabular-nums wf-rank">#{{ cand.rankingOrder }}</span>
+                          <div>
+                            <strong class="wf-cand-name">{{ cand.candidateEmployeeName }}</strong>
+                            @if (cand.developmentNotes) {
+                              <p class="wf-card-sub">{{ cand.developmentNotes }}</p>
+                            }
+                          </div>
+                        </div>
                         <app-status-indicator [label]="getStatusLabel(cand.readinessLevel)" [tone]="getStatusTone(cand.readinessLevel)" />
                       </div>
+                    } @empty {
+                      <div class="wf-empty-filter">ยังไม่มีการเสนอชื่อผู้สืบทอดสำหรับตำแหน่งนี้</div>
                     }
                   </div>
-                }
-                @if (canManage()) {
-                  <div class="m01-actions">
-                    <button type="button" class="btn-secondary focus-ring m01-cta-full" (click)="openCandidateDrawer(kp.id)">
-                      + เสนอชื่อผู้สืบทอด
-                    </button>
-                  </div>
-                }
-              </div>
-            </article>
-          }
-        </div>
+                </div>
+              </article>
+            }
+          </div>
+        }
       } @else {
         <app-data-table
           title="ตำแหน่งสำคัญ (Key Positions)"
           [columns]="keyPositionColumns"
-          [rows]="keyPositions()"
+          [rows]="filteredKeyPositions()"
           [page]="keyPositionsPage()"
           [pageSize]="pageSize()"
-          [totalCount]="keyPositions().length"
+          [totalCount]="filteredKeyPositions().length"
           [cellTemplates]="{ vacancyRisk: statusCell }"
           (pageChange)="keyPositionsPage.set($event)"
           (pageSizeChange)="pageSize.set($event); keyPositionsPage.set(1)"
@@ -339,60 +347,45 @@
       }
     } @else {
       @if (viewMode() === 'CARDS') {
-        <div class="m01-grid">
-          @for (app of internalApplications(); track app.id) {
-            <article class="m01-card">
-              <div class="m01-body">
-                <div class="m01-stage-top">
-                  <span class="m01-stage-code font-mono tabular-nums">{{ app.jobPostingCode }}</span>
-                  <app-status-indicator [label]="getStatusLabel(app.status)" [tone]="getStatusTone(app.status)" />
+        <div class="surface-card wf-hairline-list">
+          @for (app of filteredApplications(); track app.id) {
+            <article class="wf-hairline-row">
+              <div class="wf-row-main">
+                <div class="wf-row-top">
+                  <span class="font-mono tabular-nums wf-code">{{ app.jobPostingCode }}</span>
+                  <span class="wf-code">· {{ app.departmentName }}</span>
                 </div>
-                <div class="m01-head">
-                  <h3 class="m01-title">{{ app.jobPostingTitle }}</h3>
-                  <p class="m01-subtitle">{{ app.applicantEmployeeCode }} · {{ app.applicantEmployeeName }}</p>
-                </div>
-                <div class="m01-meta-list">
-                  <div class="m01-meta-row">
-                    <span class="m01-meta-key">แผนก</span>
-                    <span class="m01-meta-val">{{ app.departmentName }}</span>
-                  </div>
-                  <div class="m01-meta-row">
-                    <span class="m01-meta-key">วันที่สมัคร</span>
-                    <span class="m01-meta-val tabular-nums">{{ formatDate(app.appliedAt) }}</span>
-                  </div>
-                </div>
+                <strong class="wf-card-title">{{ app.jobPostingTitle }} — {{ app.applicantEmployeeName }}</strong>
+                <p class="wf-card-sub tabular-nums">{{ app.applicantEmployeeCode }} · สมัครเมื่อ {{ formatDate(app.appliedAt) }}</p>
+              </div>
+              <div class="wf-row-aside">
+                <app-status-indicator [label]="getStatusLabel(app.status)" [tone]="getStatusTone(app.status)" />
                 @if (canManage() && (app.status === 'SUBMITTED' || app.status === 'SHORTLISTED' || app.status === 'INTERVIEWING')) {
-                  <div class="m01-actions action-row">
+                  <div class="header-actions">
                     @if (app.status === 'SUBMITTED') {
-                      <button type="button" class="btn-secondary focus-ring" (click)="updateApplicationStatus(app, 'SHORTLISTED')">
-                        คัดกรองผ่าน
-                      </button>
+                      <button type="button" class="btn-secondary focus-ring" (click)="updateApplicationStatus(app, 'SHORTLISTED')">คัดกรองผ่าน</button>
                     } @else if (app.status === 'SHORTLISTED') {
-                      <button type="button" class="btn-secondary focus-ring" (click)="updateApplicationStatus(app, 'INTERVIEWING')">
-                        นัดสัมภาษณ์
-                      </button>
+                      <button type="button" class="btn-secondary focus-ring" (click)="updateApplicationStatus(app, 'INTERVIEWING')">นัดสัมภาษณ์</button>
                     } @else {
-                      <button type="button" class="btn-primary focus-ring" (click)="updateApplicationStatus(app, 'SELECTED')">
-                        อนุมัติย้ายงาน
-                      </button>
+                      <button type="button" class="btn-primary focus-ring" (click)="updateApplicationStatus(app, 'SELECTED')">อนุมัติย้ายงาน</button>
                     }
-                    <button type="button" class="btn-secondary focus-ring" (click)="updateApplicationStatus(app, 'REJECTED')">
-                      ไม่ผ่าน
-                    </button>
+                    <button type="button" class="btn-secondary focus-ring" (click)="updateApplicationStatus(app, 'REJECTED')">ไม่ผ่าน</button>
                   </div>
                 }
               </div>
             </article>
+          } @empty {
+            <div class="wf-empty-filter">ไม่พบใบสมัครย้ายสายงานที่ตรงกับเงื่อนไข</div>
           }
         </div>
       } @else {
         <app-data-table
           title="ใบสมัครย้ายสายงานภายใน"
           [columns]="applicationColumns"
-          [rows]="internalApplications()"
+          [rows]="filteredApplications()"
           [page]="applicationsPage()"
           [pageSize]="pageSize()"
-          [totalCount]="internalApplications().length"
+          [totalCount]="filteredApplications().length"
           [cellTemplates]="{ appliedAt: dateCell, status: statusCell }"
           (pageChange)="applicationsPage.set($event)"
           (pageSizeChange)="pageSize.set($event); applicationsPage.set(1)"
@@ -420,36 +413,45 @@
   subtitle="กำหนดจำนวนพนักงานเป้าหมายและงบประมาณเงินเดือนประจำปี"
   (closed)="isBudgetDrawerOpen.set(false)"
 >
-  <form [formGroup]="budgetForm" class="section-stack" (ngSubmit)="submitBudget()">
+  <form id="wf-budget-form" [formGroup]="budgetForm" class="drawer-form" (ngSubmit)="submitBudget()">
     @if (formError(); as err) {
-      <app-status-indicator [label]="err" tone="danger" />
+      <div class="feedback-banner is-error" role="alert">{{ err }}</div>
     }
-    <app-form-field label="ปีงบประมาณ" [required]="true">
-      <input type="number" class="input-control focus-ring" formControlName="fiscalYear" />
-    </app-form-field>
-    <app-form-field label="แผนก" [required]="true">
-      <app-select-dropdown [options]="departmentDropdownOptions()" formControlName="departmentId" placeholder="เลือกแผนก" />
-    </app-form-field>
-    <app-form-field label="ตำแหน่ง (ถ้ามี)">
-      <app-select-dropdown [options]="positionDropdownOptions()" formControlName="positionId" placeholder="ทุกตำแหน่งในแผนก" />
-    </app-form-field>
-    <app-form-field label="จำนวนพนักงานเป้าหมาย" [required]="true">
-      <input type="number" class="input-control focus-ring" formControlName="plannedHeadcount" />
-    </app-form-field>
-    <app-form-field label="จำนวนที่บรรจุแล้ว" [required]="true">
-      <input type="number" class="input-control focus-ring" formControlName="filledHeadcount" />
-    </app-form-field>
-    <app-form-field label="งบประมาณรายปี (บาท)" [required]="true">
-      <input type="number" class="input-control focus-ring" formControlName="annualPayrollBudget" />
-    </app-form-field>
-    <app-form-field label="หมายเหตุ">
-      <textarea class="input-control focus-ring" rows="2" formControlName="notes"></textarea>
-    </app-form-field>
-    <div class="drawer-actions">
-      <button type="button" class="btn-secondary focus-ring" (click)="isBudgetDrawerOpen.set(false)">ยกเลิก</button>
-      <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึก</button>
+    <div class="form-grid-2">
+      <app-form-field label="ปีงบประมาณ" forId="wfb-year" [required]="true" [control]="budgetForm.controls.fiscalYear">
+        <input id="wfb-year" type="number" min="2020" max="2100" class="form-control tabular-nums focus-ring" formControlName="fiscalYear" />
+      </app-form-field>
+      <app-form-field label="สกุลเงิน" forId="wfb-cur" [required]="true" [control]="budgetForm.controls.currency">
+        <input id="wfb-cur" type="text" maxlength="8" class="form-control font-mono focus-ring" formControlName="currency" placeholder="THB" />
+      </app-form-field>
     </div>
+    <div class="form-grid-2">
+      <app-form-field label="แผนก" forId="wfb-dept" [required]="true" [control]="budgetForm.controls.departmentId">
+        <app-select-dropdown inputId="wfb-dept" ariaLabel="แผนก" [searchable]="true" [options]="departmentDropdownOptions()" formControlName="departmentId" placeholder="เลือกแผนก" />
+      </app-form-field>
+      <app-form-field label="ตำแหน่ง (ถ้ามี)" forId="wfb-pos" [control]="budgetForm.controls.positionId">
+        <app-select-dropdown inputId="wfb-pos" ariaLabel="ตำแหน่ง" [searchable]="true" [options]="positionDropdownOptions()" formControlName="positionId" placeholder="ทุกตำแหน่งในแผนก" />
+      </app-form-field>
+    </div>
+    <div class="form-grid-2">
+      <app-form-field label="จำนวนพนักงานเป้าหมาย" forId="wfb-plan" [required]="true" [control]="budgetForm.controls.plannedHeadcount">
+        <input id="wfb-plan" type="number" min="1" class="form-control tabular-nums focus-ring" formControlName="plannedHeadcount" />
+      </app-form-field>
+      <app-form-field label="จำนวนที่บรรจุแล้ว" forId="wfb-fill" [required]="true" [control]="budgetForm.controls.filledHeadcount">
+        <input id="wfb-fill" type="number" min="0" class="form-control tabular-nums focus-ring" formControlName="filledHeadcount" />
+      </app-form-field>
+    </div>
+    <app-form-field label="งบประมาณรายปี" forId="wfb-budget" [required]="true" [control]="budgetForm.controls.annualPayrollBudget">
+      <input id="wfb-budget" type="number" min="0" class="form-control tabular-nums focus-ring" formControlName="annualPayrollBudget" />
+    </app-form-field>
+    <app-form-field label="หมายเหตุ" forId="wfb-notes" [control]="budgetForm.controls.notes">
+      <textarea id="wfb-notes" class="form-control focus-ring" rows="2" formControlName="notes"></textarea>
+    </app-form-field>
   </form>
+  <div slot-footer class="drawer-footer-actions">
+    <button type="button" class="btn-secondary focus-ring" (click)="isBudgetDrawerOpen.set(false)">ยกเลิก</button>
+    <button type="submit" form="wf-budget-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึก</button>
+  </div>
 </app-slide-drawer>
 
 <app-slide-drawer
@@ -458,65 +460,76 @@
   subtitle="ระบุตำแหน่งหลักที่ต้องวางแผนผู้สืบทอดตำแหน่ง"
   (closed)="isKeyPositionDrawerOpen.set(false)"
 >
-  <form [formGroup]="keyPositionForm" class="section-stack" (ngSubmit)="submitKeyPosition()">
+  <form id="wf-kp-form" [formGroup]="keyPositionForm" class="drawer-form" (ngSubmit)="submitKeyPosition()">
     @if (formError(); as err) {
-      <app-status-indicator [label]="err" tone="danger" />
+      <div class="feedback-banner is-error" role="alert">{{ err }}</div>
     }
-    <app-form-field label="รหัสตำแหน่งสำคัญ" [required]="true">
-      <input type="text" class="input-control focus-ring" formControlName="code" placeholder="เช่น KP-ENG-LEAD" />
+    <app-form-field label="รหัสตำแหน่งสำคัญ" forId="wfk-code" [required]="true" [control]="keyPositionForm.controls.code">
+      <input id="wfk-code" type="text" class="form-control font-mono focus-ring" formControlName="code" placeholder="เช่น KP-ENG-LEAD" />
     </app-form-field>
-    <app-form-field label="ตำแหน่งงาน" [required]="true">
-      <app-select-dropdown [options]="positionDropdownOptions()" formControlName="positionId" placeholder="เลือกตำแหน่ง" />
-    </app-form-field>
-    <app-form-field label="แผนก" [required]="true">
-      <app-select-dropdown [options]="departmentDropdownOptions()" formControlName="departmentId" placeholder="เลือกแผนก" />
-    </app-form-field>
-    <app-form-field label="ผู้ดำรงตำแหน่งปัจจุบัน">
-      <app-select-dropdown [options]="employeeDropdownOptions()" formControlName="incumbentEmployeeId" placeholder="ไม่ระบุ" />
-    </app-form-field>
-    <app-form-field label="ระดับความสำคัญ" [required]="true">
-      <app-select-dropdown [options]="criticalityOptions" formControlName="criticalityLevel" />
-    </app-form-field>
-    <app-form-field label="ความเสี่ยงตำแหน่งว่าง" [required]="true">
-      <app-select-dropdown [options]="vacancyRiskOptions" formControlName="vacancyRisk" />
-    </app-form-field>
-    <div class="drawer-actions">
-      <button type="button" class="btn-secondary focus-ring" (click)="isKeyPositionDrawerOpen.set(false)">ยกเลิก</button>
-      <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึก</button>
+    <div class="form-grid-2">
+      <app-form-field label="ตำแหน่งงาน" forId="wfk-pos" [required]="true" [control]="keyPositionForm.controls.positionId">
+        <app-select-dropdown inputId="wfk-pos" ariaLabel="ตำแหน่งงาน" [searchable]="true" [options]="positionDropdownOptions()" formControlName="positionId" placeholder="เลือกตำแหน่ง" />
+      </app-form-field>
+      <app-form-field label="แผนก" forId="wfk-dept" [required]="true" [control]="keyPositionForm.controls.departmentId">
+        <app-select-dropdown inputId="wfk-dept" ariaLabel="แผนก" [searchable]="true" [options]="departmentDropdownOptions()" formControlName="departmentId" placeholder="เลือกแผนก" />
+      </app-form-field>
     </div>
+    <app-form-field label="ผู้ดำรงตำแหน่งปัจจุบัน" forId="wfk-inc" [control]="keyPositionForm.controls.incumbentEmployeeId">
+      <app-select-dropdown inputId="wfk-inc" ariaLabel="ผู้ดำรงตำแหน่งปัจจุบัน" [searchable]="true" [options]="employeeDropdownOptions()" formControlName="incumbentEmployeeId" placeholder="ไม่ระบุ" />
+    </app-form-field>
+    <div class="form-grid-2">
+      <app-form-field label="ระดับความสำคัญ" forId="wfk-crit" [required]="true" [control]="keyPositionForm.controls.criticalityLevel">
+        <app-select-dropdown inputId="wfk-crit" ariaLabel="ระดับความสำคัญ" [options]="criticalityOptions" formControlName="criticalityLevel" />
+      </app-form-field>
+      <app-form-field label="ความเสี่ยงตำแหน่งว่าง" forId="wfk-risk" [required]="true" [control]="keyPositionForm.controls.vacancyRisk">
+        <app-select-dropdown inputId="wfk-risk" ariaLabel="ความเสี่ยงตำแหน่งว่าง" [options]="vacancyRiskOptions" formControlName="vacancyRisk" />
+      </app-form-field>
+    </div>
+    <label class="checkbox-row">
+      <input type="checkbox" formControlName="isActive" />
+      <span>เปิดใช้งานตำแหน่งสำคัญนี้ทันที</span>
+    </label>
   </form>
+  <div slot-footer class="drawer-footer-actions">
+    <button type="button" class="btn-secondary focus-ring" (click)="isKeyPositionDrawerOpen.set(false)">ยกเลิก</button>
+    <button type="submit" form="wf-kp-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึก</button>
+  </div>
 </app-slide-drawer>
 
 <app-slide-drawer
   [isOpen]="isCandidateDrawerOpen()"
   title="เสนอชื่อผู้สืบทอดตำแหน่ง"
   subtitle="จับคู่พนักงานที่มีศักยภาพเข้าสู่แผนสืบทอดตำแหน่ง"
+  size="sm"
   (closed)="isCandidateDrawerOpen.set(false)"
 >
-  <form [formGroup]="candidateForm" class="section-stack" (ngSubmit)="submitCandidate()">
+  <form id="wf-cand-form" [formGroup]="candidateForm" class="drawer-form" (ngSubmit)="submitCandidate()">
     @if (formError(); as err) {
-      <app-status-indicator [label]="err" tone="danger" />
+      <div class="feedback-banner is-error" role="alert">{{ err }}</div>
     }
-    <app-form-field label="ตำแหน่งสำคัญ" [required]="true">
-      <app-select-dropdown [options]="keyPositionDropdownOptions()" formControlName="keyPositionId" placeholder="เลือกตำแหน่งสำคัญ" />
+    <app-form-field label="ตำแหน่งสำคัญ" forId="wfc-kp" [required]="true" [control]="candidateForm.controls.keyPositionId">
+      <app-select-dropdown inputId="wfc-kp" ariaLabel="ตำแหน่งสำคัญ" [searchable]="true" [options]="keyPositionDropdownOptions()" formControlName="keyPositionId" placeholder="เลือกตำแหน่งสำคัญ" />
     </app-form-field>
-    <app-form-field label="พนักงานผู้สืบทอด" [required]="true">
-      <app-select-dropdown [options]="employeeDropdownOptions()" formControlName="candidateEmployeeId" placeholder="เลือกพนักงาน" />
+    <app-form-field label="พนักงานผู้สืบทอด" forId="wfc-emp" [required]="true" [control]="candidateForm.controls.candidateEmployeeId">
+      <app-select-dropdown inputId="wfc-emp" ariaLabel="พนักงานผู้สืบทอด" [searchable]="true" [options]="employeeDropdownOptions()" formControlName="candidateEmployeeId" placeholder="เลือกพนักงาน" />
     </app-form-field>
-    <app-form-field label="ความพร้อม" [required]="true">
-      <app-select-dropdown [options]="readinessOptions" formControlName="readinessLevel" />
-    </app-form-field>
-    <app-form-field label="ลำดับความสำคัญ" [required]="true">
-      <input type="number" class="input-control focus-ring" formControlName="rankingOrder" />
-    </app-form-field>
-    <app-form-field label="แผนพัฒนาเพิ่มเติม">
-      <textarea class="input-control focus-ring" rows="2" formControlName="developmentNotes"></textarea>
-    </app-form-field>
-    <div class="drawer-actions">
-      <button type="button" class="btn-secondary focus-ring" (click)="isCandidateDrawerOpen.set(false)">ยกเลิก</button>
-      <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึก</button>
+    <div class="form-grid-2">
+      <app-form-field label="ความพร้อม" forId="wfc-ready" [required]="true" [control]="candidateForm.controls.readinessLevel">
+        <app-select-dropdown inputId="wfc-ready" ariaLabel="ความพร้อม" [options]="readinessOptions" formControlName="readinessLevel" />
+      </app-form-field>
+      <app-form-field label="ลำดับความสำคัญ" forId="wfc-rank" [required]="true" [control]="candidateForm.controls.rankingOrder">
+        <input id="wfc-rank" type="number" min="1" class="form-control tabular-nums focus-ring" formControlName="rankingOrder" />
+      </app-form-field>
     </div>
+    <app-form-field label="แผนพัฒนาเพิ่มเติม" forId="wfc-notes" [control]="candidateForm.controls.developmentNotes">
+      <textarea id="wfc-notes" class="form-control focus-ring" rows="2" formControlName="developmentNotes"></textarea>
+    </app-form-field>
   </form>
+  <div slot-footer class="drawer-footer-actions">
+    <button type="button" class="btn-secondary focus-ring" (click)="isCandidateDrawerOpen.set(false)">ยกเลิก</button>
+    <button type="submit" form="wf-cand-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึก</button>
+  </div>
 </app-slide-drawer>
 
 <app-slide-drawer
@@ -525,60 +538,75 @@
   subtitle="บันทึกคะแนนผลงาน (Performance) และศักยภาพ (Potential)"
   (closed)="isNineBoxDrawerOpen.set(false)"
 >
-  <form [formGroup]="nineBoxForm" class="section-stack" (ngSubmit)="submitNineBox()">
+  <form id="wf-9box-form" [formGroup]="nineBoxForm" class="drawer-form" (ngSubmit)="submitNineBox()">
     @if (formError(); as err) {
-      <app-status-indicator [label]="err" tone="danger" />
+      <div class="feedback-banner is-error" role="alert">{{ err }}</div>
     }
-    <app-form-field label="รอบการประเมิน" [required]="true">
-      <input type="text" class="input-control focus-ring" formControlName="cycleCode" placeholder="2026-H2" />
-    </app-form-field>
-    <app-form-field label="พนักงาน" [required]="true">
-      <app-select-dropdown [options]="employeeDropdownOptions()" formControlName="employeeId" placeholder="เลือกพนักงาน" />
-    </app-form-field>
-    <app-form-field label="ระดับผลงาน (Performance)" [required]="true">
-      <app-select-dropdown [options]="tierOptions" formControlName="performanceTier" />
-    </app-form-field>
-    <app-form-field label="คะแนนผลงาน (1.0 - 5.0)" [required]="true">
-      <input type="number" step="0.1" class="input-control focus-ring" formControlName="performanceScore" />
-    </app-form-field>
-    <app-form-field label="ระดับศักยภาพ (Potential)" [required]="true">
-      <app-select-dropdown [options]="tierOptions" formControlName="potentialTier" />
-    </app-form-field>
-    <app-form-field label="คะแนนศักยภาพ (1.0 - 5.0)" [required]="true">
-      <input type="number" step="0.1" class="input-control focus-ring" formControlName="potentialScore" />
-    </app-form-field>
-    <app-form-field label="บันทึกเพิ่มเติม">
-      <textarea class="input-control focus-ring" rows="2" formControlName="notes"></textarea>
-    </app-form-field>
-    <div class="drawer-actions">
-      <button type="button" class="btn-secondary focus-ring" (click)="isNineBoxDrawerOpen.set(false)">ยกเลิก</button>
-      <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึก</button>
+    <div class="form-grid-2">
+      <app-form-field label="รอบการประเมิน" forId="wf9-cycle" [required]="true" [control]="nineBoxForm.controls.cycleCode">
+        <input id="wf9-cycle" type="text" class="form-control font-mono focus-ring" formControlName="cycleCode" placeholder="2026-H2" />
+      </app-form-field>
+      <app-form-field label="พนักงาน" forId="wf9-emp" [required]="true" [control]="nineBoxForm.controls.employeeId">
+        <app-select-dropdown inputId="wf9-emp" ariaLabel="พนักงาน" [searchable]="true" [options]="employeeDropdownOptions()" formControlName="employeeId" placeholder="เลือกพนักงาน" />
+      </app-form-field>
     </div>
+    <div class="form-grid-2">
+      <app-form-field label="ระดับผลงาน (Performance)" forId="wf9-ptier" [required]="true" [control]="nineBoxForm.controls.performanceTier">
+        <app-select-dropdown inputId="wf9-ptier" ariaLabel="ระดับผลงาน" [options]="tierOptions" formControlName="performanceTier" />
+      </app-form-field>
+      <app-form-field label="คะแนนผลงาน (1.0 - 5.0)" forId="wf9-pscore" [required]="true" [control]="nineBoxForm.controls.performanceScore">
+        <input id="wf9-pscore" type="number" min="1" max="5" step="0.1" class="form-control tabular-nums focus-ring" formControlName="performanceScore" />
+      </app-form-field>
+    </div>
+    <div class="form-grid-2">
+      <app-form-field label="ระดับศักยภาพ (Potential)" forId="wf9-qtier" [required]="true" [control]="nineBoxForm.controls.potentialTier">
+        <app-select-dropdown inputId="wf9-qtier" ariaLabel="ระดับศักยภาพ" [options]="tierOptions" formControlName="potentialTier" />
+      </app-form-field>
+      <app-form-field label="คะแนนศักยภาพ (1.0 - 5.0)" forId="wf9-qscore" [required]="true" [control]="nineBoxForm.controls.potentialScore">
+        <input id="wf9-qscore" type="number" min="1" max="5" step="0.1" class="form-control tabular-nums focus-ring" formControlName="potentialScore" />
+      </app-form-field>
+    </div>
+    <div class="form-grid-2">
+      <app-form-field label="ผู้ประเมิน (ไม่บังคับ)" forId="wf9-assessor" [control]="nineBoxForm.controls.assessedByEmployeeId">
+        <app-select-dropdown inputId="wf9-assessor" ariaLabel="ผู้ประเมิน" [searchable]="true" [options]="employeeDropdownOptions()" formControlName="assessedByEmployeeId" placeholder="ไม่ระบุ" />
+      </app-form-field>
+      <app-form-field label="ป้ายกลุ่ม 9-Box (เว้นว่าง = คำนวณอัตโนมัติ)" forId="wf9-box" [control]="nineBoxForm.controls.boxLabel">
+        <input id="wf9-box" type="text" class="form-control focus-ring" formControlName="boxLabel" placeholder="เช่น Top Talent" />
+      </app-form-field>
+    </div>
+    <app-form-field label="บันทึกเพิ่มเติม" forId="wf9-notes" [control]="nineBoxForm.controls.notes">
+      <textarea id="wf9-notes" class="form-control focus-ring" rows="2" formControlName="notes"></textarea>
+    </app-form-field>
   </form>
+  <div slot-footer class="drawer-footer-actions">
+    <button type="button" class="btn-secondary focus-ring" (click)="isNineBoxDrawerOpen.set(false)">ยกเลิก</button>
+    <button type="submit" form="wf-9box-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึก</button>
+  </div>
 </app-slide-drawer>
 
 <app-slide-drawer
   [isOpen]="isApplicationDrawerOpen()"
   title="สมัครย้ายสายงานภายใน"
   subtitle="ยื่นใบสมัครตำแหน่งงานที่เปิดรับภายในองค์กร"
+  size="sm"
   (closed)="isApplicationDrawerOpen.set(false)"
 >
-  <form [formGroup]="applicationForm" class="section-stack" (ngSubmit)="submitApplication()">
+  <form id="wf-app-form" [formGroup]="applicationForm" class="drawer-form" (ngSubmit)="submitApplication()">
     @if (formError(); as err) {
-      <app-status-indicator [label]="err" tone="danger" />
+      <div class="feedback-banner is-error" role="alert">{{ err }}</div>
     }
-    <app-form-field label="ตำแหน่งงานที่เปิดรับ" [required]="true">
-      <app-select-dropdown [options]="jobPostingDropdownOptions()" formControlName="jobPostingId" placeholder="เลือกประกาศงาน" />
+    <app-form-field label="ตำแหน่งงานที่เปิดรับ" forId="wfa-job" [required]="true" [control]="applicationForm.controls.jobPostingId">
+      <app-select-dropdown inputId="wfa-job" ariaLabel="ตำแหน่งงานที่เปิดรับ" [searchable]="true" [options]="jobPostingDropdownOptions()" formControlName="jobPostingId" placeholder="เลือกประกาศงาน" />
     </app-form-field>
-    <app-form-field label="พนักงานผู้สมัคร" [required]="true">
-      <app-select-dropdown [options]="employeeDropdownOptions()" formControlName="applicantEmployeeId" placeholder="เลือกพนักงาน" />
+    <app-form-field label="พนักงานผู้สมัคร" forId="wfa-emp" [required]="true" [control]="applicationForm.controls.applicantEmployeeId">
+      <app-select-dropdown inputId="wfa-emp" ariaLabel="พนักงานผู้สมัคร" [searchable]="true" [options]="employeeDropdownOptions()" formControlName="applicantEmployeeId" placeholder="เลือกพนักงาน" />
     </app-form-field>
-    <app-form-field label="เหตุผลและความสนใจ">
-      <textarea class="input-control focus-ring" rows="3" formControlName="coverNote"></textarea>
+    <app-form-field label="เหตุผลและความสนใจ" forId="wfa-note" [control]="applicationForm.controls.coverNote">
+      <textarea id="wfa-note" class="form-control focus-ring" rows="3" formControlName="coverNote"></textarea>
     </app-form-field>
-    <div class="drawer-actions">
-      <button type="button" class="btn-secondary focus-ring" (click)="isApplicationDrawerOpen.set(false)">ยกเลิก</button>
-      <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">ส่งใบสมัคร</button>
-    </div>
   </form>
+  <div slot-footer class="drawer-footer-actions">
+    <button type="button" class="btn-secondary focus-ring" (click)="isApplicationDrawerOpen.set(false)">ยกเลิก</button>
+    <button type="submit" form="wf-app-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">ส่งใบสมัคร</button>
+  </div>
 </app-slide-drawer>

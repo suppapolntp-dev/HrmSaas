@@ -618,218 +618,307 @@
   </app-state-container>
 
   <app-slide-drawer [isOpen]="activeDrawer() === 'posting'" title="สร้างประกาศรับสมัครงาน" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="postingForm" (ngSubmit)="submitPosting()">
+    <form id="rec-posting-form" class="drawer-form" [formGroup]="postingForm" (ngSubmit)="submitPosting()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="รหัสประกาศ" [required]="true" [control]="postingForm.controls.code">
-        <input class="field-input focus-ring" formControlName="code" placeholder="JOB-2026-01" />
-      </app-form-field>
-      <app-form-field label="ชื่อตำแหน่งงาน" [required]="true" [control]="postingForm.controls.title">
-        <input class="field-input focus-ring" formControlName="title" />
-      </app-form-field>
-      <app-form-field label="แผนก" [required]="true" [control]="postingForm.controls.departmentId">
-        <app-select-dropdown ariaLabel="แผนก" [options]="departmentOptions()" formControlName="departmentId" />
-      </app-form-field>
-      <app-form-field label="ตำแหน่ง" [required]="true" [control]="postingForm.controls.positionId">
-        <app-select-dropdown ariaLabel="ตำแหน่ง" [options]="positionOptions()" formControlName="positionId" />
-      </app-form-field>
-      <app-form-field label="สาขา" [required]="true" [control]="postingForm.controls.branchId">
-        <app-select-dropdown ariaLabel="สาขา" [options]="branchOptions()" formControlName="branchId" />
-      </app-form-field>
-      <app-form-field label="จำนวนอัตรา" [required]="true" [control]="postingForm.controls.headcount">
-        <input type="number" class="field-input focus-ring" formControlName="headcount" />
-      </app-form-field>
-      <app-form-field label="รายละเอียดงาน" [required]="true" [control]="postingForm.controls.description">
-        <textarea rows="3" class="field-input focus-ring" formControlName="description"></textarea>
-      </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกประกาศ</button>
+      <div class="form-grid-2">
+        <app-form-field label="รหัสประกาศ" forId="rp-code" [required]="true" [control]="postingForm.controls.code">
+          <input id="rp-code" class="form-control font-mono focus-ring" formControlName="code" placeholder="JOB-2026-01" />
+        </app-form-field>
+        <app-form-field label="ประเภทการจ้างงาน" forId="rp-emptype" [required]="true" [control]="postingForm.controls.employmentType">
+          <app-select-dropdown inputId="rp-emptype" ariaLabel="ประเภทการจ้างงาน" [options]="employmentTypeOptions" formControlName="employmentType" />
+        </app-form-field>
       </div>
+      <app-form-field label="ชื่อตำแหน่งงาน" forId="rp-title" [required]="true" [control]="postingForm.controls.title">
+        <input id="rp-title" class="form-control focus-ring" formControlName="title" />
+      </app-form-field>
+      <div class="form-grid-2">
+        <app-form-field label="แผนก" forId="rp-dept" [required]="true" [control]="postingForm.controls.departmentId">
+          <app-select-dropdown inputId="rp-dept" ariaLabel="แผนก" [searchable]="true" [options]="departmentOptions()" formControlName="departmentId" />
+        </app-form-field>
+        <app-form-field label="ตำแหน่ง" forId="rp-pos" [required]="true" [control]="postingForm.controls.positionId">
+          <app-select-dropdown inputId="rp-pos" ariaLabel="ตำแหน่ง" [searchable]="true" [options]="positionOptions()" formControlName="positionId" />
+        </app-form-field>
+      </div>
+      <div class="form-grid-2">
+        <app-form-field label="สาขา" forId="rp-branch" [required]="true" [control]="postingForm.controls.branchId">
+          <app-select-dropdown inputId="rp-branch" ariaLabel="สาขา" [searchable]="true" [options]="branchOptions()" formControlName="branchId" />
+        </app-form-field>
+        <app-form-field label="จำนวนอัตรา" forId="rp-hc" [required]="true" [control]="postingForm.controls.headcount">
+          <input id="rp-hc" type="number" min="1" class="form-control tabular-nums focus-ring" formControlName="headcount" />
+        </app-form-field>
+      </div>
+      <div class="form-grid-2">
+        <app-form-field label="เงินเดือนต่ำสุด (ไม่บังคับ)" forId="rp-minsal" [control]="postingForm.controls.minSalary">
+          <input id="rp-minsal" type="number" min="0" class="form-control tabular-nums focus-ring" formControlName="minSalary" />
+        </app-form-field>
+        <app-form-field label="เงินเดือนสูงสุด (ไม่บังคับ)" forId="rp-maxsal" [control]="postingForm.controls.maxSalary">
+          <input id="rp-maxsal" type="number" min="0" class="form-control tabular-nums focus-ring" formControlName="maxSalary" />
+        </app-form-field>
+      </div>
+      <app-form-field label="วันปิดรับสมัคร (ไม่บังคับ)" forId="rp-close" [control]="postingForm.controls.closingDate">
+        <input id="rp-close" type="date" class="form-control tabular-nums focus-ring" formControlName="closingDate" />
+      </app-form-field>
+      <app-form-field label="รายละเอียดงาน" forId="rp-desc" [required]="true" [control]="postingForm.controls.description">
+        <textarea id="rp-desc" rows="3" class="form-control focus-ring" formControlName="description"></textarea>
+      </app-form-field>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="rec-posting-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกประกาศ</button>
+    </div>
   </app-slide-drawer>
 
-  <app-slide-drawer [isOpen]="activeDrawer() === 'application'" title="เพิ่มผู้สมัครงาน" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="applicationForm" (ngSubmit)="submitApplication()">
+  <app-slide-drawer [isOpen]="activeDrawer() === 'application'" title="เพิ่มผู้สมัครงาน" size="sm" (closed)="activeDrawer.set(null)">
+    <form id="rec-app-form" class="drawer-form" [formGroup]="applicationForm" (ngSubmit)="submitApplication()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="ตำแหน่งที่สมัคร" [required]="true" [control]="applicationForm.controls.jobPostingId">
-        <app-select-dropdown ariaLabel="ตำแหน่งที่สมัคร" [options]="jobPostingOptions()" formControlName="jobPostingId" />
+      <app-form-field label="ตำแหน่งที่สมัคร" forId="app-job" [required]="true" [control]="applicationForm.controls.jobPostingId">
+        <app-select-dropdown inputId="app-job" ariaLabel="ตำแหน่งที่สมัคร" [searchable]="true" [options]="jobPostingOptions()" formControlName="jobPostingId" />
       </app-form-field>
-      <app-form-field label="ชื่อ-นามสกุลผู้สมัคร" [required]="true" [control]="applicationForm.controls.candidateFullName">
-        <input class="field-input focus-ring" formControlName="candidateFullName" />
+      <app-form-field label="ชื่อ-นามสกุลผู้สมัคร" forId="app-name" [required]="true" [control]="applicationForm.controls.candidateFullName">
+        <input id="app-name" class="form-control focus-ring" formControlName="candidateFullName" />
       </app-form-field>
-      <app-form-field label="อีเมล" [required]="true" [control]="applicationForm.controls.email">
-        <input type="email" class="field-input focus-ring" formControlName="email" />
-      </app-form-field>
-      <app-form-field label="เบอร์โทรศัพท์" [required]="true" [control]="applicationForm.controls.phone">
-        <input class="field-input focus-ring" formControlName="phone" />
-      </app-form-field>
-      <app-form-field label="เงินเดือนที่คาดหวัง" [control]="applicationForm.controls.expectedSalary">
-        <input type="number" class="field-input focus-ring" formControlName="expectedSalary" />
-      </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกผู้สมัคร</button>
+      <div class="form-grid-2">
+        <app-form-field label="อีเมล" forId="app-email" [required]="true" [control]="applicationForm.controls.email">
+          <input id="app-email" type="email" class="form-control focus-ring" formControlName="email" />
+        </app-form-field>
+        <app-form-field label="เบอร์โทรศัพท์" forId="app-phone" [required]="true" [control]="applicationForm.controls.phone">
+          <input id="app-phone" class="form-control tabular-nums focus-ring" formControlName="phone" />
+        </app-form-field>
+      </div>
+      <div class="form-grid-2">
+        <app-form-field label="เงินเดือนที่คาดหวัง" forId="app-sal" [control]="applicationForm.controls.expectedSalary">
+          <input id="app-sal" type="number" min="0" class="form-control tabular-nums focus-ring" formControlName="expectedSalary" />
+        </app-form-field>
+        <app-form-field label="ลิงก์ Resume (ไม่บังคับ)" forId="app-res" [control]="applicationForm.controls.resumeUrl">
+          <input id="app-res" type="url" class="form-control font-mono focus-ring" formControlName="resumeUrl" placeholder="https://..." />
+        </app-form-field>
       </div>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="rec-app-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกผู้สมัคร</button>
+    </div>
   </app-slide-drawer>
 
-  <app-slide-drawer [isOpen]="activeDrawer() === 'stage'" title="อัปเดตขั้นตอนผู้สมัคร" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="stageForm" (ngSubmit)="submitStageUpdate()">
+  <app-slide-drawer [isOpen]="activeDrawer() === 'stage'" title="อัปเดตขั้นตอนผู้สมัคร" size="sm" (closed)="activeDrawer.set(null)">
+    <form id="rec-stage-form" class="drawer-form" [formGroup]="stageForm" (ngSubmit)="submitStageUpdate()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="ขั้นตอน" [required]="true" [control]="stageForm.controls.stage">
-        <app-select-dropdown ariaLabel="ขั้นตอน" [options]="stageOptions" formControlName="stage" />
-      </app-form-field>
-      <app-form-field label="คะแนนประเมิน" [control]="stageForm.controls.evaluationScore">
-        <input type="number" class="field-input focus-ring" formControlName="evaluationScore" />
-      </app-form-field>
-      <app-form-field label="บันทึกเพิ่มเติม" [control]="stageForm.controls.evaluationNotes">
-        <textarea rows="3" class="field-input focus-ring" formControlName="evaluationNotes"></textarea>
-      </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">อัปเดตขั้นตอน</button>
+      @if (selectedApplication(); as app) {
+        <div class="drawer-context-card">
+          <strong class="drawer-context-title">{{ app.candidateFullName }}</strong>
+          <span class="drawer-context-meta">{{ app.jobPostingTitle }}</span>
+        </div>
+      }
+      <div class="form-grid-2">
+        <app-form-field label="ขั้นตอน" forId="stg-stage" [required]="true" [control]="stageForm.controls.stage">
+          <app-select-dropdown inputId="stg-stage" ariaLabel="ขั้นตอน" [options]="stageOptions" formControlName="stage" />
+        </app-form-field>
+        <app-form-field label="คะแนนประเมิน" forId="stg-score" [control]="stageForm.controls.evaluationScore">
+          <input id="stg-score" type="number" min="0" max="100" class="form-control tabular-nums focus-ring" formControlName="evaluationScore" />
+        </app-form-field>
       </div>
+      <div class="form-grid-2">
+        <app-form-field label="วันเวลาสัมภาษณ์ (ถ้ามี)" forId="stg-iat" [control]="stageForm.controls.interviewAt">
+          <input id="stg-iat" type="datetime-local" class="form-control tabular-nums focus-ring" formControlName="interviewAt" />
+        </app-form-field>
+        <app-form-field label="ผู้สัมภาษณ์ (ถ้ามี)" forId="stg-ier" [control]="stageForm.controls.interviewerEmployeeId">
+          <app-select-dropdown inputId="stg-ier" ariaLabel="ผู้สัมภาษณ์" [searchable]="true" [options]="employeeOptions()" formControlName="interviewerEmployeeId" />
+        </app-form-field>
+      </div>
+      <app-form-field label="บันทึกเพิ่มเติม" forId="stg-notes" [control]="stageForm.controls.evaluationNotes">
+        <textarea id="stg-notes" rows="3" class="form-control focus-ring" formControlName="evaluationNotes"></textarea>
+      </app-form-field>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="rec-stage-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">อัปเดตขั้นตอน</button>
+    </div>
   </app-slide-drawer>
 
-  <app-slide-drawer [isOpen]="activeDrawer() === 'onboarding'" title="เพิ่มงาน Onboarding" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="onboardingForm" (ngSubmit)="submitOnboarding()">
+  <app-slide-drawer [isOpen]="activeDrawer() === 'onboarding'" title="เพิ่มงาน Onboarding" size="sm" (closed)="activeDrawer.set(null)">
+    <form id="rec-onboard-form" class="drawer-form" [formGroup]="onboardingForm" (ngSubmit)="submitOnboarding()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="พนักงาน" [required]="true" [control]="onboardingForm.controls.employeeId">
-        <app-select-dropdown ariaLabel="พนักงาน" [options]="employeeOptions()" formControlName="employeeId" />
+      <app-form-field label="พนักงานใหม่" forId="onb-emp" [required]="true" [control]="onboardingForm.controls.employeeId">
+        <app-select-dropdown inputId="onb-emp" ariaLabel="พนักงานใหม่" [searchable]="true" [options]="employeeOptions()" formControlName="employeeId" />
       </app-form-field>
-      <app-form-field label="ชื่องาน" [required]="true" [control]="onboardingForm.controls.title">
-        <input class="field-input focus-ring" formControlName="title" />
+      <app-form-field label="ผู้รับผิดชอบงาน (ไม่บังคับ)" forId="onb-assignee" [control]="onboardingForm.controls.assigneeEmployeeId">
+        <app-select-dropdown inputId="onb-assignee" ariaLabel="ผู้รับผิดชอบงาน" [searchable]="true" [options]="employeeOptions()" formControlName="assigneeEmployeeId" />
       </app-form-field>
-      <app-form-field label="หมวดหมู่" [required]="true" [control]="onboardingForm.controls.category">
-        <app-select-dropdown ariaLabel="หมวดหมู่" [options]="onboardingCategoryOptions" formControlName="category" />
+      <app-form-field label="ชื่องาน" forId="onb-title" [required]="true" [control]="onboardingForm.controls.title">
+        <input id="onb-title" class="form-control focus-ring" formControlName="title" />
       </app-form-field>
-      <app-form-field label="กำหนดเสร็จ" [required]="true" [control]="onboardingForm.controls.dueDate">
-        <input type="date" class="field-input focus-ring" formControlName="dueDate" />
-      </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกงาน</button>
+      <div class="form-grid-2">
+        <app-form-field label="หมวดหมู่" forId="onb-cat" [required]="true" [control]="onboardingForm.controls.category">
+          <app-select-dropdown inputId="onb-cat" ariaLabel="หมวดหมู่" [options]="onboardingCategoryOptions" formControlName="category" />
+        </app-form-field>
+        <app-form-field label="กำหนดเสร็จ" forId="onb-due" [required]="true" [control]="onboardingForm.controls.dueDate">
+          <input id="onb-due" type="date" class="form-control tabular-nums focus-ring" formControlName="dueDate" />
+        </app-form-field>
       </div>
+      <app-form-field label="หมายเหตุ (ไม่บังคับ)" forId="onb-notes" [control]="onboardingForm.controls.notes">
+        <textarea id="onb-notes" rows="2" class="form-control focus-ring" formControlName="notes"></textarea>
+      </app-form-field>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="rec-onboard-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกงาน</button>
+    </div>
   </app-slide-drawer>
 
   <app-slide-drawer [isOpen]="activeDrawer() === 'requisition'" title="ขอเปิดอัตรากำลังใหม่ (Headcount Requisition)" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="requisitionForm" (ngSubmit)="submitRequisition()">
+    <form id="rec-req-form" class="drawer-form" [formGroup]="requisitionForm" (ngSubmit)="submitRequisition()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="แผนก" [required]="true" [control]="requisitionForm.controls.departmentId">
-        <app-select-dropdown ariaLabel="แผนก" [options]="departmentOptions()" formControlName="departmentId" />
-      </app-form-field>
-      <app-form-field label="ตำแหน่ง" [required]="true" [control]="requisitionForm.controls.positionId">
-        <app-select-dropdown ariaLabel="ตำแหน่ง" [options]="positionOptions()" formControlName="positionId" />
-      </app-form-field>
-      <app-form-field label="จำนวนอัตรา" [required]="true" [control]="requisitionForm.controls.headcountCount">
-        <input type="number" class="field-input focus-ring" formControlName="headcountCount" />
-      </app-form-field>
-      <app-form-field label="วันที่ต้องการเริ่มงาน" [required]="true" [control]="requisitionForm.controls.targetStartDate">
-        <input type="date" class="field-input focus-ring" formControlName="targetStartDate" />
-      </app-form-field>
-      <app-form-field label="เหตุผลและความจำเป็น" [required]="true" [control]="requisitionForm.controls.justification">
-        <textarea rows="3" class="field-input focus-ring" formControlName="justification"></textarea>
-      </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">ส่งคำขอ</button>
+      <div class="form-grid-2">
+        <app-form-field label="แผนก" forId="req-dept" [required]="true" [control]="requisitionForm.controls.departmentId">
+          <app-select-dropdown inputId="req-dept" ariaLabel="แผนก" [searchable]="true" [options]="departmentOptions()" formControlName="departmentId" />
+        </app-form-field>
+        <app-form-field label="ตำแหน่ง" forId="req-pos" [required]="true" [control]="requisitionForm.controls.positionId">
+          <app-select-dropdown inputId="req-pos" ariaLabel="ตำแหน่ง" [searchable]="true" [options]="positionOptions()" formControlName="positionId" />
+        </app-form-field>
       </div>
+      <div class="form-grid-2">
+        <app-form-field label="ประเภทการจ้างงาน" forId="req-emptype" [required]="true" [control]="requisitionForm.controls.employmentType">
+          <app-select-dropdown inputId="req-emptype" ariaLabel="ประเภทการจ้างงาน" [options]="employmentTypeOptions" formControlName="employmentType" />
+        </app-form-field>
+        <app-form-field label="จำนวนอัตรา" forId="req-hc" [required]="true" [control]="requisitionForm.controls.headcountCount">
+          <input id="req-hc" type="number" min="1" class="form-control tabular-nums focus-ring" formControlName="headcountCount" />
+        </app-form-field>
+      </div>
+      <app-form-field label="วันที่ต้องการเริ่มงาน" forId="req-start" [required]="true" [control]="requisitionForm.controls.targetStartDate">
+        <input id="req-start" type="date" class="form-control tabular-nums focus-ring" formControlName="targetStartDate" />
+      </app-form-field>
+      <app-form-field label="เหตุผลและความจำเป็น" forId="req-just" [required]="true" [control]="requisitionForm.controls.justification">
+        <textarea id="req-just" rows="3" class="form-control focus-ring" formControlName="justification"></textarea>
+      </app-form-field>
+      <label class="checkbox-row">
+        <input type="checkbox" formControlName="submitImmediately" />
+        <span>ส่งขออนุมัติทันที (ไม่บันทึกเป็นฉบับร่าง)</span>
+      </label>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="rec-req-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">ส่งคำขอ</button>
+    </div>
   </app-slide-drawer>
 
   <app-slide-drawer [isOpen]="activeDrawer() === 'interview'" title="นัดหมายการสัมภาษณ์" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="interviewForm" (ngSubmit)="submitInterview()">
+    <form id="rec-int-form" class="drawer-form" [formGroup]="interviewForm" (ngSubmit)="submitInterview()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="ผู้สมัคร" [required]="true" [control]="interviewForm.controls.jobApplicationId">
-        <app-select-dropdown ariaLabel="ผู้สมัคร" [options]="applicationOptions()" formControlName="jobApplicationId" />
+      <app-form-field label="ผู้สมัคร" forId="int-app" [required]="true" [control]="interviewForm.controls.jobApplicationId">
+        <app-select-dropdown inputId="int-app" ariaLabel="ผู้สมัคร" [searchable]="true" [options]="applicationOptions()" formControlName="jobApplicationId" />
       </app-form-field>
-      <app-form-field label="รอบที่" [required]="true" [control]="interviewForm.controls.roundNumber">
-        <input type="number" class="field-input focus-ring" formControlName="roundNumber" />
-      </app-form-field>
-      <app-form-field label="รูปแบบการสัมภาษณ์" [required]="true" [control]="interviewForm.controls.interviewType">
-        <app-select-dropdown ariaLabel="รูปแบบการสัมภาษณ์" [options]="interviewTypeOptions" formControlName="interviewType" />
-      </app-form-field>
-      <app-form-field label="วัน-เวลา" [required]="true" [control]="interviewForm.controls.scheduledAtLocal">
-        <input type="datetime-local" class="field-input focus-ring" formControlName="scheduledAtLocal" />
-      </app-form-field>
-      <app-form-field label="ระยะเวลา (นาที)" [required]="true" [control]="interviewForm.controls.durationMinutes">
-        <input type="number" class="field-input focus-ring" formControlName="durationMinutes" />
-      </app-form-field>
-      <app-form-field label="สถานที่ หรือ Meeting Link" [required]="true" [control]="interviewForm.controls.locationOrLink">
-        <input class="field-input focus-ring" formControlName="locationOrLink" />
-      </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกนัดสัมภาษณ์</button>
+      <div class="form-grid-2">
+        <app-form-field label="รอบที่" forId="int-round" [required]="true" [control]="interviewForm.controls.roundNumber">
+          <input id="int-round" type="number" min="1" class="form-control tabular-nums focus-ring" formControlName="roundNumber" />
+        </app-form-field>
+        <app-form-field label="ระยะเวลา (นาที)" forId="int-dur" [required]="true" [control]="interviewForm.controls.durationMinutes">
+          <input id="int-dur" type="number" min="15" class="form-control tabular-nums focus-ring" formControlName="durationMinutes" />
+        </app-form-field>
       </div>
+      <div class="form-grid-2">
+        <app-form-field label="รูปแบบการสัมภาษณ์" forId="int-type" [required]="true" [control]="interviewForm.controls.interviewType">
+          <app-select-dropdown inputId="int-type" ariaLabel="รูปแบบการสัมภาษณ์" [options]="interviewTypeOptions" formControlName="interviewType" />
+        </app-form-field>
+        <app-form-field label="วัน-เวลา" forId="int-dt" [required]="true" [control]="interviewForm.controls.scheduledAtLocal">
+          <input id="int-dt" type="datetime-local" class="form-control tabular-nums focus-ring" formControlName="scheduledAtLocal" />
+        </app-form-field>
+      </div>
+      <app-form-field label="ผู้สัมภาษณ์หลัก (ไม่บังคับ)" forId="int-emp" [control]="interviewForm.controls.interviewerEmployeeId">
+        <app-select-dropdown inputId="int-emp" ariaLabel="ผู้สัมภาษณ์หลัก" [searchable]="true" [options]="employeeOptions()" formControlName="interviewerEmployeeId" />
+      </app-form-field>
+      <app-form-field label="สถานที่ หรือ Meeting Link" forId="int-loc" [required]="true" [control]="interviewForm.controls.locationOrLink">
+        <input id="int-loc" class="form-control focus-ring" formControlName="locationOrLink" />
+      </app-form-field>
+      <app-form-field label="หมายเหตุ (ไม่บังคับ)" forId="int-notes" [control]="interviewForm.controls.notes">
+        <textarea id="int-notes" rows="2" class="form-control focus-ring" formControlName="notes"></textarea>
+      </app-form-field>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="rec-int-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกนัดสัมภาษณ์</button>
+    </div>
   </app-slide-drawer>
 
   <app-slide-drawer [isOpen]="activeDrawer() === 'scorecard'" title="บันทึกผลประเมินสัมภาษณ์ (Scorecard)" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="scorecardForm" (ngSubmit)="submitScorecard()">
+    <form id="rec-score-form" class="drawer-form" [formGroup]="scorecardForm" (ngSubmit)="submitScorecard()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="คะแนนด้านเทคนิค (1–5)" [required]="true" [control]="scorecardForm.controls.technicalScore">
-        <input type="number" min="1" max="5" class="field-input focus-ring" formControlName="technicalScore" />
-      </app-form-field>
-      <app-form-field label="คะแนนการสื่อสาร (1–5)" [required]="true" [control]="scorecardForm.controls.communicationScore">
-        <input type="number" min="1" max="5" class="field-input focus-ring" formControlName="communicationScore" />
-      </app-form-field>
-      <app-form-field label="คะแนนเข้ากับวัฒนธรรม (1–5)" [required]="true" [control]="scorecardForm.controls.cultureFitScore">
-        <input type="number" min="1" max="5" class="field-input focus-ring" formControlName="cultureFitScore" />
-      </app-form-field>
-      <app-form-field label="ข้อเสนอแนะ" [required]="true" [control]="scorecardForm.controls.overallRecommendation">
-        <app-select-dropdown ariaLabel="ข้อเสนอแนะ" [options]="recommendationOptions" formControlName="overallRecommendation" />
-      </app-form-field>
-      <app-form-field label="ความเห็นกรรมการ" [required]="true" [control]="scorecardForm.controls.comments">
-        <textarea rows="3" class="field-input focus-ring" formControlName="comments"></textarea>
-      </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">ส่ง Scorecard</button>
+      @if (selectedInterview(); as iv) {
+        <div class="drawer-context-card">
+          <strong class="drawer-context-title">{{ iv.candidateName }}</strong>
+          <span class="drawer-context-meta">รอบที่ {{ iv.roundNumber }} · {{ iv.interviewType }}</span>
+        </div>
+      }
+      <div class="form-grid-2">
+        <app-form-field label="คะแนนด้านเทคนิค (1–5)" forId="sc-tech" [required]="true" [control]="scorecardForm.controls.technicalScore">
+          <input id="sc-tech" type="number" min="1" max="5" class="form-control tabular-nums focus-ring" formControlName="technicalScore" />
+        </app-form-field>
+        <app-form-field label="คะแนนการสื่อสาร (1–5)" forId="sc-comm" [required]="true" [control]="scorecardForm.controls.communicationScore">
+          <input id="sc-comm" type="number" min="1" max="5" class="form-control tabular-nums focus-ring" formControlName="communicationScore" />
+        </app-form-field>
       </div>
+      <div class="form-grid-2">
+        <app-form-field label="คะแนนเข้ากับวัฒนธรรม (1–5)" forId="sc-cult" [required]="true" [control]="scorecardForm.controls.cultureFitScore">
+          <input id="sc-cult" type="number" min="1" max="5" class="form-control tabular-nums focus-ring" formControlName="cultureFitScore" />
+        </app-form-field>
+        <app-form-field label="ข้อเสนอแนะ" forId="sc-rec" [required]="true" [control]="scorecardForm.controls.overallRecommendation">
+          <app-select-dropdown inputId="sc-rec" ariaLabel="ข้อเสนอแนะ" [options]="recommendationOptions" formControlName="overallRecommendation" />
+        </app-form-field>
+      </div>
+      <app-form-field label="ความเห็นกรรมการ" forId="sc-cmt" [required]="true" [control]="scorecardForm.controls.comments">
+        <textarea id="sc-cmt" rows="3" class="form-control focus-ring" formControlName="comments"></textarea>
+      </app-form-field>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="rec-score-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">ส่ง Scorecard</button>
+    </div>
   </app-slide-drawer>
 
-  <app-slide-drawer [isOpen]="activeDrawer() === 'offer'" title="ออกเอกสาร Offer Letter" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="offerForm" (ngSubmit)="submitOffer()">
+  <app-slide-drawer [isOpen]="activeDrawer() === 'offer'" title="ออกเอกสาร Offer Letter" size="sm" (closed)="activeDrawer.set(null)">
+    <form id="rec-offer-form" class="drawer-form" [formGroup]="offerForm" (ngSubmit)="submitOffer()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="ผู้สมัคร" [required]="true" [control]="offerForm.controls.jobApplicationId">
-        <app-select-dropdown ariaLabel="ผู้สมัคร" [options]="applicationOptions()" formControlName="jobApplicationId" />
+      <app-form-field label="ผู้สมัคร" forId="off-app" [required]="true" [control]="offerForm.controls.jobApplicationId">
+        <app-select-dropdown inputId="off-app" ariaLabel="ผู้สมัคร" [searchable]="true" [options]="applicationOptions()" formControlName="jobApplicationId" />
       </app-form-field>
-      <app-form-field label="ตำแหน่ง" [required]="true" [control]="offerForm.controls.positionId">
-        <app-select-dropdown ariaLabel="ตำแหน่ง" [options]="positionOptions()" formControlName="positionId" />
+      <app-form-field label="ตำแหน่ง" forId="off-pos" [required]="true" [control]="offerForm.controls.positionId">
+        <app-select-dropdown inputId="off-pos" ariaLabel="ตำแหน่ง" [searchable]="true" [options]="positionOptions()" formControlName="positionId" />
       </app-form-field>
-      <app-form-field label="เงินเดือนเสนอ (บาท)" [required]="true" [control]="offerForm.controls.offeredBaseSalary">
-        <input type="number" class="field-input focus-ring" formControlName="offeredBaseSalary" />
-      </app-form-field>
-      <app-form-field label="วันที่คาดว่าจะเริ่มงาน" [required]="true" [control]="offerForm.controls.proposedStartDate">
-        <input type="date" class="field-input focus-ring" formControlName="proposedStartDate" />
-      </app-form-field>
-      <app-form-field label="วันหมดอายุ Offer" [required]="true" [control]="offerForm.controls.expiresAtDate">
-        <input type="date" class="field-input focus-ring" formControlName="expiresAtDate" />
-      </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">สร้าง Offer</button>
+      <div class="form-grid-2">
+        <app-form-field label="เงินเดือนเสนอ" forId="off-sal" [required]="true" [control]="offerForm.controls.offeredBaseSalary">
+          <input id="off-sal" type="number" min="1" class="form-control tabular-nums focus-ring" formControlName="offeredBaseSalary" />
+        </app-form-field>
+        <app-form-field label="สกุลเงิน" forId="off-cur" [required]="true" [control]="offerForm.controls.currency">
+          <input id="off-cur" type="text" maxlength="8" class="form-control font-mono focus-ring" formControlName="currency" placeholder="THB" />
+        </app-form-field>
+      </div>
+      <div class="form-grid-2">
+        <app-form-field label="วันที่คาดว่าจะเริ่มงาน" forId="off-start" [required]="true" [control]="offerForm.controls.proposedStartDate">
+          <input id="off-start" type="date" class="form-control tabular-nums focus-ring" formControlName="proposedStartDate" />
+        </app-form-field>
+        <app-form-field label="วันหมดอายุ Offer" forId="off-exp" [required]="true" [control]="offerForm.controls.expiresAtDate">
+          <input id="off-exp" type="date" class="form-control tabular-nums focus-ring" formControlName="expiresAtDate" />
+        </app-form-field>
       </div>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="rec-offer-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">สร้าง Offer</button>
+    </div>
   </app-slide-drawer>
 </div>

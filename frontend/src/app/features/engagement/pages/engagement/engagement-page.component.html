@@ -335,149 +335,179 @@
     }
   </app-state-container>
 
-  <app-slide-drawer [isOpen]="activeDrawer() === 'send'" title="ส่งคำชื่นชมให้เพื่อนร่วมงาน" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="sendForm" (ngSubmit)="submitRecognition()">
+  <app-slide-drawer [isOpen]="activeDrawer() === 'send'" title="ส่งคำชื่นชมให้เพื่อนร่วมงาน" size="sm" (closed)="activeDrawer.set(null)">
+    <form id="eng-send-form" class="drawer-form" [formGroup]="sendForm" (ngSubmit)="submitRecognition()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="ผู้รับคำชื่นชม" [required]="true" [control]="sendForm.controls.recipientEmployeeId">
-        <app-select-dropdown ariaLabel="ผู้รับคำชื่นชม" [options]="recipientOptions()" formControlName="recipientEmployeeId" />
+      <app-form-field label="ผู้รับคำชื่นชม" forId="eng-recipient" [required]="true" [control]="sendForm.controls.recipientEmployeeId">
+        <app-select-dropdown inputId="eng-recipient" ariaLabel="ผู้รับคำชื่นชม" [searchable]="true" [options]="recipientOptions()" formControlName="recipientEmployeeId" />
       </app-form-field>
-      <app-form-field label="การ์ดความสำเร็จ" [required]="true" [control]="sendForm.controls.badgeId">
-        <app-select-dropdown ariaLabel="การ์ดความสำเร็จ" [options]="badgeOptions()" formControlName="badgeId" />
+      <app-form-field label="การ์ดความสำเร็จ" forId="eng-badge" [required]="true" [control]="sendForm.controls.badgeId">
+        <app-select-dropdown inputId="eng-badge" ariaLabel="การ์ดความสำเร็จ" [options]="badgeOptions()" formControlName="badgeId" />
       </app-form-field>
-      <app-form-field label="ข้อความชื่นชม" [required]="true" [control]="sendForm.controls.message">
-        <textarea rows="3" class="field-input focus-ring" formControlName="message"></textarea>
+      <app-form-field label="ข้อความชื่นชม" forId="eng-msg" [required]="true" [control]="sendForm.controls.message">
+        <textarea id="eng-msg" rows="3" class="form-control focus-ring" formControlName="message"></textarea>
       </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">ส่งคำชื่นชม</button>
-      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" formControlName="isPublic" />
+        <span>แสดงบนฟีดสาธารณะของบริษัท</span>
+      </label>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="eng-send-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">ส่งคำชื่นชม</button>
+    </div>
   </app-slide-drawer>
 
-  <app-slide-drawer [isOpen]="activeDrawer() === 'badge'" title="เพิ่มการ์ดความสำเร็จ" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="badgeForm" (ngSubmit)="submitBadge()">
+  <app-slide-drawer [isOpen]="activeDrawer() === 'badge'" title="เพิ่มการ์ดความสำเร็จ" size="sm" (closed)="activeDrawer.set(null)">
+    <form id="eng-badge-form" class="drawer-form" [formGroup]="badgeForm" (ngSubmit)="submitBadge()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="รหัสการ์ด" [required]="true" [control]="badgeForm.controls.code">
-        <input class="field-input focus-ring" formControlName="code" placeholder="TEAM_HERO" />
+      <app-form-field label="รหัสการ์ด" forId="badge-code" [required]="true" [control]="badgeForm.controls.code">
+        <input id="badge-code" class="form-control font-mono focus-ring" formControlName="code" placeholder="TEAM_HERO" />
       </app-form-field>
-      <app-form-field label="ชื่อการ์ด" [required]="true" [control]="badgeForm.controls.name">
-        <input class="field-input focus-ring" formControlName="name" />
+      <app-form-field label="ชื่อการ์ด" forId="badge-name" [required]="true" [control]="badgeForm.controls.name">
+        <input id="badge-name" class="form-control focus-ring" formControlName="name" />
       </app-form-field>
-      <app-form-field label="ค่านิยมองค์กร (Core Value)" [required]="true" [control]="badgeForm.controls.coreValue">
-        <input class="field-input focus-ring" formControlName="coreValue" />
-      </app-form-field>
-      <app-form-field label="คำอธิบาย" [required]="true" [control]="badgeForm.controls.description">
-        <textarea rows="2" class="field-input focus-ring" formControlName="description"></textarea>
-      </app-form-field>
-      <app-form-field label="คะแนนรางวัล" [required]="true" [control]="badgeForm.controls.pointsReward">
-        <input type="number" class="field-input focus-ring" formControlName="pointsReward" />
-      </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกการ์ด</button>
+      <div class="form-grid-2">
+        <app-form-field label="ค่านิยมองค์กร (Core Value)" forId="badge-core" [required]="true" [control]="badgeForm.controls.coreValue">
+          <input id="badge-core" class="form-control focus-ring" formControlName="coreValue" />
+        </app-form-field>
+        <app-form-field label="คะแนนรางวัล" forId="badge-pts" [required]="true" [control]="badgeForm.controls.pointsReward">
+          <input id="badge-pts" type="number" min="1" class="form-control tabular-nums focus-ring" formControlName="pointsReward" />
+        </app-form-field>
       </div>
+      <app-form-field label="คำอธิบาย" forId="badge-desc" [required]="true" [control]="badgeForm.controls.description">
+        <textarea id="badge-desc" rows="2" class="form-control focus-ring" formControlName="description"></textarea>
+      </app-form-field>
+      <label class="checkbox-row">
+        <input type="checkbox" formControlName="isActive" />
+        <span>เปิดใช้งานการ์ดนี้ทันที</span>
+      </label>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="eng-badge-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกการ์ด</button>
+    </div>
   </app-slide-drawer>
 
   <app-slide-drawer [isOpen]="activeDrawer() === 'announcement'" title="สร้างประกาศบริษัท" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="announcementForm" (ngSubmit)="submitAnnouncement()">
+    <form id="eng-ann-form" class="drawer-form" [formGroup]="announcementForm" (ngSubmit)="submitAnnouncement()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="รหัสประกาศ" [required]="true" [control]="announcementForm.controls.code">
-        <input class="field-input focus-ring" formControlName="code" placeholder="ANN-2026-003" />
+      <div class="form-grid-2">
+        <app-form-field label="รหัสประกาศ" forId="ann-code" [required]="true" [control]="announcementForm.controls.code">
+          <input id="ann-code" class="form-control font-mono focus-ring" formControlName="code" placeholder="ANN-2026-003" />
+        </app-form-field>
+        <app-form-field label="หมวดหมู่" forId="ann-cat" [required]="true" [control]="announcementForm.controls.category">
+          <app-select-dropdown inputId="ann-cat" ariaLabel="หมวดหมู่" [options]="announcementCategoryOptions" formControlName="category" />
+        </app-form-field>
+      </div>
+      <app-form-field label="หัวข้อประกาศ" forId="ann-title" [required]="true" [control]="announcementForm.controls.title">
+        <input id="ann-title" class="form-control focus-ring" formControlName="title" />
       </app-form-field>
-      <app-form-field label="หัวข้อประกาศ" [required]="true" [control]="announcementForm.controls.title">
-        <input class="field-input focus-ring" formControlName="title" />
+      <app-form-field label="สาขาเป้าหมาย (ไม่บังคับ)" forId="ann-branch" [control]="announcementForm.controls.targetBranchId">
+        <app-select-dropdown inputId="ann-branch" ariaLabel="สาขาเป้าหมาย" [options]="branchOptions()" formControlName="targetBranchId" />
       </app-form-field>
-      <app-form-field label="หมวดหมู่" [required]="true" [control]="announcementForm.controls.category">
-        <app-select-dropdown ariaLabel="หมวดหมู่" [options]="announcementCategoryOptions" formControlName="category" />
+      <div class="form-grid-2">
+        <app-form-field label="วันเวลาเผยแพร่ (ไม่บังคับ)" forId="ann-pub" [control]="announcementForm.controls.publishedAt">
+          <input id="ann-pub" type="datetime-local" class="form-control tabular-nums focus-ring" formControlName="publishedAt" />
+        </app-form-field>
+        <app-form-field label="วันเวลาสิ้นสุด (ไม่บังคับ)" forId="ann-exp" [control]="announcementForm.controls.expiresAt">
+          <input id="ann-exp" type="datetime-local" class="form-control tabular-nums focus-ring" formControlName="expiresAt" />
+        </app-form-field>
+      </div>
+      <app-form-field label="เนื้อหาประกาศ" forId="ann-body" [required]="true" [control]="announcementForm.controls.contentMarkdown">
+        <textarea id="ann-body" rows="4" class="form-control focus-ring" formControlName="contentMarkdown"></textarea>
       </app-form-field>
-      <app-form-field label="เนื้อหาประกาศ" [required]="true" [control]="announcementForm.controls.contentMarkdown">
-        <textarea rows="4" class="field-input focus-ring" formControlName="contentMarkdown"></textarea>
-      </app-form-field>
-      <label class="eng-check-row">
+      <label class="checkbox-row">
         <input type="checkbox" formControlName="isPinned" />
         <span>ปักหมุดประกาศไว้ด้านบนสุด</span>
       </label>
-      <label class="eng-check-row">
+      <label class="checkbox-row">
         <input type="checkbox" formControlName="requiresAcknowledgement" />
         <span>ขอให้พนักงานกดรับทราบประกาศ</span>
       </label>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">เผยแพร่ประกาศ</button>
-      </div>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="eng-ann-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">เผยแพร่ประกาศ</button>
+    </div>
   </app-slide-drawer>
 
   <app-slide-drawer [isOpen]="activeDrawer() === 'survey'" title="สร้างแบบสำรวจ eNPS" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="surveyForm" (ngSubmit)="submitSurvey()">
+    <form id="eng-survey-form" class="drawer-form" [formGroup]="surveyForm" (ngSubmit)="submitSurvey()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="รหัสแบบสำรวจ" [required]="true" [control]="surveyForm.controls.code">
-        <input class="field-input focus-ring" formControlName="code" placeholder="SRV-2027-Q1" />
+      <div class="form-grid-2">
+        <app-form-field label="รหัสแบบสำรวจ" forId="srv-code" [required]="true" [control]="surveyForm.controls.code">
+          <input id="srv-code" class="form-control font-mono focus-ring" formControlName="code" placeholder="SRV-2027-Q1" />
+        </app-form-field>
+        <app-form-field label="ประเภทแบบสำรวจ" forId="srv-type" [required]="true" [control]="surveyForm.controls.surveyType">
+          <app-select-dropdown inputId="srv-type" ariaLabel="ประเภทแบบสำรวจ" [options]="surveyTypeOptions" formControlName="surveyType" />
+        </app-form-field>
+      </div>
+      <app-form-field label="ชื่อแบบสำรวจ" forId="srv-title" [required]="true" [control]="surveyForm.controls.title">
+        <input id="srv-title" class="form-control focus-ring" formControlName="title" />
       </app-form-field>
-      <app-form-field label="ชื่อแบบสำรวจ" [required]="true" [control]="surveyForm.controls.title">
-        <input class="field-input focus-ring" formControlName="title" />
+      <app-form-field label="คำถามหลัก (0-10)" forId="srv-prompt" [required]="true" [control]="surveyForm.controls.questionPrompt">
+        <textarea id="srv-prompt" rows="2" class="form-control focus-ring" formControlName="questionPrompt"></textarea>
       </app-form-field>
-      <app-form-field label="ประเภทแบบสำรวจ" [required]="true" [control]="surveyForm.controls.surveyType">
-        <app-select-dropdown ariaLabel="ประเภทแบบสำรวจ" [options]="surveyTypeOptions" formControlName="surveyType" />
+      <app-form-field label="คำอธิบายเพิ่มเติม" forId="srv-desc" [control]="surveyForm.controls.description">
+        <textarea id="srv-desc" rows="2" class="form-control focus-ring" formControlName="description"></textarea>
       </app-form-field>
-      <app-form-field label="คำถามหลัก (0-10)" [required]="true" [control]="surveyForm.controls.questionPrompt">
-        <textarea rows="2" class="field-input focus-ring" formControlName="questionPrompt"></textarea>
-      </app-form-field>
-      <app-form-field label="คำอธิบายเพิ่มเติม" [control]="surveyForm.controls.description">
-        <textarea rows="2" class="field-input focus-ring" formControlName="description"></textarea>
-      </app-form-field>
-      <app-form-field label="วันที่เริ่มต้น" [required]="true" [control]="surveyForm.controls.startDate">
-        <input type="date" class="field-input focus-ring" formControlName="startDate" />
-      </app-form-field>
-      <app-form-field label="วันที่สิ้นสุด" [required]="true" [control]="surveyForm.controls.endDate">
-        <input type="date" class="field-input focus-ring" formControlName="endDate" />
-      </app-form-field>
-      <label class="eng-check-row">
+      <div class="form-grid-2">
+        <app-form-field label="วันที่เริ่มต้น" forId="srv-start" [required]="true" [control]="surveyForm.controls.startDate">
+          <input id="srv-start" type="date" class="form-control tabular-nums focus-ring" formControlName="startDate" />
+        </app-form-field>
+        <app-form-field label="วันที่สิ้นสุด" forId="srv-end" [required]="true" [control]="surveyForm.controls.endDate">
+          <input id="srv-end" type="date" class="form-control tabular-nums focus-ring" formControlName="endDate" />
+        </app-form-field>
+      </div>
+      <label class="checkbox-row">
         <input type="checkbox" formControlName="isAnonymous" />
         <span>ไม่ระบุตัวตนผู้ตอบ (Anonymous)</span>
       </label>
-      <label class="eng-check-row">
+      <label class="checkbox-row">
         <input type="checkbox" formControlName="publishImmediately" />
         <span>เปิดรับคำตอบทันทีหลังสร้าง</span>
       </label>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">สร้างแบบสำรวจ</button>
-      </div>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="eng-survey-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">สร้างแบบสำรวจ</button>
+    </div>
   </app-slide-drawer>
 
   <app-slide-drawer
     [isOpen]="activeDrawer() === 'respond'"
     [title]="selectedSurvey()?.title ?? 'ทำแบบสำรวจ eNPS'"
+    size="sm"
     (closed)="activeDrawer.set(null)"
   >
-    <form class="drawer-form" [formGroup]="respondForm" (ngSubmit)="submitSurveyResponse()">
+    <form id="eng-respond-form" class="drawer-form" [formGroup]="respondForm" (ngSubmit)="submitSurveyResponse()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
       @if (selectedSurvey(); as srv) {
-        <p class="eng-survey-prompt">{{ srv.questionPrompt }}</p>
+        <div class="drawer-context-card">
+          <span class="drawer-context-meta">{{ srv.questionPrompt }}</span>
+        </div>
       }
-      <app-form-field label="คะแนนความพึงพอใจ (0 = น้อยที่สุด, 10 = มากที่สุด)" [required]="true" [control]="respondForm.controls.score">
-        <app-select-dropdown ariaLabel="คะแนน eNPS" [options]="enpsScoreOptions" formControlName="score" />
+      <app-form-field label="คะแนนความพึงพอใจ (0 = น้อยที่สุด, 10 = มากที่สุด)" forId="resp-score" [required]="true" [control]="respondForm.controls.score">
+        <app-select-dropdown inputId="resp-score" ariaLabel="คะแนน eNPS" [options]="enpsScoreOptions" formControlName="score" />
       </app-form-field>
-      <app-form-field label="ข้อเสนอแนะเพิ่มเติม (ไม่บังคับ)" [control]="respondForm.controls.comment">
-        <textarea rows="3" class="field-input focus-ring" formControlName="comment"></textarea>
+      <app-form-field label="ข้อเสนอแนะเพิ่มเติม (ไม่บังคับ)" forId="resp-comment" [control]="respondForm.controls.comment">
+        <textarea id="resp-comment" rows="3" class="form-control focus-ring" formControlName="comment"></textarea>
       </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">ส่งคำตอบ</button>
-      </div>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="eng-respond-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">ส่งคำตอบ</button>
+    </div>
   </app-slide-drawer>
 </div>

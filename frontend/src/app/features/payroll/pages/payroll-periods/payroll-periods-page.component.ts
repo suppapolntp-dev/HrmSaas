@@ -16,7 +16,7 @@ import { ProblemDetails } from '../../../../shared/models/api-response.model';
 import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
 import { DataTableAction, DataTableColumn } from '../../../../shared/ui/data-table/data-table.models';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
-import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
+import { ModalDialogComponent } from '../../../../shared/ui/modal-dialog/modal-dialog.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator/status-indicator.component';
 import { applyProblemDetailsErrors } from '../../../../shared/utils/form-error.helper';
@@ -37,7 +37,7 @@ import { PayrollPeriodDto } from '../../models/payroll.models';
     DataTableComponent,
     StateContainerComponent,
     StatusIndicatorComponent,
-    SlideDrawerComponent,
+    ModalDialogComponent,
     FormFieldComponent,
   ],
   templateUrl: './payroll-periods-page.component.html',

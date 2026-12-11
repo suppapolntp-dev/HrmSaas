@@ -64,6 +64,9 @@ export class LaborRelationsPageComponent implements OnInit {
 
   readonly activeTab = signal<LaborTab>('disciplinary');
   readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
+  readonly searchQuery = signal('');
+  readonly statusFilter = signal('ALL');
+  readonly selectedCaseId = signal<string | null>(null);
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly feedbackMessage = signal<string | null>(null);
@@ -133,6 +136,15 @@ export class LaborRelationsPageComponent implements OnInit {
     { value: 'OTHER', label: 'อื่นๆ' },
   ];
 
+  readonly countryCodeOptions: readonly SelectDropdownOption[] = [
+    { value: 'TH', label: 'ไทย (TH)' },
+  ];
+
+  readonly calculatorEmployeeOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'คำนวณแบบกำหนดเอง (ไม่ระบุพนักงาน)' },
+    ...this.employeeDropdownOptions(),
+  ]);
+
   readonly openDisciplinaryCount = computed(
     () => this.disciplinaryCases().filter((c) => c.status !== 'CLOSED' && c.status !== 'DISMISSED').length,
   );
@@ -145,6 +157,67 @@ export class LaborRelationsPageComponent implements OnInit {
   readonly activeRulesCount = computed(
     () => this.severanceRules().filter((r) => r.isActive).length,
   );
+
+  readonly filteredCases = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    const st = this.statusFilter();
+    return this.disciplinaryCases().filter((c) => {
+      if (st !== 'ALL' && c.status !== st) return false;
+      if (!q) return true;
+      return (
+        c.caseNumber.toLowerCase().includes(q) ||
+        c.employeeName.toLowerCase().includes(q) ||
+        c.summary.toLowerCase().includes(q) ||
+        this.getCategoryLabel(c.category).toLowerCase().includes(q)
+      );
+    });
+  });
+
+  readonly selectedCase = computed<DisciplinaryCaseDto | null>(() => {
+    const list = this.filteredCases();
+    if (list.length === 0) return null;
+    const id = this.selectedCaseId();
+    return list.find((c) => c.id === id) ?? list[0];
+  });
+
+  readonly filteredWarnings = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    const st = this.statusFilter();
+    return this.warningLetters().filter((w) => {
+      if (st !== 'ALL' && w.status !== st) return false;
+      if (!q) return true;
+      return (
+        w.letterNumber.toLowerCase().includes(q) ||
+        w.employeeName.toLowerCase().includes(q) ||
+        w.subject.toLowerCase().includes(q)
+      );
+    });
+  });
+
+  readonly filteredGrievances = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    const st = this.statusFilter();
+    return this.grievances().filter((g) => {
+      if (st !== 'ALL' && g.status !== st) return false;
+      if (!q) return true;
+      return (
+        g.ticketNumber.toLowerCase().includes(q) ||
+        g.subject.toLowerCase().includes(q) ||
+        g.reporterDisplayName.toLowerCase().includes(q)
+      );
+    });
+  });
+
+  readonly filteredRules = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    if (!q) return this.severanceRules();
+    return this.severanceRules().filter(
+      (r) =>
+        r.code.toLowerCase().includes(q) ||
+        r.description.toLowerCase().includes(q) ||
+        r.countryCode.toLowerCase().includes(q),
+    );
+  });
 
   readonly isEmptyCurrentTab = computed(() => {
     const tab = this.activeTab();
@@ -317,6 +390,12 @@ export class LaborRelationsPageComponent implements OnInit {
     this.ensureEmployeeOptionsLoaded();
     this.formError.set(null);
     this.severanceEstimate.set(null);
+    this.calculatorForm.reset({
+      employeeId: '',
+      tenureDays: 365,
+      monthlySalary: 45000,
+      countryCode: 'TH',
+    });
     this.isCalculatorDrawerOpen.set(true);
   }
 
@@ -485,6 +564,72 @@ export class LaborRelationsPageComponent implements OnInit {
           this.feedbackMessage.set(extractProblemDetailsMessage(err, 'ไม่สามารถอัปเดตเรื่องร้องเรียนได้'));
         },
       });
+  }
+
+  selectTab(tab: LaborTab): void {
+    this.activeTab.set(tab);
+    this.searchQuery.set('');
+    this.statusFilter.set('ALL');
+    this.currentPage.set(1);
+  }
+
+  selectCase(item: DisciplinaryCaseDto): void {
+    this.selectedCaseId.set(item.id);
+  }
+
+  openWarningForCase(item: DisciplinaryCaseDto): void {
+    this.formError.set(null);
+    const today = new Date().toISOString().slice(0, 10);
+    const nextYear = new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10);
+    this.warningForm.reset({
+      disciplinaryCaseId: item.id,
+      warningLevel: 'WRITTEN_FIRST',
+      issuedDate: today,
+      expiresOnDate: nextYear,
+      subject: `หนังสือตักเตือนอ้างอิง ${item.caseNumber}`,
+      content: item.summary,
+    });
+    this.isWarningDrawerOpen.set(true);
+  }
+
+  getCategoryLabel(category: string): string {
+    return this.categoryOptions.find((o) => o.value === category)?.label ?? category;
+  }
+
+  getSeverityLabel(severity: string): string {
+    switch (severity) {
+      case 'LOW': return 'ต่ำ';
+      case 'MEDIUM': return 'ปานกลาง';
+      case 'HIGH': return 'สูง';
+      case 'CRITICAL': return 'ร้ายแรง';
+      default: return severity;
+    }
+  }
+
+  getSeverityTone(severity: string): StatusTone {
+    switch (severity) {
+      case 'CRITICAL':
+      case 'HIGH':
+        return 'danger';
+      case 'MEDIUM':
+        return 'warning';
+      default:
+        return 'neutral';
+    }
+  }
+
+  getWarningLevelLabel(level: string): string {
+    return this.warningLevelOptions.find((o) => o.value === level)?.label ?? level;
+  }
+
+  getGrievanceCategoryLabel(category: string): string {
+    return this.grievanceCategoryOptions.find((o) => o.value === category)?.label ?? category;
+  }
+
+  getCaseStepIndex(status: string): number {
+    if (status === 'CLOSED' || status === 'DISMISSED') return 3;
+    if (status === 'UNDER_INVESTIGATION' || status === 'ACTION_TAKEN') return 2;
+    return 1;
   }
 
   formatDate(value: string | null): string {

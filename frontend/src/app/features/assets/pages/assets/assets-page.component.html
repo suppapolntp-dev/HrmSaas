@@ -315,67 +315,95 @@
     <ng-template #statusCell let-row><app-status-indicator [label]="row.status" [tone]="getStatusTone(row.status)" /></ng-template>
   </app-state-container>
 
-  <app-slide-drawer [isOpen]="activeDrawer() === 'create'" title="เพิ่มทรัพย์สินใหม่" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="assetForm" (ngSubmit)="submitCreateAsset()">
+  <app-slide-drawer [isOpen]="activeDrawer() === 'create'" title="เพิ่มทรัพย์สินใหม่" size="sm" (closed)="activeDrawer.set(null)">
+    <form id="asset-create-form" class="drawer-form" [formGroup]="assetForm" (ngSubmit)="submitCreateAsset()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="รหัสทรัพย์สิน" [required]="true" [control]="assetForm.controls.assetTag">
-        <input class="field-input focus-ring" formControlName="assetTag" placeholder="AST-2026-001" />
+      <app-form-field label="รหัสทรัพย์สิน" forId="asset-tag" [required]="true" [control]="assetForm.controls.assetTag">
+        <input id="asset-tag" class="form-control font-mono focus-ring" formControlName="assetTag" placeholder="AST-2026-001" />
       </app-form-field>
-      <app-form-field label="ชื่ออุปกรณ์" [required]="true" [control]="assetForm.controls.name">
-        <input class="field-input focus-ring" formControlName="name" />
+      <app-form-field label="ชื่ออุปกรณ์" forId="asset-name" [required]="true" [control]="assetForm.controls.name">
+        <input id="asset-name" class="form-control focus-ring" formControlName="name" placeholder="MacBook Pro 14 M4" />
       </app-form-field>
-      <app-form-field label="หมวดหมู่" [required]="true" [control]="assetForm.controls.category">
-        <app-select-dropdown ariaLabel="หมวดหมู่" [options]="assetCategoryOptions" formControlName="category" />
+      <app-form-field label="หมวดหมู่" forId="asset-category" [required]="true" [control]="assetForm.controls.category">
+        <app-select-dropdown inputId="asset-category" ariaLabel="หมวดหมู่" [options]="assetCategoryOptions" formControlName="category" />
       </app-form-field>
-      <app-form-field label="Serial Number" [control]="assetForm.controls.serialNumber">
-        <input class="field-input focus-ring" formControlName="serialNumber" />
+      <app-form-field label="Serial Number" forId="asset-serial" [control]="assetForm.controls.serialNumber">
+        <input id="asset-serial" class="form-control font-mono focus-ring" formControlName="serialNumber" />
       </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกทรัพย์สิน</button>
+      <div class="form-grid-2">
+        <app-form-field label="วันที่จัดซื้อ" forId="asset-purchase-date" [control]="assetForm.controls.purchaseDate">
+          <input id="asset-purchase-date" type="date" class="form-control tabular-nums focus-ring" formControlName="purchaseDate" />
+        </app-form-field>
+        <app-form-field label="ราคาซื้อ (บาท)" forId="asset-purchase-cost" [control]="assetForm.controls.purchaseCost">
+          <input id="asset-purchase-cost" type="number" min="0" step="0.01" class="form-control tabular-nums focus-ring" formControlName="purchaseCost" placeholder="0.00" />
+        </app-form-field>
       </div>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="asset-create-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกทรัพย์สิน</button>
+    </div>
   </app-slide-drawer>
 
-  <app-slide-drawer [isOpen]="activeDrawer() === 'assign'" title="มอบหมายทรัพย์สินให้พนักงาน" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="assignForm" (ngSubmit)="submitAssignAsset()">
+  <app-slide-drawer [isOpen]="activeDrawer() === 'assign'" title="มอบหมายทรัพย์สินให้พนักงาน" size="sm" (closed)="activeDrawer.set(null)">
+    <form id="asset-assign-form" class="drawer-form" [formGroup]="assignForm" (ngSubmit)="submitAssignAsset()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="พนักงานผู้เบิก" [required]="true" [control]="assignForm.controls.employeeId">
-        <app-select-dropdown ariaLabel="พนักงานผู้เบิก" [options]="employeeOptions()" formControlName="employeeId" />
+      @if (selectedAsset(); as asset) {
+        <div class="drawer-context-card">
+          <strong class="drawer-context-title">{{ asset.name }}</strong>
+          <span class="drawer-context-meta font-mono tabular-nums">{{ asset.assetTag }}</span>
+        </div>
+      }
+      <app-form-field label="พนักงานผู้เบิก" forId="assign-emp" [required]="true" [control]="assignForm.controls.employeeId">
+        <app-select-dropdown inputId="assign-emp" ariaLabel="พนักงานผู้เบิก" [searchable]="true" [options]="employeeOptions()" formControlName="employeeId" />
       </app-form-field>
-      <app-form-field label="สภาพอุปกรณ์" [required]="true" [control]="assignForm.controls.conditionOnAssign">
-        <input class="field-input focus-ring" formControlName="conditionOnAssign" />
-      </app-form-field>
-      <app-form-field label="หมายเหตุ" [control]="assignForm.controls.notes">
-        <textarea rows="2" class="field-input focus-ring" formControlName="notes"></textarea>
-      </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">ยืนยันมอบหมาย</button>
+      <div class="form-grid-2">
+        <app-form-field label="สภาพอุปกรณ์" forId="assign-cond" [required]="true" [control]="assignForm.controls.conditionOnAssign">
+          <input id="assign-cond" class="form-control focus-ring" formControlName="conditionOnAssign" />
+        </app-form-field>
+        <app-form-field label="กำหนดคืน (ไม่บังคับ)" forId="assign-return-date" [control]="assignForm.controls.expectedReturnDate">
+          <input id="assign-return-date" type="date" class="form-control tabular-nums focus-ring" formControlName="expectedReturnDate" />
+        </app-form-field>
       </div>
+      <app-form-field label="หมายเหตุ" forId="assign-notes" [control]="assignForm.controls.notes">
+        <textarea id="assign-notes" rows="2" class="form-control focus-ring" formControlName="notes"></textarea>
+      </app-form-field>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="asset-assign-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">ยืนยันมอบหมาย</button>
+    </div>
   </app-slide-drawer>
 
-  <app-slide-drawer [isOpen]="activeDrawer() === 'return'" title="รับคืนทรัพย์สิน" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="returnForm" (ngSubmit)="submitReturnAsset()">
+  <app-slide-drawer [isOpen]="activeDrawer() === 'return'" title="รับคืนทรัพย์สิน" size="sm" (closed)="activeDrawer.set(null)">
+    <form id="asset-return-form" class="drawer-form" [formGroup]="returnForm" (ngSubmit)="submitReturnAsset()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="สภาพตอนรับคืน" [required]="true" [control]="returnForm.controls.conditionOnReturn">
-        <input class="field-input focus-ring" formControlName="conditionOnReturn" />
+      @if (selectedAsset(); as asset) {
+        <div class="drawer-context-card">
+          <strong class="drawer-context-title">{{ asset.name }}</strong>
+          <span class="drawer-context-meta font-mono tabular-nums">{{ asset.assetTag }}</span>
+        </div>
+      }
+      <app-form-field label="สภาพตอนรับคืน" forId="return-cond" [required]="true" [control]="returnForm.controls.conditionOnReturn">
+        <input id="return-cond" class="form-control focus-ring" formControlName="conditionOnReturn" />
+      </app-form-field>
+      <app-form-field label="หมายเหตุการรับคืน" forId="return-notes" [control]="returnForm.controls.notes">
+        <textarea id="return-notes" rows="2" class="form-control focus-ring" formControlName="notes" placeholder="สภาพความเสียหายหรืออุปกรณ์เสริมที่ได้รับคืน..."></textarea>
       </app-form-field>
       <label class="checkbox-row">
         <input type="checkbox" formControlName="sendToMaintenance" />
         <span>ส่งซ่อมบำรุงต่อ (Maintenance)</span>
       </label>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">ยืนยันรับคืน</button>
-      </div>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="asset-return-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">ยืนยันรับคืน</button>
+    </div>
   </app-slide-drawer>
 </div>

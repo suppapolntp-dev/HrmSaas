@@ -9,9 +9,14 @@ import {
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { forkJoin } from 'rxjs';
+import { forkJoin, of } from 'rxjs';
 import { AuthSessionStore } from '../../../../core/auth/auth-session.store';
 import { APP_CONFIG } from '../../../../core/config/app-config.token';
+import { LOOKUP_PAGE_SIZE } from '../../../../shared/utils/pagination.helper';
+import { EmployeesService } from '../../../employees/data-access/employees.service';
+import { EmployeeListItemDto } from '../../../employees/models/employee.models';
+import { OrganizationService } from '../../../organization/data-access/organization.service';
+import { BranchDto } from '../../../organization/models/organization.models';
 import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.component';
 import { DataTableColumn } from '../../../../shared/ui/data-table/data-table.models';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
@@ -55,6 +60,8 @@ type ComplianceTab = 'versions' | 'records' | 'retention' | 'ohs';
 })
 export class CompliancePageComponent implements OnInit {
   private readonly complianceService = inject(ComplianceService);
+  private readonly employeesService = inject(EmployeesService);
+  private readonly organizationService = inject(OrganizationService);
   private readonly authSessionStore = inject(AuthSessionStore);
   private readonly appConfig = inject(APP_CONFIG);
   private readonly destroyRef = inject(DestroyRef);
@@ -62,6 +69,10 @@ export class CompliancePageComponent implements OnInit {
 
   readonly activeTab = signal<ComplianceTab>('versions');
   readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
+  readonly searchQuery = signal('');
+  readonly statusFilter = signal('ALL');
+  readonly selectedIncidentId = signal<string | null>(null);
+  readonly previewVersion = signal<PdpaConsentVersionDto | null>(null);
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly feedbackSuccess = signal<string | null>(null);
@@ -70,6 +81,18 @@ export class CompliancePageComponent implements OnInit {
   readonly consentRecords = signal<PdpaConsentRecordDto[]>([]);
   readonly retentionPolicies = signal<DataRetentionPolicyDto[]>([]);
   readonly ohsIncidents = signal<OhsIncidentDto[]>([]);
+  readonly employees = signal<EmployeeListItemDto[]>([]);
+  readonly branches = signal<BranchDto[]>([]);
+
+  readonly employeeOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'ไม่ระบุพนักงาน' },
+    ...this.employees().map((e) => ({ value: e.id, label: `${e.employeeCode} · ${e.firstName} ${e.lastName}` })),
+  ]);
+
+  readonly branchOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'ไม่ระบุสาขา' },
+    ...this.branches().map((b) => ({ value: b.id, label: b.name })),
+  ]);
 
   readonly pageSize = signal(this.appConfig.defaultPageSize);
   readonly versionPage = signal(1);
@@ -101,6 +124,74 @@ export class CompliancePageComponent implements OnInit {
       if (i.status.toUpperCase() !== 'CLOSED') count += 1;
     }
     return count;
+  });
+
+  readonly consentRatePercent = computed(() => {
+    const total = this.consentRecords().length;
+    if (total === 0) return 0;
+    return Math.round((this.grantedConsentsCount() / total) * 100);
+  });
+
+  readonly filteredVersions = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    const st = this.statusFilter();
+    return this.consentVersions().filter((v) => {
+      if (st === 'ACTIVE' && !v.isActive) return false;
+      if (st === 'INACTIVE' && v.isActive) return false;
+      if (!q) return true;
+      return (
+        v.code.toLowerCase().includes(q) ||
+        v.title.toLowerCase().includes(q) ||
+        this.getPurposeLabel(v.purposeCategory).toLowerCase().includes(q)
+      );
+    });
+  });
+
+  readonly filteredRecords = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    const st = this.statusFilter();
+    return this.consentRecords().filter((r) => {
+      if (st !== 'ALL' && r.status !== st) return false;
+      if (!q) return true;
+      return (
+        r.subjectName.toLowerCase().includes(q) ||
+        r.subjectEmail.toLowerCase().includes(q) ||
+        r.versionCode.toLowerCase().includes(q)
+      );
+    });
+  });
+
+  readonly filteredRetention = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    return this.retentionPolicies().filter((p) => {
+      if (!q) return true;
+      return (
+        p.code.toLowerCase().includes(q) ||
+        p.legalBasis.toLowerCase().includes(q) ||
+        this.getDataCategoryLabel(p.dataCategory).toLowerCase().includes(q)
+      );
+    });
+  });
+
+  readonly filteredIncidents = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    const st = this.statusFilter();
+    return this.ohsIncidents().filter((i) => {
+      if (st !== 'ALL' && i.status !== st) return false;
+      if (!q) return true;
+      return (
+        i.incidentNumber.toLowerCase().includes(q) ||
+        i.location.toLowerCase().includes(q) ||
+        i.description.toLowerCase().includes(q)
+      );
+    });
+  });
+
+  readonly activeIncident = computed<OhsIncidentDto | null>(() => {
+    const list = this.filteredIncidents();
+    if (list.length === 0) return null;
+    const id = this.selectedIncidentId();
+    return list.find((i) => i.id === id) ?? list[0];
   });
 
   readonly isEmpty = computed(() => {
@@ -211,6 +302,7 @@ export class CompliancePageComponent implements OnInit {
 
   readonly recordForm = this.formBuilder.nonNullable.group({
     consentVersionId: ['', [Validators.required]],
+    employeeId: [''],
     subjectName: ['', [Validators.required, Validators.maxLength(160)]],
     subjectEmail: ['', [Validators.required, Validators.email]],
   });
@@ -225,6 +317,8 @@ export class CompliancePageComponent implements OnInit {
   });
 
   readonly ohsReportForm = this.formBuilder.nonNullable.group({
+    affectedEmployeeId: [''],
+    branchId: [''],
     incidentDateTime: [new Date().toISOString().slice(0, 16), [Validators.required]],
     location: ['', [Validators.required, Validators.maxLength(200)]],
     severity: ['MINOR', [Validators.required]],
@@ -245,6 +339,49 @@ export class CompliancePageComponent implements OnInit {
 
   selectTab(tab: ComplianceTab): void {
     this.activeTab.set(tab);
+    this.searchQuery.set('');
+    this.statusFilter.set('ALL');
+  }
+
+  selectIncident(inc: OhsIncidentDto): void {
+    this.selectedIncidentId.set(inc.id);
+  }
+
+  getPurposeLabel(code: string): string {
+    return this.purposeCategoryOptions.find((o) => o.value === code)?.label ?? code;
+  }
+
+  getDataCategoryLabel(code: string): string {
+    return this.dataCategoryOptions.find((o) => o.value === code)?.label ?? code;
+  }
+
+  getRetentionActionLabel(code: string): string {
+    return this.retentionActionOptions.find((o) => o.value === code)?.label ?? code;
+  }
+
+  getOhsSeverityLabel(code: string): string {
+    return this.ohsSeverityOptions.find((o) => o.value === code)?.label ?? code;
+  }
+
+  getStatusLabel(status: string): string {
+    switch (status.toUpperCase()) {
+      case 'GRANTED': return 'ให้ความยินยอมแล้ว';
+      case 'WITHDRAWN': return 'ถอนความยินยอม';
+      case 'REPORTED': return 'รับแจ้งเหตุแล้ว';
+      case 'INVESTIGATING': return 'กำลังสอบสวน';
+      case 'ACTION_PLANNED': return 'วางแผนแก้ไขแล้ว';
+      case 'CLOSED': return 'ปิดเคสแล้ว';
+      default: return status;
+    }
+  }
+
+  getOhsStepIndex(status: string): number {
+    switch (status.toUpperCase()) {
+      case 'CLOSED': return 4;
+      case 'ACTION_PLANNED': return 3;
+      case 'INVESTIGATING': return 2;
+      default: return 1;
+    }
   }
 
   formatDate(value: unknown): string {
@@ -343,11 +480,34 @@ export class CompliancePageComponent implements OnInit {
       });
   }
 
+  private ensureLookupData(): void {
+    if (this.employees().length === 0 && this.authSessionStore.hasPermission('employee.read')) {
+      this.employeesService
+        .getEmployees({ page: 1, pageSize: LOOKUP_PAGE_SIZE })
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (res) => this.employees.set(res.items),
+          error: () => this.employees.set([]),
+        });
+    }
+    if (this.branches().length === 0) {
+      this.organizationService
+        .getBranches()
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (list) => this.branches.set(list),
+          error: () => this.branches.set([]),
+        });
+    }
+  }
+
   openRecordDrawer(): void {
     this.drawerError.set(null);
+    this.ensureLookupData();
     const defaultVersionId = this.consentVersions()[0]?.id ?? '';
     this.recordForm.reset({
       consentVersionId: defaultVersionId,
+      employeeId: '',
       subjectName: '',
       subjectEmail: '',
     });
@@ -368,7 +528,7 @@ export class CompliancePageComponent implements OnInit {
     this.complianceService
       .recordConsent({
         consentVersionId: raw.consentVersionId,
-        employeeId: null,
+        employeeId: raw.employeeId || null,
         subjectEmail: raw.subjectEmail.trim(),
         subjectName: raw.subjectName.trim(),
       })
@@ -467,7 +627,10 @@ export class CompliancePageComponent implements OnInit {
 
   openOhsReportDrawer(): void {
     this.drawerError.set(null);
+    this.ensureLookupData();
     this.ohsReportForm.reset({
+      affectedEmployeeId: '',
+      branchId: '',
       incidentDateTime: new Date().toISOString().slice(0, 16),
       location: '',
       severity: 'MINOR',
@@ -491,8 +654,8 @@ export class CompliancePageComponent implements OnInit {
 
     this.complianceService
       .reportOhsIncident({
-        affectedEmployeeId: null,
-        branchId: null,
+        affectedEmployeeId: raw.affectedEmployeeId || null,
+        branchId: raw.branchId || null,
         incidentDateTime: new Date(raw.incidentDateTime).toISOString(),
         location: raw.location.trim(),
         severity: raw.severity,

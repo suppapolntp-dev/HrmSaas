@@ -27,6 +27,8 @@ import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator
 import { applyProblemDetailsErrors } from '../../../../shared/utils/form-error.helper';
 import { formatCurrencyAmount, formatPercentValue, formatThaiDate } from '../../../../shared/utils/format.helper';
 import { extractProblemDetailsMessage } from '../../../../shared/utils/http-error.helper';
+import { OrganizationService } from '../../../organization/data-access/organization.service';
+import { DepartmentDto } from '../../../organization/models/organization.models';
 import { LearningService } from '../../data-access/learning.service';
 import {
   CourseEnrollmentDto,
@@ -58,6 +60,7 @@ type DrawerKind = 'course' | 'skill' | 'progress' | 'budget' | 'compliance' | nu
 })
 export class LearningPageComponent implements OnInit {
   private readonly learningService = inject(LearningService);
+  private readonly organizationService = inject(OrganizationService);
   private readonly authSessionStore = inject(AuthSessionStore);
   private readonly appConfig = inject(APP_CONFIG);
   private readonly formBuilder = inject(FormBuilder);
@@ -76,6 +79,17 @@ export class LearningPageComponent implements OnInit {
   readonly employeeSkills = signal<EmployeeSkillDto[]>([]);
   readonly budgets = signal<TrainingBudgetDto[]>([]);
   readonly complianceReports = signal<TrainingComplianceReportDto[]>([]);
+  readonly departments = signal<DepartmentDto[]>([]);
+
+  readonly skillOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'ไม่ระบุทักษะ' },
+    ...this.skills().map((s) => ({ value: s.id, label: `${s.code} · ${s.name}` })),
+  ]);
+
+  readonly departmentOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'งบกลางทั้งองค์กร' },
+    ...this.departments().map((d) => ({ value: d.id, label: d.name })),
+  ]);
 
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
@@ -125,8 +139,10 @@ export class LearningPageComponent implements OnInit {
     code: ['', [Validators.required, Validators.maxLength(40)]],
     title: ['', [Validators.required, Validators.maxLength(200)]],
     category: ['TECHNICAL', [Validators.required]],
+    skillDefinitionId: [''],
     durationMinutes: [60, [Validators.required, Validators.min(5)]],
     passingScore: [70, [Validators.required, Validators.min(0), Validators.max(100)]],
+    contentUrl: [''],
     isMandatory: [false],
     publishImmediately: [true],
   });
@@ -136,6 +152,7 @@ export class LearningPageComponent implements OnInit {
     name: ['', [Validators.required, Validators.maxLength(150)]],
     category: ['CORE', [Validators.required]],
     description: [''],
+    isActive: [true],
   });
 
   readonly progressForm = this.formBuilder.nonNullable.group({
@@ -145,6 +162,7 @@ export class LearningPageComponent implements OnInit {
 
   readonly budgetForm = this.formBuilder.nonNullable.group({
     fiscalYear: [new Date().getFullYear(), [Validators.required, Validators.min(2000), Validators.max(2100)]],
+    departmentId: [''],
     code: ['', [Validators.required, Validators.maxLength(40)]],
     name: ['', [Validators.required, Validators.maxLength(200)]],
     allocatedAmount: [100000, [Validators.required, Validators.min(0)]],
@@ -326,8 +344,10 @@ export class LearningPageComponent implements OnInit {
       code: '',
       title: '',
       category: 'TECHNICAL',
+      skillDefinitionId: '',
       durationMinutes: 60,
       passingScore: 70,
+      contentUrl: '',
       isMandatory: false,
       publishImmediately: true,
     });
@@ -336,7 +356,7 @@ export class LearningPageComponent implements OnInit {
 
   openSkillDrawer(): void {
     this.formError.set(null);
-    this.skillForm.reset({ code: '', name: '', category: 'CORE', description: '' });
+    this.skillForm.reset({ code: '', name: '', category: 'CORE', description: '', isActive: true });
     this.activeDrawer.set('skill');
   }
 
@@ -344,6 +364,7 @@ export class LearningPageComponent implements OnInit {
     this.formError.set(null);
     this.budgetForm.reset({
       fiscalYear: new Date().getFullYear(),
+      departmentId: '',
       code: '',
       name: '',
       allocatedAmount: 100000,
@@ -351,6 +372,15 @@ export class LearningPageComponent implements OnInit {
       spentAmount: 0,
       currency: 'THB',
     });
+    if (this.departments().length === 0) {
+      this.organizationService
+        .getDepartments()
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (list) => this.departments.set(list),
+          error: () => this.departments.set([]),
+        });
+    }
     this.activeDrawer.set('budget');
   }
 
@@ -402,10 +432,10 @@ export class LearningPageComponent implements OnInit {
         code: raw.code.trim(),
         title: raw.title.trim(),
         category: raw.category,
-        skillDefinitionId: null,
+        skillDefinitionId: raw.skillDefinitionId || null,
         durationMinutes: Number(raw.durationMinutes),
         isMandatory: raw.isMandatory,
-        contentUrl: null,
+        contentUrl: raw.contentUrl.trim() || null,
         passingScore: Number(raw.passingScore),
         publishImmediately: raw.publishImmediately,
       })
@@ -439,7 +469,7 @@ export class LearningPageComponent implements OnInit {
         name: raw.name.trim(),
         category: raw.category,
         description: raw.description.trim() || null,
-        isActive: true,
+        isActive: raw.isActive,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -498,7 +528,7 @@ export class LearningPageComponent implements OnInit {
     this.learningService
       .createBudget({
         fiscalYear: Number(raw.fiscalYear),
-        departmentId: null,
+        departmentId: raw.departmentId || null,
         code: raw.code.trim(),
         name: raw.name.trim(),
         allocatedAmount: Number(raw.allocatedAmount),

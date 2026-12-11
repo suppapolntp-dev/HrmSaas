@@ -70,6 +70,9 @@ export interface CreateAnnouncementRequest {
   contentMarkdown: string;
   isPinned: boolean;
   requiresAcknowledgement: boolean;
+  targetBranchId?: string | null;
+  publishedAt?: string | null;
+  expiresAt?: string | null;
 }
 
 export interface AnnouncementReadReceiptDto {

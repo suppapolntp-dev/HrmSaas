@@ -399,218 +399,274 @@
   </app-state-container>
 
   <app-slide-drawer [isOpen]="activeDrawer() === 'goal'" title="เพิ่มเป้าหมาย KPI / OKR" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="goalForm" (ngSubmit)="submitGoal()">
+    <form id="perf-goal-form" class="drawer-form" [formGroup]="goalForm" (ngSubmit)="submitGoal()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="รอบประเมิน" [required]="true" [control]="goalForm.controls.cycleId">
-        <app-select-dropdown ariaLabel="รอบประเมิน" [options]="cycleOptions()" formControlName="cycleId" />
-      </app-form-field>
-      <app-form-field label="รูปแบบ" [required]="true" [control]="goalForm.controls.frameworkType">
-        <app-select-dropdown ariaLabel="รูปแบบ" [options]="frameworkTypeOptions" formControlName="frameworkType" />
-      </app-form-field>
-      <app-form-field label="หัวข้อเป้าหมาย" [required]="true" [control]="goalForm.controls.title">
-        <input class="field-input focus-ring" formControlName="title" />
-      </app-form-field>
-      <app-form-field label="ค่าเป้าหมาย" [required]="true" [control]="goalForm.controls.targetValue">
-        <input type="number" class="field-input focus-ring" formControlName="targetValue" />
-      </app-form-field>
-      <app-form-field label="หน่วยวัด" [required]="true" [control]="goalForm.controls.metricUnit">
-        <input class="field-input focus-ring" formControlName="metricUnit" />
-      </app-form-field>
-      <app-form-field label="น้ำหนัก (%)" [required]="true" [control]="goalForm.controls.weightPercent">
-        <input type="number" class="field-input focus-ring" formControlName="weightPercent" />
-      </app-form-field>
-      <app-form-field label="กำหนดเสร็จ" [required]="true" [control]="goalForm.controls.dueDate">
-        <input type="date" class="field-input focus-ring" formControlName="dueDate" />
-      </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกเป้าหมาย</button>
+      @if (canManage()) {
+        <app-form-field label="พนักงานเจ้าของเป้าหมาย (เว้นว่าง = ตัวเอง)" forId="goal-emp" [control]="goalForm.controls.employeeId">
+          <app-select-dropdown inputId="goal-emp" ariaLabel="พนักงาน" [searchable]="true" [options]="employeeOptions()" formControlName="employeeId" />
+        </app-form-field>
+      }
+      <div class="form-grid-2">
+        <app-form-field label="รอบประเมิน" forId="goal-cycle" [required]="true" [control]="goalForm.controls.cycleId">
+          <app-select-dropdown inputId="goal-cycle" ariaLabel="รอบประเมิน" [options]="cycleOptions()" formControlName="cycleId" />
+        </app-form-field>
+        <app-form-field label="รูปแบบ" forId="goal-fw" [required]="true" [control]="goalForm.controls.frameworkType">
+          <app-select-dropdown inputId="goal-fw" ariaLabel="รูปแบบ" [options]="frameworkTypeOptions" formControlName="frameworkType" />
+        </app-form-field>
       </div>
+      <app-form-field label="หัวข้อเป้าหมาย" forId="goal-title" [required]="true" [control]="goalForm.controls.title">
+        <input id="goal-title" class="form-control focus-ring" formControlName="title" />
+      </app-form-field>
+      <div class="form-grid-2">
+        <app-form-field label="ค่าเป้าหมาย" forId="goal-target" [required]="true" [control]="goalForm.controls.targetValue">
+          <input id="goal-target" type="number" min="1" class="form-control tabular-nums focus-ring" formControlName="targetValue" />
+        </app-form-field>
+        <app-form-field label="ค่าเริ่มต้นปัจจุบัน" forId="goal-curr" [required]="true" [control]="goalForm.controls.currentValue">
+          <input id="goal-curr" type="number" min="0" class="form-control tabular-nums focus-ring" formControlName="currentValue" />
+        </app-form-field>
+      </div>
+      <div class="form-grid-2">
+        <app-form-field label="หน่วยวัด" forId="goal-unit" [required]="true" [control]="goalForm.controls.metricUnit">
+          <input id="goal-unit" class="form-control focus-ring" formControlName="metricUnit" />
+        </app-form-field>
+        <app-form-field label="น้ำหนัก (%)" forId="goal-weight" [required]="true" [control]="goalForm.controls.weightPercent">
+          <input id="goal-weight" type="number" min="1" max="100" class="form-control tabular-nums focus-ring" formControlName="weightPercent" />
+        </app-form-field>
+      </div>
+      <app-form-field label="กำหนดเสร็จ" forId="goal-due" [required]="true" [control]="goalForm.controls.dueDate">
+        <input id="goal-due" type="date" class="form-control tabular-nums focus-ring" formControlName="dueDate" />
+      </app-form-field>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="perf-goal-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกเป้าหมาย</button>
+    </div>
   </app-slide-drawer>
 
-  <app-slide-drawer [isOpen]="activeDrawer() === 'progress'" title="อัปเดตความคืบหน้าเป้าหมาย" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="progressForm" (ngSubmit)="submitProgress()">
+  <app-slide-drawer [isOpen]="activeDrawer() === 'progress'" title="อัปเดตความคืบหน้าเป้าหมาย" size="sm" (closed)="activeDrawer.set(null)">
+    <form id="perf-progress-form" class="drawer-form" [formGroup]="progressForm" (ngSubmit)="submitProgress()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="ค่าปัจจุบัน" [required]="true" [control]="progressForm.controls.currentValue">
-        <input type="number" class="field-input focus-ring" formControlName="currentValue" />
+      @if (selectedGoal(); as goal) {
+        <div class="drawer-context-card">
+          <strong class="drawer-context-title">{{ goal.title }}</strong>
+          <span class="drawer-context-meta tabular-nums">เป้าหมาย: {{ goal.targetValue }} {{ goal.metricUnit }}</span>
+        </div>
+      }
+      <app-form-field label="ค่าปัจจุบัน" forId="gp-val" [required]="true" [control]="progressForm.controls.currentValue">
+        <input id="gp-val" type="number" min="0" class="form-control tabular-nums focus-ring" formControlName="currentValue" />
       </app-form-field>
-      <app-form-field label="สถานะ" [required]="true" [control]="progressForm.controls.status">
-        <app-select-dropdown ariaLabel="สถานะ" [options]="goalStatusOptions" formControlName="status" />
+      <app-form-field label="สถานะ" forId="gp-status" [required]="true" [control]="progressForm.controls.status">
+        <app-select-dropdown inputId="gp-status" ariaLabel="สถานะ" [options]="goalStatusOptions" formControlName="status" />
       </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">อัปเดตผล</button>
-      </div>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="perf-progress-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">อัปเดตผล</button>
+    </div>
   </app-slide-drawer>
 
-  <app-slide-drawer [isOpen]="activeDrawer() === 'reviewSubmit'" title="ส่งผลประเมินผลงาน" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="reviewSubmitForm" (ngSubmit)="submitReview()">
+  <app-slide-drawer [isOpen]="activeDrawer() === 'reviewSubmit'" title="ส่งผลประเมินผลงาน" size="sm" (closed)="activeDrawer.set(null)">
+    <form id="perf-review-form" class="drawer-form" [formGroup]="reviewSubmitForm" (ngSubmit)="submitReview()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="คะแนนรวม (1-5)" [required]="true" [control]="reviewSubmitForm.controls.overallScore">
-        <input type="number" step="0.1" class="field-input focus-ring" formControlName="overallScore" />
+      @if (selectedReview(); as rev) {
+        <div class="drawer-context-card">
+          <strong class="drawer-context-title">{{ rev.employeeName }}</strong>
+          <span class="drawer-context-meta">{{ rev.cycleName }} · {{ rev.reviewType }}</span>
+        </div>
+      }
+      <app-form-field label="คะแนนรวม (1-5)" forId="rev-score" [required]="true" [control]="reviewSubmitForm.controls.overallScore">
+        <input id="rev-score" type="number" min="1" max="5" step="0.1" class="form-control tabular-nums focus-ring" formControlName="overallScore" />
       </app-form-field>
-      <app-form-field label="จุดแข็ง" [control]="reviewSubmitForm.controls.strengths">
-        <textarea rows="3" class="field-input focus-ring" formControlName="strengths"></textarea>
+      <app-form-field label="จุดแข็ง" forId="rev-str" [control]="reviewSubmitForm.controls.strengths">
+        <textarea id="rev-str" rows="3" class="form-control focus-ring" formControlName="strengths"></textarea>
       </app-form-field>
-      <app-form-field label="จุดที่ควรพัฒนา" [control]="reviewSubmitForm.controls.improvements">
-        <textarea rows="3" class="field-input focus-ring" formControlName="improvements"></textarea>
+      <app-form-field label="จุดที่ควรพัฒนา" forId="rev-imp" [control]="reviewSubmitForm.controls.improvements">
+        <textarea id="rev-imp" rows="3" class="form-control focus-ring" formControlName="improvements"></textarea>
       </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">ส่งผลประเมิน</button>
-      </div>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="perf-review-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">ส่งผลประเมิน</button>
+    </div>
   </app-slide-drawer>
 
   <app-slide-drawer [isOpen]="activeDrawer() === 'cycle'" title="สร้างรอบการประเมิน" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="cycleForm" (ngSubmit)="submitCycle()">
+    <form id="perf-cycle-form" class="drawer-form" [formGroup]="cycleForm" (ngSubmit)="submitCycle()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="รหัสรอบ" [required]="true" [control]="cycleForm.controls.code">
-        <input class="field-input focus-ring" formControlName="code" placeholder="PERF-2026-H1" />
+      <app-form-field label="รหัสรอบ" forId="cyc-code" [required]="true" [control]="cycleForm.controls.code">
+        <input id="cyc-code" class="form-control font-mono focus-ring" formControlName="code" placeholder="PERF-2026-H1" />
       </app-form-field>
-      <app-form-field label="ชื่อรอบประเมิน" [required]="true" [control]="cycleForm.controls.name">
-        <input class="field-input focus-ring" formControlName="name" />
+      <app-form-field label="ชื่อรอบประเมิน" forId="cyc-name" [required]="true" [control]="cycleForm.controls.name">
+        <input id="cyc-name" class="form-control focus-ring" formControlName="name" />
       </app-form-field>
-      <app-form-field label="วันเริ่มต้น" [required]="true" [control]="cycleForm.controls.periodStart">
-        <input type="date" class="field-input focus-ring" formControlName="periodStart" />
-      </app-form-field>
-      <app-form-field label="วันสิ้นสุด" [required]="true" [control]="cycleForm.controls.periodEnd">
-        <input type="date" class="field-input focus-ring" formControlName="periodEnd" />
-      </app-form-field>
-      <app-form-field label="กำหนดส่งประเมินตนเอง" [required]="true" [control]="cycleForm.controls.selfReviewDueDate">
-        <input type="date" class="field-input focus-ring" formControlName="selfReviewDueDate" />
-      </app-form-field>
-      <app-form-field label="กำหนดหัวหน้าประเมิน" [required]="true" [control]="cycleForm.controls.managerReviewDueDate">
-        <input type="date" class="field-input focus-ring" formControlName="managerReviewDueDate" />
-      </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">สร้างรอบประเมิน</button>
+      <div class="form-grid-2">
+        <app-form-field label="วันเริ่มต้น" forId="cyc-start" [required]="true" [control]="cycleForm.controls.periodStart">
+          <input id="cyc-start" type="date" class="form-control tabular-nums focus-ring" formControlName="periodStart" />
+        </app-form-field>
+        <app-form-field label="วันสิ้นสุด" forId="cyc-end" [required]="true" [control]="cycleForm.controls.periodEnd">
+          <input id="cyc-end" type="date" class="form-control tabular-nums focus-ring" formControlName="periodEnd" />
+        </app-form-field>
+      </div>
+      <div class="form-grid-2">
+        <app-form-field label="กำหนดส่งประเมินตนเอง" forId="cyc-self" [required]="true" [control]="cycleForm.controls.selfReviewDueDate">
+          <input id="cyc-self" type="date" class="form-control tabular-nums focus-ring" formControlName="selfReviewDueDate" />
+        </app-form-field>
+        <app-form-field label="กำหนดหัวหน้าประเมิน" forId="cyc-mgr" [required]="true" [control]="cycleForm.controls.managerReviewDueDate">
+          <input id="cyc-mgr" type="date" class="form-control tabular-nums focus-ring" formControlName="managerReviewDueDate" />
+        </app-form-field>
       </div>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="perf-cycle-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">สร้างรอบประเมิน</button>
+    </div>
   </app-slide-drawer>
 
   <app-slide-drawer [isOpen]="activeDrawer() === 'feedback360Create'" title="ส่งคำขอประเมิน 360°" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="feedback360Form" (ngSubmit)="submitFeedback360Create()">
+    <form id="perf-360-create-form" class="drawer-form" [formGroup]="feedback360Form" (ngSubmit)="submitFeedback360Create()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="รอบประเมิน" [required]="true" [control]="feedback360Form.controls.cycleId">
-        <app-select-dropdown ariaLabel="รอบประเมิน" [options]="cycleOptions()" formControlName="cycleId" />
+      <app-form-field label="รอบประเมิน" forId="f360-cycle" [required]="true" [control]="feedback360Form.controls.cycleId">
+        <app-select-dropdown inputId="f360-cycle" ariaLabel="รอบประเมิน" [options]="cycleOptions()" formControlName="cycleId" />
       </app-form-field>
-      <app-form-field label="ผู้ถูกประเมิน" [required]="true" [control]="feedback360Form.controls.subjectEmployeeId">
-        <app-select-dropdown ariaLabel="ผู้ถูกประเมิน" [options]="employeeOptions()" formControlName="subjectEmployeeId" />
+      <app-form-field label="ผู้ถูกประเมิน" forId="f360-sub" [required]="true" [control]="feedback360Form.controls.subjectEmployeeId">
+        <app-select-dropdown inputId="f360-sub" ariaLabel="ผู้ถูกประเมิน" [searchable]="true" [options]="employeeOptions()" formControlName="subjectEmployeeId" />
       </app-form-field>
-      <app-form-field label="ผู้ประเมิน" [required]="true" [control]="feedback360Form.controls.reviewerEmployeeId">
-        <app-select-dropdown ariaLabel="ผู้ประเมิน" [options]="employeeOptions()" formControlName="reviewerEmployeeId" />
+      <app-form-field label="ผู้ประเมิน" forId="f360-rev" [required]="true" [control]="feedback360Form.controls.reviewerEmployeeId">
+        <app-select-dropdown inputId="f360-rev" ariaLabel="ผู้ประเมิน" [searchable]="true" [options]="employeeOptions()" formControlName="reviewerEmployeeId" />
       </app-form-field>
-      <app-form-field label="ความสัมพันธ์" [required]="true" [control]="feedback360Form.controls.relationship">
-        <app-select-dropdown ariaLabel="ความสัมพันธ์" [options]="relationshipOptions" formControlName="relationship" />
-      </app-form-field>
-      <app-form-field label="กำหนดส่ง" [required]="true" [control]="feedback360Form.controls.dueDate">
-        <input type="date" class="field-input focus-ring" formControlName="dueDate" />
-      </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">ส่งคำขอ</button>
+      <div class="form-grid-2">
+        <app-form-field label="ความสัมพันธ์" forId="f360-rel" [required]="true" [control]="feedback360Form.controls.relationship">
+          <app-select-dropdown inputId="f360-rel" ariaLabel="ความสัมพันธ์" [options]="relationshipOptions" formControlName="relationship" />
+        </app-form-field>
+        <app-form-field label="กำหนดส่ง" forId="f360-due" [required]="true" [control]="feedback360Form.controls.dueDate">
+          <input id="f360-due" type="date" class="form-control tabular-nums focus-ring" formControlName="dueDate" />
+        </app-form-field>
       </div>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="perf-360-create-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">ส่งคำขอ</button>
+    </div>
   </app-slide-drawer>
 
   <app-slide-drawer [isOpen]="activeDrawer() === 'feedback360Respond'" title="บันทึกผลประเมิน 360°" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="feedback360RespondForm" (ngSubmit)="submitFeedback360Respond()">
+    <form id="perf-360-resp-form" class="drawer-form" [formGroup]="feedback360RespondForm" (ngSubmit)="submitFeedback360Respond()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="การทำงานร่วมกัน (1–5)" [required]="true" [control]="feedback360RespondForm.controls.collaborationRating">
-        <input type="number" min="1" max="5" class="field-input focus-ring" formControlName="collaborationRating" />
-      </app-form-field>
-      <app-form-field label="ความสำเร็จของงาน (1–5)" [required]="true" [control]="feedback360RespondForm.controls.executionRating">
-        <input type="number" min="1" max="5" class="field-input focus-ring" formControlName="executionRating" />
-      </app-form-field>
-      <app-form-field label="ภาวะผู้นำ (1–5)" [required]="true" [control]="feedback360RespondForm.controls.leadershipRating">
-        <input type="number" min="1" max="5" class="field-input focus-ring" formControlName="leadershipRating" />
-      </app-form-field>
-      <app-form-field label="จุดแข็ง" [required]="true" [control]="feedback360RespondForm.controls.strengths">
-        <textarea rows="3" class="field-input focus-ring" formControlName="strengths"></textarea>
-      </app-form-field>
-      <app-form-field label="สิ่งที่ควรพัฒนา" [required]="true" [control]="feedback360RespondForm.controls.areasForImprovement">
-        <textarea rows="3" class="field-input focus-ring" formControlName="areasForImprovement"></textarea>
-      </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">ส่งผลประเมิน</button>
+      @if (selectedFeedback360(); as fb) {
+        <div class="drawer-context-card">
+          <strong class="drawer-context-title">{{ fb.subjectName }}</strong>
+          <span class="drawer-context-meta">ความสัมพันธ์: {{ fb.relationship }}</span>
+        </div>
+      }
+      <div class="form-grid-2">
+        <app-form-field label="การทำงานร่วมกัน (1–5)" forId="f360r-col" [required]="true" [control]="feedback360RespondForm.controls.collaborationRating">
+          <input id="f360r-col" type="number" min="1" max="5" class="form-control tabular-nums focus-ring" formControlName="collaborationRating" />
+        </app-form-field>
+        <app-form-field label="ความสำเร็จของงาน (1–5)" forId="f360r-exe" [required]="true" [control]="feedback360RespondForm.controls.executionRating">
+          <input id="f360r-exe" type="number" min="1" max="5" class="form-control tabular-nums focus-ring" formControlName="executionRating" />
+        </app-form-field>
       </div>
+      <app-form-field label="ภาวะผู้นำ (1–5)" forId="f360r-lead" [required]="true" [control]="feedback360RespondForm.controls.leadershipRating">
+        <input id="f360r-lead" type="number" min="1" max="5" class="form-control tabular-nums focus-ring" formControlName="leadershipRating" />
+      </app-form-field>
+      <app-form-field label="จุดแข็ง" forId="f360r-str" [required]="true" [control]="feedback360RespondForm.controls.strengths">
+        <textarea id="f360r-str" rows="3" class="form-control focus-ring" formControlName="strengths"></textarea>
+      </app-form-field>
+      <app-form-field label="สิ่งที่ควรพัฒนา" forId="f360r-imp" [required]="true" [control]="feedback360RespondForm.controls.areasForImprovement">
+        <textarea id="f360r-imp" rows="3" class="form-control focus-ring" formControlName="areasForImprovement"></textarea>
+      </app-form-field>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="perf-360-resp-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">ส่งผลประเมิน</button>
+    </div>
   </app-slide-drawer>
 
   <app-slide-drawer [isOpen]="activeDrawer() === 'meritMatrix'" title="เพิ่มเกณฑ์ Merit & Bonus Matrix" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="meritMatrixForm" (ngSubmit)="submitMeritMatrix()">
+    <form id="perf-merit-form" class="drawer-form" [formGroup]="meritMatrixForm" (ngSubmit)="submitMeritMatrix()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="รอบประเมิน" [required]="true" [control]="meritMatrixForm.controls.cycleId">
-        <app-select-dropdown ariaLabel="รอบประเมิน" [options]="cycleOptions()" formControlName="cycleId" />
-      </app-form-field>
-      <app-form-field label="เกรดประเมิน" [required]="true" [control]="meritMatrixForm.controls.ratingGrade">
-        <input class="field-input focus-ring" formControlName="ratingGrade" placeholder="A, B+, B" />
-      </app-form-field>
-      <app-form-field label="คะแนนต่ำสุด" [required]="true" [control]="meritMatrixForm.controls.minScore">
-        <input type="number" step="0.1" class="field-input focus-ring" formControlName="minScore" />
-      </app-form-field>
-      <app-form-field label="คะแนนสูงสุด" [required]="true" [control]="meritMatrixForm.controls.maxScore">
-        <input type="number" step="0.1" class="field-input focus-ring" formControlName="maxScore" />
-      </app-form-field>
-      <app-form-field label="ปรับเงินเดือน (%)" [required]="true" [control]="meritMatrixForm.controls.meritIncreasePercent">
-        <input type="number" step="0.5" class="field-input focus-ring" formControlName="meritIncreasePercent" />
-      </app-form-field>
-      <app-form-field label="โบนัส (%)" [required]="true" [control]="meritMatrixForm.controls.bonusMultiplierPercent">
-        <input type="number" step="5" class="field-input focus-ring" formControlName="bonusMultiplierPercent" />
-      </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกเกณฑ์</button>
+      <div class="form-grid-2">
+        <app-form-field label="รอบประเมิน" forId="mm-cycle" [required]="true" [control]="meritMatrixForm.controls.cycleId">
+          <app-select-dropdown inputId="mm-cycle" ariaLabel="รอบประเมิน" [options]="cycleOptions()" formControlName="cycleId" />
+        </app-form-field>
+        <app-form-field label="เกรดประเมิน" forId="mm-grade" [required]="true" [control]="meritMatrixForm.controls.ratingGrade">
+          <input id="mm-grade" class="form-control font-mono focus-ring" formControlName="ratingGrade" placeholder="A, B+, B" />
+        </app-form-field>
       </div>
+      <div class="form-grid-2">
+        <app-form-field label="คะแนนต่ำสุด" forId="mm-min" [required]="true" [control]="meritMatrixForm.controls.minScore">
+          <input id="mm-min" type="number" step="0.1" class="form-control tabular-nums focus-ring" formControlName="minScore" />
+        </app-form-field>
+        <app-form-field label="คะแนนสูงสุด" forId="mm-max" [required]="true" [control]="meritMatrixForm.controls.maxScore">
+          <input id="mm-max" type="number" step="0.1" class="form-control tabular-nums focus-ring" formControlName="maxScore" />
+        </app-form-field>
+      </div>
+      <div class="form-grid-2">
+        <app-form-field label="ปรับเงินเดือน (%)" forId="mm-merit" [required]="true" [control]="meritMatrixForm.controls.meritIncreasePercent">
+          <input id="mm-merit" type="number" min="0" step="0.5" class="form-control tabular-nums focus-ring" formControlName="meritIncreasePercent" />
+        </app-form-field>
+        <app-form-field label="โบนัส (%)" forId="mm-bonus" [required]="true" [control]="meritMatrixForm.controls.bonusMultiplierPercent">
+          <input id="mm-bonus" type="number" min="0" step="5" class="form-control tabular-nums focus-ring" formControlName="bonusMultiplierPercent" />
+        </app-form-field>
+      </div>
+      <app-form-field label="หมายเหตุ (ไม่บังคับ)" forId="mm-notes" [control]="meritMatrixForm.controls.notes">
+        <textarea id="mm-notes" rows="2" class="form-control focus-ring" formControlName="notes"></textarea>
+      </app-form-field>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="perf-merit-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกเกณฑ์</button>
+    </div>
   </app-slide-drawer>
 
   <app-slide-drawer [isOpen]="activeDrawer() === 'pip'" title="เปิดแผนพัฒนาผลงาน (PIP)" (closed)="activeDrawer.set(null)">
-    <form class="drawer-form" [formGroup]="pipForm" (ngSubmit)="submitPip()">
+    <form id="perf-pip-form" class="drawer-form" [formGroup]="pipForm" (ngSubmit)="submitPip()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="พนักงาน" [required]="true" [control]="pipForm.controls.employeeId">
-        <app-select-dropdown ariaLabel="พนักงาน" [options]="employeeOptions()" formControlName="employeeId" />
+      <app-form-field label="รอบประเมิน (ไม่บังคับ)" forId="pip-cycle" [control]="pipForm.controls.cycleId">
+        <app-select-dropdown inputId="pip-cycle" ariaLabel="รอบประเมิน" [options]="cycleOptions()" formControlName="cycleId" />
       </app-form-field>
-      <app-form-field label="หัวหน้าผู้ดูแล" [required]="true" [control]="pipForm.controls.managerEmployeeId">
-        <app-select-dropdown ariaLabel="หัวหน้าผู้ดูแล" [options]="employeeOptions()" formControlName="managerEmployeeId" />
-      </app-form-field>
-      <app-form-field label="วันเริ่มต้น" [required]="true" [control]="pipForm.controls.startDate">
-        <input type="date" class="field-input focus-ring" formControlName="startDate" />
-      </app-form-field>
-      <app-form-field label="วันสิ้นสุด" [required]="true" [control]="pipForm.controls.endDate">
-        <input type="date" class="field-input focus-ring" formControlName="endDate" />
-      </app-form-field>
-      <app-form-field label="ประเด็นที่ต้องพัฒนา" [required]="true" [control]="pipForm.controls.focusAreas">
-        <textarea rows="3" class="field-input focus-ring" formControlName="focusAreas"></textarea>
-      </app-form-field>
-      <app-form-field label="เกณฑ์ความสำเร็จ" [required]="true" [control]="pipForm.controls.successCriteria">
-        <textarea rows="3" class="field-input focus-ring" formControlName="successCriteria"></textarea>
-      </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">เปิดแผน PIP</button>
+      <div class="form-grid-2">
+        <app-form-field label="พนักงาน" forId="pip-emp" [required]="true" [control]="pipForm.controls.employeeId">
+          <app-select-dropdown inputId="pip-emp" ariaLabel="พนักงาน" [searchable]="true" [options]="employeeOptions()" formControlName="employeeId" />
+        </app-form-field>
+        <app-form-field label="หัวหน้าผู้ดูแล" forId="pip-mgr" [required]="true" [control]="pipForm.controls.managerEmployeeId">
+          <app-select-dropdown inputId="pip-mgr" ariaLabel="หัวหน้าผู้ดูแล" [searchable]="true" [options]="employeeOptions()" formControlName="managerEmployeeId" />
+        </app-form-field>
       </div>
+      <div class="form-grid-2">
+        <app-form-field label="วันเริ่มต้น" forId="pip-start" [required]="true" [control]="pipForm.controls.startDate">
+          <input id="pip-start" type="date" class="form-control tabular-nums focus-ring" formControlName="startDate" />
+        </app-form-field>
+        <app-form-field label="วันสิ้นสุด" forId="pip-end" [required]="true" [control]="pipForm.controls.endDate">
+          <input id="pip-end" type="date" class="form-control tabular-nums focus-ring" formControlName="endDate" />
+        </app-form-field>
+      </div>
+      <app-form-field label="ประเด็นที่ต้องพัฒนา" forId="pip-focus" [required]="true" [control]="pipForm.controls.focusAreas">
+        <textarea id="pip-focus" rows="3" class="form-control focus-ring" formControlName="focusAreas"></textarea>
+      </app-form-field>
+      <app-form-field label="เกณฑ์ความสำเร็จ" forId="pip-crit" [required]="true" [control]="pipForm.controls.successCriteria">
+        <textarea id="pip-crit" rows="3" class="form-control focus-ring" formControlName="successCriteria"></textarea>
+      </app-form-field>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="activeDrawer.set(null)">ยกเลิก</button>
+      <button type="submit" form="perf-pip-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">เปิดแผน PIP</button>
+    </div>
   </app-slide-drawer>
 </div>

@@ -14,7 +14,7 @@ export class SlideDrawerComponent {
   readonly isOpen = input<boolean>(false);
   readonly title = input.required<string>();
   readonly subtitle = input<string | null>(null);
-  readonly size = input<'md' | 'lg'>('md');
+  readonly size = input<'sm' | 'md' | 'lg'>('md');
   readonly closeOnBackdrop = input<boolean>(true);
 
   readonly closed = output<void>();

@@ -62,6 +62,9 @@ export class OffboardingPageComponent implements OnInit {
 
   readonly activeTab = signal<OffboardingTab>('cases');
   readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
+  readonly searchQuery = signal('');
+  readonly statusFilter = signal('ALL');
+  readonly selectedCaseId = signal<string | null>(null);
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly feedbackMessage = signal<string | null>(null);
@@ -124,6 +127,50 @@ export class OffboardingPageComponent implements OnInit {
     () => this.retirementPolicies().filter((p) => p.isActive).length,
   );
 
+  readonly filteredCases = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    const st = this.statusFilter();
+    return this.cases().filter((c) => {
+      if (st !== 'ALL' && c.status !== st) return false;
+      if (!q) return true;
+      return (
+        c.caseNumber.toLowerCase().includes(q) ||
+        c.employeeName.toLowerCase().includes(q) ||
+        c.employeeCode.toLowerCase().includes(q) ||
+        c.departmentName.toLowerCase().includes(q)
+      );
+    });
+  });
+
+  readonly activeCase = computed<OffboardingCaseDto | null>(() => {
+    const list = this.filteredCases();
+    if (list.length === 0) return null;
+    const id = this.selectedCaseId();
+    return list.find((c) => c.id === id) ?? list[0];
+  });
+
+  readonly filteredSchedules = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    const st = this.statusFilter();
+    return this.retirementSchedules().filter((s) => {
+      if (st !== 'ALL' && s.status !== st) return false;
+      if (!q) return true;
+      return (
+        s.employeeName.toLowerCase().includes(q) ||
+        s.employeeCode.toLowerCase().includes(q) ||
+        s.policyName.toLowerCase().includes(q)
+      );
+    });
+  });
+
+  readonly filteredPolicies = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    if (!q) return this.retirementPolicies();
+    return this.retirementPolicies().filter(
+      (p) => p.code.toLowerCase().includes(q) || p.name.toLowerCase().includes(q),
+    );
+  });
+
   readonly isEmptyCurrentTab = computed(() => {
     const tab = this.activeTab();
     if (tab === 'cases') {
@@ -168,6 +215,7 @@ export class OffboardingPageComponent implements OnInit {
     lastWorkingDate: ['', [Validators.required]],
     effectiveDate: ['', [Validators.required]],
     reason: ['', [Validators.required, Validators.maxLength(500)]],
+    exitInterviewNotes: [''],
   });
 
   readonly policyForm = this.formBuilder.nonNullable.group({
@@ -247,6 +295,7 @@ export class OffboardingPageComponent implements OnInit {
       lastWorkingDate: today,
       effectiveDate: today,
       reason: '',
+      exitInterviewNotes: '',
     });
     this.isCaseDrawerOpen.set(true);
   }
@@ -303,7 +352,7 @@ export class OffboardingPageComponent implements OnInit {
         lastWorkingDate: raw.lastWorkingDate,
         effectiveDate: raw.effectiveDate,
         reason: raw.reason.trim(),
-        exitInterviewNotes: null,
+        exitInterviewNotes: raw.exitInterviewNotes.trim() || null,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -370,7 +419,7 @@ export class OffboardingPageComponent implements OnInit {
         employeeId: raw.employeeId,
         retirementPolicyId: raw.retirementPolicyId,
         scheduledRetirementDate: raw.scheduledRetirementDate,
-        pvdBalanceSnapshot: Number(raw.pvdBalanceSnapshot ?? 0),
+        pvdBalanceSnapshot: raw.pvdBalanceSnapshot === null || String(raw.pvdBalanceSnapshot).trim() === '' ? null : Number(raw.pvdBalanceSnapshot),
         successorEmployeeId: raw.successorEmployeeId || null,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -433,6 +482,32 @@ export class OffboardingPageComponent implements OnInit {
           this.feedbackMessage.set(extractProblemDetailsMessage(err, 'ไม่สามารถอัปเดตแผนเกษียณได้'));
         },
       });
+  }
+
+  selectTab(tab: OffboardingTab): void {
+    this.activeTab.set(tab);
+    this.searchQuery.set('');
+    this.statusFilter.set('ALL');
+  }
+
+  selectCase(item: OffboardingCaseDto): void {
+    this.selectedCaseId.set(item.id);
+    this.selectedCase.set(item);
+  }
+
+  getOffboardingTypeLabel(type: string): string {
+    return this.offboardingTypeOptions.find((o) => o.value === type)?.label ?? type;
+  }
+
+  getClearanceProgressPercent(c: OffboardingCaseDto): number {
+    if (c.totalClearanceItems <= 0) return 0;
+    return Math.round((c.clearedItemsCount / c.totalClearanceItems) * 100);
+  }
+
+  getCaseStepIndex(status: string): number {
+    if (status === 'COMPLETED') return 3;
+    if (status === 'CLEARANCE_IN_PROGRESS' || status === 'READY_FOR_SETTLEMENT') return 2;
+    return 1;
   }
 
   formatDate(value: string | null): string {

@@ -63,6 +63,8 @@ export class ContingentPageComponent implements OnInit {
 
   readonly activeTab = signal<ContingentTab>('contracts');
   readonly viewMode = signal<'CARDS' | 'TABLE'>('CARDS');
+  readonly searchQuery = signal('');
+  readonly statusFilter = signal('ALL');
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly feedbackSuccess = signal<string | null>(null);
@@ -120,6 +122,63 @@ export class ContingentPageComponent implements OnInit {
     if (tab === 'wht') return this.whtCertificates().length === 0;
     if (tab === 'permits') return this.workPermits().length === 0;
     return this.timesheets().length === 0;
+  });
+
+  readonly filteredContracts = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    const st = this.statusFilter();
+    return this.contracts().filter((c) => {
+      if (st !== 'ALL' && c.status !== st) return false;
+      if (!q) return true;
+      return (
+        c.contractNumber.toLowerCase().includes(q) ||
+        c.contractorName.toLowerCase().includes(q) ||
+        c.email.toLowerCase().includes(q)
+      );
+    });
+  });
+
+  readonly filteredWht = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    const st = this.statusFilter();
+    return this.whtCertificates().filter((w) => {
+      if (st !== 'ALL' && w.status !== st) return false;
+      if (!q) return true;
+      return (
+        w.certificateNumber.toLowerCase().includes(q) ||
+        w.contractorName.toLowerCase().includes(q) ||
+        w.contractNumber.toLowerCase().includes(q)
+      );
+    });
+  });
+
+  readonly filteredPermits = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    const st = this.statusFilter();
+    return this.workPermits().filter((p) => {
+      if (st === 'ALERT' && !p.hasExpiryAlert && !p.hasNinetyDayReportAlert) return false;
+      if (st !== 'ALL' && st !== 'ALERT' && p.status !== st) return false;
+      if (!q) return true;
+      return (
+        p.employeeName.toLowerCase().includes(q) ||
+        p.workPermitNumber.toLowerCase().includes(q) ||
+        p.nationality.toLowerCase().includes(q)
+      );
+    });
+  });
+
+  readonly filteredTimesheets = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    const st = this.statusFilter();
+    return this.timesheets().filter((t) => {
+      if (st !== 'ALL' && t.status !== st) return false;
+      if (!q) return true;
+      return (
+        t.projectCode.toLowerCase().includes(q) ||
+        t.projectName.toLowerCase().includes(q) ||
+        t.contractorName.toLowerCase().includes(q)
+      );
+    });
   });
 
   readonly contractOptions = computed<SelectDropdownOption[]>(() =>
@@ -274,6 +333,44 @@ export class ContingentPageComponent implements OnInit {
 
   selectTab(tab: ContingentTab): void {
     this.activeTab.set(tab);
+    this.searchQuery.set('');
+    this.statusFilter.set('ALL');
+  }
+
+  getStatusLabel(status: string): string {
+    switch (status.toUpperCase()) {
+      case 'ACTIVE': return 'มีผลบังคับใช้';
+      case 'DRAFT': return 'ฉบับร่าง';
+      case 'ISSUED': return 'ออกหนังสือแล้ว';
+      case 'SUBMITTED': return 'รออนุมัติ';
+      case 'APPROVED': return 'อนุมัติแล้ว';
+      case 'INVOICED': return 'วางบิลแล้ว';
+      case 'EXPIRING_SOON': return 'ใกล้หมดอายุ';
+      case 'EXPIRED': return 'หมดอายุ';
+      case 'TERMINATED': return 'ยกเลิกสัญญา';
+      case 'REJECTED': return 'ไม่อนุมัติ';
+      default: return status;
+    }
+  }
+
+  getContractorTypeLabel(type: string): string {
+    return this.contractorTypeOptions.find((o) => o.value === type)?.label ?? type;
+  }
+
+  getRateUnitLabel(unit: string): string {
+    switch (unit) {
+      case 'HOURLY': return 'ชม.';
+      case 'DAILY': return 'วัน';
+      case 'MONTHLY': return 'เดือน';
+      case 'FIXED': return 'เหมาจ่าย';
+      default: return unit;
+    }
+  }
+
+  getCountdownToneClass(days: number): string {
+    if (days <= 30) return 'is-danger';
+    if (days <= 60) return 'is-warning';
+    return 'is-ok';
   }
 
   formatDate(value: unknown): string {

@@ -61,7 +61,7 @@ export class AppShellComponent {
       return 'org';
     }
     if (url.startsWith('/payroll/run/')) {
-      return 'payroll-system';
+      return 'payroll-benefits';
     }
 
     return null;
@@ -80,10 +80,10 @@ export class AppShellComponent {
     }
 
     if (url.startsWith('/employees/')) {
-      return { groupLabel: 'องค์กรและพนักงาน', pageLabel: 'รายละเอียดพนักงาน' };
+      return { groupLabel: 'องค์กรและบุคลากร', pageLabel: 'รายละเอียดพนักงาน' };
     }
     if (url.startsWith('/payroll/run/')) {
-      return { groupLabel: 'เงินเดือนและระบบ', pageLabel: 'คำนวณเงินเดือน' };
+      return { groupLabel: 'เงินเดือนและสวัสดิการ', pageLabel: 'คำนวณเงินเดือน' };
     }
 
     return null;

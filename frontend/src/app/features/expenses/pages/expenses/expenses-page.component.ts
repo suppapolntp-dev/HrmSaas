@@ -147,6 +147,7 @@ export class ExpensesPageComponent implements OnInit {
     name: ['', [Validators.required, Validators.maxLength(150)]],
     maxAmountPerClaim: [''],
     requiresReceipt: [true],
+    isActive: [true],
   });
 
   readonly rateForm = this.formBuilder.nonNullable.group({
@@ -156,6 +157,8 @@ export class ExpensesPageComponent implements OnInit {
     rateAmount: [6, [Validators.required, Validators.min(0)]],
     currency: ['THB', [Validators.required]],
     effectiveFrom: ['', [Validators.required]],
+    effectiveTo: [''],
+    isActive: [true],
   });
 
   readonly advanceForm = this.formBuilder.nonNullable.group({
@@ -354,6 +357,7 @@ export class ExpensesPageComponent implements OnInit {
       name: '',
       maxAmountPerClaim: '',
       requiresReceipt: true,
+      isActive: true,
     });
     this.activeDrawer.set('category');
   }
@@ -367,6 +371,8 @@ export class ExpensesPageComponent implements OnInit {
       rateAmount: 6,
       currency: 'THB',
       effectiveFrom: '',
+      effectiveTo: '',
+      isActive: true,
     });
     this.activeDrawer.set('rate');
   }
@@ -408,8 +414,8 @@ export class ExpensesPageComponent implements OnInit {
         rateAmount: Number(v.rateAmount),
         currency: v.currency.trim(),
         effectiveFrom: v.effectiveFrom,
-        effectiveTo: null,
-        isActive: true,
+        effectiveTo: v.effectiveTo.trim() || null,
+        isActive: v.isActive,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -589,7 +595,7 @@ export class ExpensesPageComponent implements OnInit {
         name: raw.name.trim(),
         maxAmountPerClaim: raw.maxAmountPerClaim ? Number(raw.maxAmountPerClaim) : null,
         requiresReceipt: raw.requiresReceipt,
-        isActive: true,
+        isActive: raw.isActive,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -630,6 +636,7 @@ export class ExpensesPageComponent implements OnInit {
   }
 
   private handleFormError(err: unknown, form: FormGroup): void {
+    this.isSubmitting.set(false);
     if (err instanceof HttpErrorResponse && err.error) {
       applyProblemDetailsErrors(err.error as ProblemDetails, form);
     }

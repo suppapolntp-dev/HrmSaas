@@ -49,6 +49,7 @@ public sealed class DatabaseSeeder
         {
             await EnsureHrDashboardPermissionAsync(dbContext, allPermissions, cancellationToken);
             await EnsureDemoLeaveBalancesAsync(dbContext, cancellationToken);
+            await EnsureDemoEmployeeContactsAsync(dbContext, cancellationToken);
             await EnsureExtendedHrmModulesSeededAsync(dbContext, allPermissions, cancellationToken);
             await dbContext.SaveChangesAsync(cancellationToken);
             return;
@@ -398,14 +399,14 @@ public sealed class DatabaseSeeder
         string demoPasswordHash = HashPassword("Demo@123456!");
         var hireDate = new DateOnly(2025, 1, 15);
 
-        var accounts = new (string Email, string RoleCode, string EmpCode, string FirstName, string LastName, Department Dept, Position Pos, JobGrade Grade, decimal Salary)[]
+        var accounts = new (string Email, string Phone, string RoleCode, string EmpCode, string FirstName, string LastName, Department Dept, Position Pos, JobGrade Grade, decimal Salary)[]
         {
-            ("admin@demo.hrmsaas.local", "ADMIN", "EMP-0001", "สมชาย", "บริหารกิจ", deptExec, posLead, grade3, 95000m),
-            ("hr@demo.hrmsaas.local", "HR", "EMP-0002", "พิมพ์ชนก", "รักษ์คน", deptHr, posHr, grade3, 65000m),
-            ("accounting@demo.hrmsaas.local", "ACCOUNTING", "EMP-0003", "สุภาวดี", "ตรวจบัญชี", deptAcc, posAcc, grade2, 58000m),
-            ("it@demo.hrmsaas.local", "IT", "EMP-0004", "ธนกร", "ดูแลระบบ", deptIt, posIt, grade2, 62000m),
-            ("operation@demo.hrmsaas.local", "OPERATION", "EMP-0005", "กิตติศักดิ์", "คุมสาขา", deptOps, posLead, grade2, 48000m),
-            ("user@demo.hrmsaas.local", "USER", "EMP-0006", "ณัฐพงษ์", "ตั้งใจงาน", deptOps, posStaff, grade1, 28000m)
+            ("admin@demo.hrmsaas.local", "081-234-5671", "ADMIN", "EMP-0001", "สมชาย", "บริหารกิจ", deptExec, posLead, grade3, 95000m),
+            ("hr@demo.hrmsaas.local", "081-234-5672", "HR", "EMP-0002", "พิมพ์ชนก", "รักษ์คน", deptHr, posHr, grade3, 65000m),
+            ("accounting@demo.hrmsaas.local", "081-234-5673", "ACCOUNTING", "EMP-0003", "สุภาวดี", "ตรวจบัญชี", deptAcc, posAcc, grade2, 58000m),
+            ("it@demo.hrmsaas.local", "081-234-5674", "IT", "EMP-0004", "ธนกร", "ดูแลระบบ", deptIt, posIt, grade2, 62000m),
+            ("operation@demo.hrmsaas.local", "081-234-5675", "OPERATION", "EMP-0005", "กิตติศักดิ์", "คุมสาขา", deptOps, posLead, grade2, 48000m),
+            ("user@demo.hrmsaas.local", "081-234-5676", "USER", "EMP-0006", "ณัฐพงษ์", "ตั้งใจงาน", deptOps, posStaff, grade1, 28000m)
         };
 
         var seededEmployees = new List<Employee>();
@@ -432,7 +433,9 @@ public sealed class DatabaseSeeder
                 account.LastName,
                 hireDate,
                 hireDate.AddDays(119),
-                EmploymentStatus.Active);
+                EmploymentStatus.Active,
+                email: account.Email,
+                phone: account.Phone);
             dbContext.Employees.Add(employee);
             seededEmployees.Add(employee);
             employeeByCode[account.EmpCode] = employee;
@@ -1974,6 +1977,37 @@ public sealed class DatabaseSeeder
                 "{\"ok\":true}",
                 true,
                 now.AddHours(-2)));
+        }
+    }
+
+    private static async Task EnsureDemoEmployeeContactsAsync(
+        AppDbContext dbContext,
+        CancellationToken cancellationToken)
+    {
+        var contactMap = new Dictionary<string, (string Email, string Phone)>
+        {
+            ["EMP-0001"] = ("admin@demo.hrmsaas.local", "081-234-5671"),
+            ["EMP-0002"] = ("hr@demo.hrmsaas.local", "081-234-5672"),
+            ["EMP-0003"] = ("accounting@demo.hrmsaas.local", "081-234-5673"),
+            ["EMP-0004"] = ("it@demo.hrmsaas.local", "081-234-5674"),
+            ["EMP-0005"] = ("operation@demo.hrmsaas.local", "081-234-5675"),
+            ["EMP-0006"] = ("user@demo.hrmsaas.local", "081-234-5676"),
+        };
+
+        List<Employee> employees = await dbContext.Employees
+            .IgnoreQueryFilters()
+            .Where(e => e.CompanyId == DemoCompanyId && contactMap.Keys.Contains(e.EmployeeCode))
+            .ToListAsync(cancellationToken);
+
+        foreach (Employee emp in employees)
+        {
+            if ((string.IsNullOrWhiteSpace(emp.Email) || string.IsNullOrWhiteSpace(emp.Phone)) &&
+                contactMap.TryGetValue(emp.EmployeeCode, out (string Email, string Phone) contact))
+            {
+                emp.SetContactInfo(
+                    string.IsNullOrWhiteSpace(emp.Email) ? contact.Email : null,
+                    string.IsNullOrWhiteSpace(emp.Phone) ? contact.Phone : null);
+            }
         }
     }
 

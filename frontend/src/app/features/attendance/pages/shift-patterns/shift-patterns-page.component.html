@@ -120,13 +120,13 @@
     [title]="editingShift() ? 'แก้ไขรูปแบบกะงาน' : 'สร้างรูปแบบกะงานใหม่'"
     (closed)="isDrawerOpen.set(false)"
   >
-    <form class="drawer-form" [formGroup]="shiftForm" (ngSubmit)="submitShift()">
+    <form id="shift-pattern-form" class="drawer-form" [formGroup]="shiftForm" (ngSubmit)="submitShift()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
       <div class="form-grid-2">
         <app-form-field label="รหัสกะ" forId="sh-code" [required]="true" [control]="shiftForm.controls.code">
-          <input id="sh-code" type="text" class="form-control focus-ring" formControlName="code" />
+          <input id="sh-code" type="text" class="form-control font-mono focus-ring" formControlName="code" />
         </app-form-field>
         <app-form-field label="ประเภทกะ" forId="sh-type" [required]="true" [control]="shiftForm.controls.shiftType">
           <app-select-dropdown inputId="sh-type" ariaLabel="ประเภทกะ" [options]="shiftTypeOptions" formControlName="shiftType" />
@@ -137,10 +137,10 @@
       </app-form-field>
       <div class="form-grid-2">
         <app-form-field label="เวลาเริ่มงาน" forId="sh-start" [required]="true" [control]="shiftForm.controls.startTime">
-          <input id="sh-start" type="time" class="form-control focus-ring" formControlName="startTime" />
+          <input id="sh-start" type="time" class="form-control tabular-nums focus-ring" formControlName="startTime" />
         </app-form-field>
         <app-form-field label="เวลาเลิกงาน" forId="sh-end" [required]="true" [control]="shiftForm.controls.endTime">
-          <input id="sh-end" type="time" class="form-control focus-ring" formControlName="endTime" />
+          <input id="sh-end" type="time" class="form-control tabular-nums focus-ring" formControlName="endTime" />
         </app-form-field>
       </div>
       <label class="checkbox-row">
@@ -149,58 +149,72 @@
       </label>
       <div class="form-grid-2">
         <app-form-field label="ผ่อนผันสาย (นาที)" forId="sh-grace" [required]="true" [control]="shiftForm.controls.gracePeriodMinutes">
-          <input id="sh-grace" type="number" class="form-control focus-ring" formControlName="gracePeriodMinutes" />
+          <input id="sh-grace" type="number" min="0" class="form-control tabular-nums focus-ring" formControlName="gracePeriodMinutes" />
         </app-form-field>
         <app-form-field label="นับว่าสายหลัง (นาที)" forId="sh-late" [required]="true" [control]="shiftForm.controls.lateAfterMinutes">
-          <input id="sh-late" type="number" class="form-control focus-ring" formControlName="lateAfterMinutes" />
+          <input id="sh-late" type="number" min="0" class="form-control tabular-nums focus-ring" formControlName="lateAfterMinutes" />
         </app-form-field>
       </div>
-      <app-form-field label="ชั่วโมงทำงานมาตรฐาน (นาที)" forId="sh-std" [required]="true" [control]="shiftForm.controls.standardWorkMinutes">
-        <input id="sh-std" type="number" class="form-control focus-ring" formControlName="standardWorkMinutes" />
+      <app-form-field label="ชั่วโมงทำงานมาตรฐาน (นาที)" forId="sh-std" [required]="true" hint="เช่น 480 นาที = 8 ชั่วโมงทำงาน" [control]="shiftForm.controls.standardWorkMinutes">
+        <input id="sh-std" type="number" min="60" class="form-control tabular-nums focus-ring" formControlName="standardWorkMinutes" />
       </app-form-field>
       <div class="form-grid-2">
         <app-form-field label="เริ่มพัก" forId="sh-bstart" [control]="shiftForm.controls.breakStart">
-          <input id="sh-bstart" type="time" class="form-control focus-ring" formControlName="breakStart" />
+          <input id="sh-bstart" type="time" class="form-control tabular-nums focus-ring" formControlName="breakStart" />
         </app-form-field>
         <app-form-field label="สิ้นสุดพัก" forId="sh-bend" [control]="shiftForm.controls.breakEnd">
-          <input id="sh-bend" type="time" class="form-control focus-ring" formControlName="breakEnd" />
+          <input id="sh-bend" type="time" class="form-control tabular-nums focus-ring" formControlName="breakEnd" />
         </app-form-field>
       </div>
       <app-form-field label="เวลาพัก (นาที)" forId="sh-bdur" [control]="shiftForm.controls.breakDurationMinutes">
-        <input id="sh-bdur" type="number" class="form-control focus-ring" formControlName="breakDurationMinutes" />
+        <input id="sh-bdur" type="number" min="0" class="form-control tabular-nums focus-ring" formControlName="breakDurationMinutes" />
       </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="isDrawerOpen.set(false)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกกะงาน</button>
-      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" formControlName="breakIsPaid" />
+        <span>นับเวลาพักเป็นชั่วโมงทำงานที่จ่ายค่าจ้าง (Paid Break)</span>
+      </label>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="isDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" form="shift-pattern-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกกะงาน</button>
+    </div>
   </app-slide-drawer>
 
   <app-slide-drawer
     [isOpen]="isAssignDrawerOpen()"
     [title]="'จัดตารางกะแผนก: ' + (assigningDepartment()?.name ?? '')"
+    size="sm"
     (closed)="isAssignDrawerOpen.set(false)"
   >
-    <form class="drawer-form" [formGroup]="assignForm" (ngSubmit)="submitAssignDepartment()">
+    <form id="assign-shift-form" class="drawer-form" [formGroup]="assignForm" (ngSubmit)="submitAssignDepartment()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
-      <app-form-field label="เลือกรูปแบบกะ" forId="assign-shift" [required]="true" [control]="assignForm.controls.shiftDefinitionId">
-        <app-select-dropdown inputId="assign-shift" ariaLabel="เลือกรูปแบบกะ" [options]="shiftOptions()" formControlName="shiftDefinitionId" />
-      </app-form-field>
+      <div class="drawer-context-card">
+        <strong class="drawer-context-title">{{ assigningDepartment()?.name }}</strong>
+        <span class="drawer-context-meta tabular-nums">จำนวนพนักงานในแผนกที่จะได้รับตารางกะ: {{ assigningDepartmentCount() }} คน</span>
+      </div>
+      <div class="form-grid-2">
+        <app-form-field label="เลือกรูปแบบกะ" forId="assign-shift" [required]="true" [control]="assignForm.controls.shiftDefinitionId">
+          <app-select-dropdown inputId="assign-shift" ariaLabel="เลือกรูปแบบกะ" [options]="shiftOptions()" formControlName="shiftDefinitionId" />
+        </app-form-field>
+        <app-form-field label="ประเภทวัน (Day Type)" forId="assign-daytype" [required]="true" [control]="assignForm.controls.dayType">
+          <app-select-dropdown inputId="assign-daytype" ariaLabel="ประเภทวัน" [options]="dayTypeOptions" formControlName="dayType" />
+        </app-form-field>
+      </div>
       <div class="form-grid-2">
         <app-form-field label="ตั้งแต่วันที่" forId="assign-start" [required]="true" [control]="assignForm.controls.startDate">
-          <input id="assign-start" type="date" class="form-control focus-ring" formControlName="startDate" />
+          <input id="assign-start" type="date" class="form-control tabular-nums focus-ring" formControlName="startDate" />
         </app-form-field>
         <app-form-field label="ถึงวันที่" forId="assign-end" [required]="true" [control]="assignForm.controls.endDate">
-          <input id="assign-end" type="date" class="form-control focus-ring" formControlName="endDate" />
+          <input id="assign-end" type="date" class="form-control tabular-nums focus-ring" formControlName="endDate" />
         </app-form-field>
       </div>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="isAssignDrawerOpen.set(false)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกตารางกะแผนก</button>
-      </div>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="isAssignDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" form="assign-shift-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกตารางกะแผนก</button>
+    </div>
   </app-slide-drawer>
 
   <app-slide-drawer
@@ -213,21 +227,30 @@
       <div class="drawer-form">
         <div class="member-drawer-head">
           <span class="tabular-nums">พนักงานในกะนี้ {{ info.members.length }} คน</span>
-          <button
-            type="button"
-            class="btn-secondary focus-ring"
-            (click)="inspectingMembers.set(null); openDrawer(info.shift)"
-          >
-            แก้ไขรูปแบบกะ
-          </button>
         </div>
         @for (emp of info.members; track emp.id) {
           <div class="member-drawer-row">
-            <span class="font-mono tabular-nums">{{ emp.employeeCode }}</span>
-            <span>{{ emp.firstName }} {{ emp.lastName }}</span>
-            <span class="text-muted">{{ emp.positionTitle }}</span>
+            <span class="member-code font-mono tabular-nums">{{ emp.employeeCode }}</span>
+            <span class="member-name">{{ emp.firstName }} {{ emp.lastName }}</span>
+            <span class="member-pos text-muted">{{ emp.positionTitle }}</span>
+          </div>
+        } @empty {
+          <div class="drawer-context-card">
+            <span class="drawer-context-meta">ยังไม่มีพนักงานถูกจัดเข้ากะนี้</span>
           </div>
         }
+      </div>
+    }
+    @if (inspectingMembers(); as info) {
+      <div slot-footer class="drawer-footer-actions">
+        <button type="button" class="btn-secondary focus-ring" (click)="inspectingMembers.set(null)">ปิด</button>
+        <button
+          type="button"
+          class="btn-primary focus-ring"
+          (click)="inspectingMembers.set(null); openDrawer(info.shift)"
+        >
+          แก้ไขรูปแบบกะ
+        </button>
       </div>
     }
   </app-slide-drawer>

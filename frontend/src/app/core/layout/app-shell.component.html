@@ -157,30 +157,6 @@
         </div>
       }
     </nav>
-
-    <footer class="sidebar-footer">
-      @if (isSidebarCollapsed()) {
-        <button
-          type="button"
-          class="sidebar-footer-btn focus-ring"
-          (click)="toggleSidebarCollapse()"
-          aria-label="ขยายเมนูด้านข้าง"
-          title="คลิกเพื่อขยายเมนู"
-        >
-          <div class="profile-avatar" aria-hidden="true">{{ userInitials() }}</div>
-        </button>
-      } @else {
-        <div class="sidebar-footer-static">
-          <div class="profile-avatar" aria-hidden="true">{{ userInitials() }}</div>
-          <div class="profile-meta">
-            <span class="profile-name">{{ displayUserName() || 'ผู้ใช้งาน' }}</span>
-            @if (authSessionStore.user()?.employeeCode) {
-              <span class="profile-code font-mono tabular-nums">{{ authSessionStore.user()?.employeeCode }}</span>
-            }
-          </div>
-        </div>
-      }
-    </footer>
   </aside>
 
   <div class="shell-main">

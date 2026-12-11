@@ -7,6 +7,7 @@ import { StatusIndicatorComponent } from '../../../../shared/ui/status-indicator
 import { BranchDto, DepartmentDto } from '../../../organization/models/organization.models';
 import { formatDateOnlyThai } from '../../../portal/models/portal-dashboard.models';
 import {
+  EMPLOYMENT_STATUS_FILTER_OPTIONS,
   EmployeeListItemDto,
   mapEmploymentStatusLabel,
   mapEmploymentStatusTone,
@@ -67,14 +68,7 @@ export class EmployeeDirectoryCardsComponent {
   readonly isAutocompleteOpen = signal(false);
   readonly highlightedIndex = signal(-1);
 
-  readonly statusOptions: readonly SelectDropdownOption[] = [
-    { value: '', label: 'ทุกสถานะ' },
-    { value: 'ACTIVE', label: 'ปฏิบัติงาน' },
-    { value: 'PROBATION', label: 'ทดลองงาน' },
-    { value: 'SUSPENDED', label: 'พักงาน' },
-    { value: 'RESIGNED', label: 'ลาออก' },
-    { value: 'TERMINATED', label: 'พ้นสภาพ' },
-  ];
+  readonly statusOptions: readonly SelectDropdownOption[] = EMPLOYMENT_STATUS_FILTER_OPTIONS;
 
   readonly branchOptions = computed<SelectDropdownOption[]>(() => [
     { value: '', label: 'ทุกสาขา' },

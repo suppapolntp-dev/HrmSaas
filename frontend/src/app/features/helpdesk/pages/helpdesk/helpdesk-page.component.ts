@@ -27,6 +27,9 @@ import {
 } from '../../../../shared/ui/status-indicator/status-indicator.component';
 import { formatThaiDate } from '../../../../shared/utils/format.helper';
 import { extractProblemDetailsMessage } from '../../../../shared/utils/http-error.helper';
+import { LOOKUP_PAGE_SIZE } from '../../../../shared/utils/pagination.helper';
+import { EmployeesService } from '../../../employees/data-access/employees.service';
+import { EmployeeListItemDto } from '../../../employees/models/employee.models';
 import { HelpdeskService } from '../../data-access/helpdesk.service';
 import {
   GeneratedHrLetterDto,
@@ -56,6 +59,7 @@ type HelpdeskTab = 'tickets' | 'letters' | 'knowledge' | 'sla';
 })
 export class HelpdeskPageComponent implements OnInit {
   private readonly helpdeskService = inject(HelpdeskService);
+  private readonly employeesService = inject(EmployeesService);
   private readonly authSessionStore = inject(AuthSessionStore);
   private readonly appConfig = inject(APP_CONFIG);
   private readonly destroyRef = inject(DestroyRef);
@@ -73,6 +77,12 @@ export class HelpdeskPageComponent implements OnInit {
   readonly letters = signal<GeneratedHrLetterDto[]>([]);
   readonly articles = signal<KnowledgeArticleDto[]>([]);
   readonly slaPolicies = signal<HrSlaPolicyDto[]>([]);
+  readonly employees = signal<EmployeeListItemDto[]>([]);
+
+  readonly employeeOptions = computed<SelectDropdownOption[]>(() => [
+    { value: '', label: 'ตัวเอง (พนักงานที่เข้าสู่ระบบ)' },
+    ...this.employees().map((e) => ({ value: e.id, label: `${e.employeeCode} · ${e.firstName} ${e.lastName}` })),
+  ]);
 
   readonly pageSize = signal(this.appConfig.defaultPageSize);
   readonly ticketPage = signal(1);
@@ -258,6 +268,7 @@ export class HelpdeskPageComponent implements OnInit {
   });
 
   readonly letterForm = this.formBuilder.nonNullable.group({
+    employeeId: [''],
     letterType: ['EMPLOYMENT_VERIFICATION', [Validators.required]],
     purpose: ['', [Validators.required, Validators.maxLength(200)]],
     languageCode: ['TH', [Validators.required]],
@@ -479,11 +490,21 @@ export class HelpdeskPageComponent implements OnInit {
   openLetterDrawer(): void {
     this.drawerError.set(null);
     this.letterForm.reset({
+      employeeId: '',
       letterType: 'EMPLOYMENT_VERIFICATION',
       purpose: '',
       languageCode: 'TH',
       autoIssue: this.canManage(),
     });
+    if (this.canManage() && this.employees().length === 0 && this.authSessionStore.hasPermission('employee.read')) {
+      this.employeesService
+        .getEmployees({ page: 1, pageSize: LOOKUP_PAGE_SIZE })
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (res) => this.employees.set(res.items),
+          error: () => this.employees.set([]),
+        });
+    }
     this.isLetterDrawerOpen.set(true);
   }
 
@@ -500,7 +521,7 @@ export class HelpdeskPageComponent implements OnInit {
 
     this.helpdeskService
       .generateHrLetter({
-        employeeId: null,
+        employeeId: this.canManage() && raw.employeeId ? raw.employeeId : null,
         letterType: raw.letterType,
         purpose: raw.purpose.trim(),
         languageCode: raw.languageCode,

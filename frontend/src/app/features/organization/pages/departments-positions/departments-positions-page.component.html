@@ -220,76 +220,79 @@
   <app-slide-drawer
     [isOpen]="isDeptDrawerOpen()"
     [title]="editingDept() ? 'แก้ไขแผนก' : 'เพิ่มแผนกใหม่'"
+    size="sm"
     (closed)="isDeptDrawerOpen.set(false)"
   >
-    <form class="drawer-form" [formGroup]="deptForm" (ngSubmit)="submitDept()">
+    <form id="dept-form" class="drawer-form" [formGroup]="deptForm" (ngSubmit)="submitDept()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
       <app-form-field label="รหัสแผนก" forId="dept-code" [required]="true" [control]="deptForm.controls.code">
-        <input id="dept-code" type="text" class="form-control focus-ring" formControlName="code" />
+        <input id="dept-code" type="text" class="form-control font-mono focus-ring" formControlName="code" placeholder="เช่น ENG-CORE" />
       </app-form-field>
       <app-form-field label="ชื่อแผนก" forId="dept-name" [required]="true" [control]="deptForm.controls.name">
         <input id="dept-name" type="text" class="form-control focus-ring" formControlName="name" />
       </app-form-field>
       <app-form-field label="อยู่ภายใต้แผนกหลัก" forId="dept-parent" [control]="deptForm.controls.parentDepartmentId">
-        <app-select-dropdown inputId="dept-parent" ariaLabel="อยู่ภายใต้แผนกหลัก" [options]="parentDepartmentOptions()" formControlName="parentDepartmentId" />
+        <app-select-dropdown inputId="dept-parent" ariaLabel="อยู่ภายใต้แผนกหลัก" [searchable]="true" [options]="parentDepartmentOptions()" formControlName="parentDepartmentId" />
       </app-form-field>
       <app-form-field label="หัวหน้าแผนก" forId="dept-head" [control]="deptForm.controls.headEmployeeId">
-        <app-select-dropdown inputId="dept-head" ariaLabel="หัวหน้าแผนก" [options]="headEmployeeOptions()" formControlName="headEmployeeId" />
+        <app-select-dropdown inputId="dept-head" ariaLabel="หัวหน้าแผนก" [searchable]="true" [options]="headEmployeeOptions()" formControlName="headEmployeeId" />
       </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="isDeptDrawerOpen.set(false)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกแผนก</button>
-      </div>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="isDeptDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" form="dept-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกแผนก</button>
+    </div>
   </app-slide-drawer>
 
   <app-slide-drawer
     [isOpen]="isPosDrawerOpen()"
     [title]="editingPos() ? 'แก้ไขตำแหน่งงาน' : 'เพิ่มตำแหน่งงาน'"
+    size="sm"
     (closed)="isPosDrawerOpen.set(false)"
   >
-    <form class="drawer-form" [formGroup]="posForm" (ngSubmit)="submitPos()">
+    <form id="pos-form" class="drawer-form" [formGroup]="posForm" (ngSubmit)="submitPos()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
       <app-form-field label="รหัสตำแหน่ง" forId="pos-code" [required]="true" [control]="posForm.controls.code">
-        <input id="pos-code" type="text" class="form-control focus-ring" formControlName="code" />
+        <input id="pos-code" type="text" class="form-control font-mono focus-ring" formControlName="code" placeholder="เช่น SWE-SR" />
       </app-form-field>
       <app-form-field label="ชื่อตำแหน่งงาน" forId="pos-title" [required]="true" [control]="posForm.controls.title">
         <input id="pos-title" type="text" class="form-control focus-ring" formControlName="title" />
       </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="isPosDrawerOpen.set(false)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกตำแหน่ง</button>
-      </div>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="isPosDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" form="pos-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกตำแหน่ง</button>
+    </div>
   </app-slide-drawer>
 
   <app-slide-drawer
     [isOpen]="isGradeDrawerOpen()"
     [title]="editingGrade() ? 'แก้ไขระดับพนักงาน' : 'เพิ่มระดับพนักงาน'"
+    size="sm"
     (closed)="isGradeDrawerOpen.set(false)"
   >
-    <form class="drawer-form" [formGroup]="gradeForm" (ngSubmit)="submitGrade()">
+    <form id="grade-form" class="drawer-form" [formGroup]="gradeForm" (ngSubmit)="submitGrade()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
       <app-form-field label="รหัสระดับ" forId="grade-code" [required]="true" [control]="gradeForm.controls.code">
-        <input id="grade-code" type="text" class="form-control focus-ring" formControlName="code" />
+        <input id="grade-code" type="text" class="form-control font-mono focus-ring" formControlName="code" placeholder="เช่น L4" />
       </app-form-field>
-      <app-form-field label="ลำดับระดับ (ตัวเลข)" forId="grade-order" [required]="true" [control]="gradeForm.controls.levelOrder">
-        <input id="grade-order" type="number" min="1" class="form-control focus-ring" formControlName="levelOrder" />
+      <app-form-field label="ลำดับระดับ (ตัวเลข)" forId="grade-order" [required]="true" hint="เลขน้อยอยู่ระดับล่าง เลขมากอยู่ระดับสูง (เรียงจากน้อยไปมาก)" [control]="gradeForm.controls.levelOrder">
+        <input id="grade-order" type="number" min="1" class="form-control tabular-nums focus-ring" formControlName="levelOrder" />
       </app-form-field>
       <app-form-field label="ชื่อระดับพนักงาน" forId="grade-name" [required]="true" [control]="gradeForm.controls.name">
         <input id="grade-name" type="text" class="form-control focus-ring" formControlName="name" />
       </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="isGradeDrawerOpen.set(false)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกระดับ</button>
-      </div>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="isGradeDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" form="grade-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกระดับ</button>
+    </div>
   </app-slide-drawer>
 
   <app-confirm-dialog

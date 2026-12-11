@@ -147,48 +147,38 @@
     </div>
 
     @if (viewMode() === 'CARDS') {
-      <div class="m01-grid">
+      <div class="pr-grid">
         @for (slip of filteredPayslips(); track slip.id) {
-          <article class="m01-card">
-            <div class="m01-stage">
-              <svg class="m01-default-silhouette" aria-hidden="true" viewBox="0 0 120 120" fill="none">
-                <circle cx="60" cy="60" r="46" fill="currentColor" fill-opacity="0.1" />
-                <rect x="34" y="34" width="52" height="52" rx="8" stroke="currentColor" stroke-width="4" />
-                <path d="M46 50h28M46 62h28M46 74h18" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
-              </svg>
+          <article class="surface-card pr-card">
+            <div class="pr-card-top">
+              <span class="font-mono tabular-nums pr-code">{{ slip.employeeCode }}</span>
+              <app-status-indicator
+                [label]="slip.isLocked ? 'ล็อกแล้ว' : 'รอตรวจสอบ'"
+                [tone]="slip.isLocked ? 'success' : 'warning'"
+              />
             </div>
-            <div class="m01-body">
-              <div class="m01-stage-top">
-                <span class="m01-stage-code font-mono tabular-nums">{{ slip.employeeCode }}</span>
-                <app-status-indicator
-                  [label]="slip.isLocked ? 'ล็อกแล้ว' : 'รอตรวจสอบ'"
-                  [tone]="slip.isLocked ? 'success' : 'warning'"
-                />
+            <div class="pr-card-head">
+              <h3 class="pr-card-title">{{ slip.employeeName }}</h3>
+              <span class="pr-net-label">ยอดรับสุทธิ (Net Pay)</span>
+              <strong class="pr-net-hero tabular-nums">{{ formatMoney(slip.netPay) }}</strong>
+            </div>
+            <div class="pr-meta-box">
+              <div class="m01-meta-row">
+                <span class="m01-meta-key">รายได้รวม</span>
+                <span class="m01-meta-val tabular-nums">{{ formatMoney(slip.grossIncome) }}</span>
               </div>
-              <div class="m01-head">
-                <h3 class="m01-title">{{ slip.employeeName }}</h3>
-                <p class="m01-subtitle tabular-nums">รับสุทธิ {{ formatMoney(slip.netPay) }}</p>
+              <div class="m01-meta-row">
+                <span class="m01-meta-key">ประกันสังคม</span>
+                <span class="m01-meta-val tabular-nums">{{ formatMoney(slip.ssoEmployeeAmount) }}</span>
               </div>
-              <div class="m01-meta-list">
-                <div class="m01-meta-row">
-                  <span class="m01-meta-key">รายได้รวม</span>
-                  <span class="m01-meta-val tabular-nums">{{ formatMoney(slip.grossIncome) }}</span>
-                </div>
-                <div class="m01-meta-row">
-                  <span class="m01-meta-key">ประกันสังคม</span>
-                  <span class="m01-meta-val tabular-nums">{{ formatMoney(slip.ssoEmployeeAmount) }}</span>
-                </div>
-                <div class="m01-meta-row">
-                  <span class="m01-meta-key">ภาษี ภ.ง.ด.1</span>
-                  <span class="m01-meta-val tabular-nums">{{ formatMoney(slip.withholdingTaxAmount) }}</span>
-                </div>
-              </div>
-              <div class="m01-actions">
-                <button type="button" class="btn-secondary focus-ring m01-cta-full" (click)="selectedPayslip.set(slip)">
-                  ดูรายละเอียดรายการ →
-                </button>
+              <div class="m01-meta-row">
+                <span class="m01-meta-key">ภาษี ภ.ง.ด.1</span>
+                <span class="m01-meta-val tabular-nums">{{ formatMoney(slip.withholdingTaxAmount) }}</span>
               </div>
             </div>
+            <button type="button" class="btn-secondary focus-ring pr-cta" (click)="selectedPayslip.set(slip)">
+              ดูรายละเอียดสลิป →
+            </button>
           </article>
         }
       </div>
@@ -234,23 +224,49 @@
   <app-slide-drawer
     [isOpen]="selectedPayslip() !== null"
     [title]="'รายละเอียดสลิป · ' + (selectedPayslip()?.employeeName ?? '')"
-    [subtitle]="selectedPayslip()?.employeeCode ?? null"
+    [subtitle]="selectedPayslip() ? selectedPayslip()!.employeeCode + ' · งวด ' + selectedPayslip()!.periodCode : null"
+    size="lg"
     (closed)="selectedPayslip.set(null)"
   >
     @if (selectedPayslip(); as slip) {
       <div class="drawer-form">
-        @for (item of slip.items; track item.id) {
+        <div class="detail-grid">
           <div class="detail-item">
-            <span class="detail-label">{{ item.componentName }}</span>
-            <span class="detail-value tabular-nums">{{ formatMoney(item.amount) }}</span>
+            <span class="detail-label">รายได้รวม (Gross)</span>
+            <span class="detail-value tabular-nums">{{ formatMoney(slip.grossIncome) }}</span>
           </div>
-        }
+          <div class="detail-item">
+            <span class="detail-label">รายการหักรวม</span>
+            <span class="detail-value tabular-nums">{{ formatMoney(slip.totalDeductions) }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">ประกันสังคม (SSO)</span>
+            <span class="detail-value tabular-nums">{{ formatMoney(slip.ssoEmployeeAmount) }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">ภาษีหัก ณ ที่จ่าย</span>
+            <span class="detail-value tabular-nums">{{ formatMoney(slip.withholdingTaxAmount) }}</span>
+          </div>
+        </div>
         <div class="surface-card kpi-card">
-          <span class="kpi-label">ยอดรับสุทธิ</span>
+          <span class="kpi-label">ยอดรับสุทธิ (Net Pay) · {{ slip.isLocked ? 'ล็อกงวดแล้ว' : 'รอตรวจสอบ' }}</span>
           <strong class="kpi-value tabular-nums">{{ formatMoney(slip.netPay) }}</strong>
+        </div>
+        <div class="kv-list">
+          @for (item of slip.items; track item.id) {
+            <div class="kv-row">
+              <span class="kv-label">{{ item.componentName }}</span>
+              <span class="kv-value tabular-nums">{{ formatMoney(item.amount) }}</span>
+            </div>
+          } @empty {
+            <p class="text-muted">ไม่มีรายการย่อยในสลิปงวดนี้</p>
+          }
         </div>
       </div>
     }
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="selectedPayslip.set(null)">ปิด</button>
+    </div>
   </app-slide-drawer>
 
   <app-confirm-dialog

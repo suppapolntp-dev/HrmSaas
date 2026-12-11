@@ -35,16 +35,18 @@
           </button>
         </div>
 
-        <div class="org-zoom-pill" role="group" aria-label="ซูมผังองค์กร">
-          <button type="button" class="zoom-btn focus-ring" (click)="zoomOut()" aria-label="ซูมออก">−</button>
-          <button type="button" class="zoom-val tabular-nums focus-ring" (click)="resetZoom()">{{ zoomPercent() }}%</button>
-          <button type="button" class="zoom-btn focus-ring" (click)="zoomIn()" aria-label="ซูมเข้า">+</button>
-        </div>
-
         <button type="button" class="btn-primary org-cta-btn focus-ring" (click)="addRootDepartment.emit()">
           + เพิ่มแผนก
         </button>
       </div>
+    </div>
+
+    <div class="org-canvas-hint" aria-hidden="true">ลากเพื่อเลื่อนผัง · เลื่อนเมาส์เพื่อซูม</div>
+
+    <div class="org-bottom-zoom" role="group" aria-label="ซูมผังองค์กร">
+      <button type="button" class="zoom-btn focus-ring" (click)="zoomOut()" aria-label="ซูมออก">−</button>
+      <button type="button" class="zoom-val tabular-nums focus-ring" (click)="resetZoom()">{{ zoomPercent() }}%</button>
+      <button type="button" class="zoom-btn focus-ring" (click)="zoomIn()" aria-label="ซูมเข้า">+</button>
     </div>
 
     <div
@@ -90,12 +92,13 @@
       }
 
       <div class="org-node-wrap">
-        <div class="org-node-card">
-          <div class="org-node-avatar" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-              <circle cx="12" cy="8.5" r="3.5" />
-              <path d="M5.5 19.5c.8-3.4 3.4-5.2 6.5-5.2s5.7 1.8 6.5 5.2Z" />
-            </svg>
+        <div class="org-node-card" [class.has-toggle]="getNodeChildCount(node) > 0">
+          <div class="org-node-avatar is-dept" aria-hidden="true">
+            @if (getHeadEmployee(node.headEmployeeId); as head) {
+              <span>{{ getInitials(head.firstName, head.lastName) }}</span>
+            } @else {
+              <span>{{ getDeptInitials(node.name) }}</span>
+            }
             <span class="org-online-dot"></span>
           </div>
 
@@ -144,21 +147,19 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
               </svg>
             </button>
-            @if (node.children.length > 0 || getDirectEmployees(node.id).length > 0) {
-              <button
-                type="button"
-                class="node-action-btn focus-ring"
-                [attr.aria-expanded]="isExpanded(node.id)"
-                title="ย่อ/ขยาย"
-                aria-label="ย่อ/ขยายแผนก"
-                (click)="toggleNode(node.id)"
-              >
-                <svg class="expand-chevron" [class.is-expanded]="isExpanded(node.id)" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
-                </svg>
-              </button>
-            }
           </div>
+
+          @if (getNodeChildCount(node) > 0) {
+            <button
+              type="button"
+              class="org-stem-toggle focus-ring tabular-nums"
+              [attr.aria-expanded]="isExpanded(node.id)"
+              [title]="isExpanded(node.id) ? 'ยุบแผนก' : 'ขยายแผนก'"
+              (click)="toggleNode(node.id)"
+            >
+              <span>{{ isExpanded(node.id) ? '−' : '+' + getNodeChildCount(node) }}</span>
+            </button>
+          }
         </div>
 
         @if (isExpanded(node.id) && (getDirectEmployees(node.id).length > 0 || (depth >= 2 && node.children.length > 0))) {
@@ -168,10 +169,7 @@
                 <span class="org-arrow-right" aria-hidden="true"></span>
                 <button type="button" class="org-emp-card focus-ring" (click)="viewEmployee.emit(emp.id)">
                   <span class="org-node-avatar is-sm" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
-                      <circle cx="12" cy="8.5" r="3.5" />
-                      <path d="M5.5 19.5c.8-3.4 3.4-5.2 6.5-5.2s5.7 1.8 6.5 5.2Z" />
-                    </svg>
+                    <span>{{ getInitials(emp.firstName, emp.lastName) }}</span>
                     <span class="org-online-dot"></span>
                   </span>
                   <span class="org-node-copy">

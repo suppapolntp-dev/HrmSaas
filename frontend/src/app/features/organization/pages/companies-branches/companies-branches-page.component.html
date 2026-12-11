@@ -8,13 +8,14 @@
     <div class="header-actions">
       @if (activeTab() === 'COMPANIES') {
         <button type="button" class="btn-primary focus-ring" (click)="openCompanyDrawer(null)">
-          เพิ่มบริษัทในเครือ
+          + เพิ่มบริษัทในเครือ
         </button>
       } @else {
         <button type="button" class="btn-primary focus-ring" (click)="openBranchDrawer(null)">
-          เพิ่มสาขาใหม่
+          + เพิ่มสาขาใหม่
         </button>
       }
+      <button type="button" class="btn-secondary focus-ring" (click)="loadData()">รีเฟรช</button>
     </div>
   </header>
 
@@ -25,74 +26,71 @@
     </div>
   }
 
-  <div class="nav-strip-row">
-    <nav class="org-tabs" aria-label="สลับข้อมูลบริษัทและสาขา">
-      <button
-        type="button"
-        class="org-tab focus-ring"
-        [class.is-active]="activeTab() === 'COMPANIES'"
-        (click)="activeTab.set('COMPANIES'); page.set(1)"
-      >
-        บริษัทในเครือ ({{ companies().length }})
-      </button>
-      <button
-        type="button"
-        class="org-tab focus-ring"
-        [class.is-active]="activeTab() === 'BRANCHES'"
-        (click)="activeTab.set('BRANCHES'); page.set(1)"
-      >
-        สาขาและพิกัด GPS ({{ branches().length }})
-      </button>
-    </nav>
+  @if (!isLoading() && !errorMessage()) {
+    <section class="ux-kpi-grid-4" aria-label="สรุปโครงสร้างบริษัทและสาขา">
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head"><span class="ux-kpi-label">บริษัทในเครือ</span></div>
+          <span class="ux-kpi-tag">Entities</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ companies().length }}</strong>
+          <span class="ux-kpi-sub">นิติบุคคลที่ลงทะเบียน</span>
+        </div>
+      </article>
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head"><span class="ux-kpi-label">สาขาปฏิบัติการ</span></div>
+          <span class="ux-kpi-tag">Branches</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ branches().length }}</strong>
+          <span class="ux-kpi-sub">จุดลงเวลาที่เปิดใช้งาน</span>
+        </div>
+      </article>
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head"><span class="ux-kpi-label">สาขาคุม IP Whitelist</span></div>
+          <span class="ux-kpi-tag">Security</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ branchesWithIpCount() }}</strong>
+          <span class="ux-kpi-sub tabular-nums">จากทั้งหมด {{ branches().length }} สาขา</span>
+        </div>
+      </article>
+      <article class="ux-kpi-card">
+        <div class="ux-kpi-top">
+          <div class="ux-kpi-head"><span class="ux-kpi-label">รัศมี GPS เฉลี่ย</span></div>
+          <span class="ux-kpi-tag">Geofence</span>
+        </div>
+        <div class="ux-kpi-body">
+          <strong class="ux-kpi-val tabular-nums">{{ averageGeofenceMeters() }} ม.</strong>
+          <span class="ux-kpi-sub">ขอบเขตลงเวลาเฉลี่ยต่อสาขา</span>
+        </div>
+      </article>
+    </section>
+  }
 
-    @if (activeTab() === 'COMPANIES') {
-      <div class="view-mode-switch" role="group" aria-label="เลือกรูปแบบการแสดงผลบริษัท">
-        <button
-          type="button"
-          class="view-mode-btn focus-ring"
-          [class.is-active]="companyViewMode() === 'CARDS'"
-          (click)="companyViewMode.set('CARDS')"
-        >
-          การ์ด
-        </button>
-        <button
-          type="button"
-          class="view-mode-btn focus-ring"
-          [class.is-active]="companyViewMode() === 'TABLE'"
-          (click)="companyViewMode.set('TABLE')"
-        >
-          ตาราง
-        </button>
-      </div>
-    } @else {
-      <div class="view-mode-switch" role="group" aria-label="เลือกรูปแบบการแสดงผลสาขา">
-        <button
-          type="button"
-          class="view-mode-btn focus-ring"
-          [class.is-active]="branchViewMode() === 'CARDS'"
-          (click)="branchViewMode.set('CARDS')"
-        >
-          การ์ด
-        </button>
-        <button
-          type="button"
-          class="view-mode-btn focus-ring"
-          [class.is-active]="branchViewMode() === 'MAP'"
-          (click)="branchViewMode.set('MAP')"
-        >
-          แผนที่สาขา
-        </button>
-        <button
-          type="button"
-          class="view-mode-btn focus-ring"
-          [class.is-active]="branchViewMode() === 'TABLE'"
-          (click)="branchViewMode.set('TABLE')"
-        >
-          ตาราง
-        </button>
-      </div>
-    }
-  </div>
+  <nav class="ux-tabs has-divider" role="tablist" aria-label="สลับข้อมูลบริษัทและสาขา">
+    <button
+      type="button"
+      role="tab"
+      class="ux-tab focus-ring"
+      [class.is-active]="activeTab() === 'COMPANIES'"
+      (click)="activeTab.set('COMPANIES'); page.set(1)"
+    >
+      บริษัทในเครือ <span class="ux-tab-count tabular-nums">({{ companies().length }})</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="ux-tab focus-ring"
+      [class.is-active]="activeTab() === 'BRANCHES'"
+      (click)="activeTab.set('BRANCHES'); page.set(1)"
+    >
+      สาขาและพิกัด GPS <span class="ux-tab-count tabular-nums">({{ branches().length }})</span>
+    </button>
+  </nav>
 
   <app-state-container
     [isLoading]="isLoading()"
@@ -104,6 +102,37 @@
     [skeletonRows]="5"
     (retry)="loadData()"
   >
+    <div class="org-toolbar">
+      @if (activeTab() === 'COMPANIES') {
+        <input
+          type="search"
+          class="filter-input org-search focus-ring"
+          placeholder="ค้นหารหัส ชื่อนิติบุคคล หรือเลขผู้เสียภาษี..."
+          [value]="companySearch()"
+          (input)="companySearch.set($any($event.target).value); page.set(1)"
+          aria-label="ค้นหาบริษัท"
+        />
+        <div class="view-mode-switch" role="group" aria-label="เลือกรูปแบบการแสดงผลบริษัท">
+          <button type="button" class="view-mode-btn focus-ring" [class.is-active]="companyViewMode() === 'CARDS'" (click)="companyViewMode.set('CARDS')">การ์ด</button>
+          <button type="button" class="view-mode-btn focus-ring" [class.is-active]="companyViewMode() === 'TABLE'" (click)="companyViewMode.set('TABLE')">ตาราง</button>
+        </div>
+      } @else {
+        <input
+          type="search"
+          class="filter-input org-search focus-ring"
+          placeholder="ค้นหารหัสหรือชื่อสาขา..."
+          [value]="branchSearch()"
+          (input)="branchSearch.set($any($event.target).value); page.set(1)"
+          aria-label="ค้นหาสาขา"
+        />
+        <div class="view-mode-switch" role="group" aria-label="เลือกรูปแบบการแสดงผลสาขา">
+          <button type="button" class="view-mode-btn focus-ring" [class.is-active]="branchViewMode() === 'CARDS'" (click)="branchViewMode.set('CARDS')">การ์ด</button>
+          <button type="button" class="view-mode-btn focus-ring" [class.is-active]="branchViewMode() === 'MAP'" (click)="branchViewMode.set('MAP')">แผนที่สาขา</button>
+          <button type="button" class="view-mode-btn focus-ring" [class.is-active]="branchViewMode() === 'TABLE'" (click)="branchViewMode.set('TABLE')">ตาราง</button>
+        </div>
+      }
+    </div>
+
     @if (activeTab() === 'COMPANIES') {
       @if (companyViewMode() === 'CARDS') {
         <div class="org-card-grid">
@@ -112,54 +141,39 @@
               <div class="m01-stage">
                 <img class="m01-media" src="media/company-hq.jpg" alt="" aria-hidden="true" />
               </div>
-
               <div class="m01-body">
                 <div class="m01-stage-top">
-                  <span class="org-tag">{{ company.baseCurrency }}</span>
-                  <span class="m01-stage-code tabular-nums">{{ company.code }}</span>
+                  <span class="font-mono org-currency">{{ company.baseCurrency }}</span>
+                  <span class="m01-stage-code font-mono tabular-nums">{{ company.code }}</span>
                 </div>
                 <div class="m01-head">
                   <h3 class="m01-title">{{ company.legalName }}</h3>
                   <p class="m01-subtitle">นิติบุคคลในเครือ</p>
                 </div>
-
                 <div class="m01-meta-list">
                   <div class="m01-meta-row">
-                    <span class="m01-meta-key">
-                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2V3Z" />
-                        <path stroke-linecap="round" d="M9 9h6M9 13h4" />
-                      </svg>
-                      <span>เลขผู้เสียภาษี</span>
-                    </span>
+                    <span class="m01-meta-key">เลขผู้เสียภาษี</span>
                     <span class="m01-meta-val font-mono tabular-nums">{{ company.taxId }}</span>
                   </div>
                   <div class="m01-meta-row">
-                    <span class="m01-meta-key">
-                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3 4 6v6c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V6l-8-3Z" />
-                      </svg>
-                      <span>รหัสประกันสังคม</span>
-                    </span>
+                    <span class="m01-meta-key">รหัสประกันสังคม</span>
                     <span class="m01-meta-val font-mono tabular-nums">{{ company.ssoEmployerCode }}</span>
                   </div>
                 </div>
-
                 <div class="m01-actions">
                   <button type="button" class="btn-secondary focus-ring m01-cta-full" (click)="openCompanyDrawer(company)">
-                    แก้ไขข้อมูล ›
+                    แก้ไขข้อมูลบริษัท
                   </button>
                 </div>
               </div>
             </article>
+          } @empty {
+            <div class="surface-card org-empty-filter">ไม่พบบริษัทที่ตรงกับคำค้นหา</div>
           }
         </div>
       } @else {
         <app-data-table
           title="รายชื่อบริษัทในเครือ"
-          [searchable]="true"
-          searchPlaceholder="ค้นหารหัส ชื่อบริษัท หรือเลขผู้เสียภาษี..."
-          [searchQuery]="companySearch()"
           [columns]="companyColumns"
           [rows]="filteredCompanies()"
           [actions]="companyActions"
@@ -167,7 +181,6 @@
           [page]="page()"
           [pageSize]="pageSize()"
           [totalCount]="filteredCompanies().length"
-          (searchChange)="companySearch.set($event); page.set(1)"
           (pageChange)="page.set($event)"
           (pageSizeChange)="pageSize.set($event); page.set(1)"
         />
@@ -180,47 +193,34 @@
               <div class="m01-stage">
                 <img class="m01-media" src="media/branch-office.jpg" alt="" aria-hidden="true" />
               </div>
-
               <div class="m01-body">
                 <div class="m01-stage-top">
-                  <span class="org-tag tabular-nums">รัศมี {{ branch.geofenceRadiusMeters }} ม.</span>
-                  <span class="m01-stage-code tabular-nums">{{ branch.code }}</span>
+                  <span class="org-radius tabular-nums">รัศมี {{ branch.geofenceRadiusMeters }} ม.</span>
+                  <span class="m01-stage-code font-mono tabular-nums">{{ branch.code }}</span>
                 </div>
                 <div class="m01-head">
                   <h3 class="m01-title">{{ branch.name }}</h3>
-                  <p class="m01-subtitle">สาขาปฏิบัติการ · {{ branch.timezone }}</p>
+                  <p class="m01-subtitle font-mono">{{ branch.timezone }}</p>
                 </div>
-
                 <div class="m01-meta-list">
                   <div class="m01-meta-row">
-                    <span class="m01-meta-key">
-                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z" />
-                        <circle cx="12" cy="11" r="2" />
-                      </svg>
-                      <span>พิกัด GPS</span>
-                    </span>
+                    <span class="m01-meta-key">พิกัด GPS</span>
                     <span class="m01-meta-val font-mono tabular-nums">{{ branch.latitude }}, {{ branch.longitude }}</span>
                   </div>
                   <div class="m01-meta-row">
-                    <span class="m01-meta-key">
-                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                        <rect x="3" y="4" width="18" height="16" rx="2" />
-                        <path stroke-linecap="round" d="M7 10h10M7 14h6" />
-                      </svg>
-                      <span>IP Whitelist</span>
-                    </span>
+                    <span class="m01-meta-key">IP Whitelist</span>
                     <span class="m01-meta-val font-mono tabular-nums">{{ branch.allowedIps.length }} รายการ</span>
                   </div>
                 </div>
-
                 <div class="m01-actions">
                   <button type="button" class="btn-secondary focus-ring m01-cta-full" (click)="openBranchDrawer(branch)">
-                    ตั้งค่าสาขา ›
+                    ตั้งค่าพิกัด GPS / IP
                   </button>
                 </div>
               </div>
             </article>
+          } @empty {
+            <div class="surface-card org-empty-filter">ไม่พบสาขาที่ตรงกับคำค้นหา</div>
           }
         </div>
       } @else if (branchViewMode() === 'MAP') {
@@ -233,9 +233,6 @@
       } @else {
         <app-data-table
           title="สาขาและขอบเขตการลงเวลา"
-          [searchable]="true"
-          searchPlaceholder="ค้นหารหัสหรือชื่อสาขา..."
-          [searchQuery]="branchSearch()"
           [columns]="branchColumns"
           [rows]="filteredBranches()"
           [actions]="branchActions"
@@ -244,11 +241,9 @@
           [pageSize]="pageSize()"
           [totalCount]="filteredBranches().length"
           [cellTemplates]="{ allowedIps: ipsCell }"
-          (searchChange)="branchSearch.set($event); page.set(1)"
           (pageChange)="page.set($event)"
           (pageSizeChange)="pageSize.set($event); page.set(1)"
         />
-
         <ng-template #ipsCell let-row>
           <span class="font-mono">{{ formatAllowedIps(row.allowedIps) }}</span>
         </ng-template>
@@ -259,34 +254,35 @@
   <app-slide-drawer
     [isOpen]="isCompanyDrawerOpen()"
     [title]="editingCompany() ? 'แก้ไขข้อมูลบริษัท' : 'เพิ่มบริษัทในเครือ'"
+    size="sm"
     (closed)="isCompanyDrawerOpen.set(false)"
   >
-    <form class="drawer-form" [formGroup]="companyForm" (ngSubmit)="submitCompany()">
+    <form id="company-form" class="drawer-form" [formGroup]="companyForm" (ngSubmit)="submitCompany()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
       <app-form-field label="รหัสบริษัท" forId="comp-code" [required]="true" [control]="companyForm.controls.code">
-        <input id="comp-code" type="text" class="form-control focus-ring" formControlName="code" />
+        <input id="comp-code" type="text" maxlength="32" class="form-control font-mono focus-ring" formControlName="code" placeholder="เช่น ACME-TH" />
       </app-form-field>
       <app-form-field label="ชื่อนิติบุคคล" forId="comp-name" [required]="true" [control]="companyForm.controls.legalName">
         <input id="comp-name" type="text" class="form-control focus-ring" formControlName="legalName" />
       </app-form-field>
       <div class="form-grid-2">
-        <app-form-field label="เลขประจำตัวผู้เสียภาษี" forId="comp-tax" [required]="true" [control]="companyForm.controls.taxId">
-          <input id="comp-tax" type="text" class="form-control focus-ring" formControlName="taxId" />
+        <app-form-field label="เลขประจำตัวผู้เสียภาษี" forId="comp-tax" [required]="true" hint="สูงสุด 20 หลัก" [control]="companyForm.controls.taxId">
+          <input id="comp-tax" type="text" maxlength="20" class="form-control font-mono tabular-nums focus-ring" formControlName="taxId" />
         </app-form-field>
-        <app-form-field label="รหัสประกันสังคมนายจ้าง" forId="comp-sso" [required]="true" [control]="companyForm.controls.ssoEmployerCode">
-          <input id="comp-sso" type="text" class="form-control focus-ring" formControlName="ssoEmployerCode" />
+        <app-form-field label="รหัสประกันสังคมนายจ้าง" forId="comp-sso" [required]="true" hint="สูงสุด 30 หลัก" [control]="companyForm.controls.ssoEmployerCode">
+          <input id="comp-sso" type="text" maxlength="30" class="form-control font-mono tabular-nums focus-ring" formControlName="ssoEmployerCode" />
         </app-form-field>
       </div>
-      <app-form-field label="สกุลเงินหลัก" forId="comp-cur" [required]="true" [control]="companyForm.controls.baseCurrency">
-        <input id="comp-cur" type="text" class="form-control focus-ring" formControlName="baseCurrency" />
+      <app-form-field label="สกุลเงินหลัก" forId="comp-cur" [required]="true" hint="รหัส ISO 3 ตัวอักษร เช่น THB, USD" [control]="companyForm.controls.baseCurrency">
+        <input id="comp-cur" type="text" maxlength="3" class="form-control font-mono focus-ring" formControlName="baseCurrency" placeholder="THB" />
       </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="isCompanyDrawerOpen.set(false)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกข้อมูล</button>
-      </div>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="isCompanyDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" form="company-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกข้อมูล</button>
+    </div>
   </app-slide-drawer>
 
   <app-slide-drawer
@@ -294,16 +290,16 @@
     [title]="editingBranch() ? 'ตั้งค่า GPS และ IP สาขา' : 'เพิ่มสาขาใหม่'"
     (closed)="isBranchDrawerOpen.set(false)"
   >
-    <form class="drawer-form" [formGroup]="branchForm" (ngSubmit)="submitBranch()">
+    <form id="branch-form" class="drawer-form" [formGroup]="branchForm" (ngSubmit)="submitBranch()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
       <div class="form-grid-2">
         <app-form-field label="รหัสสาขา" forId="br-code" [required]="true" [control]="branchForm.controls.code">
-          <input id="br-code" type="text" class="form-control focus-ring" formControlName="code" />
+          <input id="br-code" type="text" maxlength="32" class="form-control font-mono focus-ring" formControlName="code" placeholder="เช่น BKK-HQ" />
         </app-form-field>
-        <app-form-field label="Timezone" forId="br-tz" [required]="true" [control]="branchForm.controls.timezone">
-          <input id="br-tz" type="text" class="form-control focus-ring" formControlName="timezone" />
+        <app-form-field label="Timezone" forId="br-tz" [required]="true" hint="IANA เช่น Asia/Bangkok" [control]="branchForm.controls.timezone">
+          <input id="br-tz" type="text" class="form-control font-mono focus-ring" formControlName="timezone" placeholder="Asia/Bangkok" />
         </app-form-field>
       </div>
       <app-form-field label="ชื่อสาขา" forId="br-name" [required]="true" [control]="branchForm.controls.name">
@@ -321,12 +317,12 @@
         <input id="br-rad" type="number" class="form-control focus-ring" formControlName="geofenceRadiusMeters" />
       </app-form-field>
       <app-form-field label="IP Whitelist" forId="br-ips" hint="คั่นหลาย IP ด้วยเครื่องหมายจุลภาค (,)" [control]="branchForm.controls.allowedIpsText">
-        <input id="br-ips" type="text" class="form-control focus-ring" formControlName="allowedIpsText" placeholder="203.0.113.10, 10.0.0.0/24" />
+        <input id="br-ips" type="text" class="form-control font-mono focus-ring" formControlName="allowedIpsText" placeholder="203.0.113.10, 10.0.0.0/24" />
       </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="isBranchDrawerOpen.set(false)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกข้อมูลสาขา</button>
-      </div>
     </form>
+    <div slot-footer class="drawer-footer-actions">
+      <button type="button" class="btn-secondary focus-ring" (click)="isBranchDrawerOpen.set(false)">ยกเลิก</button>
+      <button type="submit" form="branch-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกข้อมูลสาขา</button>
+    </div>
   </app-slide-drawer>
 </div>

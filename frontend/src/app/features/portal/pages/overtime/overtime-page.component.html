@@ -209,46 +209,49 @@
           </div>
         </div>
 
-        <label class="comment-field" for="ot-decision-comment">
-          <span class="comment-label">หมายเหตุการพิจารณา (ถ้ามี)</span>
-          <textarea
-            id="ot-decision-comment"
-            rows="3"
-            class="form-control focus-ring"
-            [value]="decisionComment()"
-            (input)="onDecisionCommentInput($event)"
-            placeholder="ระบุเหตุผลในการอนุมัติหรือปฏิเสธ..."
-          ></textarea>
-        </label>
-
-        <div class="drawer-actions">
+        <div class="drawer-form">
+          <label class="comment-field" for="ot-decision-comment">
+            <span class="comment-label">หมายเหตุการพิจารณา (ถ้ามี)</span>
+            <textarea
+              id="ot-decision-comment"
+              rows="3"
+              class="form-control focus-ring"
+              [value]="decisionComment()"
+              (input)="onDecisionCommentInput($event)"
+              placeholder="ระบุเหตุผลในการอนุมัติหรือปฏิเสธ..."
+            ></textarea>
+          </label>
+        </div>
+      </div>
+    }
+    @if (reviewTarget(); as target) {
+      <div slot-footer class="drawer-footer-actions">
+        <button
+          type="button"
+          class="btn-secondary focus-ring"
+          (click)="closeReviewDrawer()"
+          [disabled]="isDeciding()"
+        >
+          ปิด
+        </button>
+        @if (target.status === 'PENDING') {
           <button
             type="button"
-            class="btn-secondary focus-ring"
-            (click)="closeReviewDrawer()"
+            class="btn-danger focus-ring"
             [disabled]="isDeciding()"
+            (click)="submitDecision('REJECT')"
           >
-            ปิด
+            ปฏิเสธคำขอ
           </button>
-          @if (target.status === 'PENDING') {
-            <button
-              type="button"
-              class="btn-danger focus-ring"
-              [disabled]="isDeciding()"
-              (click)="submitDecision('REJECT')"
-            >
-              ปฏิเสธคำขอ
-            </button>
-            <button
-              type="button"
-              class="btn-primary focus-ring"
-              [disabled]="isDeciding()"
-              (click)="submitDecision('APPROVE')"
-            >
-              @if (isDeciding()) { กำลังบันทึก... } @else { อนุมัติคำขอ }
-            </button>
-          }
-        </div>
+          <button
+            type="button"
+            class="btn-primary focus-ring"
+            [disabled]="isDeciding()"
+            (click)="submitDecision('APPROVE')"
+          >
+            @if (isDeciding()) { กำลังบันทึก... } @else { อนุมัติคำขอ }
+          </button>
+        }
       </div>
     }
   </app-slide-drawer>

@@ -261,12 +261,14 @@
     </div>
   </app-state-container>
 
-  <app-slide-drawer
+  <app-modal-dialog
     [isOpen]="isCreateDrawerOpen()"
+    size="sm"
     title="สร้างบทบาทใหม่"
+    subtitle="สร้างบทบาทแล้วกำหนดสิทธิ์ในตารางด้านหลังได้ทันที"
     (closed)="isCreateDrawerOpen.set(false)"
   >
-    <form class="drawer-form" [formGroup]="createRoleForm" (ngSubmit)="submitCreateRole()">
+    <form id="create-role-form" class="drawer-form" [formGroup]="createRoleForm" (ngSubmit)="submitCreateRole()">
       @if (createError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
@@ -276,10 +278,11 @@
       <app-form-field label="ชื่อบทบาท" forId="rb-name" [required]="true" [control]="createRoleForm.controls.name">
         <input id="rb-name" type="text" class="form-control focus-ring" formControlName="name" />
       </app-form-field>
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="isCreateDrawerOpen.set(false)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isCreating()">สร้างบทบาท</button>
-      </div>
     </form>
-  </app-slide-drawer>
+
+    <button slot-footer type="button" class="btn-secondary focus-ring" (click)="isCreateDrawerOpen.set(false)">ยกเลิก</button>
+    <button slot-footer type="submit" form="create-role-form" class="btn-primary focus-ring" [disabled]="isCreating()">
+      {{ isCreating() ? 'กำลังบันทึก...' : 'สร้างบทบาท' }}
+    </button>
+  </app-modal-dialog>
 </div>

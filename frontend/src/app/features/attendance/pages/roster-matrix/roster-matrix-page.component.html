@@ -111,13 +111,14 @@
     </div>
   </app-state-container>
 
-  <app-slide-drawer
+  <app-modal-dialog
     [isOpen]="isDrawerOpen()"
+    size="sm"
     title="จัดตารางกะแบบกลุ่ม"
     [subtitle]="'กำหนดให้พนักงานที่เลือก ' + selectedEmployeeIds().length + ' คน'"
     (closed)="isDrawerOpen.set(false)"
   >
-    <form class="drawer-form" [formGroup]="bulkForm" (ngSubmit)="submitBulkAssign()">
+    <form id="roster-bulk-form" class="drawer-form" [formGroup]="bulkForm" (ngSubmit)="submitBulkAssign()">
       @if (formError(); as errMsg) {
         <div class="feedback-banner is-error" role="alert">{{ errMsg }}</div>
       }
@@ -137,10 +138,11 @@
           <app-select-dropdown inputId="rm-shift" ariaLabel="กะงาน" [options]="shiftOptions()" formControlName="shiftDefinitionId" />
         </app-form-field>
       }
-      <div class="drawer-actions">
-        <button type="button" class="btn-secondary focus-ring" (click)="isDrawerOpen.set(false)">ยกเลิก</button>
-        <button type="submit" class="btn-primary focus-ring" [disabled]="isSubmitting()">บันทึกตารางกะ</button>
-      </div>
     </form>
-  </app-slide-drawer>
+
+    <button slot-footer type="button" class="btn-secondary focus-ring" (click)="isDrawerOpen.set(false)">ยกเลิก</button>
+    <button slot-footer type="submit" form="roster-bulk-form" class="btn-primary focus-ring" [disabled]="isSubmitting()">
+      {{ isSubmitting() ? 'กำลังบันทึก...' : 'บันทึกตารางกะ' }}
+    </button>
+  </app-modal-dialog>
 </div>

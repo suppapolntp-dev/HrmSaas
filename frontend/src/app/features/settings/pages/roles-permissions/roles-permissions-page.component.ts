@@ -14,7 +14,7 @@ import { forkJoin } from 'rxjs';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ProblemDetails } from '../../../../shared/models/api-response.model';
 import { FormFieldComponent } from '../../../../shared/ui/form-field/form-field.component';
-import { SlideDrawerComponent } from '../../../../shared/ui/slide-drawer/slide-drawer.component';
+import { ModalDialogComponent } from '../../../../shared/ui/modal-dialog/modal-dialog.component';
 import { StateContainerComponent } from '../../../../shared/ui/state-container/state-container.component';
 import { applyProblemDetailsErrors } from '../../../../shared/utils/form-error.helper';
 import { extractProblemDetailsMessage } from '../../../../shared/utils/http-error.helper';
@@ -29,7 +29,7 @@ interface PermissionGroup {
 @Component({
   selector: 'app-roles-permissions-page',
   standalone: true,
-  imports: [ReactiveFormsModule, StateContainerComponent, SlideDrawerComponent, FormFieldComponent],
+  imports: [ReactiveFormsModule, StateContainerComponent, ModalDialogComponent, FormFieldComponent],
   templateUrl: './roles-permissions-page.component.html',
   styleUrl: './roles-permissions-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

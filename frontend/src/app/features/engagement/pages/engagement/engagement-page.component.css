@@ -40,14 +40,6 @@
 .eng-list { display: flex; flex-direction: column; gap: 10px; }
 .eng-bar-row { display: flex; flex-direction: column; gap: var(--space-1); }
 .eng-enps-score { font-weight: var(--font-weight-semibold); color: var(--text-brand); }
-.eng-check-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-sm);
-  color: var(--text-primary);
-  cursor: pointer;
-}
 .eng-survey-prompt {
   margin: 0;
   font-size: var(--text-sm);

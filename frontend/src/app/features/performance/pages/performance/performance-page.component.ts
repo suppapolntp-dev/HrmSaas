@@ -142,6 +142,7 @@ export class PerformancePageComponent implements OnInit {
 
   readonly goalForm = this.formBuilder.nonNullable.group({
     cycleId: ['', [Validators.required]],
+    employeeId: [''],
     frameworkType: ['KPI', [Validators.required]],
     title: ['', [Validators.required, Validators.maxLength(200)]],
     metricUnit: ['%', [Validators.required, Validators.maxLength(40)]],
@@ -398,6 +399,7 @@ export class PerformancePageComponent implements OnInit {
     this.formError.set(null);
     this.goalForm.reset({
       cycleId: this.cycles()[0]?.id ?? '',
+      employeeId: '',
       frameworkType: 'KPI',
       title: '',
       metricUnit: '%',
@@ -406,6 +408,9 @@ export class PerformancePageComponent implements OnInit {
       weightPercent: 25,
       dueDate: '',
     });
+    if (this.canManage()) {
+      this.loadEmployeeLookups();
+    }
     this.activeDrawer.set('goal');
   }
 
@@ -675,7 +680,7 @@ export class PerformancePageComponent implements OnInit {
     this.performanceService
       .createGoal({
         cycleId: raw.cycleId,
-        employeeId: null,
+        employeeId: this.canManage() && raw.employeeId ? raw.employeeId : null,
         frameworkType: raw.frameworkType,
         title: raw.title.trim(),
         metricUnit: raw.metricUnit.trim(),
